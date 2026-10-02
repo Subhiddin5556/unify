@@ -198,7 +198,7 @@ class _ChangeFormState extends ConsumerState<_ChangeForm> {
 
     if (mounted) {
       Navigator.of(context).pop();
-      showUToast(context, l10n.adminChangePublished);
+      showUToast(context, l10n.adminChangePublished, success: true);
     }
   }
 

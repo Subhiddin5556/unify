@@ -636,7 +636,7 @@ class _BellScheduleEditorState extends ConsumerState<_BellScheduleEditor> {
     invalidateAdminData(ref);
     if (mounted) {
       Navigator.of(context).pop();
-      showUToast(context, l10n.adminBellSaved);
+      showUToast(context, l10n.adminBellSaved, success: true);
     }
   }
 

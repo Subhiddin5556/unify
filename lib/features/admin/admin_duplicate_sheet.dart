@@ -60,7 +60,7 @@ class _DuplicateFormState extends ConsumerState<_DuplicateForm> {
 
     if (mounted) {
       Navigator.of(context).pop();
-      showUToast(context, l10n.adminDuplicated(_days.length));
+      showUToast(context, l10n.adminDuplicated(_days.length), success: true);
     }
   }
 

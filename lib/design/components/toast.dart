@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import '../haptics.dart';
 import '../motion.dart';
 import '../squircle.dart';
 import '../tokens.dart';
@@ -10,12 +11,22 @@ import '../typography.dart';
 /// This is what Unify has instead of a Material `SnackBar`: no action button, no
 /// slide-up bar across the full width, no theme of its own. It says one short
 /// thing and leaves.
+/// [success] fires the medium impact readme §4.5 asks for on "a code accepted,
+/// a timetable published". Tying the haptic to the message, rather than to each
+/// call site, is what stops the tenth one forgetting it.
 void showUToast(
   BuildContext context,
   String message, {
   bool isError = false,
+  bool success = false,
   Duration duration = const Duration(seconds: 3),
 }) {
+  if (isError) {
+    UHaptics.error();
+  } else if (success) {
+    UHaptics.success();
+  }
+
   final OverlayState overlay = Overlay.of(context, rootOverlay: true);
   late final OverlayEntry entry;
   entry = OverlayEntry(

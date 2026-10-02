@@ -73,7 +73,7 @@ class _AnnouncementFormState extends ConsumerState<_AnnouncementForm> {
 
     if (mounted) {
       Navigator.of(context).pop();
-      showUToast(context, l10n.adminAnnouncementSent);
+      showUToast(context, l10n.adminAnnouncementSent, success: true);
     }
   }
 

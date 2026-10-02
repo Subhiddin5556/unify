@@ -108,7 +108,7 @@ class AdminHistoryScreen extends ConsumerWidget {
                     .restoreVersion(version.id);
                 invalidateAdminData(ref);
                 if (context.mounted) {
-                  showUToast(context, l10n.adminRestored);
+                  showUToast(context, l10n.adminRestored, success: true);
                 }
               },
             ),

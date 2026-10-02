@@ -288,17 +288,162 @@ Each phone subscribes to two FCM topics: `course_<id>` for its own course, and
 The `notify` function checks that the caller is an admin before it sends
 anything, and it is the only place the service account exists.
 
-## 6. First real test
+## 6. Your first real test
 
-*(Not built yet.)*
+Do this once, with a real backend connected (section 4). It takes about ten
+minutes and proves the whole loop works.
+
+You need **two** devices, or one device and one emulator: one is you, the admin,
+and the other is a student.
+
+1. **Become the admin.** Open Unify, and into the code boxes type the private
+   admin code you set in section 4. The boxes merge into one wide field as you
+   pass the sixth character — that is the admin path, and students never see it
+   because they never type a seventh character. The panel turns blue.
+
+2. **Make a course.** Courses → New course.
+   - Short name: `CS-2A` (this is what the import file refers to it by)
+   - Full name: whatever students should see
+   - Turn on *Splits into subgroups*
+
+   Note the six-character join code it gives you.
+
+3. **Import a timetable.** Dashboard → Import timetable → Choose a file, and
+   pick `templates/sample-timetable.csv` from this project.
+   - It will tell you `CS-2B` and `MATH-1A` are not courses yet. Either turn on
+     **Create these courses**, or go back and make them first.
+   - Read the preview. It says exactly what would be added, changed or removed.
+   - Leave **Notify students** on, and press Publish.
+
+4. **Become a student.** On the second device, open Unify and type the join code
+   from step 2. Pick a subgroup. You should land on Today, with the real
+   timetable on it.
+
+5. **Change something.** Back on the admin device: Dashboard → One-day change.
+   Pick the course, pick tomorrow, pick a lesson, choose *Cancel the class*, add
+   a note, and press Publish & notify.
+
+   The student device should get a notification within a few seconds. Open it:
+   it should land on that day, with the lesson struck through and your note
+   underneath.
+
+6. **Check the reminders.** On the student device, Settings → Send a test
+   notification. If nothing arrives, go to *Notifications not arriving?* on the
+   same screen — some phones need a battery setting changed.
+
+If all six work, the app is working.
+
+---
 
 ## 7. Manual test checklist
 
-*(Not built yet.)*
+Go through this before sharing a build with anyone.
+
+### Joining
+
+| Do this | Expect |
+|---|---|
+| Open the app for the first time | The logo draws itself, then the code boxes appear |
+| Type five characters | Continue stays greyed out |
+| Type a wrong six-character code | The boxes shake, and "That code doesn't match any course." |
+| Paste `cs-2a 26` style text with spaces and dashes | Spaces and dashes are ignored, letters are uppercased |
+| Type a correct course code | The boxes fill amber, a checkmark draws, then the subgroup question |
+| Type the admin code | The boxes merge into one wide field; the admin panel opens |
+| Type a seventh character then delete it | The field splits back into six boxes |
+
+### Today
+
+| Do this | Expect |
+|---|---|
+| Open Today during a class | NOW, the subject, and a ring counting the minutes left |
+| Open Today between classes | NEXT, the subject, and a countdown |
+| Open Today after the last class | "You're done for today" and tomorrow's first class |
+| Look at a cancelled lesson | Struck through, a red Cancelled chip, the admin's note |
+| Look at a moved lesson | An amber chip reading `204 → 311` |
+| Look at the timeline mid-morning | A thin amber line sits above the first unfinished lesson |
+| Tap the Tomorrow card | Week opens on tomorrow |
+| Open Today on a Sunday | A moon, and "No classes this weekend." |
+| Open Today during a holiday | The holiday's name |
+| Turn system font size up to the largest setting | Nothing is clipped or overlapping |
+
+### Week
+
+| Do this | Expect |
+|---|---|
+| Swipe left and right | The day changes with a small haptic tick, past Saturday into next week |
+| Look at the strip | Today's number is amber; days with changes have a dot |
+| Tap a lesson | A sheet with the time, room, building, teacher and notes |
+
+### Odd and even weeks, and subgroups
+
+| Do this | Expect |
+|---|---|
+| Compare two consecutive weeks | Odd-week lessons appear in one, even-week ones in the other |
+| Change your subgroup in Settings | The labs change to your subgroup's room and time |
+| Look at the pill on Today | "Week 6 · Even", matching the semester you set |
+
+### Notifications
+
+| Do this | Expect |
+|---|---|
+| Settings → Send a test notification | One arrives immediately |
+| Set the evening summary to a minute from now, wait | "Tomorrow: 4 classes" with the first one named |
+| Cancel a class the admin had scheduled a reminder for | No reminder arrives for it |
+| Tap a reminder | The app opens on that day |
+
+### Admin
+
+| Do this | Expect |
+|---|---|
+| Import a file with a bad time | "Row 14: ..." naming the row and what is wrong; Publish stays disabled |
+| Import a file with two lessons that clash | A warning, but Publish still works |
+| Import the same file twice | The second preview says everything is unchanged |
+| Tap a lesson in the editor | "Only Tue, 13 Oct" or "Every week" |
+| Long-press a lesson | Copy it to other days, or delete it |
+| More → History → Restore an old version | The timetable goes back, and a new version is recorded |
+| Regenerate a join code | The old code stops working; students already joined stay |
+| Exit admin mode | Back to the student app, amber again |
+
+---
 
 ## 8. Sharing and publishing
 
-*(Not built yet.)*
+### An APK to send to friends
+
+```bash
+flutter build apk --release --dart-define-from-file=env/dev.json
+```
+
+The file lands at `build/app/outputs/flutter-apk/app-release.apk`. Send it
+however you like. Whoever installs it has to allow "install unknown apps" once.
+
+For a demo build with no backend at all:
+
+```bash
+flutter build apk --release --dart-define=UNIFY_DEMO=true
+```
+
+### Before Google Play
+
+Unify is ready to build, but publishing needs a few things only you can do:
+
+1. **A Google Play developer account** — a one-off fee.
+2. **An upload key.** Create one, put it in `android/key.properties` (already
+   gitignored), and reference it from `android/app/build.gradle.kts`. Right now
+   release builds are signed with the debug key, which Play will not accept.
+3. **An app bundle** rather than an APK:
+
+   ```bash
+   flutter build appbundle --release --dart-define-from-file=env/dev.json
+   ```
+
+4. **Store listing**: a short and full description, at least two screenshots, a
+   512×512 icon (`brand/play-store-icon-512.png` is ready), and a feature
+   graphic.
+5. **A privacy policy.** Unify collects no names, emails or phone numbers, which
+   makes this short — but Play requires the page to exist.
+6. **Data safety form**: declare that no personal data is collected. The only
+   thing stored about a device is which course it joined.
 
 ---
 

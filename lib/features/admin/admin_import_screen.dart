@@ -221,7 +221,7 @@ class _AdminImportScreenState extends ConsumerState<AdminImportScreen> {
     invalidateAdminData(ref);
     if (mounted) {
       Navigator.of(context).pop();
-      showUToast(context, l10n.adminPublished);
+      showUToast(context, l10n.adminPublished, success: true);
     }
   }
 
