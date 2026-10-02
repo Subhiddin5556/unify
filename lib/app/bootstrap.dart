@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../data/cache/timetable_cache.dart';
+import '../services/background/background_sync.dart';
 import 'config.dart';
 
 /// The things that have to exist before the first frame.
@@ -28,6 +29,13 @@ Future<UnifyServices> bootstrap() async {
   final TimetableCache cache = UnifyConfig.demo
       ? InMemoryTimetableCache()
       : await HiveTimetableCache.open();
+
+  // Rolls the seven-day reminder window forward for a student who has not
+  // opened the app in a while. Not in demo mode, where there is nothing to keep
+  // in step and a background task would be a surprise.
+  if (!UnifyConfig.demo) {
+    await startBackgroundSync();
+  }
 
   if (UnifyConfig.demo || !UnifyConfig.hasSupabase) {
     return UnifyServices(cache: cache);

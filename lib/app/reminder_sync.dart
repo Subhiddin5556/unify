@@ -5,6 +5,7 @@ import '../data/notification_preferences.dart';
 import '../l10n/app_localizations.dart';
 import '../services/notifications/notification_service.dart';
 import '../services/notifications/reminder_scheduler.dart';
+import '../services/push/push_service.dart';
 import 'providers.dart';
 
 /// Keeps the scheduled reminders in step with the timetable, invisibly.
@@ -64,7 +65,45 @@ class _ReminderSyncState extends ConsumerState<ReminderSync>
       return;
     }
     _initialised = true;
-    await ref.read(notificationServiceProvider).initialise(L.of(context));
+    // Captured before any await: the words are needed on the far side of
+    // several of them, and this widget may be gone by then.
+    final L l10n = L.of(context);
+    await ref.read(notificationServiceProvider).initialise(l10n);
+
+    // Push is optional. Without Firebase this does nothing at all, which is a
+    // supported state — readme §9.
+    final PushService push = ref.read(pushServiceProvider);
+    await push.initialise();
+    push.onMessage = _onPush;
+    await _syncTopics();
+  }
+
+  /// A push is a sync: refresh the timetable, re-plan the reminders, and show
+  /// the message itself so it is not lost while the app is open.
+  Future<void> _onPush(PushMessage message) async {
+    if (!mounted) {
+      return;
+    }
+    final L l10n = L.of(context);
+    await ref
+        .read(notificationServiceProvider)
+        .showMessage(
+          title: message.title,
+          body: message.body,
+          l10n: l10n,
+          date: message.date,
+        );
+    ref
+      ..invalidate(studentContextProvider)
+      ..invalidate(updatesProvider);
+  }
+
+  /// Listens to the joined course's topic, and to everyone's.
+  Future<void> _syncTopics() async {
+    final String? courseId = ref.read(studentContextProvider).value?.course.id;
+    if (courseId != null) {
+      await ref.read(pushServiceProvider).subscribe(courseId);
+    }
   }
 
   Future<void> _reschedule() async {
@@ -72,6 +111,7 @@ class _ReminderSyncState extends ConsumerState<ReminderSync>
     if (!mounted) {
       return;
     }
+    final L l10n = L.of(context);
 
     final StudentContext? data = ref.read(studentContextProvider).value;
     final ReminderScheduler scheduler = ref.read(reminderSchedulerProvider);
@@ -81,6 +121,7 @@ class _ReminderSyncState extends ConsumerState<ReminderSync>
       await scheduler.clear();
       return;
     }
+    await ref.read(pushServiceProvider).subscribe(data.course.id);
 
     final NotificationPrefs prefs =
         ref.read(notificationPrefsProvider).value ??
@@ -92,7 +133,7 @@ class _ReminderSyncState extends ConsumerState<ReminderSync>
       data: data.data,
       prefs: prefs,
       now: ref.read(nowProvider)(),
-      l10n: L.of(context),
+      l10n: l10n,
     );
   }
 

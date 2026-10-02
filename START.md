@@ -147,9 +147,13 @@ welcome screen:
 - announcements, version history with restore, the semester, holidays and the
   bell schedule.
 
+Notifications work too: an evening summary of tomorrow, a reminder before each
+class, and push for changes and announcements once Firebase is set up
+(section 5). Reminders are re-planned from the latest timetable every time the
+app syncs, so they never mention a class that has been cancelled.
+
 The database schema, its security rules and its whole write API are in place
-(`supabase/`). Notifications and the home screen widget are the phases still to
-come.
+(`supabase/`). The home screen widget is the phase still to come.
 
 ## 4. Connect a real backend
 
@@ -228,7 +232,61 @@ That catches typos, not missing tables — applying them is still the real test.
 
 ## 5. Push notifications
 
-*(Not built yet — lands in phase 5.)*
+Reminders — the evening summary and the before-class nudge — already work with
+no setup at all: they are scheduled on the phone itself. This section is only
+for **push**: telling students straight away when you cancel a class or send an
+announcement.
+
+Unify runs perfectly well without it. Skip this section and everything else
+still works.
+
+### Create a Firebase project
+
+1. Go to <https://console.firebase.google.com> and create a project. Google
+   Analytics is not needed.
+2. Add an **Android** app to it. The package name must be exactly:
+
+   ```
+   com.unify.app
+   ```
+
+   (If you changed `applicationId` in `android/app/build.gradle.kts`, use that.)
+3. Download **`google-services.json`** and put it at:
+
+   ```
+   android/app/google-services.json
+   ```
+
+   It is already gitignored. Rebuild the app — push is now switched on. Without
+   that file the build simply tells you push is off and carries on.
+
+### Let the server send pushes
+
+4. In the Firebase console: **Project settings → Service accounts → Generate new
+   private key**. A `.json` file downloads. **This file can send notifications to
+   every student — treat it like a password.** It never goes in the app or in
+   this project.
+5. Give it to Supabase as a secret:
+
+   ```bash
+   npx supabase secrets set FCM_SERVICE_ACCOUNT="$(cat path/to/service-account.json)"
+   ```
+
+6. Deploy the function that sends them:
+
+   ```bash
+   npx supabase functions deploy notify
+   ```
+
+That is all. Publishing a timetable, making a one-day change or sending an
+announcement now pushes the students it affects.
+
+### How it works, briefly
+
+Each phone subscribes to two FCM topics: `course_<id>` for its own course, and
+`all`. There are no device tokens and no accounts, so there is nothing to leak.
+The `notify` function checks that the caller is an admin before it sends
+anything, and it is the only place the service account exists.
 
 ## 6. First real test
 

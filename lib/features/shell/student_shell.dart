@@ -1,11 +1,13 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../app/reminder_sync.dart';
 import '../../design/components/tab_bar.dart';
 import '../../design/icons.dart';
 import '../../design/tokens.dart';
 import '../../domain/models.dart';
 import '../../l10n/app_localizations.dart';
+import '../../services/notifications/notification_service.dart';
 import '../settings/settings_screen.dart';
 import '../shared/lesson_sheet.dart';
 import '../today/today_screen.dart';
@@ -44,6 +46,19 @@ class _StudentShellState extends ConsumerState<StudentShell> {
   }
 
   void _openLesson(ResolvedLesson lesson) => showLessonSheet(context, lesson);
+
+  @override
+  void initState() {
+    super.initState();
+    // Readme §9: tapping a notification opens the right day or lesson — from a
+    // cold start too, which is why the service holds on to the launch payload
+    // until something is ready to act on it.
+    wireNotificationTaps(ref, open: (NotificationTarget target) {
+      if (mounted) {
+        _openDay(target.date);
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {

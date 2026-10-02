@@ -19,6 +19,7 @@ import '../domain/models.dart';
 import '../domain/timetable_data.dart';
 import '../services/notifications/notification_service.dart';
 import '../services/notifications/reminder_scheduler.dart';
+import '../services/push/push_service.dart';
 import 'bootstrap.dart';
 import 'config.dart';
 
@@ -335,3 +336,9 @@ final Provider<ReminderScheduler> reminderSchedulerProvider =
     Provider<ReminderScheduler>(
       (Ref ref) => ReminderScheduler(ref.watch(notificationServiceProvider)),
     );
+
+
+/// Firebase Cloud Messaging, or a quiet no-op when it is not configured.
+final Provider<PushService> pushServiceProvider = Provider<PushService>(
+  (Ref ref) => PushService(),
+);

@@ -196,6 +196,36 @@ mock-up.
 **The timetable editor opens on the first course.** Most departments have one, and
 making them pick it every time teaches nothing. The picker is still there.
 
+## Phase 5 — notifications
+
+**The Google Services Gradle plugin is applied conditionally.** It fails the
+whole build when `google-services.json` is missing, and readme §9 requires Unify
+to work fully without Firebase. `android/app/build.gradle.kts` applies it only
+once that file exists, and logs a line saying push is off when it does not. Drop
+the file in and rebuild: nothing else changes.
+
+**Push text is composed on the server, in English.** The sender cannot know the
+recipient's locale, so localising on the admin's device would send *their*
+language to everyone. The alternative — data-only messages the app renders
+itself — needs a background message handler and is the first thing aggressive
+OEM battery managers kill. Unify ships English only, so server-composed text is
+both correct and the more reliable option. When a second language lands, this is
+the thing to revisit: send a type plus parameters, and compose in the app.
+
+**The background task re-plans from the cache, and does not fetch.** It runs on
+Android's timetable rather than ours, often on a poor connection, and its real
+job is to roll the seven-day reminder window forward for someone who has not
+opened the app in days. Fetching is the app's job, on open, resume and push.
+
+**Reminders are planned a week ahead on purpose.** Android treats a periodic
+task's interval as a floor, not a promise. Planning seven days of notifications
+means a student whose phone defers background work for two days still gets every
+reminder.
+
+**`ReminderSync` watches the data the screens watch.** There is no separate
+notion of "synced" that could drift from what the student is looking at: when the
+timetable or the preferences change, the plan is rebuilt.
+
 ## Open
 
 **Text scaling.** Readme §4.3 requires 1.3× never to clip. Layouts flex rather than

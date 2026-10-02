@@ -62,6 +62,7 @@ Future<void> pumpUnify(
   Widget child, {
   Size size = kPhone,
   double devicePixelRatio = 2,
+  double textScale = 1,
 }) async {
   tester.view.devicePixelRatio = devicePixelRatio;
   tester.view.physicalSize = size * devicePixelRatio;
@@ -74,13 +75,19 @@ Future<void> pumpUnify(
       locale: const Locale('en'),
       localizationsDelegates: L.localizationsDelegates,
       supportedLocales: L.supportedLocales,
-      // Matches UnifyApp: no Scaffold anywhere, so the default text style has to
-      // come from here or Flutter uses its yellow-underlined error style.
-      builder: (BuildContext context, Widget? inner) => DefaultTextStyle(
-        style: UText.body,
-        child: inner ?? const SizedBox.shrink(),
-      ),
+      // Matches UnifyApp: no Scaffold anywhere, so the default text style has
+      // to come from here or Flutter uses its yellow-underlined error style.
       home: child,
+      builder: (BuildContext context, Widget? inner) => MediaQuery(
+        // Readme §4.3: system text scaling to 1.3x must never clip or overlap.
+        data: MediaQuery.of(context).copyWith(
+          textScaler: TextScaler.linear(textScale),
+        ),
+        child: DefaultTextStyle(
+          style: UText.body,
+          child: inner ?? const SizedBox.shrink(),
+        ),
+      ),
     ),
   );
 }
@@ -148,6 +155,7 @@ Future<void> pumpUnifyWithProviders(
   bool joined = true,
   UnifyRepository? repository,
   Size size = kPhone,
+  double textScale = 1,
 }) async {
   await pumpUnify(
     tester,
@@ -159,6 +167,7 @@ Future<void> pumpUnifyWithProviders(
       repository: repository,
     ),
     size: size,
+    textScale: textScale,
   );
   // Let the session and timetable futures resolve.
   await tester.pump();

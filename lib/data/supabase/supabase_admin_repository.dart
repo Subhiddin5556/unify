@@ -17,11 +17,16 @@ class SupabaseAdminRepository implements AdminRepository {
 
   final SupabaseClient _client;
 
-  Map<String, dynamic> _row(Object? value) => (value! as Map<Object?, Object?>)
-      .map((Object? k, Object? v) => MapEntry<String, dynamic>(k.toString(), v));
+  Map<String, dynamic> _row(Object? value) =>
+      (value! as Map<Object?, Object?>).map(
+        (Object? k, Object? v) => MapEntry<String, dynamic>(k.toString(), v),
+      );
 
   List<Map<String, dynamic>> _rows(Object? value) => value is List
-      ? value.whereType<Map<Object?, Object?>>().map(_row).toList(growable: false)
+      ? value
+            .whereType<Map<Object?, Object?>>()
+            .map(_row)
+            .toList(growable: false)
       : const <Map<String, dynamic>>[];
 
   @override
@@ -35,7 +40,9 @@ class SupabaseAdminRepository implements AdminRepository {
     return AdminStats(
       courseCount: json['course_count'] as int? ?? 0,
       activeStudents: json['active_students'] as int? ?? 0,
-      lastPublishedAt: last == null ? null : DateTime.tryParse('$last')?.toLocal(),
+      lastPublishedAt: last == null
+          ? null
+          : DateTime.tryParse('$last')?.toLocal(),
     );
   }
 
@@ -109,7 +116,8 @@ class SupabaseAdminRepository implements AdminRepository {
 
   /// The shape `upsert_lesson` and `publish_timetable` expect.
   Map<String, dynamic> _lessonJson(Lesson lesson) => <String, dynamic>{
-    if (lesson.id.isNotEmpty && !lesson.id.startsWith('import-')) 'id': lesson.id,
+    if (lesson.id.isNotEmpty && !lesson.id.startsWith('import-'))
+      'id': lesson.id,
     'course_id': lesson.courseId,
     'weekday': lesson.weekday,
     'start_time': lesson.start.format(),
@@ -137,27 +145,44 @@ class SupabaseAdminRepository implements AdminRepository {
   );
 
   @override
-  Future<void> upsertChange(LessonChange change) => _client.rpc<void>(
-    'upsert_change',
-    params: <String, dynamic>{
-      'p_change': <String, dynamic>{
-        if (change.id.isNotEmpty) 'id': change.id,
-        'course_id': change.courseId,
-        'date': _dateOnly(change.date),
-        'lesson_id': change.lessonId,
-        'kind': change.kind.name,
-        'new_start_time': change.newStart?.format(),
-        'new_end_time': change.newEnd?.format(),
-        'new_subject': change.newSubject,
-        'new_type': change.newType?.name,
-        'new_room': change.newRoom,
-        'new_building': change.newBuilding,
-        'new_teacher': change.newTeacher,
-        'subgroup': change.subgroup,
-        'note': change.note,
+  Future<void> upsertChange(LessonChange change) async {
+    await _client.rpc<void>(
+      'upsert_change',
+      params: <String, dynamic>{
+        'p_change': <String, dynamic>{
+          if (change.id.isNotEmpty) 'id': change.id,
+          'course_id': change.courseId,
+          'date': _dateOnly(change.date),
+          'lesson_id': change.lessonId,
+          'kind': change.kind.name,
+          'new_start_time': change.newStart?.format(),
+          'new_end_time': change.newEnd?.format(),
+          'new_subject': change.newSubject,
+          'new_type': change.newType?.name,
+          'new_room': change.newRoom,
+          'new_building': change.newBuilding,
+          'new_teacher': change.newTeacher,
+          'subgroup': change.subgroup,
+          'note': change.note,
+        },
       },
-    },
-  );
+    );
+    // A one-day change is the urgent case: it goes live and goes out at once.
+    await _notify(
+      type: 'change',
+      courseIds: <String>[change.courseId],
+      title: _changeTitle(change),
+      body: change.note ?? '',
+      date: change.date,
+    );
+  }
+
+  /// A one-line summary of what moved, for the push itself.
+  String _changeTitle(LessonChange change) => switch (change.kind) {
+    ChangeKind.cancelled => 'A class was cancelled',
+    ChangeKind.extra => 'An extra class was added',
+    ChangeKind.modified => 'A class was changed',
+  };
 
   @override
   Future<void> deleteChange(String changeId) => _client.rpc<void>(
@@ -180,9 +205,45 @@ class SupabaseAdminRepository implements AdminRepository {
         'p_summary': summary,
       },
     );
-    // Sending the push is the `notify` Edge Function's job, in phase 5; the
-    // publish itself is complete and durable either way.
+    if (notify) {
+      await _notify(
+        type: 'timetable',
+        courseIds: courseIds,
+        title: 'Your timetable was updated',
+        body: summary ?? 'Open Unify to see what changed.',
+      );
+    }
     return result?.toString() ?? '';
+  }
+
+  /// Asks the `notify` Edge Function to push.
+  ///
+  /// Deliberately never rethrows: the write it follows has already been
+  /// committed, and losing a push is not worth telling the admin their publish
+  /// failed when it did not. The function itself refuses anyone who is not an
+  /// admin, and it is the only place a service account exists.
+  Future<void> _notify({
+    required String type,
+    required String title,
+    required String body,
+    List<String>? courseIds,
+    DateTime? date,
+  }) async {
+    try {
+      await _client.functions.invoke(
+        'notify',
+        body: <String, dynamic>{
+          'type': type,
+          'courseIds': courseIds,
+          'title': title,
+          'body': body,
+          if (date != null) 'date': _dateOnly(date),
+        },
+      );
+    } on Object {
+      // Push is best-effort. The timetable is saved either way, and the app
+      // picks the change up on its next sync.
+    }
   }
 
   @override
@@ -222,14 +283,23 @@ class SupabaseAdminRepository implements AdminRepository {
     required String title,
     required String body,
     List<String>? courseIds,
-  }) => _client.rpc<void>(
-    'create_announcement',
-    params: <String, dynamic>{
-      'p_title': title,
-      'p_body': body,
-      'p_course_ids': courseIds,
-    },
-  );
+  }) async {
+    await _client.rpc<void>(
+      'create_announcement',
+      params: <String, dynamic>{
+        'p_title': title,
+        'p_body': body,
+        'p_course_ids': courseIds,
+      },
+    );
+    // Readme §6.3: sending an announcement pushes it and adds it to Updates.
+    await _notify(
+      type: 'announcement',
+      courseIds: courseIds,
+      title: title,
+      body: body,
+    );
+  }
 
   @override
   Future<Semester?> currentSemester() async {
