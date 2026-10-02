@@ -115,4 +115,217 @@ class LEn extends L {
   String tomorrowFirstAt(String time, String subject) {
     return 'Tomorrow at $time · $subject';
   }
+
+  @override
+  String get subgroupTitle => 'Which subgroup are you in?';
+
+  @override
+  String get subgroupSubtitle =>
+      'Your group splits for labs and language classes.';
+
+  @override
+  String get subgroupWhole => 'The whole group';
+
+  @override
+  String subgroupNumbered(int number) {
+    return 'Subgroup $number';
+  }
+
+  @override
+  String get notificationsIntroTitle => 'Know before it happens';
+
+  @override
+  String get notificationsIntroBody =>
+      'Unify sends a summary of tomorrow each evening, and a reminder shortly before each class. If something changes, you hear about it straight away.';
+
+  @override
+  String get notificationsIntroPreviewTitle => 'Tomorrow: 4 classes';
+
+  @override
+  String get notificationsIntroPreviewBody =>
+      'First at 08:00 · Linear Algebra, Room 204';
+
+  @override
+  String get notificationsTurnOn => 'Turn on notifications';
+
+  @override
+  String get notificationsNotNow => 'Not now';
+
+  @override
+  String get adminUnlocked => 'Admin mode';
+
+  @override
+  String weekPill(int number, String parity) {
+    return 'Week $number · $parity';
+  }
+
+  @override
+  String get parityOdd => 'Odd';
+
+  @override
+  String get parityEven => 'Even';
+
+  @override
+  String tomorrowSummary(int count, String time, String subject) {
+    return '$count classes · first at $time · $subject';
+  }
+
+  @override
+  String tomorrowOne(String time, String subject) {
+    return '1 class · $time · $subject';
+  }
+
+  @override
+  String get tomorrowNone => 'No classes tomorrow. Sleep in.';
+
+  @override
+  String get emptyFreeDay => 'Nothing on today.';
+
+  @override
+  String get emptyFreeDaySub => 'A good day to get ahead.';
+
+  @override
+  String get emptyWeekend => 'No classes this weekend.';
+
+  @override
+  String get emptyWeekendSub => 'Enjoy it.';
+
+  @override
+  String get emptyHolidaySub => 'No classes today.';
+
+  @override
+  String get emptyBeforeSemester => 'The semester hasn\'t started yet.';
+
+  @override
+  String get emptyBeforeSemesterSub =>
+      'Your timetable appears as soon as it does.';
+
+  @override
+  String get emptyAfterSemester => 'The semester is over.';
+
+  @override
+  String get emptyAfterSemesterSub => 'Nothing more is scheduled.';
+
+  @override
+  String get dayNoLessons => 'Nothing on this day.';
+
+  @override
+  String get timeTravelTitle => 'Time travel';
+
+  @override
+  String get timeTravelSubtitle => 'Demo only. See the app at another moment.';
+
+  @override
+  String get timeTravelNow => 'Back to now';
+
+  @override
+  String get timeTravelMorning => 'Early morning';
+
+  @override
+  String get timeTravelDuringClass => 'During a class';
+
+  @override
+  String get timeTravelEvening => 'Evening';
+
+  @override
+  String get timeTravelWeekend => 'Weekend';
+
+  @override
+  String get timeTravelHoliday => 'Holiday';
+
+  @override
+  String timeTravelActive(String time) {
+    return 'Showing $time';
+  }
+
+  @override
+  String get labelTime => 'Time';
+
+  @override
+  String get labelRoom => 'Room';
+
+  @override
+  String get labelBuilding => 'Building';
+
+  @override
+  String get labelTeacher => 'Teacher';
+
+  @override
+  String get labelNotes => 'Notes';
+
+  @override
+  String get labelChange => 'What changed';
+
+  @override
+  String get updatesEmpty => 'Nothing new.';
+
+  @override
+  String get updatesEmptySub => 'Changes and announcements appear here.';
+
+  @override
+  String get updatesToday => 'Today';
+
+  @override
+  String get updatesYesterday => 'Yesterday';
+
+  @override
+  String get settingsCourse => 'Course';
+
+  @override
+  String get settingsSubgroup => 'Subgroup';
+
+  @override
+  String get settingsLeaveCourse => 'Leave course';
+
+  @override
+  String get settingsLeaveConfirmTitle => 'Leave this course?';
+
+  @override
+  String get settingsLeaveConfirmBody =>
+      'You\'ll need the course code to join again.';
+
+  @override
+  String get settingsNotifications => 'Notifications';
+
+  @override
+  String get settingsDailySummary => 'Daily summary';
+
+  @override
+  String get settingsSummaryTime => 'Time';
+
+  @override
+  String get settingsBeforeClass => 'Before class';
+
+  @override
+  String settingsMinutesBefore(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get settingsTestNotification => 'Send a test notification';
+
+  @override
+  String get settingsBatteryHelp => 'Notifications not arriving?';
+
+  @override
+  String get settingsNotificationsFooter =>
+      'Reminders are planned from the latest timetable every time the app syncs, so they never mention a cancelled class.';
+
+  @override
+  String get settingsAbout => 'About';
+
+  @override
+  String get settingsVersion => 'Version';
+
+  @override
+  String get settingsDesignGallery => 'Design gallery';
+
+  @override
+  String get actionCancel => 'Cancel';
+
+  @override
+  String get actionLeave => 'Leave';
+
+  @override
+  String get settingsRemindMe => 'Remind me';
 }

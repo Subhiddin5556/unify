@@ -3,6 +3,7 @@ import 'package:meta/meta.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/demo/demo_repository.dart';
+import '../data/notification_preferences.dart';
 import '../data/preferences_session_store.dart';
 import '../data/repository.dart';
 import '../data/session.dart';
@@ -163,3 +164,45 @@ final FutureProvider<List<UpdateItem>> updatesProvider =
       }
       return ref.watch(repositoryProvider).updates(courseId);
     });
+
+final Provider<NotificationPrefsStore> notificationPrefsStoreProvider =
+    Provider<NotificationPrefsStore>(
+      (Ref ref) => NotificationPrefsStore(SharedPreferencesAsync()),
+    );
+
+/// What the student has asked to be told, and when.
+class NotificationPrefsNotifier extends AsyncNotifier<NotificationPrefs> {
+  @override
+  Future<NotificationPrefs> build() =>
+      ref.read(notificationPrefsStoreProvider).load();
+
+  /// Not named `update` — [AsyncNotifier] already defines that.
+  Future<void> _save(NotificationPrefs next) async {
+    await ref.read(notificationPrefsStoreProvider).save(next);
+    state = AsyncData<NotificationPrefs>(next);
+  }
+
+  Future<void> setDailySummary({required bool enabled}) async => _save(
+    (state.value ?? NotificationPrefs.defaults).copyWith(dailySummary: enabled),
+  );
+
+  Future<void> setSummaryTime(LocalTime time) async => _save(
+    (state.value ?? NotificationPrefs.defaults).copyWith(summaryTime: time),
+  );
+
+  Future<void> setBeforeClass({required bool enabled}) async => _save(
+    (state.value ?? NotificationPrefs.defaults).copyWith(beforeClass: enabled),
+  );
+
+  Future<void> setMinutesBefore(int minutes) async => _save(
+    (state.value ?? NotificationPrefs.defaults).copyWith(
+      minutesBefore: minutes,
+    ),
+  );
+}
+
+final AsyncNotifierProvider<NotificationPrefsNotifier, NotificationPrefs>
+notificationPrefsProvider =
+    AsyncNotifierProvider<NotificationPrefsNotifier, NotificationPrefs>(
+      NotificationPrefsNotifier.new,
+    );

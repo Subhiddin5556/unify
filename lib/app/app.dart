@@ -1,20 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../design/logo.dart';
 import '../design/tokens.dart';
 import '../design/typography.dart';
-import '../features/gallery/design_gallery.dart';
 import '../l10n/app_localizations.dart';
-import 'config.dart';
+import 'router.dart';
 import 'theme.dart';
 
 /// The root of the app.
-class UnifyApp extends StatelessWidget {
+class UnifyApp extends ConsumerWidget {
   const UnifyApp({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
+  Widget build(BuildContext context, WidgetRef ref) {
+    return MaterialApp.router(
       title: 'Unify',
       debugShowCheckedModeBanner: false,
       theme: buildUnifyTheme(),
@@ -23,27 +22,17 @@ class UnifyApp extends StatelessWidget {
       themeMode: ThemeMode.dark,
       localizationsDelegates: L.localizationsDelegates,
       supportedLocales: L.supportedLocales,
+      routerConfig: ref.watch(routerProvider),
       // Unify's screens have no Scaffold or Material ancestor, so nothing else
       // supplies a DefaultTextStyle. Without this, a Text with no explicit style
       // falls back to Flutter's error style — yellow double underlines.
       builder: (BuildContext context, Widget? child) => DefaultTextStyle(
         style: UText.body,
-        child: child ?? const SizedBox.shrink(),
+        child: ColoredBox(
+          color: UColor.bg,
+          child: child ?? const SizedBox.shrink(),
+        ),
       ),
-      // Until the welcome screen lands in phase 2, demo builds open the
-      // Design Gallery so the system can be reviewed on a real phone.
-      home: UnifyConfig.demo ? const DesignGallery() : const _Opening(),
     );
   }
-}
-
-/// Stands in until the welcome screen lands in phase 2.
-class _Opening extends StatelessWidget {
-  const _Opening();
-
-  @override
-  Widget build(BuildContext context) => const ColoredBox(
-    color: UColor.bg,
-    child: Center(child: UnifyLockup(markSize: 112)),
-  );
 }

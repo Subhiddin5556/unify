@@ -102,12 +102,12 @@ Studio's Virtual Device Manager first, or plug in your phone.
 | `DEMO26` | The student app, for a group that has subgroups and odd/even weeks |
 | `UNIFYADMIN2026` | The admin panel |
 
-**Time travel.** In the demo, long-press the "Today" title to set a fake *now*.
-Use it to see the morning, mid-class, evening, weekend and holiday states without
-waiting for them.
+**Time travel.** Long-press the "Today" title to set a fake *now*. Use it to see
+the early morning, a class in progress, the evening, a weekend and a holiday
+without waiting for them. It is demo-only and does nothing in a real build.
 
-*(Not built yet — lands in phase 2. Until then, a demo build opens the Design
-Gallery, which shows every component in every state.)*
+**The Design Gallery** — every component in every state, for reviewing the design
+— is at the bottom of Settings in a demo build.
 
 ### Reviewing the design without a phone
 
@@ -122,29 +122,43 @@ against, so they are not committed.
 
 ---
 
-## 3. Connect a real backend
+## 3. What works today
+
+The student app is complete in demo mode:
+
+- join with `DEMO26`, pick a subgroup, and arrive on Today;
+- Today's Now/Next card with its progress ring and countdown, the day timeline
+  with breaks and the "now" line, and the Tomorrow card;
+- Week, with the Mon–Sat strip and swiping between days;
+- the lesson sheet, the Updates feed, and Settings;
+- odd/even weeks, subgroups, holidays, cancellations and room changes.
+
+Notifications, the real backend, the admin panel and the home screen widget are
+the phases still to come.
+
+## 4. Connect a real backend
 
 *(Not built yet — lands in phase 3.)*
 
-## 4. Push notifications
+## 5. Push notifications
 
 *(Not built yet — lands in phase 5.)*
 
-## 5. First real test
+## 6. First real test
 
 *(Not built yet.)*
 
-## 6. Manual test checklist
+## 7. Manual test checklist
 
 *(Not built yet.)*
 
-## 7. Sharing and publishing
+## 8. Sharing and publishing
 
 *(Not built yet.)*
 
 ---
 
-## 8. Troubleshooting
+## 9. Troubleshooting
 
 **`Missing "unzip" tool`** — install `unzip`; see section 1.
 
@@ -165,7 +179,7 @@ flutter config --jdk-dir "<path to Android Studio>/jbr"
 
 ---
 
-## 9. Project map
+## 10. Project map
 
 | Where | What's in it |
 |---|---|
@@ -186,7 +200,7 @@ flutter config --jdk-dir "<path to Android Studio>/jbr"
 
 ---
 
-## 10. Everyday commands
+## 11. Everyday commands
 
 ```bash
 flutter run --dart-define=UNIFY_DEMO=true   # run the demo

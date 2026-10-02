@@ -1,0 +1,32 @@
+import 'package:unify/data/repository.dart';
+import 'package:unify/domain/models.dart';
+import 'package:unify/domain/timetable_data.dart';
+
+/// A repository that returns exactly what a test hands it.
+///
+/// The demo data generates itself relative to "now", which is perfect for the
+/// app and awkward for a test that wants to pin a specific holiday or an empty
+/// day. This takes the data as given.
+class FakeRepository implements UnifyRepository {
+  FakeRepository({required this.course_, required this.data, this.feed = const <UpdateItem>[]});
+
+  final Course course_;
+  final TimetableData data;
+  final List<UpdateItem> feed;
+
+  @override
+  Future<RedeemResult> redeemCode(String code) async =>
+      const CodeRejected();
+
+  @override
+  Future<Course?> course(String courseId) async => course_;
+
+  @override
+  Future<TimetableData> timetable(String courseId) async => data;
+
+  @override
+  Future<List<UpdateItem>> updates(String courseId) async => feed;
+
+  @override
+  Future<void> leaveCourse(String courseId) async {}
+}

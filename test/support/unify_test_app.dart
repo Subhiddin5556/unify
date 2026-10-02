@@ -2,9 +2,17 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:unify/app/providers.dart';
 import 'package:unify/app/theme.dart';
+import 'package:unify/data/demo/demo_data.dart';
+import 'package:unify/data/demo/demo_repository.dart';
+import 'package:unify/data/preferences_session_store.dart';
+import 'package:unify/data/repository.dart';
+import 'package:unify/data/session.dart';
 import 'package:unify/design/typography.dart';
+import 'package:unify/domain/models.dart';
 import 'package:unify/l10n/app_localizations.dart';
 
 /// Loads the bundled Inter faces into the test binding.
@@ -73,4 +81,76 @@ Future<void> pumpUnify(
       home: child,
     ),
   );
+}
+
+/// A fixed moment, so every rendered preview and widget test is deterministic.
+///
+/// Monday 5 October 2026 at 10:00 — the middle of Data Structures, which the
+/// demo data runs 09:30–10:50. The demo's cancellation lands on that Monday's
+/// *first* lesson, so this also shows a cancelled row above a running one.
+final DateTime kFixedNow = DateTime(2026, 10, 5, 10);
+
+/// Wraps [child] in a scope that is joined to the demo course with the clock
+/// stopped at [now].
+///
+/// This builds the `ProviderScope` rather than returning a list of overrides
+/// because `Override` is not exported from flutter_riverpod 3.4.3; inside the
+/// constructor call the list literal's type is inferred, so it never has to be
+/// named.
+Widget demoScope({
+  required Widget child,
+  DateTime? now,
+  int subgroup = 1,
+  bool joined = true,
+  UnifyRepository? repository,
+}) {
+  final DateTime at = now ?? kFixedNow;
+  return ProviderScope(
+    // ignore: always_specify_types — Override is not exported (see above).
+    overrides: [
+      nowProvider.overrideWithValue(() => at),
+      repositoryProvider.overrideWithValue(
+        repository ?? DemoRepository(now: () => at),
+      ),
+      sessionStoreProvider.overrideWithValue(
+        InMemorySessionStore(
+          joined
+              ? Session(
+                  membership: Membership(
+                    courseId: DemoData.courseId,
+                    subgroup: subgroup,
+                  ),
+                )
+              : Session.empty,
+        ),
+      ),
+    ],
+    child: child,
+  );
+}
+
+/// Pumps [child] with the real providers, in a known state.
+Future<void> pumpUnifyWithProviders(
+  WidgetTester tester,
+  Widget child, {
+  DateTime? now,
+  int subgroup = 1,
+  bool joined = true,
+  UnifyRepository? repository,
+  Size size = kPhone,
+}) async {
+  await pumpUnify(
+    tester,
+    demoScope(
+      child: child,
+      now: now,
+      subgroup: subgroup,
+      joined: joined,
+      repository: repository,
+    ),
+    size: size,
+  );
+  // Let the session and timetable futures resolve.
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 400));
 }

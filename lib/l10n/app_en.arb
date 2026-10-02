@@ -181,5 +181,317 @@
         "example": "Linear Algebra"
       }
     }
+  },
+  "subgroupTitle": "Which subgroup are you in?",
+  "@subgroupTitle": {
+    "description": "Heading on the subgroup picker."
+  },
+  "subgroupSubtitle": "Your group splits for labs and language classes.",
+  "@subgroupSubtitle": {
+    "description": "Explains why subgroups exist."
+  },
+  "subgroupWhole": "The whole group",
+  "@subgroupWhole": {
+    "description": "Subgroup option meaning no split."
+  },
+  "subgroupNumbered": "Subgroup {number}",
+  "@subgroupNumbered": {
+    "description": "A numbered subgroup option.",
+    "placeholders": {
+      "number": {
+        "type": "int",
+        "example": "1"
+      }
+    }
+  },
+  "notificationsIntroTitle": "Know before it happens",
+  "@notificationsIntroTitle": {
+    "description": "Heading on the notifications explainer, shown before the Android permission prompt."
+  },
+  "notificationsIntroBody": "Unify sends a summary of tomorrow each evening, and a reminder shortly before each class. If something changes, you hear about it straight away.",
+  "@notificationsIntroBody": {
+    "description": "Body of the notifications explainer."
+  },
+  "notificationsIntroPreviewTitle": "Tomorrow: 4 classes",
+  "@notificationsIntroPreviewTitle": {
+    "description": "Title in the small preview of an evening summary notification."
+  },
+  "notificationsIntroPreviewBody": "First at 08:00 · Linear Algebra, Room 204",
+  "@notificationsIntroPreviewBody": {
+    "description": "Body in the small preview of an evening summary notification."
+  },
+  "notificationsTurnOn": "Turn on notifications",
+  "@notificationsTurnOn": {
+    "description": "Primary button on the explainer."
+  },
+  "notificationsNotNow": "Not now",
+  "@notificationsNotNow": {
+    "description": "Dismiss button on the explainer."
+  },
+  "adminUnlocked": "Admin mode",
+  "@adminUnlocked": {
+    "description": "Shown when the admin code is accepted."
+  },
+  "weekPill": "Week {number} · {parity}",
+  "@weekPill": {
+    "description": "The small pill on Today, shown only when the course has odd/even lessons.",
+    "placeholders": {
+      "number": {
+        "type": "int",
+        "example": "6"
+      },
+      "parity": {
+        "type": "String",
+        "example": "Even"
+      }
+    }
+  },
+  "parityOdd": "Odd",
+  "@parityOdd": {
+    "description": "Name of an odd week."
+  },
+  "parityEven": "Even",
+  "@parityEven": {
+    "description": "Name of an even week."
+  },
+  "tomorrowSummary": "{count} classes · first at {time} · {subject}",
+  "@tomorrowSummary": {
+    "description": "The Tomorrow card on Today.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "4"
+      },
+      "time": {
+        "type": "String",
+        "example": "08:00"
+      },
+      "subject": {
+        "type": "String",
+        "example": "Linear Algebra"
+      }
+    }
+  },
+  "tomorrowOne": "1 class · {time} · {subject}",
+  "@tomorrowOne": {
+    "description": "The Tomorrow card when there is a single class.",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "08:00"
+      },
+      "subject": {
+        "type": "String",
+        "example": "Linear Algebra"
+      }
+    }
+  },
+  "tomorrowNone": "No classes tomorrow. Sleep in.",
+  "@tomorrowNone": {
+    "description": "The Tomorrow card when tomorrow is empty."
+  },
+  "emptyFreeDay": "Nothing on today.",
+  "@emptyFreeDay": {
+    "description": "A weekday with no classes."
+  },
+  "emptyFreeDaySub": "A good day to get ahead.",
+  "@emptyFreeDaySub": {
+    "description": "Second line on a free weekday."
+  },
+  "emptyWeekend": "No classes this weekend.",
+  "@emptyWeekend": {
+    "description": "Saturday or Sunday with nothing on."
+  },
+  "emptyWeekendSub": "Enjoy it.",
+  "@emptyWeekendSub": {
+    "description": "Second line on an empty weekend."
+  },
+  "emptyHolidaySub": "No classes today.",
+  "@emptyHolidaySub": {
+    "description": "Second line under a holiday's name."
+  },
+  "emptyBeforeSemester": "The semester hasn't started yet.",
+  "@emptyBeforeSemester": {
+    "description": "Shown for dates before the semester begins."
+  },
+  "emptyBeforeSemesterSub": "Your timetable appears as soon as it does.",
+  "@emptyBeforeSemesterSub": {
+    "description": "Second line before the semester starts."
+  },
+  "emptyAfterSemester": "The semester is over.",
+  "@emptyAfterSemester": {
+    "description": "Shown for dates after the semester ends."
+  },
+  "emptyAfterSemesterSub": "Nothing more is scheduled.",
+  "@emptyAfterSemesterSub": {
+    "description": "Second line after the semester ends."
+  },
+  "dayNoLessons": "Nothing on this day.",
+  "@dayNoLessons": {
+    "description": "An empty day in the Week view."
+  },
+  "timeTravelTitle": "Time travel",
+  "@timeTravelTitle": {
+    "description": "Title of the demo-only time travel sheet."
+  },
+  "timeTravelSubtitle": "Demo only. See the app at another moment.",
+  "@timeTravelSubtitle": {
+    "description": "Explains what the time travel sheet does."
+  },
+  "timeTravelNow": "Back to now",
+  "@timeTravelNow": {
+    "description": "Resets the demo clock to real time."
+  },
+  "timeTravelMorning": "Early morning",
+  "@timeTravelMorning": {
+    "description": "Jumps the demo clock before the first class."
+  },
+  "timeTravelDuringClass": "During a class",
+  "@timeTravelDuringClass": {
+    "description": "Jumps the demo clock into a running lesson."
+  },
+  "timeTravelEvening": "Evening",
+  "@timeTravelEvening": {
+    "description": "Jumps the demo clock to after the last class."
+  },
+  "timeTravelWeekend": "Weekend",
+  "@timeTravelWeekend": {
+    "description": "Jumps the demo clock to Saturday."
+  },
+  "timeTravelHoliday": "Holiday",
+  "@timeTravelHoliday": {
+    "description": "Jumps the demo clock into the holiday."
+  },
+  "timeTravelActive": "Showing {time}",
+  "@timeTravelActive": {
+    "description": "Shown while the demo clock is shifted.",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "Mon 5 Oct, 08:10"
+      }
+    }
+  },
+  "labelTime": "Time",
+  "@labelTime": {
+    "description": "Row label on the lesson sheet."
+  },
+  "labelRoom": "Room",
+  "@labelRoom": {
+    "description": "Row label on the lesson sheet."
+  },
+  "labelBuilding": "Building",
+  "@labelBuilding": {
+    "description": "Row label on the lesson sheet."
+  },
+  "labelTeacher": "Teacher",
+  "@labelTeacher": {
+    "description": "Row label on the lesson sheet."
+  },
+  "labelNotes": "Notes",
+  "@labelNotes": {
+    "description": "Row label on the lesson sheet."
+  },
+  "labelChange": "What changed",
+  "@labelChange": {
+    "description": "Section header on the lesson sheet when the admin changed something."
+  },
+  "updatesEmpty": "Nothing new.",
+  "@updatesEmpty": {
+    "description": "Empty state for the Updates feed."
+  },
+  "updatesEmptySub": "Changes and announcements appear here.",
+  "@updatesEmptySub": {
+    "description": "Second line of the Updates empty state."
+  },
+  "updatesToday": "Today",
+  "@updatesToday": {
+    "description": "Relative date on an update from today."
+  },
+  "updatesYesterday": "Yesterday",
+  "@updatesYesterday": {
+    "description": "Relative date on an update from yesterday."
+  },
+  "settingsCourse": "Course",
+  "@settingsCourse": {
+    "description": "Settings section header."
+  },
+  "settingsSubgroup": "Subgroup",
+  "@settingsSubgroup": {
+    "description": "Settings row label."
+  },
+  "settingsLeaveCourse": "Leave course",
+  "@settingsLeaveCourse": {
+    "description": "Destructive settings row."
+  },
+  "settingsLeaveConfirmTitle": "Leave this course?",
+  "@settingsLeaveConfirmTitle": {
+    "description": "Confirmation sheet title."
+  },
+  "settingsLeaveConfirmBody": "You'll need the course code to join again.",
+  "@settingsLeaveConfirmBody": {
+    "description": "Confirmation sheet body."
+  },
+  "settingsNotifications": "Notifications",
+  "@settingsNotifications": {
+    "description": "Settings section header."
+  },
+  "settingsDailySummary": "Daily summary",
+  "@settingsDailySummary": {
+    "description": "Settings row label."
+  },
+  "settingsSummaryTime": "Time",
+  "@settingsSummaryTime": {
+    "description": "Settings row label for the summary time."
+  },
+  "settingsBeforeClass": "Before class",
+  "@settingsBeforeClass": {
+    "description": "Settings row label."
+  },
+  "settingsMinutesBefore": "{minutes} min",
+  "@settingsMinutesBefore": {
+    "description": "A reminder lead time.",
+    "placeholders": {
+      "minutes": {
+        "type": "int",
+        "example": "10"
+      }
+    }
+  },
+  "settingsTestNotification": "Send a test notification",
+  "@settingsTestNotification": {
+    "description": "Settings row label."
+  },
+  "settingsBatteryHelp": "Notifications not arriving?",
+  "@settingsBatteryHelp": {
+    "description": "Settings row that opens battery help."
+  },
+  "settingsNotificationsFooter": "Reminders are planned from the latest timetable every time the app syncs, so they never mention a cancelled class.",
+  "@settingsNotificationsFooter": {
+    "description": "Explains how reminders stay correct."
+  },
+  "settingsAbout": "About",
+  "@settingsAbout": {
+    "description": "Settings section header."
+  },
+  "settingsVersion": "Version",
+  "@settingsVersion": {
+    "description": "Settings row label."
+  },
+  "settingsDesignGallery": "Design gallery",
+  "@settingsDesignGallery": {
+    "description": "Demo-only settings row."
+  },
+  "actionCancel": "Cancel",
+  "@actionCancel": {
+    "description": "Dismisses a confirmation."
+  },
+  "actionLeave": "Leave",
+  "@actionLeave": {
+    "description": "Confirms leaving a course."
+  },
+  "settingsRemindMe": "Remind me",
+  "@settingsRemindMe": {
+    "description": "Settings row label for how long before a class the reminder arrives."
   }
 }

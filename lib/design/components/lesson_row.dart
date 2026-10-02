@@ -153,7 +153,7 @@ class _Details extends StatelessWidget {
   String _detailLine(L l10n) {
     final List<String> parts = <String>[
       if (lesson.room != null && lesson.room!.isNotEmpty)
-        l10n.roomNumber(lesson.room!),
+        formatRoom(l10n, lesson.room!),
       l10n.lessonType(lesson.type),
       if (lesson.teacher != null && lesson.teacher!.isNotEmpty) lesson.teacher!,
     ];
@@ -216,4 +216,16 @@ class UBreakRow extends StatelessWidget {
       ],
     ),
   );
+}
+
+/// How a room is written out.
+///
+/// A bare number wants the word in front of it — "Room 204" — but a room that
+/// already names itself does not: "Room Lab 3" and "Room Gym" are how nobody
+/// speaks. So the prefix is added only for a single token containing a digit.
+String formatRoom(L l10n, String room) {
+  final String trimmed = room.trim();
+  final bool isBareNumber =
+      !trimmed.contains(' ') && trimmed.contains(RegExp('[0-9]'));
+  return isBareNumber ? l10n.roomNumber(trimmed) : trimmed;
 }

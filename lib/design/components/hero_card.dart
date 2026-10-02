@@ -8,6 +8,7 @@ import '../tokens.dart';
 import '../typography.dart';
 import 'chips.dart';
 import 'clock.dart';
+import 'lesson_row.dart';
 import 'progress_ring.dart';
 
 /// What the Today hero is saying right now.
@@ -61,7 +62,7 @@ String _details(L l10n, ResolvedLesson lesson) {
   final List<String> parts = <String>[
     l10n.timeRange(lesson.start.format(), lesson.end.format()),
     if (lesson.room != null && lesson.room!.isNotEmpty)
-      l10n.roomNumber(lesson.room!),
+      formatRoom(l10n, lesson.room!),
     l10n.lessonType(lesson.type),
   ];
   return parts.join(' · ');

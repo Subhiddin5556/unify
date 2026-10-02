@@ -1,0 +1,112 @@
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../design/components/tab_bar.dart';
+import '../../design/icons.dart';
+import '../../design/tokens.dart';
+import '../../domain/models.dart';
+import '../../l10n/app_localizations.dart';
+import '../settings/settings_screen.dart';
+import '../shared/lesson_sheet.dart';
+import '../today/today_screen.dart';
+import '../updates/updates_screen.dart';
+import '../week/week_screen.dart';
+
+/// The student app: Today · Week · Updates · Settings.
+///
+/// Content scrolls behind the translucent tab bar, which is why the bar is
+/// blurred rather than solid.
+class StudentShell extends ConsumerStatefulWidget {
+  const StudentShell({super.key, this.onLeftCourse, this.onOpenGallery});
+
+  final VoidCallback? onLeftCourse;
+  final VoidCallback? onOpenGallery;
+
+  @override
+  ConsumerState<StudentShell> createState() => _StudentShellState();
+}
+
+class _StudentShellState extends ConsumerState<StudentShell> {
+  static const int _todayTab = 0;
+  static const int _weekTab = 1;
+
+  int _index = _todayTab;
+
+  /// Lets Today's Tomorrow card and the Updates feed open a specific day.
+  final GlobalKey<WeekScreenState> _weekKey = GlobalKey<WeekScreenState>();
+
+  void _openDay(DateTime date) {
+    setState(() => _index = _weekTab);
+    // After the tab is built, so the week controller exists.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _weekKey.currentState?.showDate(date);
+    });
+  }
+
+  void _openLesson(ResolvedLesson lesson) => showLessonSheet(context, lesson);
+
+  @override
+  Widget build(BuildContext context) {
+    final L l10n = L.of(context);
+
+    return ColoredBox(
+      color: UColor.bg,
+      child: Stack(
+        children: <Widget>[
+          // The tab bar is translucent and content scrolls behind it, so the
+          // screens are told about it as extra bottom padding. Each one adds
+          // MediaQuery.paddingOf(context).bottom to its own scroll padding, so
+          // nothing ends up hidden under the bar.
+          MediaQuery(
+            data: MediaQuery.of(context).copyWith(
+              padding: MediaQuery.paddingOf(context).copyWith(
+                bottom: MediaQuery.paddingOf(context).bottom + UTabBar.height,
+              ),
+            ),
+            child: IndexedStack(
+            index: _index,
+            children: <Widget>[
+              TodayScreen(onOpenDay: _openDay, onTapLesson: _openLesson),
+              WeekScreen(key: _weekKey, onTapLesson: _openLesson),
+              UpdatesScreen(onOpenDay: _openDay),
+              SettingsScreen(
+                onLeftCourse: widget.onLeftCourse,
+                onOpenGallery: widget.onOpenGallery,
+              ),
+              ],
+            ),
+          ),
+          Align(
+            alignment: Alignment.bottomCenter,
+            child: UTabBar(
+              index: _index,
+              onSelect: (int next) => setState(() => _index = next),
+              items: <UTabItem>[
+                UTabItem(
+                  label: l10n.tabToday,
+                  icon: UIcons.today,
+                  activeIcon: UIconsFill.today,
+                ),
+                UTabItem(
+                  label: l10n.tabWeek,
+                  icon: UIcons.week,
+                  activeIcon: UIconsFill.week,
+                ),
+                UTabItem(
+                  label: l10n.tabUpdates,
+                  icon: UIcons.updates,
+                  activeIcon: UIconsFill.updates,
+                ),
+                UTabItem(
+                  label: l10n.tabSettings,
+                  icon: UIcons.settings,
+                  activeIcon: UIconsFill.settings,
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
