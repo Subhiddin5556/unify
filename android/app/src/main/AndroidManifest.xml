@@ -40,6 +40,19 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
+        <!-- The home screen widget. -->
+        <receiver
+            android:name=".widget.UnifyWidgetReceiver"
+            android:exported="false"
+            android:label="@string/widget_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/unify_widget_info"/>
+        </receiver>
+
         <!-- Re-plans reminders after a reboot, and after an app update, since
              Android drops scheduled alarms on both. -->
         <receiver

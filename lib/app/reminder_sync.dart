@@ -2,10 +2,13 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/notification_preferences.dart';
+import '../domain/models.dart';
 import '../l10n/app_localizations.dart';
 import '../services/notifications/notification_service.dart';
 import '../services/notifications/reminder_scheduler.dart';
 import '../services/push/push_service.dart';
+import '../services/widget/widget_bridge.dart';
+import '../services/widget/widget_data.dart';
 import 'providers.dart';
 
 /// Keeps the scheduled reminders in step with the timetable, invisibly.
@@ -127,14 +130,43 @@ class _ReminderSyncState extends ConsumerState<ReminderSync>
         ref.read(notificationPrefsProvider).value ??
         NotificationPrefs.defaults;
 
+    final DateTime now = ref.read(nowProvider)();
+
     await scheduler.reschedule(
       course: data.course,
       subgroup: data.subgroup,
       data: data.data,
       prefs: prefs,
-      now: ref.read(nowProvider)(),
+      now: now,
       l10n: l10n,
     );
+
+    // Readme §6.4: the widget refreshes after every sync. It is fed the already
+    // worded result rather than the raw timetable, so it cannot disagree with
+    // the screens about which class is next.
+    await const WidgetBridge().publish(
+      buildWidgetData(
+        course: data.course,
+        subgroup: data.subgroup,
+        data: data.data,
+        now: now,
+        describe: (ResolvedLesson lesson) => _describe(lesson, l10n),
+        emptyMessage: l10n.widgetNothingComing,
+      ),
+      l10n,
+    );
+  }
+
+  /// "Room 204 · 10:30" — the same shape the lesson rows use.
+  String _describe(ResolvedLesson lesson, L l10n) {
+    final String? room = lesson.room;
+    final String time = lesson.start.format();
+    if (room == null || room.isEmpty) {
+      return time;
+    }
+    final bool isBareNumber =
+        !room.contains(' ') && room.contains(RegExp('[0-9]'));
+    return '${isBareNumber ? l10n.roomNumber(room) : room} · $time';
   }
 
   @override

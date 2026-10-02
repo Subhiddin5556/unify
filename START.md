@@ -152,8 +152,8 @@ class, and push for changes and announcements once Firebase is set up
 (section 5). Reminders are re-planned from the latest timetable every time the
 app syncs, so they never mention a class that has been cancelled.
 
-The database schema, its security rules and its whole write API are in place
-(`supabase/`). The home screen widget is the phase still to come.
+There is a home screen widget, and the database schema, its security rules and
+its whole write API are in place (`supabase/`).
 
 ## 4. Connect a real backend
 
@@ -331,7 +331,12 @@ and the other is a student.
    notification. If nothing arrives, go to *Notifications not arriving?* on the
    same screen — some phones need a battery setting changed.
 
-If all six work, the app is working.
+7. **Add the widget.** Long-press an empty part of the student device's home
+   screen → Widgets → Unify. Drag it on. It shows what's on now or next, and
+   resizes: narrow shows one class, wide shows the next three. Tapping it opens
+   Today.
+
+If all seven work, the app is working.
 
 ---
 
@@ -390,6 +395,16 @@ Go through this before sharing a build with anyone.
 | Set the evening summary to a minute from now, wait | "Tomorrow: 4 classes" with the first one named |
 | Cancel a class the admin had scheduled a reminder for | No reminder arrives for it |
 | Tap a reminder | The app opens on that day |
+
+### The widget
+
+| Do this | Expect |
+|---|---|
+| Add the Unify widget to the home screen | What's on now, or next |
+| Make it narrow | One class |
+| Make it wide | The next three |
+| Tap it | Today opens |
+| Cancel a class from the admin panel, then look again | It is gone from the widget |
 
 ### Admin
 
@@ -492,8 +507,37 @@ flutter config --jdk-dir "<path to Android Studio>/jbr"
 ## 11. Everyday commands
 
 ```bash
-flutter run --dart-define=UNIFY_DEMO=true   # run the demo
-flutter test                                # run the tests
-flutter analyze                             # check the code
-flutter build apk --dart-define=UNIFY_DEMO=true   # build a shareable APK
+flutter run --dart-define=UNIFY_DEMO=true          # run the demo
+flutter run --dart-define-from-file=env/dev.json   # run against your backend
+flutter test                                       # run the tests
+flutter analyze                                    # check the code
+flutter build apk --release --dart-define=UNIFY_DEMO=true   # a shareable APK
 ```
+
+Checking the database side, if you have Docker and a local Supabase running:
+
+```bash
+npx supabase test db     # the security tests in supabase/tests/
+```
+
+Those prove the three things that matter most: that `redeem_code` succeeds,
+fails and rate-limits correctly; that a student cannot read another course or
+see a join code; and that a non-admin cannot write anything. They were written
+without a database to run them against, so expect to adjust a fixture the first
+time — the assertions are the point.
+
+Checking the SQL without a database at all:
+
+```bash
+python3 -m venv .venv && .venv/bin/pip install pglast
+.venv/bin/python tool/check_sql.py
+```
+
+Rendering the design to images, without a phone or emulator:
+
+```bash
+flutter test --update-goldens test/preview/render_previews.dart
+flutter test --update-goldens test/preview/render_screens.dart
+```
+
+The PNGs land in `test/preview/out/`.

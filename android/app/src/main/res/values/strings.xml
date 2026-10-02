@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Shown in Android's own widget picker, which Flutter's localisations
+         cannot reach — so it lives here. -->
+    <string name="widget_name">Unify</string>
+    <string name="widget_description">What\'s now, and what\'s next.</string>
+</resources>

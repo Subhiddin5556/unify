@@ -226,6 +226,37 @@ reminder.
 notion of "synced" that could drift from what the student is looking at: when the
 timetable or the preferences change, the plan is rebuilt.
 
+## Phase 6 — the widget, and the passes
+
+**The widget is told what to draw, not how to work it out.** `buildWidgetData`
+runs in Dart on top of the same `resolveDay` the screens use, and hands Kotlin a
+list of already-worded lines. Glance only draws. That is what makes it impossible
+for the widget to show a class the app has just cancelled — the alternative,
+reimplementing the resolver in Kotlin, is two sources of truth by construction.
+
+**One resizable widget, not two.** Readme §6.4 describes a 2×1 and a 4×2. A
+single Glance widget that reads `LocalSize` covers both, and there is only one
+layout to keep right.
+
+**Core library desugaring is on.** `flutter_local_notifications` uses
+`java.time`, which does not exist below API 26, and minSdk is 24. Without the
+back-port the build fails outright — and only a real `flutter build apk` says so:
+`flutter analyze` and the whole test suite were green while it was broken.
+
+**Readme §4.7 is a test, not a promise.** `test/widget/house_style_test.dart`
+pumps every screen and fails if a Material `AppBar`, `FAB`, `Card`, `Switch`,
+`InkWell`, `SnackBar`, `ListTile`, `TextField` or navigation bar appears, if
+anything paints a drop shadow, or if the palette drifts into purple. Those are an
+autocomplete away from happening by accident, and the damage is a screen that
+stops looking like the rest of the app.
+
+**The success haptic lives in the toast.** Readme §4.5 wants a medium impact on
+"a timetable published". Putting it in `showUToast(success: true)` rather than at
+each call site means the tenth one cannot forget it.
+
+**1.3× text scaling is checked, not hoped for.** Every screen is pumped at 1.3×
+and on a 360×640 phone, and a `RenderFlex` overflow fails the test.
+
 ## Open
 
 **Text scaling.** Readme §4.3 requires 1.3× never to clip. Layouts flex rather than

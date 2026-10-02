@@ -24,6 +24,8 @@ plugins {
     // Declared, but applied only when google-services.json is present — see
     // app/build.gradle.kts. Readme §9: Unify must work fully without Firebase.
     id("com.google.gms.google-services") version "4.4.2" apply false
+    // Glance is Compose, and Kotlin 2.x needs its compiler plugin declared.
+    id("org.jetbrains.kotlin.plugin.compose") version "2.4.0" apply false
 }
 
 include(":app")

@@ -1,5 +1,6 @@
 plugins {
     id("com.android.application")
+    id("org.jetbrains.kotlin.plugin.compose")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
@@ -49,6 +50,12 @@ android {
         versionName = flutter.versionName
     }
 
+    buildFeatures {
+        // For the home screen widget only. The app itself is Flutter; Compose
+        // never renders a single screen of it.
+        compose = true
+    }
+
     buildTypes {
         release {
                 signingConfig = signingConfigs.getByName("debug")
@@ -65,6 +72,10 @@ kotlin {
 dependencies {
     // Back-ports java.time and friends for the desugaring switched on above.
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
+
+    // The home screen widget. Readme §6.4 asks for Jetpack Glance.
+    implementation("androidx.glance:glance-appwidget:1.1.1")
+    implementation("androidx.glance:glance-material3:1.1.1")
 }
 
 flutter {

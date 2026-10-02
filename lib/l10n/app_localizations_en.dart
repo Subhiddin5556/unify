@@ -1021,4 +1021,7 @@ class LEn extends L {
   @override
   String get batteryHelpExactAlarmsNote =>
       'Without this, Android may deliver reminders a few minutes late.';
+
+  @override
+  String get widgetNothingComing => 'Nothing coming up';
 }

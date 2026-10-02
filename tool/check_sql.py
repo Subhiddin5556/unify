@@ -35,6 +35,7 @@ def main() -> int:
     seed = ROOT / 'supabase/seed.sql'
     if seed.exists():
         files.append(seed)
+    files.extend(sorted((ROOT / 'supabase/tests').glob('*.sql')))
 
     if not files:
         print('no SQL found', file=sys.stderr)

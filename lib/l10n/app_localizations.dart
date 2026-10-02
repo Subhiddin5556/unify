@@ -1718,6 +1718,12 @@ abstract class L {
   /// In en, this message translates to:
   /// **'Without this, Android may deliver reminders a few minutes late.'**
   String get batteryHelpExactAlarmsNote;
+
+  /// Shown on the home screen widget when there are no classes today or tomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing coming up'**
+  String get widgetNothingComing;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

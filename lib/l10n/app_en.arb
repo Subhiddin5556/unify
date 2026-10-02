@@ -1422,5 +1422,9 @@
   "batteryHelpExactAlarmsNote": "Without this, Android may deliver reminders a few minutes late.",
   "@batteryHelpExactAlarmsNote": {
     "description": "Explains the exact alarm permission."
+  },
+  "widgetNothingComing": "Nothing coming up",
+  "@widgetNothingComing": {
+    "description": "Shown on the home screen widget when there are no classes today or tomorrow."
   }
 }
