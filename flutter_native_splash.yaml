@@ -1,0 +1,19 @@
+# The splash screen. Black, the mark centred, no text — the welcome screen's own
+# animation takes over the moment Flutter is up, so the splash only has to not
+# flash a different colour.
+#
+# Regenerate after changing the artwork:
+#     python3 tool/make_splash_images.py
+#     dart run flutter_native_splash:create
+flutter_native_splash:
+  color: "#000000"
+  image: assets/splash/mark.png
+  android: true
+  ios: false
+  web: false
+
+  android_12:
+    # Android 12+ draws the icon itself, on a 1152px canvas with a 768px visible
+    # circle. mark_android12.png is sized to touch that circle exactly.
+    color: "#000000"
+    image: assets/splash/mark_android12.png

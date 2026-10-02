@@ -51,6 +51,22 @@ Flutter. They are excluded from the analyzer so generated code can't fail lints.
 stable across runs and platforms (unlike `String.hashCode`, which Dart does not
 guarantee between releases), and well spread for short strings.
 
+**The adaptive icon is 51dp, not 88%.** Readme §5 says to scale the mark "to about
+88% so it sits inside the 66dp safe zone" — but those two don't agree. The mark is a
+U, and its widest points are the round caps at the top of the arms, which sit
+diagonally out from the centre. At 88% of the visible circle they land 41dp from the
+centre, past even the 36dp visible circle, so a circular launcher mask would bite the
+tops off the arms. The stated goal is the requirement and the percentage was an
+estimate, so `tool/make_android_icons.py` derives the scale from the goal: the mark's
+farthest point sits exactly on the 66dp safe circle, giving a 51dp mark that fills 71%
+of the visible area and is clipped by nothing. The same reasoning sizes the Android 12+
+splash against its 768px circle.
+
+**Icons and splash artwork are generated, not exported.** `tool/make_android_icons.py`
+and `tool/make_splash_images.py` build every launcher layer and splash bitmap from the
+one path in `brand/app-icon.svg`, which is also the path `UnifyMarkPainter` draws. The
+artwork cannot drift between the icon, the splash and the app.
+
 ## Open
 
 **Text scaling.** Readme §4.3 requires 1.3× never to clip. Layouts flex rather than
