@@ -32,8 +32,15 @@ const List<FontFeature> _tabular = <FontFeature>[FontFeature.tabularFigures()];
 
 /// The type scale. Sizes and line heights are written as `lineHeight / size`
 /// so they read the same here as in readme §4.3.
+///
+/// Every style sets `inherit: false`, so it is complete on its own and merges
+/// with nothing. That matters here: Unify's screens deliberately have no
+/// `Scaffold` or `Material` ancestor, and without a `DefaultTextStyle` Flutter
+/// falls back to its error style — yellow double underlines — which an
+/// inheriting style would quietly pick up.
 abstract final class UText {
   static final TextStyle largeTitle = TextStyle(
+    inherit: false,
     fontFamily: UFont.display,
     fontSize: 34,
     height: 41 / 34,
@@ -43,6 +50,7 @@ abstract final class UText {
   );
 
   static final TextStyle title1 = TextStyle(
+    inherit: false,
     fontFamily: UFont.display,
     fontSize: 28,
     height: 34 / 28,
@@ -52,6 +60,7 @@ abstract final class UText {
   );
 
   static final TextStyle title2 = TextStyle(
+    inherit: false,
     fontFamily: UFont.display,
     fontSize: 22,
     height: 28 / 22,
@@ -61,6 +70,7 @@ abstract final class UText {
   );
 
   static final TextStyle title3 = TextStyle(
+    inherit: false,
     fontFamily: UFont.display,
     fontSize: 20,
     height: 25 / 20,
@@ -70,6 +80,7 @@ abstract final class UText {
   );
 
   static final TextStyle headline = TextStyle(
+    inherit: false,
     fontFamily: UFont.text,
     fontSize: 17,
     height: 22 / 17,
@@ -79,6 +90,7 @@ abstract final class UText {
   );
 
   static final TextStyle body = TextStyle(
+    inherit: false,
     fontFamily: UFont.text,
     fontSize: 17,
     height: 22 / 17,
@@ -88,6 +100,7 @@ abstract final class UText {
   );
 
   static final TextStyle callout = TextStyle(
+    inherit: false,
     fontFamily: UFont.text,
     fontSize: 16,
     height: 21 / 16,
@@ -97,6 +110,7 @@ abstract final class UText {
   );
 
   static final TextStyle subheadline = TextStyle(
+    inherit: false,
     fontFamily: UFont.text,
     fontSize: 15,
     height: 20 / 15,
@@ -106,6 +120,7 @@ abstract final class UText {
   );
 
   static final TextStyle footnote = TextStyle(
+    inherit: false,
     fontFamily: UFont.text,
     fontSize: 13,
     height: 18 / 13,
@@ -115,6 +130,7 @@ abstract final class UText {
   );
 
   static final TextStyle caption1 = TextStyle(
+    inherit: false,
     fontFamily: UFont.text,
     fontSize: 12,
     height: 16 / 12,
@@ -124,6 +140,7 @@ abstract final class UText {
   );
 
   static final TextStyle caption2 = TextStyle(
+    inherit: false,
     fontFamily: UFont.text,
     fontSize: 11,
     height: 13 / 11,
@@ -134,6 +151,7 @@ abstract final class UText {
 
   /// The big "in 25 min" on the Today hero.
   static final TextStyle countdown = TextStyle(
+    inherit: false,
     fontFamily: UFont.display,
     fontSize: 44,
     height: 48 / 44,
@@ -148,6 +166,7 @@ abstract final class UText {
   /// These are the **only uppercase text in the app**. Callers uppercase the
   /// string themselves; this is just the style.
   static const TextStyle eyebrow = TextStyle(
+    inherit: false,
     fontFamily: UFont.text,
     fontSize: 12,
     height: 16 / 12,

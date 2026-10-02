@@ -1,51 +1,185 @@
 {
   "@@locale": "en",
-
   "appName": "Unify",
-  "@appName": {"description": "The application name. Not translated."},
-
+  "@appName": {
+    "description": "The application name. Not translated."
+  },
   "tagline": "Know what's now. Know what's next.",
-  "@tagline": {"description": "Shown under the app name on the About screen."},
-
+  "@tagline": {
+    "description": "Shown under the app name on the About screen."
+  },
   "welcomeTitle": "Enter your course code",
-  "@welcomeTitle": {"description": "Heading on the code entry screen."},
-
+  "@welcomeTitle": {
+    "description": "Heading on the code entry screen."
+  },
   "welcomeSubtitle": "Your admin shares this with your group.",
-  "@welcomeSubtitle": {"description": "Explains where a student gets their code."},
-
+  "@welcomeSubtitle": {
+    "description": "Explains where a student gets their code."
+  },
   "actionContinue": "Continue",
-  "@actionContinue": {"description": "Primary button on the code entry screen."},
-
+  "@actionContinue": {
+    "description": "Primary button on the code entry screen."
+  },
   "codeNoMatch": "That code doesn't match any course.",
-  "@codeNoMatch": {"description": "Shown when a typed code is not recognised."},
-
+  "@codeNoMatch": {
+    "description": "Shown when a typed code is not recognised."
+  },
   "codeRateLimited": "Too many tries. Try again in 15 minutes.",
-  "@codeRateLimited": {"description": "Shown when too many codes have failed."},
-
+  "@codeRateLimited": {
+    "description": "Shown when too many codes have failed."
+  },
   "tabToday": "Today",
-  "@tabToday": {"description": "Bottom tab label."},
-
+  "@tabToday": {
+    "description": "Bottom tab label."
+  },
   "tabWeek": "Week",
-  "@tabWeek": {"description": "Bottom tab label."},
-
+  "@tabWeek": {
+    "description": "Bottom tab label."
+  },
   "tabUpdates": "Updates",
-  "@tabUpdates": {"description": "Bottom tab label."},
-
+  "@tabUpdates": {
+    "description": "Bottom tab label."
+  },
   "tabSettings": "Settings",
-  "@tabSettings": {"description": "Bottom tab label."},
-
+  "@tabSettings": {
+    "description": "Bottom tab label."
+  },
   "eyebrowNow": "Now",
-  "@eyebrowNow": {"description": "Eyebrow over the class happening right now. Shown uppercase."},
-
+  "@eyebrowNow": {
+    "description": "Eyebrow over the class happening right now. Shown uppercase."
+  },
   "eyebrowNext": "Next",
-  "@eyebrowNext": {"description": "Eyebrow over the class coming up. Shown uppercase."},
-
+  "@eyebrowNext": {
+    "description": "Eyebrow over the class coming up. Shown uppercase."
+  },
   "eyebrowTomorrow": "Tomorrow",
-  "@eyebrowTomorrow": {"description": "Eyebrow over tomorrow's summary card. Shown uppercase."},
-
+  "@eyebrowTomorrow": {
+    "description": "Eyebrow over tomorrow's summary card. Shown uppercase."
+  },
   "eyebrowAdmin": "Admin",
-  "@eyebrowAdmin": {"description": "Pill shown in the header while admin mode is on. Shown uppercase."},
-
+  "@eyebrowAdmin": {
+    "description": "Pill shown in the header while admin mode is on. Shown uppercase."
+  },
   "lessonCancelled": "Cancelled",
-  "@lessonCancelled": {"description": "Label on a cancelled lesson."}
+  "@lessonCancelled": {
+    "description": "Label on a cancelled lesson."
+  },
+  "typeLecture": "Lecture",
+  "@typeLecture": {
+    "description": "Lesson type."
+  },
+  "typeSeminar": "Seminar",
+  "@typeSeminar": {
+    "description": "Lesson type."
+  },
+  "typeLab": "Lab",
+  "@typeLab": {
+    "description": "Lesson type."
+  },
+  "typePractice": "Practice",
+  "@typePractice": {
+    "description": "Lesson type."
+  },
+  "typeOther": "Other",
+  "@typeOther": {
+    "description": "Lesson type."
+  },
+  "roomNumber": "Room {room}",
+  "@roomNumber": {
+    "description": "A room, as shown in lesson details.",
+    "placeholders": {
+      "room": {
+        "type": "String",
+        "example": "204"
+      }
+    }
+  },
+  "breakMinutes": "{minutes} min break",
+  "@breakMinutes": {
+    "description": "The quiet line between two lessons on the day timeline.",
+    "placeholders": {
+      "minutes": {
+        "type": "int",
+        "example": "20"
+      }
+    }
+  },
+  "changeArrow": "{from} → {to}",
+  "@changeArrow": {
+    "description": "A change chip: the old value, an arrow, the new value.",
+    "placeholders": {
+      "from": {
+        "type": "String",
+        "example": "204"
+      },
+      "to": {
+        "type": "String",
+        "example": "311"
+      }
+    }
+  },
+  "lessonExtra": "Extra class",
+  "@lessonExtra": {
+    "description": "Label on a lesson the admin added for one date."
+  },
+  "timeRange": "{start}–{end}",
+  "@timeRange": {
+    "description": "A start and end time together.",
+    "placeholders": {
+      "start": {
+        "type": "String",
+        "example": "10:30"
+      },
+      "end": {
+        "type": "String",
+        "example": "11:50"
+      }
+    }
+  },
+  "countdownMinutes": "in {minutes} min",
+  "@countdownMinutes": {
+    "description": "Countdown to the next class.",
+    "placeholders": {
+      "minutes": {
+        "type": "int",
+        "example": "25"
+      }
+    }
+  },
+  "countdownHoursMinutes": "in {hours} h {minutes} min",
+  "@countdownHoursMinutes": {
+    "description": "Countdown to the next class when it is more than an hour away.",
+    "placeholders": {
+      "hours": {
+        "type": "int",
+        "example": "2"
+      },
+      "minutes": {
+        "type": "int",
+        "example": "15"
+      }
+    }
+  },
+  "minutesShort": "min",
+  "@minutesShort": {
+    "description": "Abbreviation under the number in the progress ring."
+  },
+  "doneForToday": "You're done for today",
+  "@doneForToday": {
+    "description": "Hero card after the last class."
+  },
+  "tomorrowFirstAt": "Tomorrow at {time} · {subject}",
+  "@tomorrowFirstAt": {
+    "description": "Under 'You're done for today'.",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "08:00"
+      },
+      "subject": {
+        "type": "String",
+        "example": "Linear Algebra"
+      }
+    }
+  }
 }

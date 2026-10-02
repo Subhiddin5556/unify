@@ -116,6 +116,7 @@ class UnifyWordmark extends StatelessWidget {
   Widget build(BuildContext context) => Text(
     'unify',
     style: TextStyle(
+      inherit: false,
       fontFamily: UFont.display,
       fontSize: size,
       height: 1.1,

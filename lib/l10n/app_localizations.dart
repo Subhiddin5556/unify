@@ -188,6 +188,96 @@ abstract class L {
   /// In en, this message translates to:
   /// **'Cancelled'**
   String get lessonCancelled;
+
+  /// Lesson type.
+  ///
+  /// In en, this message translates to:
+  /// **'Lecture'**
+  String get typeLecture;
+
+  /// Lesson type.
+  ///
+  /// In en, this message translates to:
+  /// **'Seminar'**
+  String get typeSeminar;
+
+  /// Lesson type.
+  ///
+  /// In en, this message translates to:
+  /// **'Lab'**
+  String get typeLab;
+
+  /// Lesson type.
+  ///
+  /// In en, this message translates to:
+  /// **'Practice'**
+  String get typePractice;
+
+  /// Lesson type.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get typeOther;
+
+  /// A room, as shown in lesson details.
+  ///
+  /// In en, this message translates to:
+  /// **'Room {room}'**
+  String roomNumber(String room);
+
+  /// The quiet line between two lessons on the day timeline.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min break'**
+  String breakMinutes(int minutes);
+
+  /// A change chip: the old value, an arrow, the new value.
+  ///
+  /// In en, this message translates to:
+  /// **'{from} → {to}'**
+  String changeArrow(String from, String to);
+
+  /// Label on a lesson the admin added for one date.
+  ///
+  /// In en, this message translates to:
+  /// **'Extra class'**
+  String get lessonExtra;
+
+  /// A start and end time together.
+  ///
+  /// In en, this message translates to:
+  /// **'{start}–{end}'**
+  String timeRange(String start, String end);
+
+  /// Countdown to the next class.
+  ///
+  /// In en, this message translates to:
+  /// **'in {minutes} min'**
+  String countdownMinutes(int minutes);
+
+  /// Countdown to the next class when it is more than an hour away.
+  ///
+  /// In en, this message translates to:
+  /// **'in {hours} h {minutes} min'**
+  String countdownHoursMinutes(int hours, int minutes);
+
+  /// Abbreviation under the number in the progress ring.
+  ///
+  /// In en, this message translates to:
+  /// **'min'**
+  String get minutesShort;
+
+  /// Hero card after the last class.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re done for today'**
+  String get doneForToday;
+
+  /// Under 'You're done for today'.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow at {time} · {subject}'**
+  String tomorrowFirstAt(String time, String subject);
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

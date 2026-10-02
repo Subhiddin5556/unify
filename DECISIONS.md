@@ -67,6 +67,39 @@ and `tool/make_splash_images.py` build every launcher layer and splash bitmap fr
 one path in `brand/app-icon.svg`, which is also the path `UnifyMarkPainter` draws. The
 artwork cannot drift between the icon, the splash and the app.
 
+## Phase 1 — design system
+
+**Phosphor is vendored, not taken from `phosphor_flutter`.** Readme §4.6 requires
+Phosphor, Regular with Fill for the selected tab. The obvious package can't be used:
+its newest release (2.1.0) declares `class PhosphorIconData extends IconData`, and
+`IconData` became a **final class** in Flutter 3.47, so the package does not compile
+at all on current stable — and there is no fixed release. Note that `flutter analyze`
+does *not* catch this, because it doesn't compile dependencies; it only surfaced when
+a test built the widget tree. Phosphor itself is MIT licensed, so
+`tool/make_icons.py` copies the two font files Unify needs into `assets/fonts/` and
+generates `lib/design/icons.dart` as plain `IconData` constants. That drops a broken
+dependency, holds the set to the two weights the spec allows, and makes the whole
+icon inventory reviewable in one list — to add an icon, name it in the script and
+re-run.
+
+**Every text style sets `inherit: false`.** Unify's screens deliberately have no
+`Scaffold` or `Material` ancestor, and in that case Flutter falls back to its *error*
+text style — yellow double underlines — which an inheriting style silently merges
+with. Every style in `UText` is therefore complete on its own, and `UnifyApp` also
+installs a root `DefaultTextStyle` so a `Text` with no style at all still reads
+correctly. This was caught by rendering the gallery, not by the analyzer.
+
+**Design is reviewed by rendering, not by running.** `test/preview/render_previews.dart`
+pumps the Design Gallery with the real fonts and theme and writes PNGs to
+`test/preview/out/`. It needs no emulator, which matters because an Android image is a
+1GB download, and it catches exactly the class of bug above. It deliberately does not
+end in `_test.dart`, so `flutter test` ignores it; the output is gitignored. The same
+`test/support/unify_test_app.dart` harness backs the real widget tests.
+
+**`pumpAndSettle` is not used on screens with a busy button.** Its spinner repeats
+forever by design, so the tree never settles; previews and tests pump a fixed number
+of frames instead.
+
 ## Open
 
 **Text scaling.** Readme §4.3 requires 1.3× never to clip. Layouts flex rather than

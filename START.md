@@ -106,7 +106,19 @@ Studio's Virtual Device Manager first, or plug in your phone.
 Use it to see the morning, mid-class, evening, weekend and holiday states without
 waiting for them.
 
-*(Not built yet — lands in phase 2.)*
+*(Not built yet — lands in phase 2. Until then, a demo build opens the Design
+Gallery, which shows every component in every state.)*
+
+### Reviewing the design without a phone
+
+You can render the Design Gallery to images without an emulator:
+
+```bash
+flutter test --update-goldens test/preview/render_previews.dart
+```
+
+The PNGs land in `test/preview/out/`. They are for looking at, not for asserting
+against, so they are not committed.
 
 ---
 
