@@ -5,11 +5,15 @@ import 'package:shared_preferences/shared_preferences.dart';
 // which would collide with Unify's own.
 import 'package:supabase_flutter/supabase_flutter.dart' show SupabaseClient;
 
+import '../data/admin_repository.dart';
+import '../data/demo/demo_admin_repository.dart';
 import '../data/demo/demo_repository.dart';
+import '../data/demo/demo_store.dart';
 import '../data/notification_preferences.dart';
 import '../data/preferences_session_store.dart';
 import '../data/repository.dart';
 import '../data/session.dart';
+import '../data/supabase/supabase_admin_repository.dart';
 import '../data/supabase/supabase_repository.dart';
 import '../domain/models.dart';
 import '../domain/timetable_data.dart';
@@ -67,10 +71,87 @@ final Provider<UnifyRepository> repositoryProvider = Provider<UnifyRepository>((
   final SupabaseClient? client = services.client;
 
   if (UnifyConfig.demo || client == null) {
-    return DemoRepository(now: now);
+    return DemoRepository(now: now, store: ref.watch(demoStoreProvider));
   }
   return SupabaseRepository(client, services.cache, now: now);
 });
+
+/// The demo university's mutable state.
+///
+/// Shared by the student and admin demo repositories, so an edit made in the
+/// admin panel really does change what the student screens show. It outlives
+/// rebuilds; only a different clock rebuilds it.
+final Provider<DemoStore> demoStoreProvider = Provider<DemoStore>(
+  (Ref ref) => DemoStore(now: ref.watch(nowProvider)),
+);
+
+/// The admin panel's write API. Null until admin mode is unlocked is not
+/// modelled here — the panel is simply unreachable without it.
+final Provider<AdminRepository> adminRepositoryProvider =
+    Provider<AdminRepository>((Ref ref) {
+      final UnifyServices services = ref.watch(servicesProvider);
+      final SupabaseClient? client = services.client;
+
+      if (UnifyConfig.demo || client == null) {
+        return DemoAdminRepository(
+          ref.watch(demoStoreProvider),
+          now: ref.watch(nowProvider),
+        );
+      }
+      return SupabaseAdminRepository(client);
+    });
+
+/// The dashboard's three numbers.
+final FutureProvider<AdminStats> adminStatsProvider = FutureProvider<AdminStats>(
+  (Ref ref) => ref.watch(adminRepositoryProvider).stats(),
+);
+
+/// Courses, with their join codes. Admin-only.
+final FutureProvider<List<Course>> adminCoursesProvider =
+    FutureProvider<List<Course>>(
+      (Ref ref) => ref.watch(adminRepositoryProvider).courses(),
+    );
+
+/// Past publishes, newest first.
+final FutureProvider<List<TimetableVersion>> adminVersionsProvider =
+    FutureProvider<List<TimetableVersion>>(
+      (Ref ref) => ref.watch(adminRepositoryProvider).versions(),
+    );
+
+/// The course the admin is currently working on.
+class AdminCourseSelection extends Notifier<String?> {
+  @override
+  String? build() => null;
+
+  void select(String? courseId) => state = courseId;
+}
+
+final NotifierProvider<AdminCourseSelection, String?> adminSelectedCourseProvider =
+    NotifierProvider<AdminCourseSelection, String?>(AdminCourseSelection.new);
+
+/// The timetable of the selected course, for the editor.
+final FutureProvider<TimetableData?> adminTimetableProvider =
+    FutureProvider<TimetableData?>((Ref ref) async {
+      final String? courseId = ref.watch(adminSelectedCourseProvider);
+      if (courseId == null) {
+        return null;
+      }
+      return ref.watch(adminRepositoryProvider).timetableFor(courseId);
+    });
+
+/// Refreshes everything the admin panel shows after a write.
+///
+/// Takes a [WidgetRef] because every caller is a screen reacting to the admin
+/// having just done something.
+void invalidateAdminData(WidgetRef ref) {
+  ref
+    ..invalidate(adminStatsProvider)
+    ..invalidate(adminCoursesProvider)
+    ..invalidate(adminVersionsProvider)
+    ..invalidate(adminTimetableProvider)
+    ..invalidate(studentContextProvider)
+    ..invalidate(updatesProvider);
+}
 
 final Provider<SessionStore> sessionStoreProvider = Provider<SessionStore>(
   (Ref ref) => PreferencesSessionStore(SharedPreferencesAsync()),

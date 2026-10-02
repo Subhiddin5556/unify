@@ -3,6 +3,12 @@
 //     flutter test --update-goldens test/preview/render_screens.dart
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:unify/design/accent.dart';
+import 'package:unify/features/admin/admin_courses_screen.dart';
+import 'package:unify/features/admin/admin_import_screen.dart';
+import 'package:unify/features/admin/admin_more_screen.dart';
+import 'package:unify/features/admin/admin_shell.dart';
+import 'package:unify/features/admin/admin_timetable_screen.dart';
 import 'package:unify/features/onboarding/notifications_intro_screen.dart';
 import 'package:unify/features/onboarding/subgroup_screen.dart';
 import 'package:unify/features/onboarding/welcome_screen.dart';
@@ -13,6 +19,11 @@ import 'package:unify/features/updates/updates_screen.dart';
 import 'package:unify/features/week/week_screen.dart';
 
 import '../support/unify_test_app.dart';
+
+/// Admin screens live inside AdminShell's accent scope in the app, so a preview
+/// that skipped it would show amber buttons in a blue panel.
+Widget _admin(Widget child) =>
+    UAccentScope(accent: UAccent.admin, child: child);
 
 Future<void> _shot(WidgetTester tester, String name) async {
   await tester.pump();
@@ -66,5 +77,30 @@ void main() {
   testWidgets('shell', (WidgetTester tester) async {
     await pumpUnifyWithProviders(tester, const StudentShell());
     await _shot(tester, 'screen_shell');
+  });
+
+  testWidgets('admin dashboard', (WidgetTester tester) async {
+    await pumpUnifyWithProviders(tester, const AdminShell());
+    await _shot(tester, 'admin_dashboard');
+  });
+
+  testWidgets('admin courses', (WidgetTester tester) async {
+    await pumpUnifyWithProviders(tester, _admin(const AdminCoursesScreen()));
+    await _shot(tester, 'admin_courses');
+  });
+
+  testWidgets('admin timetable', (WidgetTester tester) async {
+    await pumpUnifyWithProviders(tester, _admin(const AdminTimetableScreen()));
+    await _shot(tester, 'admin_timetable');
+  });
+
+  testWidgets('admin import', (WidgetTester tester) async {
+    await pumpUnifyWithProviders(tester, _admin(const AdminImportScreen()));
+    await _shot(tester, 'admin_import');
+  });
+
+  testWidgets('admin more', (WidgetTester tester) async {
+    await pumpUnifyWithProviders(tester, _admin(const AdminMoreScreen()));
+    await _shot(tester, 'admin_more');
   });
 }

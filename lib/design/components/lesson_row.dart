@@ -21,6 +21,7 @@ class ULessonRow extends StatelessWidget {
     this.onTap,
     this.onLongPress,
     this.isPast = false,
+    this.showSubgroup = false,
   });
 
   final ResolvedLesson lesson;
@@ -29,6 +30,11 @@ class ULessonRow extends StatelessWidget {
 
   /// Fades the row. Driven by the clock, so the caller decides when.
   final bool isPast;
+
+  /// Adds a "Subgroup 1" chip. Students only ever see their own subgroup, so
+  /// this is for the admin editor, where two identical lab rows would otherwise
+  /// be indistinguishable.
+  final bool showSubgroup;
 
   static const double _timeColumn = 46;
   static const double _barWidth = 3;
@@ -67,7 +73,13 @@ class ULessonRow extends StatelessWidget {
             ),
           ),
           const SizedBox(width: USpace.s12),
-          Expanded(child: _Details(lesson: lesson, l10n: l10n)),
+          Expanded(
+            child: _Details(
+              lesson: lesson,
+              l10n: l10n,
+              showSubgroup: showSubgroup,
+            ),
+          ),
         ],
       ),
     );
@@ -96,10 +108,15 @@ class ULessonRow extends StatelessWidget {
 }
 
 class _Details extends StatelessWidget {
-  const _Details({required this.lesson, required this.l10n});
+  const _Details({
+    required this.lesson,
+    required this.l10n,
+    this.showSubgroup = false,
+  });
 
   final ResolvedLesson lesson;
   final L l10n;
+  final bool showSubgroup;
 
   @override
   Widget build(BuildContext context) {
@@ -125,7 +142,10 @@ class _Details extends StatelessWidget {
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
-        if (lesson.isCancelled || lesson.isExtra || changes.isNotEmpty) ...<Widget>[
+        if (lesson.isCancelled ||
+            lesson.isExtra ||
+            changes.isNotEmpty ||
+            (showSubgroup && lesson.subgroup != Subgroup.all)) ...<Widget>[
           const SizedBox(height: USpace.s8),
           Wrap(
             spacing: USpace.s8,
@@ -134,6 +154,11 @@ class _Details extends StatelessWidget {
               if (lesson.isCancelled)
                 UChip(label: l10n.lessonCancelled, tone: UChipTone.danger),
               if (lesson.isExtra) UChip(label: l10n.lessonExtra),
+              if (showSubgroup && lesson.subgroup != Subgroup.all)
+                UChip(
+                  label: l10n.subgroupNumbered(lesson.subgroup),
+                  tone: UChipTone.neutral,
+                ),
               ...changes,
             ],
           ),

@@ -183,6 +183,26 @@ void main() {
       }
     });
 
+    test('Subgroup.every shows all of them, for the admin editor', () {
+      // Resolving as "all" shows only whole-group lessons, which would hide
+      // every split lab from the person whose job is to edit them.
+      final List<Lesson> lessons = <Lesson>[
+        lesson(id: 'shared', subject: 'Lecture'),
+        lesson(id: 'lab1', subject: 'Lab A', subgroup: 1),
+        lesson(id: 'lab2', subject: 'Lab B', subgroup: 2),
+      ];
+      expect(
+        resolve(date: kOddMonday, lessons: lessons)
+            .lessons,
+        hasLength(1),
+      );
+      expect(
+        resolve(date: kOddMonday, lessons: lessons, subgroup: Subgroup.every)
+            .lessons,
+        hasLength(3),
+      );
+    });
+
     test('a subgroup lesson is only for that subgroup', () {
       final List<Lesson> lessons = <Lesson>[
         lesson(id: 'lab1', subject: 'Lab A', subgroup: 1),

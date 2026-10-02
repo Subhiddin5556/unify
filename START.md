@@ -134,9 +134,22 @@ project:
 - the lesson sheet, the Updates feed, and Settings;
 - odd/even weeks, subgroups, holidays, cancellations and room changes.
 
-The database schema, its security rules and its write API are in place too
-(`supabase/`). Notifications, the admin panel and the home screen widget are the
-phases still to come.
+The admin panel is complete too — type the admin code into the same field on the
+welcome screen:
+
+- the dashboard, courses and their join codes;
+- the timetable editor, which asks "only this date, or every week?" before it
+  changes anything;
+- one-day changes: cancel, move a room, move a time, change a teacher, add a
+  class;
+- importing from `.xlsx`, `.csv` or a published Google Sheet, with every problem
+  named by its row and a preview of exactly what would change;
+- announcements, version history with restore, the semester, holidays and the
+  bell schedule.
+
+The database schema, its security rules and its whole write API are in place
+(`supabase/`). Notifications and the home screen widget are the phases still to
+come.
 
 ## 4. Connect a real backend
 

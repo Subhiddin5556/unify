@@ -3,6 +3,7 @@ import '../../domain/models.dart';
 import '../../domain/timetable_data.dart';
 import '../repository.dart';
 import 'demo_data.dart';
+import 'demo_store.dart';
 
 /// An in-memory repository. No Supabase, no Firebase, no network.
 ///
@@ -10,9 +11,15 @@ import 'demo_data.dart';
 /// generated relative to the current date, so Now and Next are always visible
 /// whenever the app is opened.
 class DemoRepository implements UnifyRepository {
-  DemoRepository({DateTime Function()? now}) : _now = now ?? DateTime.now;
+  DemoRepository({DateTime Function()? now, DemoStore? store})
+    : _now = now ?? DateTime.now,
+      _store = store ?? DemoStore(now: now);
 
   final DateTime Function() _now;
+
+  /// Shared with the admin repository, so an edit made in the admin panel really
+  /// does change what the student screens show.
+  final DemoStore _store;
 
   /// Mirrors the server's rate limit so the demo shows the same message.
   int _failedAttempts = 0;
@@ -29,7 +36,9 @@ class DemoRepository implements UnifyRepository {
 
     if (normalized == DemoData.studentCode) {
       _failedAttempts = 0;
-      return JoinedCourse(DemoData.course(_now()));
+      return JoinedCourse(
+        _store.courseById(DemoData.courseId) ?? DemoData.course(_now()),
+      );
     }
     if (normalized == DemoData.adminCode) {
       _failedAttempts = 0;
@@ -43,25 +52,19 @@ class DemoRepository implements UnifyRepository {
   }
 
   @override
-  Future<Course?> course(String courseId) async =>
-      courseId == DemoData.courseId ? DemoData.course(_now()) : null;
+  Future<Course?> course(String courseId) async => _store.courseById(courseId);
 
   @override
   Future<TimetableData> timetable(String courseId) async =>
-      courseId == DemoData.courseId
-      ? DemoData.timetable(_now())
-      : const TimetableData();
+      _store.timetableFor(courseId);
 
   @override
   Future<List<UpdateItem>> updates(String courseId) async {
-    if (courseId != DemoData.courseId) {
-      return const <UpdateItem>[];
-    }
-    final DateTime now = _now();
+    final TimetableData data = _store.timetableFor(courseId);
     return buildUpdates(
-      announcements: DemoData.announcements(now),
-      changes: DemoData.changes(now),
-      lessons: DemoData.lessons(),
+      announcements: data.announcements,
+      changes: data.changes,
+      lessons: data.lessons,
     );
   }
 

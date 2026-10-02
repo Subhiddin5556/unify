@@ -211,11 +211,9 @@ class _TomorrowCard extends StatelessWidget {
     final ResolvedLesson? first = day.firstActive;
     final int count = day.activeCount;
 
-    final String line = switch (count) {
-      0 => l10n.tomorrowNone,
-      1 => l10n.tomorrowOne(first!.start.format(), first.subject),
-      _ => l10n.tomorrowSummary(count, first!.start.format(), first.subject),
-    };
+    final String line = count == 0
+        ? l10n.tomorrowNone
+        : l10n.tomorrowSummary(count, first!.start.format(), first.subject);
 
     return UPressable(
       onTap: count == 0 ? null : onTap,

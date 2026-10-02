@@ -6,8 +6,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:unify/app/providers.dart';
 import 'package:unify/app/theme.dart';
+import 'package:unify/data/demo/demo_admin_repository.dart';
 import 'package:unify/data/demo/demo_data.dart';
 import 'package:unify/data/demo/demo_repository.dart';
+import 'package:unify/data/demo/demo_store.dart';
 import 'package:unify/data/preferences_session_store.dart';
 import 'package:unify/data/repository.dart';
 import 'package:unify/data/session.dart';
@@ -105,12 +107,20 @@ Widget demoScope({
   UnifyRepository? repository,
 }) {
   final DateTime at = now ?? kFixedNow;
+  // One store, shared by the student and admin repositories, exactly as the app
+  // wires it — so a test can publish as an admin and assert as a student.
+  final DemoStore store = DemoStore(now: () => at);
+
   return ProviderScope(
     // ignore: always_specify_types — Override is not exported (see above).
     overrides: [
       nowProvider.overrideWithValue(() => at),
+      demoStoreProvider.overrideWithValue(store),
+      adminRepositoryProvider.overrideWithValue(
+        DemoAdminRepository(store, now: () => at),
+      ),
       repositoryProvider.overrideWithValue(
-        repository ?? DemoRepository(now: () => at),
+        repository ?? DemoRepository(now: () => at, store: store),
       ),
       sessionStoreProvider.overrideWithValue(
         InMemorySessionStore(

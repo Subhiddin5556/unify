@@ -66,6 +66,13 @@ enum ChangeKind {
 abstract final class Subgroup {
   static const int all = 0;
 
+  /// Matches every subgroup, including the specific ones.
+  ///
+  /// The admin editor needs this: resolving a day as [all] shows only the
+  /// whole-group lessons, which would hide every split lab from the person
+  /// whose job is to edit them. A student is never this.
+  static const int every = -1;
+
   /// Returns null for anything that is not `all`, `1` or `2` — an invalid
   /// subgroup blocks publishing.
   static int? tryParse(String? input) {
@@ -79,5 +86,7 @@ abstract final class Subgroup {
 
   /// Does a lesson for [lessonSubgroup] belong to a student in [studentSubgroup]?
   static bool matches(int lessonSubgroup, int studentSubgroup) =>
-      lessonSubgroup == all || lessonSubgroup == studentSubgroup;
+      studentSubgroup == every ||
+      lessonSubgroup == all ||
+      lessonSubgroup == studentSubgroup;
 }

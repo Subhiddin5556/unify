@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 
 import '../data/session.dart';
 import '../domain/models.dart';
+import '../features/admin/admin_preview_screen.dart';
+import '../features/admin/admin_shell.dart';
 import '../features/gallery/design_gallery.dart';
 import '../features/onboarding/notifications_intro_screen.dart';
 import '../features/onboarding/subgroup_screen.dart';
@@ -18,6 +20,8 @@ abstract final class Routes {
   static const String subgroup = '/welcome/subgroup';
   static const String notifications = '/welcome/notifications';
   static const String gallery = '/gallery';
+  static const String admin = '/admin';
+  static const String adminPreview = '/admin/preview';
 }
 
 /// Rebuilds the router when the session changes — on a fresh launch, and when a
@@ -48,12 +52,20 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
         return null;
       }
       final bool joined = session.value?.hasJoined ?? false;
-      final bool inOnboarding = state.matchedLocation.startsWith(
-        Routes.welcome,
-      );
+      final bool isAdmin = session.value?.isAdmin ?? false;
+      final String at = state.matchedLocation;
+      final bool inOnboarding = at.startsWith(Routes.welcome);
+      final bool inAdmin = at.startsWith(Routes.admin);
 
-      if (!joined && !inOnboarding && state.matchedLocation != Routes.gallery) {
+      // An admin who has not joined a course still has somewhere to be, so the
+      // "you must join first" rule does not apply to them.
+      if (!joined && !isAdmin && !inOnboarding && at != Routes.gallery) {
         return Routes.welcome;
+      }
+      // Leaving admin mode anywhere inside the panel drops back to the student
+      // app rather than leaving a dead screen on screen.
+      if (!isAdmin && inAdmin) {
+        return joined ? Routes.home : Routes.welcome;
       }
       return null;
     },
@@ -73,8 +85,7 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
           onJoined: (Course course) => context.go(
             course.hasSubgroups ? Routes.subgroup : Routes.notifications,
           ),
-          // Phase 4 opens the admin panel here.
-          onAdminUnlocked: () => context.go(Routes.home),
+          onAdminUnlocked: () => context.go(Routes.admin),
         ),
         routes: <RouteBase>[
           GoRoute(
@@ -90,6 +101,20 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
                   onAllow: () => context.go(Routes.home),
                   onSkip: () => context.go(Routes.home),
                 ),
+          ),
+        ],
+      ),
+      GoRoute(
+        path: Routes.admin,
+        builder: (BuildContext context, GoRouterState state) => AdminShell(
+          onExit: () => context.go(Routes.home),
+          onPreviewAsStudent: () => context.push(Routes.adminPreview),
+        ),
+        routes: <RouteBase>[
+          GoRoute(
+            path: 'preview',
+            builder: (BuildContext context, GoRouterState state) =>
+                const AdminPreviewScreen(),
           ),
         ],
       ),

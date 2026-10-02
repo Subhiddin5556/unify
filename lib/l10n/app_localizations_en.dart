@@ -79,7 +79,13 @@ class LEn extends L {
 
   @override
   String breakMinutes(int minutes) {
-    return '$minutes min break';
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes min break',
+      one: '1 min break',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -167,12 +173,13 @@ class LEn extends L {
 
   @override
   String tomorrowSummary(int count, String time, String subject) {
-    return '$count classes · first at $time · $subject';
-  }
-
-  @override
-  String tomorrowOne(String time, String subject) {
-    return '1 class · $time · $subject';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count classes · first at $time · $subject',
+      one: '1 class · $time · $subject',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -349,4 +356,557 @@ class LEn extends L {
 
   @override
   String get offlineUnknown => 'Offline';
+
+  @override
+  String get adminTabDashboard => 'Dashboard';
+
+  @override
+  String get adminTabTimetable => 'Timetable';
+
+  @override
+  String get adminTabCourses => 'Courses';
+
+  @override
+  String get adminTabMore => 'More';
+
+  @override
+  String get adminExit => 'Exit admin mode';
+
+  @override
+  String get adminLastPublished => 'Last published';
+
+  @override
+  String get adminNeverPublished => 'Nothing published yet';
+
+  @override
+  String adminCourseCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count courses',
+      one: '1 course',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String adminActiveStudents(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count students in the last 30 days',
+      one: '1 student in the last 30 days',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get adminQuickActions => 'Quick actions';
+
+  @override
+  String get adminImportTimetable => 'Import timetable';
+
+  @override
+  String get adminOneDayChange => 'One-day change';
+
+  @override
+  String get adminNewAnnouncement => 'New announcement';
+
+  @override
+  String get adminPreviewAsStudent => 'Preview as student';
+
+  @override
+  String get adminRecentActivity => 'Recent activity';
+
+  @override
+  String get adminNewCourse => 'New course';
+
+  @override
+  String get adminCourseShortName => 'Short name';
+
+  @override
+  String get adminCourseShortNameHint => 'CS-2A';
+
+  @override
+  String get adminCourseTitle => 'Full name';
+
+  @override
+  String get adminCourseTitleHint => 'Computer Science · Year 2 · Group A';
+
+  @override
+  String get adminCourseHasSubgroups => 'Splits into subgroups';
+
+  @override
+  String get adminCourseCustomCode => 'Choose the code myself';
+
+  @override
+  String get adminCourseCode => 'Join code';
+
+  @override
+  String get adminCopyCode => 'Copy code';
+
+  @override
+  String get adminShareCode => 'Share code';
+
+  @override
+  String get adminRegenerateCode => 'New code';
+
+  @override
+  String get adminRegenerateWarning =>
+      'The old code stops working straight away. Students who already joined stay joined.';
+
+  @override
+  String get adminArchiveCourse => 'Archive';
+
+  @override
+  String get adminUnarchiveCourse => 'Bring back';
+
+  @override
+  String get adminArchived => 'Archived';
+
+  @override
+  String adminStudentCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count students',
+      one: '1 student',
+      zero: 'No students yet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get adminCodeCopied => 'Code copied';
+
+  @override
+  String get adminNoCourses => 'No courses yet.';
+
+  @override
+  String get adminNoCoursesSub =>
+      'Create one, then share its code with the group.';
+
+  @override
+  String get adminPickCourse => 'Choose a course';
+
+  @override
+  String get adminAddLesson => 'Add lesson';
+
+  @override
+  String get adminEditLesson => 'Edit lesson';
+
+  @override
+  String get adminDeleteLesson => 'Delete lesson';
+
+  @override
+  String get adminDuplicateLesson => 'Duplicate to another day';
+
+  @override
+  String get adminScopeQuestion => 'What should this change?';
+
+  @override
+  String adminScopeOnlyDate(String date) {
+    return 'Only $date';
+  }
+
+  @override
+  String get adminScopeEveryWeek => 'Every week';
+
+  @override
+  String get adminFieldSubject => 'Subject';
+
+  @override
+  String get adminFieldType => 'Type';
+
+  @override
+  String get adminFieldRoom => 'Room';
+
+  @override
+  String get adminFieldBuilding => 'Building';
+
+  @override
+  String get adminFieldTeacher => 'Teacher';
+
+  @override
+  String get adminFieldNotes => 'Notes';
+
+  @override
+  String get adminFieldWeek => 'Week';
+
+  @override
+  String get adminFieldSubgroup => 'Subgroup';
+
+  @override
+  String get adminFieldDay => 'Day';
+
+  @override
+  String get adminFieldStart => 'Starts';
+
+  @override
+  String get adminFieldEnd => 'Ends';
+
+  @override
+  String adminBellPeriod(int number) {
+    return 'Period $number';
+  }
+
+  @override
+  String get adminCustomTime => 'Custom time';
+
+  @override
+  String get adminWeekAll => 'Every week';
+
+  @override
+  String get adminWeekOdd => 'Odd weeks';
+
+  @override
+  String get adminWeekEven => 'Even weeks';
+
+  @override
+  String get adminChangeTitle => 'One-day change';
+
+  @override
+  String get adminChangeCancel => 'Cancel the class';
+
+  @override
+  String get adminChangeRoom => 'Change the room';
+
+  @override
+  String get adminChangeTime => 'Change the time';
+
+  @override
+  String get adminChangeTeacher => 'Change the teacher';
+
+  @override
+  String get adminChangeExtra => 'Add an extra class';
+
+  @override
+  String get adminChangeNote => 'Note for students';
+
+  @override
+  String get adminChangeNoteHint => 'Say why, in one line.';
+
+  @override
+  String get adminPublishAndNotify => 'Publish & notify';
+
+  @override
+  String get adminChangePublished => 'Published';
+
+  @override
+  String get adminPickDate => 'Date';
+
+  @override
+  String get adminPickLesson => 'Lesson';
+
+  @override
+  String get adminNoLessonsThatDay => 'No lessons that day.';
+
+  @override
+  String get adminImportTitle => 'Import timetable';
+
+  @override
+  String get adminImportChooseFile => 'Choose a file';
+
+  @override
+  String get adminImportFromSheets => 'Sync from Google Sheets';
+
+  @override
+  String get adminImportGetTemplate => 'Get the template';
+
+  @override
+  String get adminImportSheetsNote =>
+      'Google can take a few minutes to refresh a published sheet after you edit it.';
+
+  @override
+  String get adminImportSheetsLink => 'Google Sheets link';
+
+  @override
+  String get adminImportSheetsLinkHint => 'Paste the Publish to web → CSV link';
+
+  @override
+  String adminImportErrors(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count problems to fix',
+      one: '1 problem to fix',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String adminImportWarnings(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count things to check',
+      one: '1 thing to check',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get adminImportNoChanges => 'Nothing would change.';
+
+  @override
+  String get adminImportCreateCourses => 'Create these courses';
+
+  @override
+  String adminImportUnknownCourses(String names) {
+    return '$names are not courses yet.';
+  }
+
+  @override
+  String adminPreviewAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count added',
+      one: '1 added',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String adminPreviewChanged(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count changed',
+      one: '1 changed',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String adminPreviewRemoved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count removed',
+      one: '1 removed',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String adminPreviewUnchanged(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count unchanged',
+      one: '1 unchanged',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String adminPreviewOrphans(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count one-day changes will be removed with them',
+      one: '1 one-day change will be removed with it',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get adminNotifyStudents => 'Notify students';
+
+  @override
+  String get adminPublish => 'Publish';
+
+  @override
+  String get adminPublished => 'Timetable published';
+
+  @override
+  String get adminAnnouncementTitle => 'New announcement';
+
+  @override
+  String get adminAnnouncementHeading => 'Title';
+
+  @override
+  String get adminAnnouncementBody => 'Message';
+
+  @override
+  String get adminAnnouncementAudience => 'Who sees it';
+
+  @override
+  String get adminAudienceEveryone => 'Everyone';
+
+  @override
+  String get adminAudienceSelected => 'Selected courses';
+
+  @override
+  String get adminAnnouncementSent => 'Announcement sent';
+
+  @override
+  String get adminSend => 'Send';
+
+  @override
+  String get adminSemester => 'Semester';
+
+  @override
+  String get adminSemesterName => 'Name';
+
+  @override
+  String get adminSemesterStart => 'Starts';
+
+  @override
+  String get adminSemesterEnd => 'Ends';
+
+  @override
+  String get adminWeek1Parity => 'Week 1 is';
+
+  @override
+  String get adminHolidays => 'Holidays';
+
+  @override
+  String get adminAddHoliday => 'Add holiday';
+
+  @override
+  String get adminHolidayName => 'Name';
+
+  @override
+  String get adminBellSchedule => 'Bell schedule';
+
+  @override
+  String get adminHistory => 'History';
+
+  @override
+  String get adminRestore => 'Restore';
+
+  @override
+  String get adminRestoreConfirm => 'Republish this timetable?';
+
+  @override
+  String get adminRestoreConfirmBody =>
+      'It goes through the same check and preview as any other publish.';
+
+  @override
+  String get adminRestored => 'Timetable restored';
+
+  @override
+  String get adminNoHistory => 'Nothing published yet.';
+
+  @override
+  String get adminChangeAdminCode => 'Change admin code';
+
+  @override
+  String get adminNewAdminCode => 'New admin code';
+
+  @override
+  String get adminAdminCodeRule =>
+      'At least 12 characters. Every other admin device is signed out.';
+
+  @override
+  String get adminAdminCodeChanged => 'Admin code changed';
+
+  @override
+  String get adminGoogleSheets => 'Google Sheets';
+
+  @override
+  String get actionSave => 'Save';
+
+  @override
+  String get actionDelete => 'Delete';
+
+  @override
+  String get actionAdd => 'Add';
+
+  @override
+  String importRowPrefix(int row, String message) {
+    return 'Row $row: $message';
+  }
+
+  @override
+  String get importMissingHeader =>
+      'this file has no heading row. The first row should name the columns — course, day, start, end, subject.';
+
+  @override
+  String importMissingColumn(String column) {
+    return 'the file has no “$column” column.';
+  }
+
+  @override
+  String get importNoRows => 'the file has headings but no lessons under them.';
+
+  @override
+  String importMissingValue(String column) {
+    return '“$column” is empty, and it is required.';
+  }
+
+  @override
+  String importUnknownDay(String value) {
+    return '“$value” is not a day. Use Monday to Sunday, Mon to Sun, or 1 to 7.';
+  }
+
+  @override
+  String importBadTime(String value, String column) {
+    return '“$value” is not a time. Write it as 08:00.';
+  }
+
+  @override
+  String importEndBeforeStart(String end, String start) {
+    return 'end time $end is before start time $start.';
+  }
+
+  @override
+  String importInvalidWeek(String value) {
+    return '“$value” is not a week. Use all, odd or even.';
+  }
+
+  @override
+  String importInvalidSubgroup(String value) {
+    return '“$value” is not a subgroup. Use all, 1 or 2.';
+  }
+
+  @override
+  String importUnknownCourse(String value) {
+    return 'there is no course called “$value”.';
+  }
+
+  @override
+  String importOverlap(String subject, String other, int otherRow) {
+    return '$subject overlaps $other, on row $otherRow.';
+  }
+
+  @override
+  String importTooLong(String subject) {
+    return '$subject runs for more than four hours. Check the end time.';
+  }
+
+  @override
+  String importDuplicate(int otherRow) {
+    return 'this is the same lesson as row $otherRow.';
+  }
+
+  @override
+  String importOffBellSchedule(String start, String end) {
+    return '$start–$end does not match any period in the bell schedule.';
+  }
+
+  @override
+  String get adminDuplicateTo => 'Copy to these days';
+
+  @override
+  String adminDuplicated(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Copied to $count days',
+      one: 'Copied to 1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get adminEditBellSchedule => 'Edit periods';
+
+  @override
+  String get adminAddPeriod => 'Add a period';
+
+  @override
+  String get adminBellSaved => 'Bell schedule saved';
 }

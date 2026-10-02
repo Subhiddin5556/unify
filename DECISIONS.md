@@ -174,6 +174,28 @@ Back-to-back lessons do not overlap — the comparison is half-open.
 **An exact repeat is reported as a duplicate instead of an overlap**, not as
 well. Being told the same two rows both duplicate and overlap is noise.
 
+**`Subgroup.every`, for the admin's view of a day.** Resolving a day as
+`Subgroup.all` returns only the whole-group lessons — correct for a student who
+has not picked a subgroup, and wrong for the admin editor, where it silently hid
+every split lab from the person whose job is to edit them. `Subgroup.every`
+matches all of them, the editor passes it, and the lesson row grows a "Subgroup 1"
+chip so two otherwise identical lab rows can be told apart. Caught by rendering the
+editor, not by a test.
+
+**Counts use ICU plurals.** The dashboard said "1 courses". Every count-bearing
+string is now a plural in the ARB, which also removed `tomorrowOne` — the Tomorrow
+card's one-class case is just the `=1` branch.
+
+**The admin panel is one accent scope.** `AdminShell` wraps everything in
+`UAccentScope(admin)`, so a primary button cannot be the wrong colour inside it;
+nothing below knows which mode it is in. "Preview as student" wraps the real
+student shell back in `UAccentScope(student)` and overrides one provider with the
+chosen course — so what the admin sees there is exactly what a student sees, not a
+mock-up.
+
+**The timetable editor opens on the first course.** Most departments have one, and
+making them pick it every time teaches nothing. The picker is still there.
+
 ## Open
 
 **Text scaling.** Readme §4.3 requires 1.3× never to clip. Layouts flex rather than
