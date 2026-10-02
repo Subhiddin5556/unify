@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- Alternative C — "Two pillars".
+       Two rounded capsules, amber (now) and blue (next), rising out of one white rounded
+       base: separate things standing on a single shared foundation. -->
+  <defs>
+    <radialGradient id="bg" cx="512" cy="0" r="760" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#17171B"/>
+      <stop offset="1" stop-color="#000000"/>
+    </radialGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <g fill="none" stroke-width="150" stroke-linecap="round">
+    <path d="M380 300 V640" stroke="#FFB547"/>
+    <path d="M644 300 V640" stroke="#5CB8FF"/>
+    <path d="M380 690 H644" stroke="#FFFFFF"/>
+  </g>
+</svg>

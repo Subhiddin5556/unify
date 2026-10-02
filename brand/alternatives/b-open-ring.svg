@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- Alternative B — "Open ring".
+       A thick ring with a gap at the top, reading as a U. The arc is amber and ends in a
+       blue dot, like a progress knob: time moving around towards what's next. -->
+  <defs>
+    <radialGradient id="bg" cx="512" cy="0" r="760" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#17171B"/>
+      <stop offset="1" stop-color="#000000"/>
+    </radialGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <path d="M299 363 A260 260 0 1 0 725 363"
+        fill="none" stroke="#FFB547" stroke-width="150" stroke-linecap="round"/>
+  <circle cx="725" cy="363" r="86" fill="#5CB8FF"/>
+</svg>

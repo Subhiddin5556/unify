@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- Unify mark — "Two lights, one U."
+       One thick stroke with round ends. The left arm is amber (now), the right arm is
+       blue (next), and where they meet at the bottom the two colours blend into white
+       light: two parts becoming one. Transparent background. -->
+  <defs>
+    <linearGradient id="light" x1="252" y1="0" x2="772" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFB547"/>
+      <stop offset="0.3" stop-color="#FFB547"/>
+      <stop offset="0.5" stop-color="#FFFFFF"/>
+      <stop offset="0.7" stop-color="#5CB8FF"/>
+      <stop offset="1" stop-color="#5CB8FF"/>
+    </linearGradient>
+  </defs>
+  <path d="M327 320 V505 A185 185 0 0 0 697 505 V320"
+        fill="none" stroke="url(#light)" stroke-width="150" stroke-linecap="round"/>
+</svg>

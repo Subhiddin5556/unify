@@ -1,0 +1,7 @@
+# Every user-facing string goes through ARB files from day one, so adding a
+# language later is translation work and nothing else.
+arb-dir: lib/l10n
+template-arb-file: app_en.arb
+output-localization-file: app_localizations.dart
+output-class: L
+nullable-getter: false

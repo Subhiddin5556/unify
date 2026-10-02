@@ -1,0 +1,44 @@
+# Flutter / Dart
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+build/
+coverage/
+*.lock.bak
+/pubspec_overrides.yaml
+
+# Secrets — never commit these
+env/dev.json
+env/prod.json
+supabase/functions/.env
+supabase/.temp/
+android/app/google-services.json
+android/key.properties
+*.jks
+*.keystore
+
+# Android / Gradle
+*.iml
+.gradle/
+local.properties
+android/.gradle/
+android/app/build/
+app/build/
+*.apk
+*.aab
+/android/app/debug
+/android/app/profile
+/android/app/release
+
+# IDE
+.idea/
+.kotlin/
+.vscode/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db

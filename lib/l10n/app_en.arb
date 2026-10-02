@@ -1,0 +1,51 @@
+{
+  "@@locale": "en",
+
+  "appName": "Unify",
+  "@appName": {"description": "The application name. Not translated."},
+
+  "tagline": "Know what's now. Know what's next.",
+  "@tagline": {"description": "Shown under the app name on the About screen."},
+
+  "welcomeTitle": "Enter your course code",
+  "@welcomeTitle": {"description": "Heading on the code entry screen."},
+
+  "welcomeSubtitle": "Your admin shares this with your group.",
+  "@welcomeSubtitle": {"description": "Explains where a student gets their code."},
+
+  "actionContinue": "Continue",
+  "@actionContinue": {"description": "Primary button on the code entry screen."},
+
+  "codeNoMatch": "That code doesn't match any course.",
+  "@codeNoMatch": {"description": "Shown when a typed code is not recognised."},
+
+  "codeRateLimited": "Too many tries. Try again in 15 minutes.",
+  "@codeRateLimited": {"description": "Shown when too many codes have failed."},
+
+  "tabToday": "Today",
+  "@tabToday": {"description": "Bottom tab label."},
+
+  "tabWeek": "Week",
+  "@tabWeek": {"description": "Bottom tab label."},
+
+  "tabUpdates": "Updates",
+  "@tabUpdates": {"description": "Bottom tab label."},
+
+  "tabSettings": "Settings",
+  "@tabSettings": {"description": "Bottom tab label."},
+
+  "eyebrowNow": "Now",
+  "@eyebrowNow": {"description": "Eyebrow over the class happening right now. Shown uppercase."},
+
+  "eyebrowNext": "Next",
+  "@eyebrowNext": {"description": "Eyebrow over the class coming up. Shown uppercase."},
+
+  "eyebrowTomorrow": "Tomorrow",
+  "@eyebrowTomorrow": {"description": "Eyebrow over tomorrow's summary card. Shown uppercase."},
+
+  "eyebrowAdmin": "Admin",
+  "@eyebrowAdmin": {"description": "Pill shown in the header while admin mode is on. Shown uppercase."},
+
+  "lessonCancelled": "Cancelled",
+  "@lessonCancelled": {"description": "Label on a cancelled lesson."}
+}
