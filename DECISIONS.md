@@ -142,6 +142,38 @@ build is dropped and re-synced rather than guessed at. Serialisation lives in
 The env var keeps the name readme §10 specifies (`SUPABASE_ANON_KEY`) because that
 is what the setup steps tell the owner to paste; it is the same value.
 
+## Phase 4 — admin panel
+
+**`flutter_native_splash` is not a dependency.** It reaches `archive` 4.x through
+`image`, while `excel` — which the timetable importer needs to read `.xlsx` —
+pins `archive` 3.x. Nothing resolves both. A one-shot generator whose output is
+already committed does not get to block a shipped feature, so it was removed from
+`pubspec.yaml`; `flutter_native_splash.yaml`, the generated Android resources and
+`tool/force_dark_splash.py` all stay, and the file documents the four commands
+that regenerate the splash by adding the package back temporarily.
+
+**Import issues are codes, not sentences.** Readme §8 wants every message to name
+its row in plain English, and readme §3 wants every user-facing string in an ARB
+file. Those pull in opposite directions if the domain formats text. So
+`ImportIssue` carries a code plus the values involved — row, column, the two
+times — and the words are assembled in the UI. The domain stays Flutter-free and
+the messages stay translatable.
+
+**A row's number travels with its lesson.** `ImportedLesson` pairs each parsed
+lesson with the spreadsheet row it came from, counting the header as row 1. Every
+later message — an overlap, a duplicate, a nine-hour lesson — has to point at a
+line the admin can actually find, and blank rows are skipped without shifting the
+count.
+
+**Overlap means "could the same student be in both".** Two lessons only clash
+when their week parities can coincide *and* their subgroups can: odd never clashes
+with even, subgroup 1 never clashes with subgroup 2, and "all" clashes with
+everything. Comparing times alone would warn about every properly split lab.
+Back-to-back lessons do not overlap — the comparison is half-open.
+
+**An exact repeat is reported as a duplicate instead of an overlap**, not as
+well. Being told the same two rows both duplicate and overlap is noise.
+
 ## Open
 
 **Text scaling.** Readme §4.3 requires 1.3× never to clip. Layouts flex rather than

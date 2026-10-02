@@ -2,9 +2,18 @@
 # animation takes over the moment Flutter is up, so the splash only has to not
 # flash a different colour.
 #
-# Regenerate after changing the artwork:
+# NOTE: flutter_native_splash is deliberately NOT a dependency of this project.
+# It pulls in `archive` 4.x through `image`, while the `excel` package the
+# timetable importer needs pins `archive` 3.x — the two cannot coexist, and a
+# shipped feature beats a one-shot generator. Everything it produces is
+# committed, so nothing is lost.
+#
+# To regenerate after changing the artwork:
 #     python3 tool/make_splash_images.py
+#     flutter pub add --dev flutter_native_splash
 #     dart run flutter_native_splash:create
+#     python3 tool/force_dark_splash.py
+#     flutter pub remove flutter_native_splash
 flutter_native_splash:
   color: "#000000"
   image: assets/splash/mark.png

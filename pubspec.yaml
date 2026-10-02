@@ -8,6 +8,8 @@ environment:
 
 dependencies:
   collection: ^1.19.1
+  csv: ^8.0.0
+  excel: ^4.0.6
   flutter:
     sdk: flutter
   flutter_localizations:
@@ -22,7 +24,6 @@ dependencies:
   supabase_flutter: ^2.18.0
 dev_dependencies:
   flutter_lints: ^6.0.0
-  flutter_native_splash: ^2.4.8
   flutter_test:
     sdk: flutter
 

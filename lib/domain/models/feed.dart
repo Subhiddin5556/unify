@@ -90,3 +90,57 @@ final class UpdateItem {
   @override
   String toString() => 'UpdateItem(${kind.name}, $title)';
 }
+
+/// A saved publish, and what it looked like.
+///
+/// Readme §8: every publish and edit saves one of these — the time, a summary,
+/// and a snapshot of the affected courses — and "restore" re-publishes a
+/// snapshot through exactly the same path as any other publish.
+@immutable
+final class TimetableVersion {
+  const TimetableVersion({
+    required this.id,
+    required this.createdAt,
+    required this.summary,
+    this.courseIds = const <String>[],
+    this.courseNames = const <String>[],
+  });
+
+  final String id;
+  final DateTime createdAt;
+  final String summary;
+  final List<String> courseIds;
+
+  /// Short names, for showing which courses a version covers.
+  final List<String> courseNames;
+
+  @override
+  bool operator ==(Object other) =>
+      other is TimetableVersion &&
+      other.id == id &&
+      other.createdAt == createdAt &&
+      other.summary == summary;
+
+  @override
+  int get hashCode => Object.hash(id, createdAt, summary);
+
+  @override
+  String toString() => 'TimetableVersion($summary, $createdAt)';
+}
+
+/// The three numbers on the admin dashboard. No charts.
+@immutable
+final class AdminStats {
+  const AdminStats({
+    this.courseCount = 0,
+    this.activeStudents = 0,
+    this.lastPublishedAt,
+  });
+
+  final int courseCount;
+
+  /// Devices that opened the app in the last 30 days.
+  final int activeStudents;
+
+  final DateTime? lastPublishedAt;
+}
