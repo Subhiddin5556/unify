@@ -100,6 +100,48 @@ end in `_test.dart`, so `flutter test` ignores it; the output is gitignored. The
 forever by design, so the tree never settles; previews and tests pump a fixed number
 of frames instead.
 
+## Phase 3 — Supabase
+
+**The migrations are syntax-checked, not run.** This machine has no Postgres, no
+Docker and no Supabase CLI, so `tool/check_sql.py` parses every migration with
+`pglast` — a binding for libpg_query, the server's own parser — including the
+plpgsql function bodies. That catches syntax errors, which is most of what goes
+wrong in SQL written blind; it cannot catch a misspelled column. START.md says so.
+
+**A join code is hidden with a column grant, not a policy.** Readme §11 requires
+that students never see join codes, including their own course's. Row-level
+security cannot hide a column, so `courses` grants `select` on every column
+*except* `join_code` to `authenticated`, and the policy limits which row comes
+back. Admins read codes through `admin_courses()`, a security-definer RPC — the
+only path by which a join code leaves the database.
+
+**Writes are not granted to anyone at all.** There are no insert, update or
+delete policies on the timetable tables. Every write goes through a
+security-definer RPC that calls `private.assert_admin()` first, which is what lets
+`publish_timetable` replace a course's lessons and save a version in one
+transaction, and what makes `restore_version` simply re-publish a snapshot.
+
+**Versions snapshot the state *after* a publish.** "Version" then means "the
+timetable as published at that moment", so restoring version N gives exactly what
+students saw then. Snapshotting the prior state would leave the very first publish
+with nothing to record.
+
+**Rate limiting is deliberately asymmetric.** Five failed attempts per device per
+15 minutes; codes of 12+ characters are *additionally* limited to ten per IP per
+hour. Course codes are not limited by IP at all, because a whole campus shares one
+address and doing so would lock out a lecture hall — readme §11 calls this out and
+it is the kind of rule that looks like an oversight unless it is written down.
+
+**The offline cache is JSON per course, in Hive.** Readme §10 offers drift or
+hive_ce. The data is small and always read whole, so a relational store would be
+machinery for its own sake. The payload is versioned: a cache written by an older
+build is dropped and re-synced rather than guessed at. Serialisation lives in
+`lib/data/cache/`, so `lib/domain/` still knows nothing about storage.
+
+**`publishableKey`, not `anonKey`.** Supabase deprecated the old parameter name.
+The env var keeps the name readme §10 specifies (`SUPABASE_ANON_KEY`) because that
+is what the setup steps tell the owner to paste; it is the same value.
+
 ## Open
 
 **Text scaling.** Readme §4.3 requires 1.3× never to clip. Layouts flex rather than

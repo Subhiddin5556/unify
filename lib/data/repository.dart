@@ -50,4 +50,14 @@ abstract interface class UnifyRepository {
 
   /// Stops this device receiving anything further for the course.
   Future<void> leaveCourse(String courseId);
+
+  /// When the data last came from the server, or null if it never has.
+  ///
+  /// Readme §10: the app renders from cache immediately and syncs behind it, so
+  /// a student needs to be told quietly when what they are looking at is old.
+  DateTime? get lastSyncedAt;
+
+  /// True when the most recent attempt to reach the server failed and the data
+  /// being served is the cached copy.
+  bool get isOffline;
 }

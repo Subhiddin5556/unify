@@ -1,14 +1,20 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:meta/meta.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+// Only the client type is needed here; Supabase also exports a `Session`,
+// which would collide with Unify's own.
+import 'package:supabase_flutter/supabase_flutter.dart' show SupabaseClient;
 
 import '../data/demo/demo_repository.dart';
 import '../data/notification_preferences.dart';
 import '../data/preferences_session_store.dart';
 import '../data/repository.dart';
 import '../data/session.dart';
+import '../data/supabase/supabase_repository.dart';
 import '../domain/models.dart';
 import '../domain/timetable_data.dart';
+import 'bootstrap.dart';
+import 'config.dart';
 
 /// How far the demo clock is shifted from real time.
 ///
@@ -41,13 +47,30 @@ final Provider<DateTime Function()> nowProvider =
       return () => DateTime.now().add(offset);
     });
 
+/// What `bootstrap()` built. Overridden in `main()` before the first frame.
+final Provider<UnifyServices> servicesProvider = Provider<UnifyServices>(
+  (Ref ref) => throw StateError(
+    'servicesProvider must be overridden with the result of bootstrap()',
+  ),
+);
+
 /// Where data comes from.
 ///
-/// Phase 3 adds the Supabase implementation alongside the demo one. Until then
-/// every build uses the demo repository, so the app always runs.
-final Provider<UnifyRepository> repositoryProvider = Provider<UnifyRepository>(
-  (Ref ref) => DemoRepository(now: ref.watch(nowProvider)),
-);
+/// Supabase when it is configured and reachable, the demo repository otherwise —
+/// which is also what makes `--dart-define=UNIFY_DEMO=true` work with no setup
+/// at all.
+final Provider<UnifyRepository> repositoryProvider = Provider<UnifyRepository>((
+  Ref ref,
+) {
+  final DateTime Function() now = ref.watch(nowProvider);
+  final UnifyServices services = ref.watch(servicesProvider);
+  final SupabaseClient? client = services.client;
+
+  if (UnifyConfig.demo || client == null) {
+    return DemoRepository(now: now);
+  }
+  return SupabaseRepository(client, services.cache, now: now);
+});
 
 final Provider<SessionStore> sessionStoreProvider = Provider<SessionStore>(
   (Ref ref) => PreferencesSessionStore(SharedPreferencesAsync()),
@@ -127,11 +150,19 @@ final class StudentContext {
     required this.course,
     required this.subgroup,
     required this.data,
+    this.isOffline = false,
+    this.syncedAt,
   });
 
   final Course course;
   final int subgroup;
   final TimetableData data;
+
+  /// True when this came from the cache because the server was unreachable.
+  final bool isOffline;
+
+  /// When the data was last known to be true. Null if it never has been.
+  final DateTime? syncedAt;
 }
 
 /// Null when this device hasn't joined a course yet.
@@ -147,10 +178,15 @@ final FutureProvider<StudentContext?> studentContextProvider =
       if (course == null) {
         return null;
       }
+      final TimetableData data = await repository.timetable(courseId);
       return StudentContext(
         course: course,
         subgroup: session.subgroup,
-        data: await repository.timetable(courseId),
+        data: data,
+        // Read after the fetch: the repository sets these as a side effect of
+        // deciding whether it could reach the server.
+        isOffline: repository.isOffline,
+        syncedAt: repository.lastSyncedAt,
       );
     });
 

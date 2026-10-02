@@ -124,7 +124,8 @@ against, so they are not committed.
 
 ## 3. What works today
 
-The student app is complete in demo mode:
+The student app is complete, and runs either on demo data or on a real Supabase
+project:
 
 - join with `DEMO26`, pick a subgroup, and arrive on Today;
 - Today's Now/Next card with its progress ring and countdown, the day timeline
@@ -133,12 +134,84 @@ The student app is complete in demo mode:
 - the lesson sheet, the Updates feed, and Settings;
 - odd/even weeks, subgroups, holidays, cancellations and room changes.
 
-Notifications, the real backend, the admin panel and the home screen widget are
-the phases still to come.
+The database schema, its security rules and its write API are in place too
+(`supabase/`). Notifications, the admin panel and the home screen widget are the
+phases still to come.
 
 ## 4. Connect a real backend
 
-*(Not built yet — lands in phase 3.)*
+Unify stores its timetable in **Supabase**. Pick one of these.
+
+### A — a free Supabase project in the cloud (recommended)
+
+1. Sign up at <https://supabase.com> and create a new project. Any region near
+   your university is fine. Save the database password somewhere safe.
+2. Wait for the project to finish setting up (a minute or two).
+3. Open **SQL Editor** in the left sidebar. Run the migration files from
+   `supabase/migrations/` **in filename order**, one at a time — open each file,
+   copy all of it, paste, and press Run. There are four.
+4. Open **Authentication → Sign In / Providers** and turn on
+   **Allow anonymous sign-ins**. Unify has no accounts; this is what lets a
+   phone talk to the database at all.
+5. Set your own private admin code. In the SQL Editor, run:
+
+   ```sql
+   select public.set_admin_code('choose a long private code here');
+   ```
+
+   It must be at least 12 characters. **Do not use the demo code**, and do not
+   put this code in the project or in any chat — it is the key to the admin
+   panel. Change it any time by running the same command again; every other
+   admin device is signed out when you do.
+6. Open **Project Settings → API** and copy:
+   - **Project URL**
+   - the **publishable** (anon) key — *not* the service role key.
+7. Create `env/dev.json` by copying the example:
+
+   ```bash
+   cp env/dev.example.json env/dev.json
+   ```
+
+   and paste your two values in.
+8. Run the app against it:
+
+   ```bash
+   flutter run --dart-define-from-file=env/dev.json
+   ```
+
+> **Never commit `env/dev.json`.** It is already in `.gitignore`.
+> **Never put the service role key in the app.** It bypasses every security
+> rule. It is only used inside the `notify` Edge Function, as a Supabase secret.
+
+### B — Supabase on your own computer
+
+Needs **Docker Desktop** running.
+
+```bash
+npx supabase init     # only the first time, if supabase/config.toml is missing
+npx supabase start
+npx supabase db reset # applies the migrations, then seed.sql
+```
+
+`supabase start` prints a URL and an anon key — put those in `env/dev.json`.
+
+The local seed creates three courses (`DEMO26`, `CSBTWO`, `MATH26`) and sets a
+**development** admin code of `UNIFYDEVADMIN2026`. That code is written down
+here and in `supabase/seed.sql`, so it is not a secret: never use it on a real
+project.
+
+### Checking the SQL before you run it
+
+There is no database on the machine this was built on, so the migrations are
+syntax-checked against PostgreSQL's own parser instead:
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install pglast
+.venv/bin/python tool/check_sql.py
+```
+
+That catches typos, not missing tables — applying them is still the real test.
 
 ## 5. Push notifications
 

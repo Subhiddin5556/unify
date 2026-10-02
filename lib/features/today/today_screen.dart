@@ -18,6 +18,7 @@ import '../../domain/resolve_day.dart';
 import '../../l10n/app_localizations.dart';
 import '../shared/day_empty_state.dart';
 import '../shared/day_timeline.dart';
+import '../shared/offline_note.dart';
 import 'time_travel_sheet.dart';
 
 /// What's now, what's next, and what the rest of today looks like.
@@ -149,6 +150,8 @@ class _TodayBody extends StatelessWidget {
       ),
       sliver: SliverList(
         delegate: SliverChildListDelegate(<Widget>[
+          if (data.isOffline)
+            OfflineNote(syncedAt: data.syncedAt, now: now()),
           if (day.hasLessons) ...<Widget>[
             // Only the hero's ring and countdown tick; the rest of the screen
             // is still.

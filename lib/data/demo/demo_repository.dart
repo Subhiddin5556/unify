@@ -69,6 +69,13 @@ class DemoRepository implements UnifyRepository {
   Future<void> leaveCourse(String courseId) async {
     _failedAttempts = 0;
   }
+
+  // Demo mode has no server, so it is never stale and never offline.
+  @override
+  DateTime? get lastSyncedAt => _now();
+
+  @override
+  bool get isOffline => false;
 }
 
 /// Folds announcements and timetable changes into one feed, newest first.

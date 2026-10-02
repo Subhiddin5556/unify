@@ -668,6 +668,36 @@ abstract class L {
   /// In en, this message translates to:
   /// **'Remind me'**
   String get settingsRemindMe;
+
+  /// Quiet line shown when there is no connection and the cached timetable is fresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline · updated just now'**
+  String get offlineJustNow;
+
+  /// Quiet line shown when there is no connection.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline · updated {minutes} min ago'**
+  String offlineMinutes(int minutes);
+
+  /// Quiet line shown when there is no connection.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline · updated {hours} h ago'**
+  String offlineHours(int hours);
+
+  /// Quiet line shown when there is no connection.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline · updated {days} d ago'**
+  String offlineDays(int days);
+
+  /// Shown when there is no connection and nothing has ever synced.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline'**
+  String get offlineUnknown;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

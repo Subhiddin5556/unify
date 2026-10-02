@@ -328,4 +328,25 @@ class LEn extends L {
 
   @override
   String get settingsRemindMe => 'Remind me';
+
+  @override
+  String get offlineJustNow => 'Offline · updated just now';
+
+  @override
+  String offlineMinutes(int minutes) {
+    return 'Offline · updated $minutes min ago';
+  }
+
+  @override
+  String offlineHours(int hours) {
+    return 'Offline · updated $hours h ago';
+  }
+
+  @override
+  String offlineDays(int days) {
+    return 'Offline · updated $days d ago';
+  }
+
+  @override
+  String get offlineUnknown => 'Offline';
 }

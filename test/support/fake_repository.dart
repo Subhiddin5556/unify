@@ -29,4 +29,10 @@ class FakeRepository implements UnifyRepository {
 
   @override
   Future<void> leaveCourse(String courseId) async {}
+
+  @override
+  DateTime? get lastSyncedAt => DateTime(2026, 10, 5, 9);
+
+  @override
+  bool get isOffline => false;
 }

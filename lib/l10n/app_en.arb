@@ -493,5 +493,43 @@
   "settingsRemindMe": "Remind me",
   "@settingsRemindMe": {
     "description": "Settings row label for how long before a class the reminder arrives."
+  },
+  "offlineJustNow": "Offline · updated just now",
+  "@offlineJustNow": {
+    "description": "Quiet line shown when there is no connection and the cached timetable is fresh."
+  },
+  "offlineMinutes": "Offline · updated {minutes} min ago",
+  "@offlineMinutes": {
+    "description": "Quiet line shown when there is no connection.",
+    "placeholders": {
+      "minutes": {
+        "type": "int",
+        "example": "20"
+      }
+    }
+  },
+  "offlineHours": "Offline · updated {hours} h ago",
+  "@offlineHours": {
+    "description": "Quiet line shown when there is no connection.",
+    "placeholders": {
+      "hours": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "offlineDays": "Offline · updated {days} d ago",
+  "@offlineDays": {
+    "description": "Quiet line shown when there is no connection.",
+    "placeholders": {
+      "days": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "offlineUnknown": "Offline",
+  "@offlineUnknown": {
+    "description": "Shown when there is no connection and nothing has ever synced."
   }
 }
