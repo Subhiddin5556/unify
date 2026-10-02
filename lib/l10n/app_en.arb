@@ -1270,5 +1270,157 @@
   "adminBellSaved": "Bell schedule saved",
   "@adminBellSaved": {
     "description": "Toast after saving the bell schedule."
+  },
+  "channelSummary": "Daily summary",
+  "@channelSummary": {
+    "description": "Android notification channel name."
+  },
+  "channelSummaryDescription": "An evening summary of tomorrow's classes.",
+  "@channelSummaryDescription": {
+    "description": "Android notification channel description."
+  },
+  "channelReminders": "Class reminders",
+  "@channelReminders": {
+    "description": "Android notification channel name."
+  },
+  "channelRemindersDescription": "A reminder shortly before each class.",
+  "@channelRemindersDescription": {
+    "description": "Android notification channel description."
+  },
+  "channelChanges": "Changes & announcements",
+  "@channelChanges": {
+    "description": "Android notification channel name."
+  },
+  "channelChangesDescription": "Timetable changes and messages from your admin.",
+  "@channelChangesDescription": {
+    "description": "Android notification channel description."
+  },
+  "notifySummaryTitle": "{count, plural, =1{Tomorrow: 1 class} other{Tomorrow: {count} classes}}",
+  "@notifySummaryTitle": {
+    "description": "Title of the evening summary.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "4"
+      }
+    }
+  },
+  "notifySummaryBody": "First at {time} · {subject}{room}",
+  "@notifySummaryBody": {
+    "description": "Body of the evening summary. The room part is already formatted, including its separator, or empty.",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "08:00"
+      },
+      "subject": {
+        "type": "String",
+        "example": "Linear Algebra"
+      },
+      "room": {
+        "type": "String",
+        "example": ", Room 204"
+      }
+    }
+  },
+  "notifyBeforeClassTitle": "{subject} in {minutes} min",
+  "@notifyBeforeClassTitle": {
+    "description": "Title of a before-class reminder.",
+    "placeholders": {
+      "subject": {
+        "type": "String",
+        "example": "Physics"
+      },
+      "minutes": {
+        "type": "int",
+        "example": "10"
+      }
+    }
+  },
+  "notifyRoomSuffix": ", {room}",
+  "@notifyRoomSuffix": {
+    "description": "Appended to a notification body when the room is known.",
+    "placeholders": {
+      "room": {
+        "type": "String",
+        "example": "Room 204"
+      }
+    }
+  },
+  "notifyTestTitle": "Notifications are working",
+  "@notifyTestTitle": {
+    "description": "Title of the test notification."
+  },
+  "notifyTestBody": "This is what a reminder looks like.",
+  "@notifyTestBody": {
+    "description": "Body of the test notification."
+  },
+  "batteryHelpTitle": "Notifications not arriving?",
+  "@batteryHelpTitle": {
+    "description": "Screen title."
+  },
+  "batteryHelpIntro": "Some phones stop apps running in the background to save power, which also stops reminders. Find your phone below and allow Unify to run.",
+  "@batteryHelpIntro": {
+    "description": "Explains why reminders may not arrive."
+  },
+  "batteryHelpGeneric": "Most phones",
+  "@batteryHelpGeneric": {
+    "description": "Section for the standard Android setting."
+  },
+  "batteryHelpGenericSteps": "Settings → Apps → Unify → Battery → Unrestricted.",
+  "@batteryHelpGenericSteps": {
+    "description": "Steps for stock Android."
+  },
+  "batteryHelpXiaomi": "Xiaomi, Redmi and POCO",
+  "@batteryHelpXiaomi": {
+    "description": "Battery help section."
+  },
+  "batteryHelpXiaomiSteps": "Settings → Apps → Manage apps → Unify. Turn on Autostart, and set Battery saver to No restrictions.",
+  "@batteryHelpXiaomiSteps": {
+    "description": "Battery help steps."
+  },
+  "batteryHelpSamsung": "Samsung",
+  "@batteryHelpSamsung": {
+    "description": "Battery help section."
+  },
+  "batteryHelpSamsungSteps": "Settings → Battery → Background usage limits. Make sure Unify is not in Sleeping apps or Deep sleeping apps.",
+  "@batteryHelpSamsungSteps": {
+    "description": "Battery help steps."
+  },
+  "batteryHelpHuawei": "Huawei and Honor",
+  "@batteryHelpHuawei": {
+    "description": "Battery help section."
+  },
+  "batteryHelpHuaweiSteps": "Settings → Battery → App launch. Switch Unify to Manage manually and turn on all three options.",
+  "@batteryHelpHuaweiSteps": {
+    "description": "Battery help steps."
+  },
+  "batteryHelpOppo": "Oppo, Realme and OnePlus",
+  "@batteryHelpOppo": {
+    "description": "Battery help section."
+  },
+  "batteryHelpOppoSteps": "Settings → Battery → App battery usage → Unify. Turn on Allow background activity and Allow auto launch.",
+  "@batteryHelpOppoSteps": {
+    "description": "Battery help steps."
+  },
+  "batteryHelpVivo": "Vivo and iQOO",
+  "@batteryHelpVivo": {
+    "description": "Battery help section."
+  },
+  "batteryHelpVivoSteps": "Settings → Battery → High background power consumption. Allow Unify, then turn on Autostart for it.",
+  "@batteryHelpVivoSteps": {
+    "description": "Battery help steps."
+  },
+  "batteryHelpOpenSettings": "Open battery settings",
+  "@batteryHelpOpenSettings": {
+    "description": "Button that opens the phone's own settings page."
+  },
+  "batteryHelpExactAlarms": "Allow exact timing",
+  "@batteryHelpExactAlarms": {
+    "description": "Button that opens Android's exact alarm permission screen."
+  },
+  "batteryHelpExactAlarmsNote": "Without this, Android may deliver reminders a few minutes late.",
+  "@batteryHelpExactAlarmsNote": {
+    "description": "Explains the exact alarm permission."
   }
 }

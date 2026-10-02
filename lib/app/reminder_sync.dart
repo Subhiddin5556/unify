@@ -1,0 +1,140 @@
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../data/notification_preferences.dart';
+import '../l10n/app_localizations.dart';
+import '../services/notifications/notification_service.dart';
+import '../services/notifications/reminder_scheduler.dart';
+import 'providers.dart';
+
+/// Keeps the scheduled reminders in step with the timetable, invisibly.
+///
+/// Readme §9: re-plan on every sync — app open, app resume, a push arriving, or
+/// the background task. This covers the first three by watching the data the
+/// screens already watch, so there is no separate notion of "synced" that could
+/// drift from what the student is looking at.
+///
+/// It renders its child and nothing else.
+class ReminderSync extends ConsumerStatefulWidget {
+  const ReminderSync({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  ConsumerState<ReminderSync> createState() => _ReminderSyncState();
+}
+
+class _ReminderSyncState extends ConsumerState<ReminderSync>
+    with WidgetsBindingObserver {
+  bool _initialised = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Riverpod 3's listen has no fireImmediately, so the first pass is explicit.
+    // Deferred by a frame so Localizations is in place before the words are read.
+    if (!_initialised) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _reschedule());
+    }
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // Coming back to the app is a sync: a push may have arrived while it was
+    // away, or the day may simply have moved on.
+    if (state == AppLifecycleState.resumed) {
+      ref.invalidate(studentContextProvider);
+    }
+  }
+
+  Future<void> _ensureInitialised() async {
+    if (_initialised || !mounted) {
+      return;
+    }
+    _initialised = true;
+    await ref.read(notificationServiceProvider).initialise(L.of(context));
+  }
+
+  Future<void> _reschedule() async {
+    await _ensureInitialised();
+    if (!mounted) {
+      return;
+    }
+
+    final StudentContext? data = ref.read(studentContextProvider).value;
+    final ReminderScheduler scheduler = ref.read(reminderSchedulerProvider);
+
+    if (data == null) {
+      // No course, nothing to be reminded about.
+      await scheduler.clear();
+      return;
+    }
+
+    final NotificationPrefs prefs =
+        ref.read(notificationPrefsProvider).value ??
+        NotificationPrefs.defaults;
+
+    await scheduler.reschedule(
+      course: data.course,
+      subgroup: data.subgroup,
+      data: data.data,
+      prefs: prefs,
+      now: ref.read(nowProvider)(),
+      l10n: L.of(context),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // Both of these change the plan, and both are already watched by screens,
+    // so there is no third source of truth to keep in step.
+    ref.listen<AsyncValue<StudentContext?>>(
+      studentContextProvider,
+      (_, AsyncValue<StudentContext?> next) {
+        if (next.hasValue) {
+          _reschedule();
+        }
+      },
+    );
+    ref.listen<AsyncValue<NotificationPrefs>>(
+      notificationPrefsProvider,
+      (_, AsyncValue<NotificationPrefs> next) {
+        if (next.hasValue) {
+          _reschedule();
+        }
+      },
+    );
+
+    return widget.child;
+  }
+}
+
+/// Opens the day a tapped notification was about.
+///
+/// Set up once, by the app shell, so a reminder tapped from the lock screen
+/// lands on the right day rather than on whatever was last open.
+void wireNotificationTaps(
+  WidgetRef ref, {
+  required void Function(NotificationTarget target) open,
+}) {
+  final NotificationService service = ref.read(notificationServiceProvider);
+  service.onTapped = open;
+
+  final NotificationTarget? launch = service.launchTarget;
+  if (launch != null) {
+    service.launchTarget = null;
+    WidgetsBinding.instance.addPostFrameCallback((_) => open(launch));
+  }
+}

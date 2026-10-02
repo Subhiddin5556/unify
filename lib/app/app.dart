@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../design/tokens.dart';
 import '../design/typography.dart';
 import '../l10n/app_localizations.dart';
+import 'reminder_sync.dart';
 import 'router.dart';
 import 'theme.dart';
 
@@ -30,7 +31,9 @@ class UnifyApp extends ConsumerWidget {
         style: UText.body,
         child: ColoredBox(
           color: UColor.bg,
-          child: child ?? const SizedBox.shrink(),
+          // Inside the builder, so it sits under Localizations and can read the
+          // words the notifications are written in.
+          child: ReminderSync(child: child ?? const SizedBox.shrink()),
         ),
       ),
     );

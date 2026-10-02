@@ -909,4 +909,116 @@ class LEn extends L {
 
   @override
   String get adminBellSaved => 'Bell schedule saved';
+
+  @override
+  String get channelSummary => 'Daily summary';
+
+  @override
+  String get channelSummaryDescription =>
+      'An evening summary of tomorrow\'s classes.';
+
+  @override
+  String get channelReminders => 'Class reminders';
+
+  @override
+  String get channelRemindersDescription =>
+      'A reminder shortly before each class.';
+
+  @override
+  String get channelChanges => 'Changes & announcements';
+
+  @override
+  String get channelChangesDescription =>
+      'Timetable changes and messages from your admin.';
+
+  @override
+  String notifySummaryTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Tomorrow: $count classes',
+      one: 'Tomorrow: 1 class',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notifySummaryBody(String time, String subject, String room) {
+    return 'First at $time · $subject$room';
+  }
+
+  @override
+  String notifyBeforeClassTitle(String subject, int minutes) {
+    return '$subject in $minutes min';
+  }
+
+  @override
+  String notifyRoomSuffix(String room) {
+    return ', $room';
+  }
+
+  @override
+  String get notifyTestTitle => 'Notifications are working';
+
+  @override
+  String get notifyTestBody => 'This is what a reminder looks like.';
+
+  @override
+  String get batteryHelpTitle => 'Notifications not arriving?';
+
+  @override
+  String get batteryHelpIntro =>
+      'Some phones stop apps running in the background to save power, which also stops reminders. Find your phone below and allow Unify to run.';
+
+  @override
+  String get batteryHelpGeneric => 'Most phones';
+
+  @override
+  String get batteryHelpGenericSteps =>
+      'Settings → Apps → Unify → Battery → Unrestricted.';
+
+  @override
+  String get batteryHelpXiaomi => 'Xiaomi, Redmi and POCO';
+
+  @override
+  String get batteryHelpXiaomiSteps =>
+      'Settings → Apps → Manage apps → Unify. Turn on Autostart, and set Battery saver to No restrictions.';
+
+  @override
+  String get batteryHelpSamsung => 'Samsung';
+
+  @override
+  String get batteryHelpSamsungSteps =>
+      'Settings → Battery → Background usage limits. Make sure Unify is not in Sleeping apps or Deep sleeping apps.';
+
+  @override
+  String get batteryHelpHuawei => 'Huawei and Honor';
+
+  @override
+  String get batteryHelpHuaweiSteps =>
+      'Settings → Battery → App launch. Switch Unify to Manage manually and turn on all three options.';
+
+  @override
+  String get batteryHelpOppo => 'Oppo, Realme and OnePlus';
+
+  @override
+  String get batteryHelpOppoSteps =>
+      'Settings → Battery → App battery usage → Unify. Turn on Allow background activity and Allow auto launch.';
+
+  @override
+  String get batteryHelpVivo => 'Vivo and iQOO';
+
+  @override
+  String get batteryHelpVivoSteps =>
+      'Settings → Battery → High background power consumption. Allow Unify, then turn on Autostart for it.';
+
+  @override
+  String get batteryHelpOpenSettings => 'Open battery settings';
+
+  @override
+  String get batteryHelpExactAlarms => 'Allow exact timing';
+
+  @override
+  String get batteryHelpExactAlarmsNote =>
+      'Without this, Android may deliver reminders a few minutes late.';
 }

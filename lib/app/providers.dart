@@ -17,6 +17,8 @@ import '../data/supabase/supabase_admin_repository.dart';
 import '../data/supabase/supabase_repository.dart';
 import '../domain/models.dart';
 import '../domain/timetable_data.dart';
+import '../services/notifications/notification_service.dart';
+import '../services/notifications/reminder_scheduler.dart';
 import 'bootstrap.dart';
 import 'config.dart';
 
@@ -322,4 +324,14 @@ final AsyncNotifierProvider<NotificationPrefsNotifier, NotificationPrefs>
 notificationPrefsProvider =
     AsyncNotifierProvider<NotificationPrefsNotifier, NotificationPrefs>(
       NotificationPrefsNotifier.new,
+    );
+
+
+/// Local notifications. One instance for the life of the app.
+final Provider<NotificationService> notificationServiceProvider =
+    Provider<NotificationService>((Ref ref) => NotificationService());
+
+final Provider<ReminderScheduler> reminderSchedulerProvider =
+    Provider<ReminderScheduler>(
+      (Ref ref) => ReminderScheduler(ref.watch(notificationServiceProvider)),
     );

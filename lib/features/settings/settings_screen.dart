@@ -8,13 +8,14 @@ import '../../design/components/buttons.dart';
 import '../../design/components/grouped_list.dart';
 import '../../design/components/large_title_scaffold.dart';
 import '../../design/components/sheet.dart';
-import '../../design/components/toast.dart';
 import '../../design/components/toggle.dart';
 import '../../design/icons.dart';
 import '../../design/tokens.dart';
 import '../../design/typography.dart';
 import '../../domain/models.dart';
 import '../../l10n/app_localizations.dart';
+import '../../services/notifications/notification_service.dart';
+import 'battery_help_screen.dart';
 
 /// Grouped inset lists, the way iOS does settings.
 class SettingsScreen extends ConsumerWidget {
@@ -109,17 +110,25 @@ class SettingsScreen extends ConsumerWidget {
                     UListRow(
                       label: l10n.settingsTestNotification,
                       showChevron: false,
-                      // Phase 5 sends a real one.
-                      onTap: () => showUToast(
-                        context,
-                        l10n.settingsTestNotification,
-                      ),
+                      onTap: () async {
+                        final NotificationService service = ref.read(
+                          notificationServiceProvider,
+                        );
+                        await service.initialise(l10n);
+                        // Asking only when it is actually needed: a student who
+                        // taps this has already decided they want one.
+                        if (!await service.hasPermission()) {
+                          await service.requestPermission();
+                        }
+                        await service.showTest(l10n);
+                      },
                     ),
                     UListRow(
                       label: l10n.settingsBatteryHelp,
-                      onTap: () => showUToast(
-                        context,
-                        l10n.settingsBatteryHelp,
+                      onTap: () => Navigator.of(context).push<void>(
+                        PageRouteBuilder<void>(
+                          pageBuilder: (_, _, _) => const BatteryHelpScreen(),
+                        ),
                       ),
                     ),
                   ],

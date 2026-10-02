@@ -1544,6 +1544,180 @@ abstract class L {
   /// In en, this message translates to:
   /// **'Bell schedule saved'**
   String get adminBellSaved;
+
+  /// Android notification channel name.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily summary'**
+  String get channelSummary;
+
+  /// Android notification channel description.
+  ///
+  /// In en, this message translates to:
+  /// **'An evening summary of tomorrow\'s classes.'**
+  String get channelSummaryDescription;
+
+  /// Android notification channel name.
+  ///
+  /// In en, this message translates to:
+  /// **'Class reminders'**
+  String get channelReminders;
+
+  /// Android notification channel description.
+  ///
+  /// In en, this message translates to:
+  /// **'A reminder shortly before each class.'**
+  String get channelRemindersDescription;
+
+  /// Android notification channel name.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes & announcements'**
+  String get channelChanges;
+
+  /// Android notification channel description.
+  ///
+  /// In en, this message translates to:
+  /// **'Timetable changes and messages from your admin.'**
+  String get channelChangesDescription;
+
+  /// Title of the evening summary.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Tomorrow: 1 class} other{Tomorrow: {count} classes}}'**
+  String notifySummaryTitle(int count);
+
+  /// Body of the evening summary. The room part is already formatted, including its separator, or empty.
+  ///
+  /// In en, this message translates to:
+  /// **'First at {time} · {subject}{room}'**
+  String notifySummaryBody(String time, String subject, String room);
+
+  /// Title of a before-class reminder.
+  ///
+  /// In en, this message translates to:
+  /// **'{subject} in {minutes} min'**
+  String notifyBeforeClassTitle(String subject, int minutes);
+
+  /// Appended to a notification body when the room is known.
+  ///
+  /// In en, this message translates to:
+  /// **', {room}'**
+  String notifyRoomSuffix(String room);
+
+  /// Title of the test notification.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are working'**
+  String get notifyTestTitle;
+
+  /// Body of the test notification.
+  ///
+  /// In en, this message translates to:
+  /// **'This is what a reminder looks like.'**
+  String get notifyTestBody;
+
+  /// Screen title.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications not arriving?'**
+  String get batteryHelpTitle;
+
+  /// Explains why reminders may not arrive.
+  ///
+  /// In en, this message translates to:
+  /// **'Some phones stop apps running in the background to save power, which also stops reminders. Find your phone below and allow Unify to run.'**
+  String get batteryHelpIntro;
+
+  /// Section for the standard Android setting.
+  ///
+  /// In en, this message translates to:
+  /// **'Most phones'**
+  String get batteryHelpGeneric;
+
+  /// Steps for stock Android.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings → Apps → Unify → Battery → Unrestricted.'**
+  String get batteryHelpGenericSteps;
+
+  /// Battery help section.
+  ///
+  /// In en, this message translates to:
+  /// **'Xiaomi, Redmi and POCO'**
+  String get batteryHelpXiaomi;
+
+  /// Battery help steps.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings → Apps → Manage apps → Unify. Turn on Autostart, and set Battery saver to No restrictions.'**
+  String get batteryHelpXiaomiSteps;
+
+  /// Battery help section.
+  ///
+  /// In en, this message translates to:
+  /// **'Samsung'**
+  String get batteryHelpSamsung;
+
+  /// Battery help steps.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings → Battery → Background usage limits. Make sure Unify is not in Sleeping apps or Deep sleeping apps.'**
+  String get batteryHelpSamsungSteps;
+
+  /// Battery help section.
+  ///
+  /// In en, this message translates to:
+  /// **'Huawei and Honor'**
+  String get batteryHelpHuawei;
+
+  /// Battery help steps.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings → Battery → App launch. Switch Unify to Manage manually and turn on all three options.'**
+  String get batteryHelpHuaweiSteps;
+
+  /// Battery help section.
+  ///
+  /// In en, this message translates to:
+  /// **'Oppo, Realme and OnePlus'**
+  String get batteryHelpOppo;
+
+  /// Battery help steps.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings → Battery → App battery usage → Unify. Turn on Allow background activity and Allow auto launch.'**
+  String get batteryHelpOppoSteps;
+
+  /// Battery help section.
+  ///
+  /// In en, this message translates to:
+  /// **'Vivo and iQOO'**
+  String get batteryHelpVivo;
+
+  /// Battery help steps.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings → Battery → High background power consumption. Allow Unify, then turn on Autostart for it.'**
+  String get batteryHelpVivoSteps;
+
+  /// Button that opens the phone's own settings page.
+  ///
+  /// In en, this message translates to:
+  /// **'Open battery settings'**
+  String get batteryHelpOpenSettings;
+
+  /// Button that opens Android's exact alarm permission screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow exact timing'**
+  String get batteryHelpExactAlarms;
+
+  /// Explains the exact alarm permission.
+  ///
+  /// In en, this message translates to:
+  /// **'Without this, Android may deliver reminders a few minutes late.'**
+  String get batteryHelpExactAlarmsNote;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

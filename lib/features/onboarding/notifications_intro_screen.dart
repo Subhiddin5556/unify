@@ -1,25 +1,28 @@
 import 'package:flutter/widgets.dart';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../app/providers.dart';
 import '../../design/components/buttons.dart';
 import '../../design/squircle.dart';
 import '../../design/tokens.dart';
 import '../../design/typography.dart';
 import '../../l10n/app_localizations.dart';
+import '../../services/notifications/notification_service.dart';
 
-/// Explains notifications in Unify's own words before Android's permission
-/// prompt appears.
+/// Explains notifications in Unify's own words before Android's prompt appears.
 ///
-/// Readme §9: a custom explainer first, so the system prompt is a yes rather
-/// than a surprise. The actual permission request is wired up in phase 5; until
-/// then both buttons simply continue.
-class NotificationsIntroScreen extends StatelessWidget {
+/// Readme §9: the app's own explainer first, so the system prompt is a yes
+/// rather than a surprise. Declining is not a dead end — the student continues
+/// either way, and can turn reminders on later in Settings.
+class NotificationsIntroScreen extends ConsumerWidget {
   const NotificationsIntroScreen({super.key, this.onAllow, this.onSkip});
 
   final VoidCallback? onAllow;
   final VoidCallback? onSkip;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final L l10n = L.of(context);
 
     return ColoredBox(
@@ -42,7 +45,18 @@ class NotificationsIntroScreen extends StatelessWidget {
               const Spacer(flex: 3),
               UPrimaryButton(
                 label: l10n.notificationsTurnOn,
-                onPressed: onAllow,
+                onPressed: () async {
+                  final NotificationService service = ref.read(
+                    notificationServiceProvider,
+                  );
+                  await service.requestPermission();
+                  // Exact timing is a separate Android permission. Asking here,
+                  // while the student is already thinking about reminders, is
+                  // kinder than ambushing them later — and refusing it only
+                  // means a reminder may be a few minutes late.
+                  await service.requestExactAlarms();
+                  onAllow?.call();
+                },
               ),
               const SizedBox(height: USpace.s8),
               Center(
