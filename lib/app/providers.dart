@@ -1,0 +1,165 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:meta/meta.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../data/demo/demo_repository.dart';
+import '../data/preferences_session_store.dart';
+import '../data/repository.dart';
+import '../data/session.dart';
+import '../domain/models.dart';
+import '../domain/timetable_data.dart';
+
+/// How far the demo clock is shifted from real time.
+///
+/// Readme §12: long-pressing the Today title lets the owner preview morning,
+/// mid-class, evening, weekend and holiday states without waiting for them.
+/// Outside demo mode this is always zero.
+class ClockOffset extends Notifier<Duration> {
+  @override
+  Duration build() => Duration.zero;
+
+  /// Pretends it is [target].
+  void travelTo(DateTime target) => state = target.difference(DateTime.now());
+
+  void reset() => state = Duration.zero;
+
+  bool get isTravelling => state != Duration.zero;
+}
+
+final NotifierProvider<ClockOffset, Duration> clockOffsetProvider =
+    NotifierProvider<ClockOffset, Duration>(ClockOffset.new);
+
+/// The app's "now". Everything that needs the time reads this, never
+/// `DateTime.now` directly, so time travel reaches every screen at once.
+final Provider<DateTime Function()> nowProvider =
+    Provider<DateTime Function()>((Ref ref) {
+      final Duration offset = ref.watch(clockOffsetProvider);
+      if (offset == Duration.zero) {
+        return DateTime.now;
+      }
+      return () => DateTime.now().add(offset);
+    });
+
+/// Where data comes from.
+///
+/// Phase 3 adds the Supabase implementation alongside the demo one. Until then
+/// every build uses the demo repository, so the app always runs.
+final Provider<UnifyRepository> repositoryProvider = Provider<UnifyRepository>(
+  (Ref ref) => DemoRepository(now: ref.watch(nowProvider)),
+);
+
+final Provider<SessionStore> sessionStoreProvider = Provider<SessionStore>(
+  (Ref ref) => PreferencesSessionStore(SharedPreferencesAsync()),
+);
+
+/// Which course this device joined, and whether admin mode is on.
+class SessionNotifier extends AsyncNotifier<Session> {
+  @override
+  Future<Session> build() => ref.read(sessionStoreProvider).load();
+
+  /// Checks a typed code and, if it matches, joins or unlocks.
+  Future<RedeemResult> redeem(String code) async {
+    final RedeemResult result = await ref
+        .read(repositoryProvider)
+        .redeemCode(code);
+
+    switch (result) {
+      case JoinedCourse(course: final Course course):
+        await _update(
+          Session(
+            membership: Membership(
+              courseId: course.id,
+              joinedAt: ref.read(nowProvider)(),
+            ),
+            isAdmin: state.value?.isAdmin ?? false,
+          ),
+        );
+      case UnlockedAdmin():
+        await _update((state.value ?? Session.empty).copyWith(isAdmin: true));
+      case CodeRejected():
+        break;
+    }
+    return result;
+  }
+
+  Future<void> chooseSubgroup(int subgroup) async {
+    final Session current = state.value ?? Session.empty;
+    final Membership? membership = current.membership;
+    if (membership == null) {
+      return;
+    }
+    await _update(
+      current.copyWith(membership: membership.copyWith(subgroup: subgroup)),
+    );
+  }
+
+  /// Leaves the course. Admin mode, if on, is unaffected.
+  Future<void> leaveCourse() async {
+    final Session current = state.value ?? Session.empty;
+    final String? courseId = current.courseId;
+    if (courseId != null) {
+      await ref.read(repositoryProvider).leaveCourse(courseId);
+    }
+    await _update(current.copyWith(clearMembership: true));
+  }
+
+  Future<void> exitAdminMode() async {
+    await _update((state.value ?? Session.empty).copyWith(isAdmin: false));
+  }
+
+  Future<void> _update(Session session) async {
+    await ref.read(sessionStoreProvider).save(session);
+    state = AsyncData<Session>(session);
+  }
+}
+
+final AsyncNotifierProvider<SessionNotifier, Session> sessionProvider =
+    AsyncNotifierProvider<SessionNotifier, Session>(SessionNotifier.new);
+
+/// Everything a student screen needs to render any date.
+///
+/// Screens watch this once and then call `resolveDay` for whatever date they
+/// are showing, which keeps the resolver the single source of truth.
+@immutable
+final class StudentContext {
+  const StudentContext({
+    required this.course,
+    required this.subgroup,
+    required this.data,
+  });
+
+  final Course course;
+  final int subgroup;
+  final TimetableData data;
+}
+
+/// Null when this device hasn't joined a course yet.
+final FutureProvider<StudentContext?> studentContextProvider =
+    FutureProvider<StudentContext?>((Ref ref) async {
+      final Session session = await ref.watch(sessionProvider.future);
+      final String? courseId = session.courseId;
+      if (courseId == null) {
+        return null;
+      }
+      final UnifyRepository repository = ref.watch(repositoryProvider);
+      final Course? course = await repository.course(courseId);
+      if (course == null) {
+        return null;
+      }
+      return StudentContext(
+        course: course,
+        subgroup: session.subgroup,
+        data: await repository.timetable(courseId),
+      );
+    });
+
+/// The Updates feed for the joined course.
+final FutureProvider<List<UpdateItem>> updatesProvider =
+    FutureProvider<List<UpdateItem>>((Ref ref) async {
+      final Session session = await ref.watch(sessionProvider.future);
+      final String? courseId = session.courseId;
+      if (courseId == null) {
+        return const <UpdateItem>[];
+      }
+      return ref.watch(repositoryProvider).updates(courseId);
+    });
