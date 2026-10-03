@@ -13,15 +13,28 @@ short course code — no accounts, no passwords.
 | **Working on it** | [`CLAUDE.md`](CLAUDE.md) — the rules every change must follow. |
 | **Why things are the way they are** | [`DECISIONS.md`](DECISIONS.md) |
 
-## Run the demo
+## Build it
 
-No Supabase or Firebase needed:
+One command. It checks the requirements, fixes what it can, and builds:
 
 ```bash
-flutter run --dart-define=UNIFY_DEMO=true
+./build.sh
 ```
 
+That produces a release APK that runs on made-up data with no backend at all.
 Student code `DEMO26`, admin code `UNIFYADMIN2026`.
+
+| | |
+|---|---|
+| `./build.sh` | a release APK, demo mode |
+| `./build.sh backend` | a release APK against `env/dev.json` |
+| `./build.sh split` | smaller APKs, one per processor |
+| `./build.sh debug` | a debug APK |
+| `./build.sh run` | run on a connected phone or emulator |
+| `./build.sh test` | analyze and run the tests |
+| `./build.sh doctor` | only check the requirements |
+
+It never needs sudo. Anything it cannot fix itself, it explains.
 
 ## Layout
 

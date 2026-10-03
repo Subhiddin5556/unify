@@ -86,6 +86,24 @@ Neither is needed for the demo.
 The demo needs no backend, no keys and no internet. It runs with made-up data
 that looks real.
 
+**The short way.** From the project folder:
+
+```bash
+./build.sh run
+```
+
+That checks everything in section 1 is in place, fetches the project's
+dependencies, and starts the app. If something is missing it says exactly what,
+and it never asks for your password.
+
+To build a file you can install or send instead of running it live:
+
+```bash
+./build.sh
+```
+
+**The long way**, if you would rather drive it yourself:
+
 ```bash
 cd path/to/unify
 flutter pub get
