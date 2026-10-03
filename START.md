@@ -204,7 +204,15 @@ identity to attach a membership to.
 > Dashboard → **Authentication** → **Sign In / Providers** → scroll to
 > **Anonymous sign-ins** → turn it on → **Save**.
 
-**2. Set your own admin code.** Dashboard → **SQL Editor** → **New query**:
+**2. Set your own admin code.** Easiest way, in a terminal here:
+
+```bash
+./tool/new_admin_code.sh
+```
+
+It generates a strong code on this machine, prints it once, and gives you the
+one line to paste into the SQL Editor. The code never touches a file or leaves
+that terminal. Or choose your own — Dashboard → **SQL Editor** → **New query**:
 
 ```sql
 select public.set_admin_code('choose a long private code here');
