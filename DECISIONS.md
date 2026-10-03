@@ -277,6 +277,82 @@ forms are now their own files, and the import screen's cards likewise.
 2.3 KB — 99%. Flutter's icon tree-shaking only works on `const IconData`, which is
 exactly what `tool/make_icons.py` generates.
 
+## Backend brought up (3 Oct 2026)
+
+The Supabase project is live: ref `kcsixsoctfktfarcxupd`, region ap-southeast-1,
+free tier. All six migrations applied, the `notify` function deployed, and
+`env/dev.json` written (gitignored, as always).
+
+**A real vulnerability, found by probing the deploy instead of trusting it.**
+After applying migrations 1–4 I fired the actual HTTP requests a stranger could
+fire — the publishable key ships inside the APK, so it is public by design. An
+unauthenticated `POST /rest/v1/rpc/set_admin_code` returned **204 and set the
+admin code**. Since setting the code signs out every other admin device, anyone
+who found the endpoint could have taken admin mode and locked the owner out.
+
+The cause was not the policy, it was the grant. Supabase configures *default
+privileges* on schema `public` that grant ALL on tables and EXECUTE on functions
+to `anon` and `authenticated` as each object is created. `revoke` only touches
+objects that already exist. The tables were created in migration 1, before
+migration 2's revoke, so they were covered — every function in migrations 3 and
+4 was created *after* it and silently picked up EXECUTE for `anon`.
+
+Most functions survived that anyway, because they open with
+`private.assert_admin()` and a caller with no session is not an admin.
+`set_admin_code` was the exception: it deliberately tolerates a null
+`auth.uid()` so the owner can do first setup in the SQL editor, which left the
+EXECUTE grant as the only lock on it. One lock, and it was the wrong one.
+
+`20261003000005_fix_function_grants.sql` fixes it three ways, because relying on
+the grant alone is what failed:
+
+- clears the default privileges, so nothing added later is exposed again;
+- takes back what they already handed out (`anon` and PUBLIC, on all 25
+  functions);
+- stops `set_admin_code` trusting a null `auth.uid()` by itself. The owner's
+  path and an anonymous API call are indistinguishable by `auth.uid()`, but not
+  by connection: PostgREST arrives as `session_user = authenticator` and sets
+  its own request settings, the SQL editor arrives as `postgres` with none. I
+  checked both rather than guessing. The no-session path now insists on the
+  latter.
+
+It also added the missing `assert_admin()` to `snapshot_courses` — a definer
+function that read any course's whole timetable, so a signed-in student knowing
+a course id walked straight past row-level security — and to
+`generate_join_code`, which read every course's join code to avoid collisions.
+
+**Two things that did not work the way the documentation implies**, both found
+by testing the fix rather than assuming it:
+
+- `alter default privileges ... revoke execute on functions from public` is
+  accepted without error and has **no effect**. Postgres's EXECUTE-to-PUBLIC
+  grant on new functions is built in and cannot be defaulted away, so it has to
+  be taken back after each creation. `20261003000006` turns that into one
+  callable line, `private.lock_public_functions()`, which every future migration
+  adding a function must end with. The test file proves both halves: that a new
+  function still arrives reachable, and that the call fixes it.
+- The same Supabase defaults exist a second time, granted by `supabase_admin`
+  for objects that role creates — which is what the dashboard's table editor
+  uses. `postgres` is not a member of `supabase_admin` here, so a migration
+  cannot clear them. Nothing today depends on it because every Unify table comes
+  from a migration; CLAUDE.md now says to keep it that way.
+
+Verified after the fix, by the same HTTP requests that broke it: every RPC and
+every table returns 42501 to an unauthenticated caller, and all 25 functions
+still carry EXECUTE for `authenticated`, which is the role every device actually
+uses (the app signs in anonymously at startup, and anonymous users are
+`authenticated`, not `anon`). The probe's admin code and attempt rows were
+deleted, so the owner sets the first code themselves on an empty database.
+
+**The pgTAP plan was wrong.** The file declared `plan(22)` and contains 30
+assertions — which is what a test suite that has never been executed looks like.
+Corrected to 30. It still has not been run as a pgTAP suite; the grant
+assertions were verified directly instead.
+
+**Left to the owner, because only they can do it:** enabling anonymous sign-ins
+(no API for it; the app cannot sign in at all until it is on) and setting the
+real admin code. START.md §4 has both.
+
 ## Open
 
 **Text scaling above 1.3×.** Readme §4.3 sets the bar at 1.3×, and every screen is
@@ -287,6 +363,12 @@ tested there and on a 360×640 phone. Layouts flex rather than clamping
 Google Play will not accept. START.md §8 covers what the owner needs to do; it
 needs a keystore only they can create.
 
-**The database tests have not been run.** There is no Postgres, Docker or
-Supabase CLI on the machine this was built on. `supabase/tests/security_test.sql`
-is syntax-checked against the real parser and says so in its own header.
+**The database tests have not been run as a pgTAP suite.** There is no Postgres,
+Docker or Supabase CLI on the machine this was built on.
+`supabase/tests/security_test.sql` is syntax-checked against the real parser and
+says so in its own header. Its `plan()` was wrong by eight until the backend went
+up, which is what a suite that has never executed looks like. The grant
+assertions at the end were verified against the live project directly — as SQL
+and as real HTTP requests — but the fixtures, the rate limit and the
+read-isolation assertions are still unproven. Running `npx supabase test db`
+once against a local stack would close this.

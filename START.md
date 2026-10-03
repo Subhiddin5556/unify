@@ -175,48 +175,78 @@ its whole write API are in place (`supabase/`).
 
 ## 4. Connect a real backend
 
-Unify stores its timetable in **Supabase**. Pick one of these.
+Unify stores its timetable in **Supabase**. Yours is already set up.
 
-### A — a free Supabase project in the cloud (recommended)
+### What is already done
 
-1. Sign up at <https://supabase.com> and create a new project. Any region near
-   your university is fine. Save the database password somewhere safe.
-2. Wait for the project to finish setting up (a minute or two).
-3. Open **SQL Editor** in the left sidebar. Run the migration files from
-   `supabase/migrations/` **in filename order**, one at a time — open each file,
-   copy all of it, paste, and press Run. There are four.
-4. Open **Authentication → Sign In / Providers** and turn on
-   **Allow anonymous sign-ins**. Unify has no accounts; this is what lets a
-   phone talk to the database at all.
-5. Set your own private admin code. In the SQL Editor, run:
+Project **Unify**, free tier, region `ap-southeast-1`:
 
-   ```sql
-   select public.set_admin_code('choose a long private code here');
-   ```
+| | |
+|---|---|
+| Project ref | `kcsixsoctfktfarcxupd` |
+| Project URL | `https://kcsixsoctfktfarcxupd.supabase.co` |
+| Dashboard | <https://supabase.com/dashboard/project/kcsixsoctfktfarcxupd> |
 
-   It must be at least 12 characters. **Do not use the demo code**, and do not
-   put this code in the project or in any chat — it is the key to the admin
-   panel. Change it any time by running the same command again; every other
-   admin device is signed out when you do.
-6. Open **Project Settings → API** and copy:
-   - **Project URL**
-   - the **publishable** (anon) key — *not* the service role key.
-7. Create `env/dev.json` by copying the example:
+- All six migrations in `supabase/migrations/` are applied — tables, row-level
+  security, the code-redemption RPCs and the admin write API.
+- The `notify` Edge Function is deployed and active.
+- `env/dev.json` is written with the project URL and the publishable key. It is
+  gitignored, so it stays on this machine.
+- The database is empty: no courses, no admin code, nobody joined.
 
-   ```bash
-   cp env/dev.example.json env/dev.json
-   ```
+### Two steps only you can do
 
-   and paste your two values in.
-8. Run the app against it:
+**1. Turn on anonymous sign-ins.** Until this is on, the app cannot reach the
+database at all — every request fails with *"Anonymous sign-ins are disabled"*.
+Unify has no accounts and asks for no email; this is what gives each phone an
+identity to attach a membership to.
 
-   ```bash
-   flutter run --dart-define-from-file=env/dev.json
-   ```
+> Dashboard → **Authentication** → **Sign In / Providers** → scroll to
+> **Anonymous sign-ins** → turn it on → **Save**.
+
+**2. Set your own admin code.** Dashboard → **SQL Editor** → **New query**:
+
+```sql
+select public.set_admin_code('choose a long private code here');
+```
+
+At least 12 characters. Type your own — **do not paste it into a chat, a commit,
+or anywhere else**, and never use the demo codes (`UNIFYADMIN2026`,
+`UNIFYDEVADMIN2026`), which are written down in this repo and so are public.
+Run the same command again any time to change it; every other admin device is
+signed out when you do.
+
+Entering that code on the welcome screen is what turns a phone into the admin.
+There is no button for it and no hint that admin mode exists — a wrong admin
+code and a wrong course code give the identical refusal.
+
+Then build the app against your project:
+
+```bash
+./build.sh backend
+```
 
 > **Never commit `env/dev.json`.** It is already in `.gitignore`.
 > **Never put the service role key in the app.** It bypasses every security
 > rule. It is only used inside the `notify` Edge Function, as a Supabase secret.
+
+### Setting up a different project from scratch
+
+If you ever start over, or want a separate project for testing:
+
+1. Create a project at <https://supabase.com>. Save the database password.
+2. **SQL Editor** → run the files in `supabase/migrations/` **in filename
+   order**, one at a time. There are six; the last two matter as much as the
+   first four — they are what stops an unauthenticated stranger calling the
+   admin RPCs. See `DECISIONS.md` for what went wrong the first time.
+3. Do the two steps above: anonymous sign-ins, then your admin code.
+4. **Project Settings → API** → copy the **Project URL** and the
+   **publishable** key — *not* the service role key — into `env/dev.json`
+   (start from `cp env/dev.example.json env/dev.json`).
+
+If you add a migration of your own that creates a function, end it with
+`select private.lock_public_functions();` and grant execute explicitly to
+`authenticated`. CLAUDE.md explains why in two lines.
 
 ### B — Supabase on your own computer
 
@@ -241,9 +271,9 @@ There is no database on the machine this was built on, so the migrations are
 syntax-checked against PostgreSQL's own parser instead:
 
 ```bash
-python3 -m venv .venv
-.venv/bin/pip install pglast
-.venv/bin/python tool/check_sql.py
+python3 -m venv .tooling/venv
+.tooling/venv/bin/pip install pglast
+.tooling/venv/bin/python tool/check_sql.py
 ```
 
 That catches typos, not missing tables — applying them is still the real test.

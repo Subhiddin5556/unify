@@ -125,6 +125,19 @@ Tables per readme §11. Every device uses Supabase **anonymous sign-in**, invisi
   other admin devices.
 - Join codes are generated from `ABCDEFGHJKMNPQRSTUVWXYZ23456789` (no look-alikes).
 
+**Every migration that adds a function to `public` must end with
+`select private.lock_public_functions();`** — and grant execute explicitly to
+`authenticated` for the ones the app calls. Postgres grants EXECUTE on each new
+function to PUBLIC and that grant is built in: `alter default privileges` cannot
+remove it. Skipping this once is how an unauthenticated caller got to
+`set_admin_code` on the first live deploy. `supabase/tests/security_test.sql`
+fails if a function is left reachable.
+
+Tables created by hand in the Supabase dashboard are owned by `supabase_admin`,
+whose default privileges still grant everything to `anon` and `authenticated`
+and cannot be cleared from a migration. **Add tables in migrations, not the
+dashboard.**
+
 ## Demo mode
 
 `--dart-define=UNIFY_DEMO=true`. Student code `DEMO26` (has subgroups and odd/even

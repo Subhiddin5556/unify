@@ -14,8 +14,13 @@
 --
 -- NOTE: these were written without a database to run them against — this machine
 -- has no Postgres, Docker or Supabase CLI — so they are syntax-checked
--- (tool/check_sql.py) but have not been executed. Expect to fix a fixture or two
--- the first time you run them; the assertions are what matter.
+-- (tool/check_sql.py) but have not been executed as a pgTAP run. Expect to fix a
+-- fixture or two the first time you run them; the assertions are what matter.
+--
+-- The grant assertions near the end are the exception: those were checked
+-- against the live project directly, both as SQL and by firing the actual HTTP
+-- requests at /rest/v1/rpc/ with the publishable key. They are here so the
+-- fix cannot quietly regress.
 
 begin;
 
@@ -26,7 +31,7 @@ create extension if not exists pgtap with schema extensions;
 -- Somewhere to put the helper below. Supabase's own convention.
 create schema if not exists tests;
 
-select plan(22);
+select plan(30);
 
 -- ---------------------------------------------------------------- fixtures --
 
@@ -261,8 +266,92 @@ select throws_ok(
   'a student cannot delete lessons directly'
 );
 
+-- ------------------------------------------- the default-privilege hole (fixed)
+
+-- Regression test for the bug found by probing the first live deploy: an
+-- unauthenticated POST to /rest/v1/rpc/set_admin_code returned 204 and set the
+-- admin code, because Supabase's default privileges on schema `public` grant
+-- EXECUTE on every *newly created* function to `anon`, and the revoke in
+-- 20261003000002_security.sql had already run by the time these functions
+-- existed. See 20261003000005_fix_function_grants.sql.
+--
+-- `snapshot_courses` reads any course's timetable with the definer's rights, so
+-- a signed-in student knowing a course id could have walked past row-level
+-- security entirely. It asserts admin now.
+select throws_ok(
+  $$select public.snapshot_courses(
+      array['aaaaaaaa-0000-0000-0000-000000000002'::uuid]
+    )$$,
+  '42501',
+  null,
+  'a student cannot snapshot another course''s timetable'
+);
+
 -- Back to the owning role so pgTAP can read its own plan.
 reset role;
+
+-- The grant itself, not just the check inside the function. This is the layer
+-- that failed: every function below opens with an admin check except
+-- `set_admin_code`, which must tolerate a null `auth.uid()` so the owner can do
+-- first setup in the SQL editor — so for that one the grant *was* the only lock.
+select is(
+  (select count(*)::int
+     from pg_proc p
+     join pg_namespace n on n.oid = p.pronamespace
+    where n.nspname = 'public'
+      and has_function_privilege('anon', p.oid, 'EXECUTE')),
+  0,
+  'no function in public is callable by anon'
+);
+
+select is(
+  (select count(*)::int
+     from pg_proc p
+     join pg_namespace n on n.oid = p.pronamespace
+    where n.nspname = 'public'
+      and has_function_privilege('public', p.oid, 'EXECUTE')),
+  0,
+  'no function in public carries the implicit PUBLIC execute grant'
+);
+
+-- And the app's own path still works, which is what makes the revoke safe:
+-- every device signs in anonymously at startup, so it acts as `authenticated`.
+select ok(
+  has_function_privilege('authenticated', 'public.redeem_code(text)', 'EXECUTE'),
+  'a signed-in device can still redeem a code'
+);
+
+-- The hazard and its remedy, end to end.
+--
+-- Clearing Supabase's default privileges (20261003000005) is not enough on its
+-- own: Postgres grants EXECUTE on every new function to PUBLIC, and that grant
+-- is built in — `alter default privileges ... revoke execute on functions from
+-- public` is accepted and does nothing. So a function created right now still
+-- arrives reachable, and `private.lock_public_functions()` is what takes it
+-- back. Every migration that adds a function ends with that call.
+--
+-- If the first of these two ever fails, Postgres or Supabase changed the
+-- default and the boilerplate can be dropped.
+create function public.zz_default_privilege_canary() returns int
+  language sql immutable as 'select 1';
+
+select ok(
+  has_function_privilege(
+    'anon', 'public.zz_default_privilege_canary()', 'EXECUTE'
+  ),
+  'a new function still arrives callable by anon, hence the lockdown call'
+);
+
+select private.lock_public_functions();
+
+select ok(
+  not has_function_privilege(
+    'anon', 'public.zz_default_privilege_canary()', 'EXECUTE'
+  ),
+  'private.lock_public_functions() takes that grant back'
+);
+
+drop function public.zz_default_privilege_canary();
 
 select * from finish();
 
