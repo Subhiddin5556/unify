@@ -103,8 +103,11 @@ class ULessonRow extends StatelessWidget {
       .copyWith(fontWeight: FontWeight.w600, color: UColor.textPrimary)
       .tabular;
 
+  /// Secondary, not tertiary. At 30% the end of a lesson was barely legible,
+  /// so "08:00 / 09:20" read as one time with something faint under it rather
+  /// than as a range.
   TextStyle get _endStyle =>
-      UText.footnote.copyWith(color: UColor.textTertiary).tabular;
+      UText.footnote.copyWith(color: UColor.textSecondary).tabular;
 }
 
 class _Details extends StatelessWidget {
@@ -117,6 +120,10 @@ class _Details extends StatelessWidget {
   final ResolvedLesson lesson;
   final L l10n;
   final bool showSubgroup;
+
+  /// A lecture is the default and the commonest kind, so saying so on nearly
+  /// every row is noise. Anything else is worth a chip.
+  bool get _showsType => lesson.type != LessonType.lecture;
 
   @override
   Widget build(BuildContext context) {
@@ -142,7 +149,8 @@ class _Details extends StatelessWidget {
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
-        if (lesson.isCancelled ||
+        if (_showsType ||
+            lesson.isCancelled ||
             lesson.isExtra ||
             changes.isNotEmpty ||
             (showSubgroup && lesson.subgroup != Subgroup.all)) ...<Widget>[
@@ -151,6 +159,13 @@ class _Details extends StatelessWidget {
             spacing: USpace.s8,
             runSpacing: USpace.s8,
             children: <Widget>[
+              // Neutral, not tinted: a lab is a fact about the lesson, not a
+              // signal about it, and amber and blue already mean now and next.
+              if (_showsType)
+                UChip(
+                  label: l10n.lessonType(lesson.type),
+                  tone: UChipTone.neutral,
+                ),
               if (lesson.isCancelled)
                 UChip(label: l10n.lessonCancelled, tone: UChipTone.danger),
               if (lesson.isExtra) UChip(label: l10n.lessonExtra),
@@ -175,11 +190,15 @@ class _Details extends StatelessWidget {
   }
 
   /// "Room 204 · Lecture · Dr. Lee", skipping whatever isn't known.
+  /// Where, then who. The lesson type used to sit between them and was the
+  /// first thing to survive truncation, so rows read "Room 204 · Lecture · Dr.
+  /// Elena V…" and lost the name. Type is the least useful of the three — and
+  /// on most timetables it is "Lecture" on nearly every row — so it moved to a
+  /// chip, and only appears when it is *not* a lecture.
   String _detailLine(L l10n) {
     final List<String> parts = <String>[
       if (lesson.room != null && lesson.room!.isNotEmpty)
         formatRoom(l10n, lesson.room!),
-      l10n.lessonType(lesson.type),
       if (lesson.teacher != null && lesson.teacher!.isNotEmpty) lesson.teacher!,
     ];
     return parts.join(' · ');

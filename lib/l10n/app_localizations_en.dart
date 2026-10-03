@@ -312,6 +312,17 @@ class LEn extends L {
   String get settingsTestNotification => 'Send a test notification';
 
   @override
+  String get settingsTestSent => 'Sent. Check your notifications.';
+
+  @override
+  String get settingsTestBlocked =>
+      'Android is blocking notifications for Unify. Turn them on in Settings → Apps → Unify → Notifications.';
+
+  @override
+  String get settingsTestFailed =>
+      'Couldn\'t send it. Reopen Unify and try again.';
+
+  @override
   String get settingsBatteryHelp => 'Notifications not arriving?';
 
   @override

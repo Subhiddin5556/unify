@@ -207,18 +207,27 @@ class NotificationService {
   }
 
   /// Shows one straight away, so a student can see that it all works.
-  Future<void> showTest(L l10n) async {
+  ///
+  /// Returns whether it actually went out. It used to return nothing and fail
+  /// silently whenever the service had not started, which is indistinguishable
+  /// from a broken phone: you tap it and the screen does not move.
+  Future<bool> showTest(L l10n) async {
     if (!_ready) {
-      return;
+      return false;
     }
-    await _plugin.show(
-      id: 0,
-      title: l10n.notifyTestTitle,
-      body: l10n.notifyTestBody,
-      notificationDetails: NotificationDetails(
-        android: UnifyChannel.reminders.details(l10n),
-      ),
-    );
+    try {
+      await _plugin.show(
+        id: 0,
+        title: l10n.notifyTestTitle,
+        body: l10n.notifyTestBody,
+        notificationDetails: NotificationDetails(
+          android: UnifyChannel.reminders.details(l10n),
+        ),
+      );
+      return true;
+    } on Object {
+      return false;
+    }
   }
 
   /// Shows a change or an announcement that arrived by push.

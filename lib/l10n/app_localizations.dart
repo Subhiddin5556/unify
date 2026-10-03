@@ -615,6 +615,24 @@ abstract class L {
   /// **'Send a test notification'**
   String get settingsTestNotification;
 
+  /// Confirms the test notification was actually posted.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent. Check your notifications.'**
+  String get settingsTestSent;
+
+  /// Shown when the OS permission is refused, so the test cannot appear.
+  ///
+  /// In en, this message translates to:
+  /// **'Android is blocking notifications for Unify. Turn them on in Settings → Apps → Unify → Notifications.'**
+  String get settingsTestBlocked;
+
+  /// Shown when the notification service could not start at all.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t send it. Reopen Unify and try again.'**
+  String get settingsTestFailed;
+
   /// Settings row that opens battery help.
   ///
   /// In en, this message translates to:

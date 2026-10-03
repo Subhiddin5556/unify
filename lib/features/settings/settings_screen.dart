@@ -8,6 +8,7 @@ import '../../design/components/buttons.dart';
 import '../../design/components/grouped_list.dart';
 import '../../design/components/large_title_scaffold.dart';
 import '../../design/components/sheet.dart';
+import '../../design/components/toast.dart';
 import '../../design/components/toggle.dart';
 import '../../design/icons.dart';
 import '../../design/tokens.dart';
@@ -130,7 +131,35 @@ class SettingsScreen extends ConsumerWidget {
                         if (!await service.hasPermission()) {
                           await service.requestPermission();
                         }
-                        await service.showTest(l10n);
+                        // Every branch below says something. Tapping this and
+                        // watching nothing happen is the one outcome that
+                        // leaves a student unable to tell a refused permission
+                        // from a broken app.
+                        if (!context.mounted) {
+                          return;
+                        }
+                        if (!await service.hasPermission()) {
+                          if (context.mounted) {
+                            showUToast(
+                              context,
+                              l10n.settingsTestBlocked,
+                              isError: true,
+                            );
+                          }
+                          return;
+                        }
+                        final bool sent = await service.showTest(l10n);
+                        if (!context.mounted) {
+                          return;
+                        }
+                        showUToast(
+                          context,
+                          sent
+                              ? l10n.settingsTestSent
+                              : l10n.settingsTestFailed,
+                          success: sent,
+                          isError: !sent,
+                        );
                       },
                     ),
                     UListRow(

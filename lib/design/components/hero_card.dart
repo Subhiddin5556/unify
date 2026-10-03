@@ -57,13 +57,20 @@ class UHeroCard extends StatelessWidget {
   );
 }
 
-/// "10:30–11:50 · Room 204 · Lecture"
+/// "10:30–11:50 · Room 204", and the kind of lesson only when it is not a
+/// lecture.
+///
+/// Two facts, so it stays on one line next to the countdown ring. "Lecture"
+/// used to be the third and wrapped a single word onto a second row; the
+/// teacher's name would do the same, and it is one tap away on the lesson
+/// itself. This is the card you glance at between buildings — it answers when
+/// and where, and stops.
 String _details(L l10n, ResolvedLesson lesson) {
   final List<String> parts = <String>[
     l10n.timeRange(lesson.start.format(), lesson.end.format()),
     if (lesson.room != null && lesson.room!.isNotEmpty)
       formatRoom(l10n, lesson.room!),
-    l10n.lessonType(lesson.type),
+    if (lesson.type != LessonType.lecture) l10n.lessonType(lesson.type),
   ];
   return parts.join(' · ');
 }

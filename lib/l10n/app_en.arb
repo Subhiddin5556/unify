@@ -448,6 +448,18 @@
   "@settingsTestNotification": {
     "description": "Settings row label."
   },
+  "settingsTestSent": "Sent. Check your notifications.",
+  "@settingsTestSent": {
+    "description": "Confirms the test notification was actually posted."
+  },
+  "settingsTestBlocked": "Android is blocking notifications for Unify. Turn them on in Settings → Apps → Unify → Notifications.",
+  "@settingsTestBlocked": {
+    "description": "Shown when the OS permission is refused, so the test cannot appear."
+  },
+  "settingsTestFailed": "Couldn't send it. Reopen Unify and try again.",
+  "@settingsTestFailed": {
+    "description": "Shown when the notification service could not start at all."
+  },
   "settingsBatteryHelp": "Notifications not arriving?",
   "@settingsBatteryHelp": {
     "description": "Settings row that opens battery help."
