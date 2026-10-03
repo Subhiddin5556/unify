@@ -345,7 +345,103 @@ Each phone subscribes to two FCM topics: `course_<id>` for its own course, and
 The `notify` function checks that the caller is an admin before it sends
 anything, and it is the only place the service account exists.
 
-## 6. Your first real test
+## 6. Publishing a timetable, start to finish
+
+This is the job you will do every term, and once a week when something moves.
+Do it yourself — nothing here needs a laptop command or a database.
+
+### Once per term: the semester
+
+**More → Semester.** Set **Starts** and **Ends** to the real term dates, and
+leave **Week 1 is** on *odd* unless your faculty counts the other way. This is
+what makes the app say "the semester hasn't started yet" instead of showing an
+empty Tuesday in August, and it is what odd/even week lessons are counted from.
+
+**More → Holidays** for anything with no classes, and **More → Bell schedule**
+if your university has fixed periods — set it and the importer will warn you
+when a lesson's times don't line up with one.
+
+### The spreadsheet
+
+**More → Get the template** shares `unify-timetable-template.xlsx`. It has the
+heading row, three filled-in examples, and a second sheet called *How to fill*
+describing every column. Open it in Excel, Google Sheets, or anything else.
+
+One row per lesson. Five columns are required and seven are optional:
+
+| column | needed | what goes in it |
+|---|---|---|
+| `course` | **yes** | the course's **short name**, exactly — `CS`, `MATHCS`. Case does not matter |
+| `day` | **yes** | `Monday`–`Sunday`, `Mon`–`Sun`, or `1`–`7` |
+| `start` | **yes** | 24-hour. `08:30`, `8:30` and `8.30` all work |
+| `end` | **yes** | must be after `start` |
+| `subject` | **yes** | what students will read |
+| `type` | no | Lecture, Seminar, Lab, Practice, Other. Blank means Lecture |
+| `room` | no | `403 CS 1`, `SPORTS HALL` — anything |
+| `building` | no | if you keep it separate from the room |
+| `teacher` | no | shown under the subject |
+| `week` | no | `all`, `odd`, `even`. Blank means all |
+| `subgroup` | no | `all`, `1`, `2`. Blank means all |
+| `notes` | no | one line students see on the lesson |
+
+Column order does not matter. Extra columns are ignored. Save as `.xlsx` or
+`.csv`, and get it onto the phone — Telegram to yourself is the quickest.
+
+### The import
+
+**Dashboard → Import timetable → Choose a file.**
+
+Nothing is saved yet. You get a preview first, with three things in it:
+
+- **Problems to fix** — blocking. Each one names the row and the reason, like
+  *"Row 7: '25:00' is not a time. Write it as 08:00."* Fix the sheet and choose
+  the file again.
+- **Things to check** — warnings you can publish through: a lesson outside the
+  bell schedule, two lessons overlapping, a room used twice at once.
+- **The difference** — what will be added, changed and removed, per course.
+
+If the file mentions a course that does not exist, the preview offers **Create
+these courses**. That works, but it names the new course after its short name,
+and there is no rename in the app — so if you want a course called *Computer
+Science Year 1* rather than *CS*, make it yourself first in **Courses → New
+course**.
+
+Then **Publish & notify**.
+
+### What publishing actually does
+
+**It replaces, per course.** Every course mentioned in the file has its whole
+weekly timetable replaced by what the file says. Courses *not* mentioned are not
+touched at all. So a file with only `CS` in it republishes CS and leaves the
+other nine alone — which is the usual way to fix one group.
+
+One-day changes that pointed at a lesson the file removed go with it. The
+preview warns you about exactly that before you publish.
+
+**Every publish is saved.** **More → History** lists them with a date and a
+summary, and restores any one of them through the same path as a normal publish.
+Nothing you publish is unrecoverable.
+
+### Moving one lesson, not the timetable
+
+For "Thursday's 11:20 is cancelled" or "Monday's lecture is in a different
+room", do **not** republish. **Dashboard → One-day change** cancels, moves, or
+adds a single lesson on a single date. Students see it marked on that day, and
+the weekly timetable underneath is untouched.
+
+### A worked example
+
+Say the Friday lab for `CS` moves room from next week. You would:
+
+1. open your spreadsheet, change that one row's `room`;
+2. delete every row that is not `CS`, so only CS gets republished;
+3. save, send it to your phone;
+4. **Import timetable → Choose a file** — the preview shows one changed lesson;
+5. **Publish & notify**.
+
+Students with the CS code see it the next time they open the app.
+
+## 7. Your first real test
 
 Do this once, with a real backend connected (section 4). It takes about ten
 minutes and proves the whole loop works.
@@ -397,7 +493,7 @@ If all seven work, the app is working.
 
 ---
 
-## 7. Manual test checklist
+## 8. Manual test checklist
 
 Go through this before sharing a build with anyone.
 
@@ -478,7 +574,7 @@ Go through this before sharing a build with anyone.
 
 ---
 
-## 8. Sharing and publishing
+## 9. Sharing and publishing
 
 ### An APK to send to friends
 
@@ -530,7 +626,7 @@ Unify is ready to build, but publishing needs a few things only you can do:
 
 ---
 
-## 9. Troubleshooting
+## 10. Troubleshooting
 
 **`Missing "unzip" tool`** — install `unzip`; see section 1.
 
@@ -551,7 +647,7 @@ flutter config --jdk-dir "<path to Android Studio>/jbr"
 
 ---
 
-## 10. Project map
+## 11. Project map
 
 | Where | What's in it |
 |---|---|
@@ -572,7 +668,7 @@ flutter config --jdk-dir "<path to Android Studio>/jbr"
 
 ---
 
-## 11. Everyday commands
+## 12. Everyday commands
 
 ```bash
 flutter run --dart-define=UNIFY_DEMO=true          # run the demo
