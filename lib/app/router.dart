@@ -67,6 +67,18 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
       if (!isAdmin && inAdmin) {
         return joined ? Routes.home : Routes.welcome;
       }
+
+      // Readme §6.1: "Admin mode stays on until Exit admin mode." The flag is
+      // stored, but a cold start begins at Routes.home, so without this an
+      // admin who closed the app came back to the student app and looked like
+      // they had been signed out.
+      //
+      // Only from home: an admin who has deliberately gone to the code screen
+      // can still join a course, and the onboarding steps underneath it are
+      // left alone.
+      if (isAdmin && at == Routes.home) {
+        return Routes.admin;
+      }
       return null;
     },
     routes: <RouteBase>[

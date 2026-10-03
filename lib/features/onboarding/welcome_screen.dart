@@ -108,73 +108,111 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
   Widget build(BuildContext context) {
     final L l10n = L.of(context);
 
+    // There is no Scaffold here to resize when the keyboard opens, so the
+    // insets are handled directly: the content scrolls, and the space the
+    // keyboard takes is reserved below it. Without this the code boxes and the
+    // Continue button sit underneath the keyboard, which is exactly where you
+    // need to see them.
+    final double keyboard = MediaQuery.viewInsetsOf(context).bottom;
+    final bool keyboardUp = keyboard > 0;
+
     return ColoredBox(
       color: UColor.bg,
       child: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: USpace.screenX),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              const Spacer(flex: 3),
-              Center(
-                child: UnifyLockup(
-                  markSize: 88,
-                  onFinished: () {
-                    if (mounted && !_ready) {
-                      setState(() => _ready = true);
-                    }
-                  },
-                ),
+        child: LayoutBuilder(
+          builder: (BuildContext context, BoxConstraints constraints) {
+            final double available = constraints.maxHeight - keyboard;
+
+            return SingleChildScrollView(
+              padding: EdgeInsets.only(
+                left: USpace.screenX,
+                right: USpace.screenX,
+                bottom: keyboard,
               ),
-              const Spacer(flex: 2),
-              AnimatedOpacity(
-                opacity: _ready ? 1 : 0,
-                duration: motionDuration(context),
-                curve: UMotion.easeOut,
+              child: ConstrainedBox(
+                // Fills the screen when there is room, scrolls when there isn't.
+                constraints: BoxConstraints(
+                  minHeight: available > 0 ? available : 0,
+                ),
                 child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
-                    Text(l10n.welcomeTitle, style: UText.title2),
-                    const SizedBox(height: USpace.s8),
-                    Text(
-                      l10n.welcomeSubtitle,
-                      style: UText.subheadline.copyWith(
-                        color: UColor.textSecondary,
+                    SizedBox(height: keyboardUp ? USpace.s16 : USpace.s40),
+                    // The mark steps aside entirely while typing. On a short
+                    // phone there is not room for it and the form above a
+                    // keyboard, and the form is what matters at that moment.
+                    //
+                    // Offstage rather than a conditional child: the lockup stays
+                    // mounted, so its draw finishes and onFinished still fires.
+                    // Unmounting it would leave _ready false and the form
+                    // invisible for good.
+                    Offstage(
+                      offstage: keyboardUp,
+                      child: Center(
+                        child: UnifyLockup(
+                          markSize: 88,
+                          onFinished: () {
+                            if (mounted && !_ready) {
+                              setState(() => _ready = true);
+                            }
+                          },
+                        ),
                       ),
                     ),
-                    const SizedBox(height: USpace.s24),
-                    UCodeInput(
-                      controller: _controller,
-                      status: _status,
-                      autofocus: false,
-                      onSubmitted: (_) => _submit(),
-                    ),
-                    SizedBox(
-                      height: USpace.s32,
-                      child: _error == null
-                          ? null
-                          : Padding(
-                              padding: const EdgeInsets.only(top: USpace.s12),
-                              child: Text(
-                                _error!,
-                                style: UText.footnote.copyWith(
-                                  color: UColor.danger,
-                                ),
-                              ),
+                    SizedBox(height: keyboardUp ? 0 : USpace.s56),
+                    AnimatedOpacity(
+                      opacity: _ready ? 1 : 0,
+                      duration: motionDuration(context),
+                      curve: UMotion.easeOut,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: <Widget>[
+                          Text(l10n.welcomeTitle, style: UText.title2),
+                          const SizedBox(height: USpace.s8),
+                          Text(
+                            l10n.welcomeSubtitle,
+                            style: UText.subheadline.copyWith(
+                              color: UColor.textSecondary,
                             ),
+                          ),
+                          const SizedBox(height: USpace.s24),
+                          UCodeInput(
+                            controller: _controller,
+                            status: _status,
+                            autofocus: false,
+                            onSubmitted: (_) => _submit(),
+                          ),
+                          SizedBox(
+                            height: USpace.s32,
+                            child: _error == null
+                                ? null
+                                : Padding(
+                                    padding: const EdgeInsets.only(
+                                      top: USpace.s12,
+                                    ),
+                                    child: Text(
+                                      _error!,
+                                      style: UText.footnote.copyWith(
+                                        color: UColor.danger,
+                                      ),
+                                    ),
+                                  ),
+                          ),
+                          UPrimaryButton(
+                            label: l10n.actionContinue,
+                            busy: _busy,
+                            onPressed: _canSubmit ? _submit : null,
+                          ),
+                        ],
+                      ),
                     ),
-                    UPrimaryButton(
-                      label: l10n.actionContinue,
-                      busy: _busy,
-                      onPressed: _canSubmit ? _submit : null,
-                    ),
+                    SizedBox(height: keyboardUp ? USpace.s24 : USpace.s40),
                   ],
                 ),
               ),
-              const Spacer(flex: 2),
-            ],
-          ),
+            );
+          },
         ),
       ),
     );
