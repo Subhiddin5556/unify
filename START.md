@@ -179,13 +179,14 @@ Unify stores its timetable in **Supabase**. Yours is already set up.
 
 ### What is already done
 
-Project **Unify**, free tier, region `ap-southeast-1`:
+Project **Unify**, free tier, region `ap-southeast-1`, in the **Orginizers**
+organisation:
 
 | | |
 |---|---|
-| Project ref | `kcsixsoctfktfarcxupd` |
-| Project URL | `https://kcsixsoctfktfarcxupd.supabase.co` |
-| Dashboard | <https://supabase.com/dashboard/project/kcsixsoctfktfarcxupd> |
+| Project ref | `knqewndfsloitnytvvvl` |
+| Project URL | `https://knqewndfsloitnytvvvl.supabase.co` |
+| Dashboard | <https://supabase.com/dashboard/project/knqewndfsloitnytvvvl> |
 
 - All six migrations in `supabase/migrations/` are applied — tables, row-level
   security, the code-redemption RPCs and the admin write API.

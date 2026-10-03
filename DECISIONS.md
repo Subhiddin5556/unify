@@ -353,6 +353,36 @@ assertions were verified directly instead.
 (no API for it; the app cannot sign in at all until it is on) and setting the
 real admin code. START.md §4 has both.
 
+## The backend moved accounts (3 Oct 2026)
+
+The first project lived in a Supabase organisation the owner turned out not to
+have sign-in access to any more, which mattered because two things can only be
+done from the dashboard: turning on anonymous sign-ins, and inviting anyone to
+help. Neither is reachable through the connector — org access is read-only, and
+the anonymous-sign-in switch is not in the database at all (the `auth` schema has
+27 tables and none of them is a config table; it lives in Supabase's platform
+config). So the project was administratively frozen.
+
+Transferring it needs owner rights on both the source and destination
+organisations, which the owner also could not get. But the project held nothing
+— no courses, no memberships, no admin code — so there was nothing to rescue.
+Everything that defines it is the six migration files and one function in this
+repo.
+
+So it was rebuilt from scratch under the account the owner does control:
+**Unify**, ref `knqewndfsloitnytvvvl`, org `Orginizers`, ap-southeast-1. Same six
+migrations, same `notify` function, `env/dev.json` repointed, APK rebuilt. The
+old project (`kcsixsoctfktfarcxupd`) is empty and will pause itself; it can be
+deleted if that account is ever recovered.
+
+Two things worth keeping from this. The edge function's bundle hash came back
+identical on both projects (`1504ba22…`), which proved the source was pasted
+byte-for-byte rather than merely looking right. And the attack that succeeded on
+the first deploy — an unauthenticated `set_admin_code` — was refused on this one
+before anything else was done to it, because the fix is in the migrations now
+rather than applied by hand afterwards. That is the difference between a patched
+project and a fixed repository.
+
 ## Open
 
 **Text scaling above 1.3×.** Readme §4.3 sets the bar at 1.3×, and every screen is

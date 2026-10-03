@@ -14,7 +14,7 @@
 
 set -euo pipefail
 
-readonly PROJECT_REF='kcsixsoctfktfarcxupd'
+readonly PROJECT_REF='knqewndfsloitnytvvvl'
 readonly LENGTH="${1:-16}"
 
 if ! [[ "$LENGTH" =~ ^[0-9]+$ ]] || (( LENGTH < 12 )); then
