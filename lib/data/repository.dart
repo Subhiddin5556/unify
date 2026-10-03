@@ -51,6 +51,19 @@ abstract interface class UnifyRepository {
   /// Stops this device receiving anything further for the course.
   Future<void> leaveCourse(String courseId);
 
+  /// Whether the server still considers this device an admin.
+  ///
+  /// Readme §6.1 promises that changing the admin code signs out every other
+  /// admin device. Deleting the row did that server-side, but the device kept
+  /// its own stored flag and never asked again — so a revoked admin went on
+  /// seeing the panel while every write inside it failed. Nothing but asking
+  /// can tell them.
+  ///
+  /// Returns null when the question could not be answered — offline, or the
+  /// request failed. Only a definite `false` may revoke admin mode locally: an
+  /// admin on a train must not be signed out by a lost connection.
+  Future<bool?> isStillAdmin();
+
   /// When the data last came from the server, or null if it never has.
   ///
   /// Readme §10: the app renders from cache immediately and syncs behind it, so

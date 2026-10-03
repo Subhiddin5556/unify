@@ -69,6 +69,11 @@ class DemoRepository implements UnifyRepository {
   }
 
   @override
+  Future<bool?> isStillAdmin() async =>
+      // Demo mode has no server to disagree with.
+      null;
+
+  @override
   Future<void> leaveCourse(String courseId) async {
     _failedAttempts = 0;
   }

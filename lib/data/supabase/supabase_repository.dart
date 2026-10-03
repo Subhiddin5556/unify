@@ -164,6 +164,17 @@ class SupabaseRepository implements UnifyRepository {
   }
 
   @override
+  Future<bool?> isStillAdmin() async {
+    try {
+      final Object? result = await _client.rpc<Object?>('is_admin');
+      return result is bool ? result : null;
+    } on Object {
+      // Offline, or the call failed. Unknown is not the same as no.
+      return null;
+    }
+  }
+
+  @override
   Future<void> leaveCourse(String courseId) async {
     await _cache.clear(courseId);
     try {

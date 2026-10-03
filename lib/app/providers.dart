@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:meta/meta.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -163,7 +165,41 @@ final Provider<SessionStore> sessionStoreProvider = Provider<SessionStore>(
 /// Which course this device joined, and whether admin mode is on.
 class SessionNotifier extends AsyncNotifier<Session> {
   @override
-  Future<Session> build() => ref.read(sessionStoreProvider).load();
+  Future<Session> build() async {
+    final Session stored = await ref.read(sessionStoreProvider).load();
+    if (stored.isAdmin) {
+      // Don't wait for the answer: the panel renders from the stored flag
+      // immediately, exactly as it did before, and stands itself down a moment
+      // later if the server has revoked it.
+      unawaited(_revokeAdminIfServerSaysSo());
+    }
+    return stored;
+  }
+
+  /// Readme §6.1 promises that changing the admin code signs out every other
+  /// admin device. That deleted the row but never reached the phone, which went
+  /// on showing the panel while every write inside it failed with "admins
+  /// only" — the worst of both, because it looks like it still works.
+  ///
+  /// Only a definite `false` revokes. Offline, or a failed call, leaves admin
+  /// mode exactly where it was.
+  Future<void> _revokeAdminIfServerSaysSo() async {
+    try {
+      final bool? stillAdmin = await ref
+          .read(repositoryProvider)
+          .isStillAdmin();
+      if (stillAdmin == false) {
+        final Session current = state.value ?? Session.empty;
+        if (current.isAdmin) {
+          await _update(current.copyWith(isAdmin: false));
+        }
+      }
+    } on Object {
+      // Reading the repository can fail outright — demo mode without a
+      // backend, a test that never built one. Loading the session must not
+      // depend on any of that: the stored flag stands.
+    }
+  }
 
   /// Checks a typed code and, if it matches, joins or unlocks.
   Future<RedeemResult> redeem(String code) async {

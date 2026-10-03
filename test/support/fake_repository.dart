@@ -8,11 +8,19 @@ import 'package:unify/domain/timetable_data.dart';
 /// app and awkward for a test that wants to pin a specific holiday or an empty
 /// day. This takes the data as given.
 class FakeRepository implements UnifyRepository {
-  FakeRepository({required this.course_, required this.data, this.feed = const <UpdateItem>[]});
+  FakeRepository({
+    required this.course_,
+    required this.data,
+    this.feed = const <UpdateItem>[],
+    this.stillAdmin,
+  });
 
   final Course course_;
   final TimetableData data;
   final List<UpdateItem> feed;
+
+  /// What the server would say to `is_admin()`. Null means "cannot tell".
+  final bool? stillAdmin;
 
   @override
   Future<RedeemResult> redeemCode(String code) async =>
@@ -26,6 +34,9 @@ class FakeRepository implements UnifyRepository {
 
   @override
   Future<List<UpdateItem>> updates(String courseId) async => feed;
+
+  @override
+  Future<bool?> isStillAdmin() async => stillAdmin;
 
   @override
   Future<void> leaveCourse(String courseId) async {}
