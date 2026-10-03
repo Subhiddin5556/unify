@@ -98,6 +98,66 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('and typing with the keyboard up actually reaches the boxes', (
+      WidgetTester tester,
+    ) async {
+      // The gap the first fix left: `code_input_test.dart` proves typing works
+      // on the component in isolation, and the tests above prove the field sits
+      // above the keyboard — but nothing proved you can *type* once the screen
+      // has been rearranged around an open keyboard. That is precisely what was
+      // reported from the phone: "I couldn't write in the boxes".
+      await pumpWithKeyboard(tester, 300);
+
+      await tester.tap(find.byType(UCodeInput));
+      await tester.pump();
+
+      tester.testTextInput.enterText('demo26');
+      await tester.pump();
+
+      final List<String> shown = tester
+          .widgetList<Text>(find.byType(Text))
+          .map((Text t) => t.data ?? '')
+          .where((String s) => s.length == 1)
+          .toList(growable: false);
+
+      expect(
+        shown,
+        <String>['D', 'E', 'M', 'O', '2', '6'],
+        reason: 'each character must appear in its box while the keyboard is up',
+      );
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('an admin-length code can be typed too', (
+      WidgetTester tester,
+    ) async {
+      // Past six characters the boxes merge into one field. If the merge broke
+      // under the scrolling layout, a long code would be untypeable — and the
+      // admin code is the only thing that is ever this long.
+      await pumpWithKeyboard(tester, 300);
+
+      await tester.tap(find.byType(UCodeInput));
+      await tester.pump();
+
+      tester.testTextInput.enterText('ABCDEFGHJKMN');
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      // `find.text` would match twice here: the visible Text and the invisible
+      // EditableText behind it both hold the string. Only the drawn one counts.
+      expect(
+        tester
+            .widgetList<Text>(find.byType(Text))
+            .map((Text t) => t.data ?? '')
+            .toList(growable: false),
+        contains('ABCDEFGHJKMN'),
+        reason: 'the merged field shows the whole code as one string',
+      );
+
+      final Rect field = tester.getRect(find.byType(UCodeInput));
+      expect(field.bottom, lessThanOrEqualTo(640 - 300));
+    });
+
     testWidgets('with no keyboard the layout is unchanged', (
       WidgetTester tester,
     ) async {
