@@ -11,7 +11,7 @@ week, subgroup, notes.
 Two things here are inferred rather than read off the grids, and both are one
 edit away if they are wrong:
 
-  * LESSON_MINUTES. The grids give start times only. 45 minutes is what makes
+  * LESSON_MINUTES. The grids give start times only. 50 minutes is what the university runs
     the published slots line up — 08:30+45 leaves a 10 minute break before
     09:25, 09:25+45 leaves 15 before 10:25, and so on, with lunch between 12:05
     and 13:00. Change the constant and rerun.
@@ -30,7 +30,7 @@ from openpyxl.styles import Alignment, Font, PatternFill
 
 # Slot start times, in grid order.
 SLOTS = ['08:30', '09:25', '10:25', '11:20', '13:00', '14:00']
-LESSON_MINUTES = 45
+LESSON_MINUTES = 50
 
 DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
 

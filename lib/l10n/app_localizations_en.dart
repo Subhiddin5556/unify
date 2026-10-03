@@ -416,6 +416,12 @@ class LEn extends L {
   String get adminPreviewAsStudent => 'Preview as student';
 
   @override
+  String get adminPreviewEyebrow => 'Preview';
+
+  @override
+  String get adminPreviewExit => 'Done';
+
+  @override
   String get adminRecentActivity => 'Recent activity';
 
   @override

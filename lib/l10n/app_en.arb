@@ -586,6 +586,14 @@
   "@adminPreviewAsStudent": {
     "description": "Quick action."
   },
+  "adminPreviewEyebrow": "Preview",
+  "@adminPreviewEyebrow": {
+    "description": "Floating label while an admin is inside a student preview."
+  },
+  "adminPreviewExit": "Done",
+  "@adminPreviewExit": {
+    "description": "Leaves the student preview and returns to the admin panel."
+  },
   "adminRecentActivity": "Recent activity",
   "@adminRecentActivity": {
     "description": "Dashboard section header."

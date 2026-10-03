@@ -20,10 +20,24 @@ import '../week/week_screen.dart';
 /// Content scrolls behind the translucent tab bar, which is why the bar is
 /// blurred rather than solid.
 class StudentShell extends ConsumerStatefulWidget {
-  const StudentShell({super.key, this.onLeftCourse, this.onOpenGallery});
+  const StudentShell({
+    super.key,
+    this.onLeftCourse,
+    this.onOpenGallery,
+    this.isPreview = false,
+  });
 
   final VoidCallback? onLeftCourse;
   final VoidCallback? onOpenGallery;
+
+  /// An admin looking at someone else's course through "Preview as student".
+  ///
+  /// The preview runs inside the admin's own session, so anything that writes
+  /// to it has to be hidden: leaving the course would delete the admin's real
+  /// membership, and changing the subgroup would change their real one. Both
+  /// used to be offered here, and leaving did exactly that while appearing to
+  /// do nothing, because a preview passes no onLeftCourse to route with.
+  final bool isPreview;
 
   @override
   ConsumerState<StudentShell> createState() => _StudentShellState();
@@ -102,6 +116,7 @@ class _StudentShellState extends ConsumerState<StudentShell> {
               SettingsScreen(
                 onLeftCourse: widget.onLeftCourse,
                 onOpenGallery: widget.onOpenGallery,
+                isPreview: widget.isPreview,
               ),
               ],
             ),

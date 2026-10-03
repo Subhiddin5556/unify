@@ -777,6 +777,18 @@ abstract class L {
   /// **'Preview as student'**
   String get adminPreviewAsStudent;
 
+  /// Floating label while an admin is inside a student preview.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get adminPreviewEyebrow;
+
+  /// Leaves the student preview and returns to the admin panel.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get adminPreviewExit;
+
   /// Dashboard section header.
   ///
   /// In en, this message translates to:

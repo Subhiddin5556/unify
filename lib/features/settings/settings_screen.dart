@@ -19,7 +19,16 @@ import 'battery_help_screen.dart';
 
 /// Grouped inset lists, the way iOS does settings.
 class SettingsScreen extends ConsumerWidget {
-  const SettingsScreen({super.key, this.onLeftCourse, this.onOpenGallery});
+  const SettingsScreen({
+    super.key,
+    this.onLeftCourse,
+    this.onOpenGallery,
+    this.isPreview = false,
+  });
+
+  /// True when an admin is looking at another course through the preview.
+  /// Everything that would write to the real session is hidden.
+  final bool isPreview;
 
   final VoidCallback? onLeftCourse;
   final VoidCallback? onOpenGallery;
@@ -57,7 +66,7 @@ class SettingsScreen extends ConsumerWidget {
                         label: data.course.title,
                         showChevron: false,
                       ),
-                      if (data.course.hasSubgroups)
+                      if (data.course.hasSubgroups && !isPreview)
                         UListRow(
                           label: l10n.settingsSubgroup,
                           value: data.subgroup == Subgroup.all
@@ -65,12 +74,13 @@ class SettingsScreen extends ConsumerWidget {
                               : l10n.subgroupNumbered(data.subgroup),
                           onTap: () => _pickSubgroup(context, ref, data),
                         ),
-                      UListRow(
-                        label: l10n.settingsLeaveCourse,
-                        destructive: true,
-                        showChevron: false,
-                        onTap: () => _confirmLeave(context, ref),
-                      ),
+                      if (!isPreview)
+                        UListRow(
+                          label: l10n.settingsLeaveCourse,
+                          destructive: true,
+                          showChevron: false,
+                          onTap: () => _confirmLeave(context, ref),
+                        ),
                     ],
                   ),
                   const SizedBox(height: USpace.s32),
