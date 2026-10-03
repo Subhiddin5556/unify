@@ -393,7 +393,18 @@ tested there and on a 360×640 phone. Layouts flex rather than clamping
 Google Play will not accept. START.md §8 covers what the owner needs to do; it
 needs a keystore only they can create.
 
-**The database tests have not been run as a pgTAP suite.** There is no Postgres,
+**The security model has now been verified against a live database.** On
+3 Oct 2026, against the real project over HTTP, with two throwaway courses and
+an anonymous device: a wrong code returned the generic `rejected`; a code typed
+as `zz-test` — lower case, with a dash — joined correctly, proving
+normalisation; the joined student could read only their own course and only
+their own lesson, never the other course's; asking for `join_code` returned
+42501; `publish_timetable` returned "admins only"; and `set_admin_code` was
+refused for a signed-in non-admin. The test data and devices were deleted
+afterwards. This is the first time readme §14's three requirements have been
+demonstrated rather than reasoned about.
+
+**The pgTAP suite itself still has not been run.** There is no Postgres,
 Docker or Supabase CLI on the machine this was built on.
 `supabase/tests/security_test.sql` is syntax-checked against the real parser and
 says so in its own header. Its `plan()` was wrong by eight until the backend went
