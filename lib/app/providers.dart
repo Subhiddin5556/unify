@@ -248,6 +248,16 @@ class SessionNotifier extends AsyncNotifier<Session> {
   }
 
   Future<void> exitAdminMode() async {
+    // Tell the server first, then forget it locally. The device keeps the same
+    // anonymous identity for its whole life, so without this the row granting
+    // admin outlives every exit and re-entry — logging out changed nothing
+    // that anyone but this phone could see.
+    try {
+      await ref.read(repositoryProvider).giveUpAdmin();
+    } on Object {
+      // Exiting is the user's decision; a backend that cannot be reached does
+      // not get a veto over it.
+    }
     await _update((state.value ?? Session.empty).copyWith(isAdmin: false));
   }
 

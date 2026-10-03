@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../domain/models.dart';
@@ -96,6 +98,10 @@ class SupabaseRepository implements UnifyRepository {
       final TimetableData data = await _fetchTimetable(courseId);
       _offline = false;
       _lastSyncedAt = _now();
+      // A successful sync is the one honest signal that this device is still
+      // in use. Not awaited: "students in the last 30 days" is not worth a
+      // moment of a student's time.
+      unawaited(touchMembership());
       // Refreshing the cache here, rather than in a separate sync step, means
       // "last known good" is whatever was last successfully rendered.
       final Course? fetched = await course(courseId);
@@ -171,6 +177,28 @@ class SupabaseRepository implements UnifyRepository {
     } on Object {
       // Offline, or the call failed. Unknown is not the same as no.
       return null;
+    }
+  }
+
+  @override
+  Future<void> giveUpAdmin() async {
+    try {
+      final String? userId = _client.auth.currentUser?.id;
+      if (userId != null) {
+        await _client.from('admins').delete().eq('user_id', userId);
+      }
+    } on Object {
+      // Offline. The device leaves admin mode locally regardless; the row is
+      // harmless on its own, since admin is never granted back from it.
+    }
+  }
+
+  @override
+  Future<void> touchMembership() async {
+    try {
+      await _client.rpc<void>('touch_membership');
+    } on Object {
+      // A missed heartbeat is not worth a visible failure.
     }
   }
 

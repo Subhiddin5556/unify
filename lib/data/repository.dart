@@ -64,6 +64,27 @@ abstract interface class UnifyRepository {
   /// admin on a train must not be signed out by a lost connection.
   Future<bool?> isStillAdmin();
 
+  /// Gives up admin on the server, not just on this device.
+  ///
+  /// "Exit admin mode" used to flip a stored flag and stop there, so the panel
+  /// disappeared while the row granting it stayed. The schema was always built
+  /// for this — `admins_delete_own` exists precisely so a device can stand
+  /// itself down — the app simply never asked.
+  ///
+  /// Never throws: exiting is the user's decision and must work offline. The
+  /// row is then left behind, which costs nothing, because admin mode is not
+  /// restored from the server.
+  Future<void> giveUpAdmin();
+
+  /// Marks this device as still here.
+  ///
+  /// Feeds "students in the last 30 days" on the admin dashboard. Without it
+  /// `last_seen_at` never moves off `joined_at`, so the number answers "who
+  /// joined recently" and falls to zero after a month of daily use. Stores
+  /// nothing about who the student is — that is the whole point of it being a
+  /// timestamp on an anonymous row.
+  Future<void> touchMembership();
+
   /// When the data last came from the server, or null if it never has.
   ///
   /// Readme §10: the app renders from cache immediately and syncs behind it, so

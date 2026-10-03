@@ -74,6 +74,12 @@ class DemoRepository implements UnifyRepository {
       null;
 
   @override
+  Future<void> giveUpAdmin() async {}
+
+  @override
+  Future<void> touchMembership() async {}
+
+  @override
   Future<void> leaveCourse(String courseId) async {
     _failedAttempts = 0;
   }

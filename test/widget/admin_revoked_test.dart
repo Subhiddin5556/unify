@@ -129,4 +129,61 @@ void main() {
 
     expect(find.byType(AdminShell), findsOneWidget);
   });
+
+  testWidgets('Exit admin mode gives the admin up on the server too', (
+    WidgetTester tester,
+  ) async {
+    // The device keeps one anonymous identity for its whole life, so exiting
+    // without telling the server left the row that granted admin in place: no
+    // amount of logging out changed anything anyone else could see.
+    final FakeRepository repository = FakeRepository(
+      course_: _course,
+      data: _data,
+      stillAdmin: true,
+    );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        // ignore: always_specify_types — Override is not exported.
+        overrides: [
+          nowProvider.overrideWithValue(() => kFixedNow),
+          repositoryProvider.overrideWithValue(repository),
+          sessionStoreProvider.overrideWithValue(
+            InMemorySessionStore(adminWhoJoined),
+          ),
+        ],
+        child: Consumer(
+          builder: (BuildContext context, WidgetRef ref, _) =>
+              MaterialApp.router(
+                theme: buildUnifyTheme(),
+                locale: const Locale('en'),
+                localizationsDelegates: L.localizationsDelegates,
+                supportedLocales: L.supportedLocales,
+                routerConfig: ref.watch(routerProvider),
+                builder: (BuildContext context, Widget? child) =>
+                    DefaultTextStyle(
+                      style: UText.body,
+                      child: child ?? const SizedBox.shrink(),
+                    ),
+              ),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+
+    expect(repository.gaveUpAdmin, isFalse, reason: 'nothing given up yet');
+
+    await tester.tap(find.text('More'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Exit admin mode'));
+    await tester.pumpAndSettle();
+
+    expect(
+      repository.gaveUpAdmin,
+      isTrue,
+      reason: 'the server must be told, not just this phone',
+    );
+    expect(find.byType(StudentShell), findsOneWidget);
+  });
 }

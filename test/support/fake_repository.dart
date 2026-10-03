@@ -38,6 +38,16 @@ class FakeRepository implements UnifyRepository {
   @override
   Future<bool?> isStillAdmin() async => stillAdmin;
 
+  /// Set by [giveUpAdmin], so a test can prove the server was told.
+  bool gaveUpAdmin = false;
+  int touches = 0;
+
+  @override
+  Future<void> giveUpAdmin() async => gaveUpAdmin = true;
+
+  @override
+  Future<void> touchMembership() async => touches++;
+
   @override
   Future<void> leaveCourse(String courseId) async {}
 
