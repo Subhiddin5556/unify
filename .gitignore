@@ -51,3 +51,6 @@ test/preview/out/
 
 # LibreOffice lock files, if a doc is opened from the repo
 .~lock.*#
+
+# Generated timetable imports — real data, not part of the app
+timetables/
