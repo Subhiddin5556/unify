@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../app/providers.dart';
 import '../../app/reminder_sync.dart';
 import '../../design/components/tab_bar.dart';
 import '../../design/icons.dart';
@@ -31,6 +32,7 @@ class StudentShell extends ConsumerStatefulWidget {
 class _StudentShellState extends ConsumerState<StudentShell> {
   static const int _todayTab = 0;
   static const int _weekTab = 1;
+  static const int _updatesTab = 2;
 
   int _index = _todayTab;
 
@@ -46,6 +48,19 @@ class _StudentShellState extends ConsumerState<StudentShell> {
   }
 
   void _openLesson(ResolvedLesson lesson) => showLessonSheet(context, lesson);
+
+  /// Opening the feed is what makes its items read.
+  ///
+  /// The dots are cleared on the *next* build rather than immediately, so a
+  /// student can actually see which items were new before they disappear.
+  void _markUpdatesSeen() {
+    final DateTime now = ref.read(nowProvider)();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        ref.read(updatesSeenProvider.notifier).markSeen(now);
+      }
+    });
+  }
 
   @override
   void initState() {
@@ -95,7 +110,12 @@ class _StudentShellState extends ConsumerState<StudentShell> {
             alignment: Alignment.bottomCenter,
             child: UTabBar(
               index: _index,
-              onSelect: (int next) => setState(() => _index = next),
+              onSelect: (int next) {
+                setState(() => _index = next);
+                if (next == _updatesTab) {
+                  _markUpdatesSeen();
+                }
+              },
               items: <UTabItem>[
                 UTabItem(
                   label: l10n.tabToday,

@@ -88,3 +88,36 @@ class NotificationPrefsStore {
     await _prefs.setInt(_beforeMinutesKey, prefs.minutesBefore);
   }
 }
+
+
+/// When the Updates feed was last looked at.
+///
+/// Readme §6.2: unread items carry a blue dot. "Unread" is simply "newer than
+/// the last time the feed was open" — there is no per-item state to keep in
+/// step, and nothing to sync.
+class UpdatesSeenStore {
+  UpdatesSeenStore(this._prefs);
+
+  final SharedPreferencesAsync _prefs;
+
+  static const String _key = 'unify.updates.last_seen';
+
+  Future<DateTime?> load() async {
+    try {
+      final int? millis = await _prefs.getInt(_key);
+      return millis == null ? null : DateTime.fromMillisecondsSinceEpoch(millis);
+    } on Object {
+      // Not knowing when the feed was last read is worth a few stray dots. It
+      // is not worth an error, and it must never cost the feed itself.
+      return null;
+    }
+  }
+
+  Future<void> save(DateTime at) async {
+    try {
+      await _prefs.setInt(_key, at.millisecondsSinceEpoch);
+    } on Object {
+      // The dots will come back next launch. Nothing else is affected.
+    }
+  }
+}

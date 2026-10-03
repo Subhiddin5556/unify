@@ -429,8 +429,19 @@ Go through this before sharing a build with anyone.
 flutter build apk --release --dart-define-from-file=env/dev.json
 ```
 
-The file lands at `build/app/outputs/flutter-apk/app-release.apk`. Send it
-however you like. Whoever installs it has to allow "install unknown apps" once.
+The file lands at `build/app/outputs/flutter-apk/app-release.apk`, about 60 MB.
+Send it however you like; whoever installs it has to allow "install unknown
+apps" once.
+
+Most of that size is one copy of the Flutter engine per processor type. For a
+much smaller file, build one per processor:
+
+```bash
+flutter build apk --release --split-per-abi --dart-define-from-file=env/dev.json
+```
+
+That produces three APKs of roughly 20 MB each. `app-arm64-v8a-release.apk` is
+the one almost every phone made since 2017 wants.
 
 For a demo build with no backend at all:
 

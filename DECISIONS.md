@@ -257,7 +257,36 @@ each call site means the tenth one cannot forget it.
 **1.3× text scaling is checked, not hoped for.** Every screen is pumped at 1.3×
 and on a 360×640 phone, and a `RenderFlex` overflow fails the test.
 
+## Phase 7 — finishing
+
+**Unread is "newer than the last time the feed was open".** No per-item state to
+keep in step and nothing to sync. Reading that timestamp is deliberately not
+awaited: a storage failure should cost a few stray dots, not the whole Updates
+feed — which is exactly what happened the first time, and what rendering the
+screen caught.
+
+**Three files sit a little over 400 lines** — the Design Gallery (452), the
+one-day change form (424) and the Supabase admin repository (414). The gallery is
+a catalogue of specimens, the form is one coherent flow, and the repository is a
+flat list of RPC calls; splitting any of them would scatter something that reads
+better whole. `admin_more_screen.dart` was 692 and genuinely too big, so its four
+forms are now their own files, and the import screen's cards likewise.
+
+**The icon vendoring paid off measurably.** The release build tree-shakes
+`Phosphor.ttf` from 488 KB to 4.2 KB and `Phosphor-Fill.ttf` from 449 KB to
+2.3 KB — 99%. Flutter's icon tree-shaking only works on `const IconData`, which is
+exactly what `tool/make_icons.py` generates.
+
 ## Open
 
-**Text scaling.** Readme §4.3 requires 1.3× never to clip. Layouts flex rather than
-clamping `textScaler`, so larger settings still work; this gets a real pass in phase 6.
+**Text scaling above 1.3×.** Readme §4.3 sets the bar at 1.3×, and every screen is
+tested there and on a 360×640 phone. Layouts flex rather than clamping
+`textScaler`, so larger settings still work, but they are not asserted.
+
+**Release signing.** Release builds are still signed with the debug key, which
+Google Play will not accept. START.md §8 covers what the owner needs to do; it
+needs a keystore only they can create.
+
+**The database tests have not been run.** There is no Postgres, Docker or
+Supabase CLI on the machine this was built on. `supabase/tests/security_test.sql`
+is syntax-checked against the real parser and says so in its own header.

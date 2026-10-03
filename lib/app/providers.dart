@@ -274,7 +274,27 @@ final FutureProvider<StudentContext?> studentContextProvider =
       );
     });
 
-/// The Updates feed for the joined course.
+final Provider<UpdatesSeenStore> updatesSeenStoreProvider =
+    Provider<UpdatesSeenStore>(
+      (Ref ref) => UpdatesSeenStore(SharedPreferencesAsync()),
+    );
+
+/// When the feed was last opened. Null means never.
+class UpdatesSeen extends AsyncNotifier<DateTime?> {
+  @override
+  Future<DateTime?> build() => ref.read(updatesSeenStoreProvider).load();
+
+  /// Called when the Updates tab is opened: everything there has now been seen.
+  Future<void> markSeen(DateTime at) async {
+    await ref.read(updatesSeenStoreProvider).save(at);
+    state = AsyncData<DateTime?>(at);
+  }
+}
+
+final AsyncNotifierProvider<UpdatesSeen, DateTime?> updatesSeenProvider =
+    AsyncNotifierProvider<UpdatesSeen, DateTime?>(UpdatesSeen.new);
+
+/// The Updates feed for the joined course, with unread items marked.
 final FutureProvider<List<UpdateItem>> updatesProvider =
     FutureProvider<List<UpdateItem>>((Ref ref) async {
       final Session session = await ref.watch(sessionProvider.future);
@@ -282,7 +302,37 @@ final FutureProvider<List<UpdateItem>> updatesProvider =
       if (courseId == null) {
         return const <UpdateItem>[];
       }
-      return ref.watch(repositoryProvider).updates(courseId);
+      final List<UpdateItem> items = await ref
+          .watch(repositoryProvider)
+          .updates(courseId);
+
+      // Unread is "newer than the last time the feed was open" — no per-item
+      // state to keep in step, and nothing to sync.
+      //
+      // Read without awaiting the future: if the stored timestamp cannot be
+      // loaded, the dots are wrong, and that is all. Awaiting it would make a
+      // storage failure hide the entire feed, which is the one thing this
+      // screen must never do.
+      final DateTime? seen = ref.watch(updatesSeenProvider).value;
+      if (seen == null) {
+        // Never opened: everything is new, but marking a whole backlog unread
+        // on first run is a wall of dots. Only the last day counts.
+        final DateTime cutoff = ref
+            .read(nowProvider)()
+            .subtract(const Duration(days: 1));
+        return items
+            .map(
+              (UpdateItem item) =>
+                  item.copyWith(unread: item.createdAt.isAfter(cutoff)),
+            )
+            .toList(growable: false);
+      }
+      return items
+          .map(
+            (UpdateItem item) =>
+                item.copyWith(unread: item.createdAt.isAfter(seen)),
+          )
+          .toList(growable: false);
     });
 
 final Provider<NotificationPrefsStore> notificationPrefsStoreProvider =
