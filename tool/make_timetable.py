@@ -562,6 +562,38 @@ def end_time(start: str) -> str:
     return f'{hour:02d}:{minute:02d}'
 
 
+def mark_shared(data: list) -> None:
+    """Notes which other groups sit in the same lesson.
+
+    The grids show a padlock on lessons two or more groups attend together. The
+    padlock itself says only *that* a lesson is shared, not with whom — so the
+    partners are recovered instead by looking for the same subject, teacher and
+    room in the same slot across programmes. That agrees with the padlocks on
+    the grids, and has the advantage of naming the other group.
+
+    Its one limit: it can only see the ten grids transcribed here. A lesson
+    shared with a programme outside them is not detected.
+    """
+    by_slot = {}
+    for row in data:
+        key = (row[1], row[2], row[6], row[4], row[8])  # day, start, room, subject, teacher
+        by_slot.setdefault(key, []).append(row)
+
+    for group in by_slot.values():
+        if len(group) < 2:
+            continue
+        names = sorted({row[0] for row in group})
+        for row in group:
+            others = [n for n in names if n != row[0]]
+            if not others:
+                continue
+            with_whom = (
+                ', '.join(others) if len(others) <= 3
+                else f'{len(others)} other groups'
+            )
+            row[11] = f'{row[11]} · With {with_whom}'
+
+
 def rows():
     out = []
     for short_name, _title, week in PROGRAMMES:
@@ -581,6 +613,7 @@ def rows():
                     short_name, day, slot, end_time(slot), SUBJECTS[code],
                     TYPES[badge], room, '', teacher, 'all', 'all', notes,
                 ])
+    mark_shared(out)
     return out
 
 
