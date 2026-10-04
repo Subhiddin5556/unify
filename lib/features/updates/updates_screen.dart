@@ -103,7 +103,8 @@ class _UpdateCard extends StatefulWidget {
 }
 
 class _UpdateCardState extends State<_UpdateCard> {
-  static const int _collapsedLines = 3;
+  static const int _titleLines = 2;
+  static const int _bodyLines = 3;
 
   bool _expanded = false;
 
@@ -111,110 +112,140 @@ class _UpdateCardState extends State<_UpdateCard> {
   Widget build(BuildContext context) {
     final L l10n = L.of(context);
     final UpdateItem item = widget.item;
-    return UPressable(
-      // A card with a day still opens it. One without — an announcement — grows
-      // instead, when there is more of it to show.
-      onTap: widget.onTap ?? (item.body.isEmpty ? null : _toggle),
-      haptic: UPressHaptic.selection,
-      scale: 1,
-      dim: 0.7,
-      child: USurface(
-        padding: const EdgeInsets.all(USpace.s16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Row(
+
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints outer) {
+        final TextStyle titleStyle = UText.headline;
+        final TextStyle bodyStyle = UText.subheadline.copyWith(
+          color: UColor.textSecondary,
+        );
+        final TextStyle dateStyle = UText.caption1
+            .copyWith(color: UColor.textTertiary)
+            .tabular;
+        final String date = _relativeDate(
+          context,
+          l10n,
+          item.createdAt,
+          widget.now,
+        );
+
+        // The width each piece of text actually gets, so "More" appears when
+        // something really is cut and not otherwise. The title shares its row
+        // with the unread dot and the date, so it gets less than the body.
+        final double inner = outer.maxWidth - USpace.s16 * 2;
+        final double dot = item.unread ? 6 + USpace.s8 : 0;
+        final double dateWidth = _widthOf(context, date, dateStyle);
+        final double titleWidth = inner - dot - USpace.s8 - dateWidth;
+
+        // Either one being clipped is a reason to offer the rest. A long
+        // message typed into the title was the case this missed first time
+        // round: it stopped at two lines and an ellipsis with nothing to tap.
+        final bool clipped =
+            _overflows(context, item.title, titleStyle, titleWidth, _titleLines) ||
+            (item.body.isNotEmpty &&
+                _overflows(context, item.body, bodyStyle, inner, _bodyLines));
+
+        return UPressable(
+          // A card with a day still opens it. One without — an announcement —
+          // grows instead, when there is more of it to show.
+          onTap: widget.onTap ?? (clipped ? _toggle : null),
+          haptic: UPressHaptic.selection,
+          scale: 1,
+          dim: 0.7,
+          child: USurface(
+            padding: const EdgeInsets.all(USpace.s16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                if (item.unread) ...<Widget>[
-                  const SizedBox(
-                    width: 6,
-                    height: 6,
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: UColor.next,
-                        shape: BoxShape.circle,
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    if (item.unread) ...<Widget>[
+                      const Padding(
+                        padding: EdgeInsets.only(top: 7),
+                        child: SizedBox(
+                          width: 6,
+                          height: 6,
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              color: UColor.next,
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                        ),
                       ),
-                    ),
-                  ),
-                  const SizedBox(width: USpace.s8),
-                ],
-                Expanded(
-                  child: Text(
-                    item.title,
-                    style: UText.headline,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-                const SizedBox(width: USpace.s8),
-                Text(
-                  _relativeDate(context, l10n, item.createdAt, widget.now),
-                  style: UText.caption1
-                      .copyWith(color: UColor.textTertiary)
-                      .tabular,
-                ),
-              ],
-            ),
-            if (item.body.isNotEmpty) ...<Widget>[
-              const SizedBox(height: USpace.s4),
-              LayoutBuilder(
-                builder: (BuildContext context, BoxConstraints constraints) {
-                  final TextStyle style = UText.subheadline.copyWith(
-                    color: UColor.textSecondary,
-                  );
-                  // Whether there is anything to reveal, measured rather than
-                  // guessed from the length of the string.
-                  final bool overflows = _overflows(
-                    context,
-                    item.body,
-                    style,
-                    constraints.maxWidth,
-                  );
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Text(
-                        item.body,
-                        style: style,
-                        maxLines: _expanded ? null : _collapsedLines,
+                      const SizedBox(width: USpace.s8),
+                    ],
+                    Expanded(
+                      child: Text(
+                        item.title,
+                        style: titleStyle,
+                        maxLines: _expanded ? null : _titleLines,
                         overflow: _expanded
                             ? TextOverflow.clip
                             : TextOverflow.ellipsis,
                       ),
-                      if (overflows) ...<Widget>[
-                        const SizedBox(height: USpace.s4),
-                        Text(
-                          _expanded ? l10n.actionLess : l10n.actionMore,
-                          style: UText.footnote.copyWith(
-                            color: UColor.next,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ],
-                    ],
-                  );
-                },
-              ),
-            ],
-          ],
-        ),
-      ),
+                    ),
+                    const SizedBox(width: USpace.s8),
+                    Text(date, style: dateStyle),
+                  ],
+                ),
+                if (item.body.isNotEmpty) ...<Widget>[
+                  const SizedBox(height: USpace.s4),
+                  Text(
+                    item.body,
+                    style: bodyStyle,
+                    maxLines: _expanded ? null : _bodyLines,
+                    overflow: _expanded
+                        ? TextOverflow.clip
+                        : TextOverflow.ellipsis,
+                  ),
+                ],
+                if (clipped) ...<Widget>[
+                  const SizedBox(height: USpace.s8),
+                  Text(
+                    _expanded ? l10n.actionLess : l10n.actionMore,
+                    style: UText.footnote.copyWith(
+                      color: UColor.next,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 
   void _toggle() => setState(() => _expanded = !_expanded);
 
-  /// Would [text] be clipped at [_collapsedLines] in [width]?
+  /// How wide [text] wants to be on one line.
+  static double _widthOf(BuildContext context, String text, TextStyle style) {
+    final TextPainter painter = TextPainter(
+      text: TextSpan(text: text, style: style),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+    )..layout();
+    final double width = painter.width;
+    painter.dispose();
+    return width;
+  }
+
+  /// Would [text] be clipped at [maxLines] in [width]?
   ///
   /// Measured, not guessed from the length of the string: "More" must not
-  /// appear under a message that is already whole.
+  /// appear under a message that is already whole, and must appear under one
+  /// that only overflows at a larger text size.
   static bool _overflows(
     BuildContext context,
     String text,
     TextStyle style,
     double width,
+    int maxLines,
   ) {
-    if (!width.isFinite) {
+    if (!width.isFinite || width <= 0 || text.isEmpty) {
       return false;
     }
     final TextPainter painter = TextPainter(
@@ -222,7 +253,7 @@ class _UpdateCardState extends State<_UpdateCard> {
       // From context rather than a constant: package:intl exports its own
       // TextDirection, which shadows Flutter's in this file.
       textDirection: Directionality.of(context),
-      maxLines: _collapsedLines,
+      maxLines: maxLines,
       textScaler: MediaQuery.textScalerOf(context),
     )..layout(maxWidth: width);
     final bool exceeded = painter.didExceedMaxLines;

@@ -52,8 +52,59 @@ UpdateItem _announcement(String body) => UpdateItem(
   createdAt: kFixedNow.subtract(const Duration(hours: 2)),
 );
 
+/// A long message typed into the *title* instead of the body. This is what was
+/// actually reported — two lines, an ellipsis, and nothing to tap — and the
+/// first fix missed it by only ever measuring the body.
+const String _longTitle =
+    'Thursday seminar has moved to the main hall for the rest of the month '
+    'while the usual room is repainted, please tell anyone who misses this';
+
 void main() {
   setUpAll(loadUnifyFonts);
+
+  testWidgets('a long title can be opened too', (WidgetTester tester) async {
+    await _pumpFeed(tester, <UpdateItem>[
+      UpdateItem(
+        id: 'a2',
+        kind: UpdateKind.announcement,
+        title: _longTitle,
+        body: '',
+        createdAt: kFixedNow,
+      ),
+    ]);
+
+    expect(
+      find.text('More'),
+      findsOneWidget,
+      reason: 'a title clipped at two lines is just as unreadable as a body',
+    );
+
+    await tester.tap(find.text('More'));
+    await tester.pump();
+
+    expect(
+      tester
+          .renderObject<RenderParagraph>(find.text(_longTitle))
+          .didExceedMaxLines,
+      isFalse,
+    );
+  });
+
+  testWidgets('a short title with no body offers nothing', (
+    WidgetTester tester,
+  ) async {
+    await _pumpFeed(tester, <UpdateItem>[
+      UpdateItem(
+        id: 'a3',
+        kind: UpdateKind.announcement,
+        title: 'Room change',
+        body: '',
+        createdAt: kFixedNow,
+      ),
+    ]);
+
+    expect(find.text('More'), findsNothing);
+  });
 
   testWidgets('a long announcement offers to show the rest', (
     WidgetTester tester,
