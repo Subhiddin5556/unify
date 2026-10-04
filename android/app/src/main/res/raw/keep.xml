@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Resources that only Dart names, and the shrinker therefore cannot see.
+
+  Release builds run the resource shrinker, which keeps a resource only if it
+  can find a reference to it in Android code, a layout or the manifest. The
+  notification icon is named nowhere but a Dart string — passed to
+  AndroidInitializationSettings and to each channel's AndroidNotificationDetails
+  — so the shrinker ruled it unreachable and dropped it. Its own report said so:
+
+      drawable:ic_notification:2131165342 is not reachable.
+
+  The plugin then could not resolve the icon, and every notification failed in
+  silence: nothing appeared, nothing was logged, and the test button looked like
+  a dead button. Only in release — debug builds do not shrink, which is why it
+  survived every check that was not a real installed APK.
+-->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/ic_notification" />

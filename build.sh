@@ -207,7 +207,37 @@ needs_backend() {
   fi
 }
 
+# Resources Dart names only as a string are invisible to the release shrinker,
+# which removes them without failing the build. That is how the notification
+# icon disappeared from every release APK while debug builds were fine, and how
+# every notification came to fail in silence. The shrinker writes down what it
+# decided, so check it rather than trust it.
+check_kept_resources() {
+  local report='build/app/outputs/mapping/release/resources.txt'
+  [[ -f "$report" ]] || return 0
+
+  local missing=()
+  local name
+  for name in ${KEEP_CHECK:-ic_notification}; do
+    if grep -q "drawable:$name:.* is not reachable" "$report"; then
+      missing+=("$name")
+    fi
+  done
+
+  if (( ${#missing[@]} )); then
+    die "The release shrinker removed: ${missing[*]}
+
+  These are named only from Dart, so nothing in the Android build references
+  them and the shrinker drops them. Nothing fails at build time; they simply
+  stop existing, and whatever used them fails silently on a real phone.
+
+  Add them to android/app/src/main/res/raw/keep.xml."
+  fi
+  ok 'shrinker kept the resources Dart names'
+}
+
 built() {
+  check_kept_resources
   step 'Done'
   local apk
   for apk in build/app/outputs/flutter-apk/*.apk; do
