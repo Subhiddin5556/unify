@@ -30,7 +30,11 @@ class DemoRepository implements UnifyRepository {
   static const Duration _latency = Duration(milliseconds: 220);
 
   @override
-  Future<RedeemResult> redeemCode(String code) async {
+  Future<RedeemResult> redeemCode(
+    String code, {
+    String? deviceHash,
+    String? deviceModel,
+  }) async {
     await Future<void>.delayed(_latency);
     final String normalized = UnifyCode.normalize(code);
 

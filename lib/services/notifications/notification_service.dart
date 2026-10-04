@@ -42,6 +42,20 @@ class NotificationTarget {
   }
 }
 
+/// Why a test notification did or did not appear.
+enum TestNotification {
+  /// It went out. If nothing shows now, the phone is silencing it.
+  sent,
+
+  /// Android is refusing to let Unify post. Final until the student changes it
+  /// in system settings.
+  noPermission,
+
+  /// The service could not start, or posting threw.
+  notReady,
+}
+
+
 /// Everything local notifications.
 ///
 /// Readme §9: on every sync the whole plan is cancelled and rebuilt from the
@@ -206,15 +220,30 @@ class NotificationService {
     }
   }
 
-  /// Shows one straight away, so a student can see that it all works.
+  /// Starts up, asks for permission if it has to, and shows one — reporting
+  /// exactly which of those failed.
   ///
-  /// Returns whether it actually went out. It used to return nothing and fail
-  /// silently whenever the service had not started, which is indistinguishable
-  /// from a broken phone: you tap it and the screen does not move.
-  Future<bool> showTest(L l10n) async {
+  /// This used to be three calls made in order by the settings screen, each
+  /// able to fail silently, with the screen left to guess what had happened
+  /// from nothing. Doing the whole sequence here means there is one place that
+  /// knows, and one answer to show.
+  Future<TestNotification> sendTest(L l10n) async {
+    await initialise(l10n);
     if (!_ready) {
-      return false;
+      return TestNotification.notReady;
     }
+
+    // Asking only when it is actually needed: a student who taps this has
+    // already decided they want one.
+    if (!await hasPermission()) {
+      await requestPermission();
+      if (!await hasPermission()) {
+        // Android stops showing the dialog after two refusals, so this is
+        // final until they change it in system settings themselves.
+        return TestNotification.noPermission;
+      }
+    }
+
     try {
       await _plugin.show(
         id: 0,
@@ -224,9 +253,9 @@ class NotificationService {
           android: UnifyChannel.reminders.details(l10n),
         ),
       );
-      return true;
+      return TestNotification.sent;
     } on Object {
-      return false;
+      return TestNotification.notReady;
     }
   }
 

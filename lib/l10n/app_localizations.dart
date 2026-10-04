@@ -567,6 +567,12 @@ abstract class L {
   /// **'Leave course'**
   String get settingsLeaveCourse;
 
+  /// Header for the fallback section shown when the course fails to load.
+  ///
+  /// In en, this message translates to:
+  /// **'Your course couldn\'t be loaded.'**
+  String get settingsCourseUnavailable;
+
   /// Confirmation sheet title.
   ///
   /// In en, this message translates to:

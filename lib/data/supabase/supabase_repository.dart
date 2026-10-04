@@ -36,12 +36,20 @@ class SupabaseRepository implements UnifyRepository {
   bool get isOffline => _offline;
 
   @override
-  Future<RedeemResult> redeemCode(String code) async {
+  Future<RedeemResult> redeemCode(
+    String code, {
+    String? deviceHash,
+    String? deviceModel,
+  }) async {
     // Normalisation happens server-side too; this RPC is the only authority on
     // whether a code is right.
     final Object? response = await _client.rpc<Object?>(
       'redeem_code',
-      params: <String, dynamic>{'code': code},
+      params: <String, dynamic>{
+        'code': code,
+        'p_device_hash': deviceHash,
+        'p_device_model': deviceModel,
+      },
     );
 
     if (response is! Map) {
@@ -73,12 +81,25 @@ class SupabaseRepository implements UnifyRepository {
     }
   }
 
+  /// Exactly the columns `20261003000002_security.sql` grants to students.
+  ///
+  /// `join_code` is deliberately not among them — row-level security cannot
+  /// hide a column, so a column grant does it instead. Asking for `*` therefore
+  /// asks for a column the student may not read, and PostgREST refuses the
+  /// whole request with 42501 rather than dropping the column. That is what it
+  /// did: every student's app failed here, fell into the offline branch, found
+  /// an empty cache on a fresh install, and rendered Today and Week with
+  /// nothing in them while claiming to be offline. Admins never saw it because
+  /// their panel reads courses through the admin_courses() RPC.
+  static const String _courseColumns =
+      'id, short_name, title, has_subgroups, archived, created_at, updated_at';
+
   @override
   Future<Course?> course(String courseId) async {
     try {
       final List<Map<String, dynamic>> rows = await _client
           .from('courses')
-          .select()
+          .select(_courseColumns)
           .eq('id', courseId)
           .limit(1);
       _offline = false;

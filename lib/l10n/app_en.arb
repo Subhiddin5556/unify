@@ -410,6 +410,10 @@
   "@settingsLeaveCourse": {
     "description": "Destructive settings row."
   },
+  "settingsCourseUnavailable": "Your course couldn't be loaded.",
+  "@settingsCourseUnavailable": {
+    "description": "Header for the fallback section shown when the course fails to load."
+  },
   "settingsLeaveConfirmTitle": "Leave this course?",
   "@settingsLeaveConfirmTitle": {
     "description": "Confirmation sheet title."

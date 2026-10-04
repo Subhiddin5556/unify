@@ -22,9 +22,20 @@ class FakeRepository implements UnifyRepository {
   /// What the server would say to `is_admin()`. Null means "cannot tell".
   final bool? stillAdmin;
 
+  /// What the last redeem was told about this phone.
+  String? lastDeviceHash;
+  String? lastDeviceModel;
+
   @override
-  Future<RedeemResult> redeemCode(String code) async =>
-      const CodeRejected();
+  Future<RedeemResult> redeemCode(
+    String code, {
+    String? deviceHash,
+    String? deviceModel,
+  }) async {
+    lastDeviceHash = deviceHash;
+    lastDeviceModel = deviceModel;
+    return const CodeRejected();
+  }
 
   @override
   Future<Course?> course(String courseId) async => course_;

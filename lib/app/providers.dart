@@ -19,6 +19,7 @@ import '../data/supabase/supabase_admin_repository.dart';
 import '../data/supabase/supabase_repository.dart';
 import '../domain/models.dart';
 import '../domain/timetable_data.dart';
+import '../services/device_identity.dart';
 import '../services/notifications/notification_service.dart';
 import '../services/notifications/reminder_scheduler.dart';
 import '../services/push/push_service.dart';
@@ -158,6 +159,11 @@ void invalidateAdminData(WidgetRef ref) {
     ..invalidate(updatesProvider);
 }
 
+/// Names this phone, so it counts once however often it rejoins.
+final Provider<DeviceIdentity> deviceIdentityProvider = Provider<DeviceIdentity>(
+  (Ref ref) => DeviceIdentity(),
+);
+
 final Provider<SessionStore> sessionStoreProvider = Provider<SessionStore>(
   (Ref ref) => PreferencesSessionStore(SharedPreferencesAsync()),
 );
@@ -203,9 +209,17 @@ class SessionNotifier extends AsyncNotifier<Session> {
 
   /// Checks a typed code and, if it matches, joins or unlocks.
   Future<RedeemResult> redeem(String code) async {
+    // Asked for here rather than inside the repository so a refusal by the
+    // platform costs nothing: both are null and the server counts per install,
+    // exactly as it did before any of this.
+    final DeviceIdentity identity = ref.read(deviceIdentityProvider);
     final RedeemResult result = await ref
         .read(repositoryProvider)
-        .redeemCode(code);
+        .redeemCode(
+          code,
+          deviceHash: await identity.fingerprint(),
+          deviceModel: await identity.model(),
+        );
 
     switch (result) {
       case JoinedCourse(course: final Course course):

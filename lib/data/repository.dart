@@ -37,7 +37,17 @@ final class CodeRejected extends RedeemResult {
 /// `lib/data/`.
 abstract interface class UnifyRepository {
   /// Normalises and checks a typed code.
-  Future<RedeemResult> redeemCode(String code);
+  /// Checks a typed code.
+  ///
+  /// [deviceHash] and [deviceModel] let the server count one phone once, however
+  /// many times it leaves, reinstalls and rejoins. Both may be null — the
+  /// platform may decline to say — and the server then falls back to counting
+  /// per install, exactly as it did before.
+  Future<RedeemResult> redeemCode(
+    String code, {
+    String? deviceHash,
+    String? deviceModel,
+  });
 
   /// The course this device belongs to, or null if it hasn't joined one.
   Future<Course?> course(String courseId);

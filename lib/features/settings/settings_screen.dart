@@ -45,6 +45,9 @@ class SettingsScreen extends ConsumerWidget {
       notificationPrefsProvider.notifier,
     );
 
+    final bool joinedSomething =
+        ref.watch(sessionProvider).value?.hasJoined ?? false;
+
     return ColoredBox(
       color: UColor.bg,
       child: ULargeTitleScaffold(
@@ -59,6 +62,24 @@ class SettingsScreen extends ConsumerWidget {
             ),
             sliver: SliverList(
               delegate: SliverChildListDelegate(<Widget>[
+                // The way out must not depend on the thing that is stuck.
+                // When the course fails to load, every row below used to
+                // vanish with it — including Leave course — so a student whose
+                // timetable would not come back had no way to leave it either.
+                if (data == null && joinedSomething && !isPreview) ...<Widget>[
+                  UListSection(
+                    header: l10n.settingsCourseUnavailable,
+                    children: <Widget>[
+                      UListRow(
+                        label: l10n.settingsLeaveCourse,
+                        destructive: true,
+                        showChevron: false,
+                        onTap: () => _confirmLeave(context, ref),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: USpace.s32),
+                ],
                 if (data != null) ...<Widget>[
                   UListSection(
                     header: l10n.settingsCourse,
@@ -122,43 +143,27 @@ class SettingsScreen extends ConsumerWidget {
                       label: l10n.settingsTestNotification,
                       showChevron: false,
                       onTap: () async {
-                        final NotificationService service = ref.read(
-                          notificationServiceProvider,
-                        );
-                        await service.initialise(l10n);
-                        // Asking only when it is actually needed: a student who
-                        // taps this has already decided they want one.
-                        if (!await service.hasPermission()) {
-                          await service.requestPermission();
-                        }
-                        // Every branch below says something. Tapping this and
-                        // watching nothing happen is the one outcome that
-                        // leaves a student unable to tell a refused permission
-                        // from a broken app.
-                        if (!context.mounted) {
-                          return;
-                        }
-                        if (!await service.hasPermission()) {
-                          if (context.mounted) {
-                            showUToast(
-                              context,
-                              l10n.settingsTestBlocked,
-                              isError: true,
-                            );
-                          }
-                          return;
-                        }
-                        final bool sent = await service.showTest(l10n);
+                        // The service does the whole sequence and says which
+                        // part failed. Every outcome is reported: tapping this
+                        // and watching nothing happen is what made a refused
+                        // permission indistinguishable from a broken app.
+                        final TestNotification result = await ref
+                            .read(notificationServiceProvider)
+                            .sendTest(l10n);
                         if (!context.mounted) {
                           return;
                         }
                         showUToast(
                           context,
-                          sent
-                              ? l10n.settingsTestSent
-                              : l10n.settingsTestFailed,
-                          success: sent,
-                          isError: !sent,
+                          switch (result) {
+                            TestNotification.sent => l10n.settingsTestSent,
+                            TestNotification.noPermission =>
+                              l10n.settingsTestBlocked,
+                            TestNotification.notReady =>
+                              l10n.settingsTestFailed,
+                          },
+                          success: result == TestNotification.sent,
+                          isError: result != TestNotification.sent,
                         );
                       },
                     ),

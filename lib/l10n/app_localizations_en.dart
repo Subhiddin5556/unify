@@ -285,6 +285,9 @@ class LEn extends L {
   String get settingsLeaveCourse => 'Leave course';
 
   @override
+  String get settingsCourseUnavailable => 'Your course couldn\'t be loaded.';
+
+  @override
   String get settingsLeaveConfirmTitle => 'Leave this course?';
 
   @override
