@@ -84,7 +84,14 @@ class UpdatesScreen extends ConsumerWidget {
   }
 }
 
-class _UpdateCard extends StatelessWidget {
+/// One item in the feed.
+///
+/// An announcement *is* its body, so cutting it at three lines with an ellipsis
+/// loses the message — and these cards were only tappable when they had a day
+/// to open, which announcements never do. So a long announcement could not be
+/// read at all. It expands in place now; the feed stays scannable and nothing
+/// is hidden behind a screen that does not exist.
+class _UpdateCard extends StatefulWidget {
   const _UpdateCard({required this.item, required this.now, this.onTap});
 
   final UpdateItem item;
@@ -92,10 +99,22 @@ class _UpdateCard extends StatelessWidget {
   final VoidCallback? onTap;
 
   @override
+  State<_UpdateCard> createState() => _UpdateCardState();
+}
+
+class _UpdateCardState extends State<_UpdateCard> {
+  static const int _collapsedLines = 3;
+
+  bool _expanded = false;
+
+  @override
   Widget build(BuildContext context) {
     final L l10n = L.of(context);
+    final UpdateItem item = widget.item;
     return UPressable(
-      onTap: onTap,
+      // A card with a day still opens it. One without — an announcement — grows
+      // instead, when there is more of it to show.
+      onTap: widget.onTap ?? (item.body.isEmpty ? null : _toggle),
       haptic: UPressHaptic.selection,
       scale: 1,
       dim: 0.7,
@@ -129,7 +148,7 @@ class _UpdateCard extends StatelessWidget {
                 ),
                 const SizedBox(width: USpace.s8),
                 Text(
-                  _relativeDate(context, l10n, item.createdAt, now),
+                  _relativeDate(context, l10n, item.createdAt, widget.now),
                   style: UText.caption1
                       .copyWith(color: UColor.textTertiary)
                       .tabular,
@@ -138,19 +157,77 @@ class _UpdateCard extends StatelessWidget {
             ),
             if (item.body.isNotEmpty) ...<Widget>[
               const SizedBox(height: USpace.s4),
-              Text(
-                item.body,
-                style: UText.subheadline.copyWith(
-                  color: UColor.textSecondary,
-                ),
-                maxLines: 3,
-                overflow: TextOverflow.ellipsis,
+              LayoutBuilder(
+                builder: (BuildContext context, BoxConstraints constraints) {
+                  final TextStyle style = UText.subheadline.copyWith(
+                    color: UColor.textSecondary,
+                  );
+                  // Whether there is anything to reveal, measured rather than
+                  // guessed from the length of the string.
+                  final bool overflows = _overflows(
+                    context,
+                    item.body,
+                    style,
+                    constraints.maxWidth,
+                  );
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(
+                        item.body,
+                        style: style,
+                        maxLines: _expanded ? null : _collapsedLines,
+                        overflow: _expanded
+                            ? TextOverflow.clip
+                            : TextOverflow.ellipsis,
+                      ),
+                      if (overflows) ...<Widget>[
+                        const SizedBox(height: USpace.s4),
+                        Text(
+                          _expanded ? l10n.actionLess : l10n.actionMore,
+                          style: UText.footnote.copyWith(
+                            color: UColor.next,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ],
+                  );
+                },
               ),
             ],
           ],
         ),
       ),
     );
+  }
+
+  void _toggle() => setState(() => _expanded = !_expanded);
+
+  /// Would [text] be clipped at [_collapsedLines] in [width]?
+  ///
+  /// Measured, not guessed from the length of the string: "More" must not
+  /// appear under a message that is already whole.
+  static bool _overflows(
+    BuildContext context,
+    String text,
+    TextStyle style,
+    double width,
+  ) {
+    if (!width.isFinite) {
+      return false;
+    }
+    final TextPainter painter = TextPainter(
+      text: TextSpan(text: text, style: style),
+      // From context rather than a constant: package:intl exports its own
+      // TextDirection, which shadows Flutter's in this file.
+      textDirection: Directionality.of(context),
+      maxLines: _collapsedLines,
+      textScaler: MediaQuery.textScalerOf(context),
+    )..layout(maxWidth: width);
+    final bool exceeded = painter.didExceedMaxLines;
+    painter.dispose();
+    return exceeded;
   }
 
   static String _relativeDate(

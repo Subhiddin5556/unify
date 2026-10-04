@@ -488,6 +488,14 @@
   "@actionCancel": {
     "description": "Dismisses a confirmation."
   },
+  "actionMore": "More",
+  "@actionMore": {
+    "description": "Expands a long announcement in the Updates feed."
+  },
+  "actionLess": "Less",
+  "@actionLess": {
+    "description": "Collapses an expanded announcement."
+  },
   "actionLeave": "Leave",
   "@actionLeave": {
     "description": "Confirms leaving a course."

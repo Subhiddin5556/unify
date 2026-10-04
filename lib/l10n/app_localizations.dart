@@ -675,6 +675,18 @@ abstract class L {
   /// **'Cancel'**
   String get actionCancel;
 
+  /// Expands a long announcement in the Updates feed.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get actionMore;
+
+  /// Collapses an expanded announcement.
+  ///
+  /// In en, this message translates to:
+  /// **'Less'**
+  String get actionLess;
+
   /// Confirms leaving a course.
   ///
   /// In en, this message translates to:

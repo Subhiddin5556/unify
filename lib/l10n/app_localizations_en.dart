@@ -345,6 +345,12 @@ class LEn extends L {
   String get actionCancel => 'Cancel';
 
   @override
+  String get actionMore => 'More';
+
+  @override
+  String get actionLess => 'Less';
+
+  @override
   String get actionLeave => 'Leave';
 
   @override
