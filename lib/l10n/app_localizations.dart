@@ -177,6 +177,48 @@ abstract class L {
   /// **'Tomorrow'**
   String get eyebrowTomorrow;
 
+  /// Eyebrow when a midterm or exam session begins today.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts today'**
+  String get periodStartsToday;
+
+  /// Eyebrow the day before one begins.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts tomorrow'**
+  String get periodStartsTomorrow;
+
+  /// Counts down to a midterm or exam session.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =1{Starts in 1 day} other{Starts in {days} days}}'**
+  String periodStartsInDays(int days);
+
+  /// Which week of a running exam session or midterm this is.
+  ///
+  /// In en, this message translates to:
+  /// **'Week {week} of {weeks}'**
+  String periodNowWeek(int week, int weeks);
+
+  /// Eyebrow while a period is running.
+  ///
+  /// In en, this message translates to:
+  /// **'Now'**
+  String get periodNow;
+
+  /// The line under an upcoming midterm or exam session.
+  ///
+  /// In en, this message translates to:
+  /// **'Good time to start revising.'**
+  String get periodPrepare;
+
+  /// Explains an empty timetable during a break or wrap-up week.
+  ///
+  /// In en, this message translates to:
+  /// **'No classes are scheduled.'**
+  String get periodBreakBody;
+
   /// Pill shown in the header while admin mode is on. Shown uppercase.
   ///
   /// In en, this message translates to:

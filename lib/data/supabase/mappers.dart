@@ -1,3 +1,4 @@
+import '../../domain/academic_period.dart';
 import '../../domain/models.dart';
 
 /// Turns Supabase rows into domain models.
@@ -39,6 +40,15 @@ abstract final class Rows {
         ? row['student_count'] as int
         : int.tryParse(_text(row['student_count'])),
     updatedAt: _date(row['updated_at']),
+  );
+
+  static AcademicPeriod period(Map<String, dynamic> row) => AcademicPeriod(
+    id: _text(row['id']),
+    semesterId: _textOrNull(row['semester_id']),
+    kind: PeriodKind.parse(_textOrNull(row['kind'])),
+    name: _text(row['name']),
+    startDate: _date(row['start_date']),
+    endDate: _date(row['end_date']),
   );
 
   static Semester semester(Map<String, dynamic> row) => Semester(

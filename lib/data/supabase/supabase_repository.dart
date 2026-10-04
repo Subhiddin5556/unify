@@ -147,9 +147,9 @@ class SupabaseRepository implements UnifyRepository {
   }
 
   Future<TimetableData> _fetchTimetable(String courseId) async {
-    // Six small reads in parallel rather than one wide join: each is governed by
-    // its own row-level security policy, and together they are one round trip's
-    // worth of latency.
+    // Seven small reads in parallel rather than one wide join: each is governed
+    // by its own row-level security policy, and together they are one round
+    // trip's worth of latency.
     final List<List<Map<String, dynamic>>> results =
         await Future.wait<List<Map<String, dynamic>>>(<Future<List<Map<String, dynamic>>>>[
           _client.from('semesters').select().eq('is_current', true).limit(1),
@@ -158,6 +158,7 @@ class SupabaseRepository implements UnifyRepository {
           _client.from('lessons').select().eq('course_id', courseId),
           _client.from('lesson_changes').select().eq('course_id', courseId),
           _client.from('announcements').select().order('created_at', ascending: false),
+          _client.from('semester_periods').select().order('start_date'),
         ]);
 
     return TimetableData(
@@ -167,6 +168,7 @@ class SupabaseRepository implements UnifyRepository {
       lessons: results[3].map(Rows.lesson).toList(growable: false),
       changes: results[4].map(Rows.change).toList(growable: false),
       announcements: results[5].map(Rows.announcement).toList(growable: false),
+      periods: results[6].map(Rows.period).toList(growable: false),
     );
   }
 

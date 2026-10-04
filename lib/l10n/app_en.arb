@@ -56,6 +56,47 @@
   "@eyebrowTomorrow": {
     "description": "Eyebrow over tomorrow's summary card. Shown uppercase."
   },
+  "periodStartsToday": "Starts today",
+  "@periodStartsToday": {
+    "description": "Eyebrow when a midterm or exam session begins today."
+  },
+  "periodStartsTomorrow": "Starts tomorrow",
+  "@periodStartsTomorrow": {
+    "description": "Eyebrow the day before one begins."
+  },
+  "periodStartsInDays": "{days, plural, =1{Starts in 1 day} other{Starts in {days} days}}",
+  "@periodStartsInDays": {
+    "description": "Counts down to a midterm or exam session.",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "periodNowWeek": "Week {week} of {weeks}",
+  "@periodNowWeek": {
+    "description": "Which week of a running exam session or midterm this is.",
+    "placeholders": {
+      "week": {
+        "type": "int"
+      },
+      "weeks": {
+        "type": "int"
+      }
+    }
+  },
+  "periodNow": "Now",
+  "@periodNow": {
+    "description": "Eyebrow while a period is running."
+  },
+  "periodPrepare": "Good time to start revising.",
+  "@periodPrepare": {
+    "description": "The line under an upcoming midterm or exam session."
+  },
+  "periodBreakBody": "No classes are scheduled.",
+  "@periodBreakBody": {
+    "description": "Explains an empty timetable during a break or wrap-up week."
+  },
   "eyebrowAdmin": "Admin",
   "@eyebrowAdmin": {
     "description": "Pill shown in the header while admin mode is on. Shown uppercase."

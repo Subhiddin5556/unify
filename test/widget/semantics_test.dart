@@ -119,7 +119,13 @@ void main() {
     );
     await tester.pump(const Duration(milliseconds: 400));
 
-    expect(find.bySemanticsLabel(RegExp('moon|star|sun')), findsNothing);
+    // Whole words. Without the boundaries this matched "start" inside
+    // "Good time to start revising" on the academic-calendar card — a false
+    // positive that says nothing about illustrations.
+    expect(
+      find.bySemanticsLabel(RegExp(r'\b(moon|stars?|sun)\b', caseSensitive: false)),
+      findsNothing,
+    );
     handle.dispose();
   });
 }

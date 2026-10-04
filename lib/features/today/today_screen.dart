@@ -8,10 +8,12 @@ import '../../design/components/chips.dart';
 import '../../design/components/clock.dart';
 import '../../design/components/hero_card.dart';
 import '../../design/components/large_title_scaffold.dart';
+import '../../design/components/period_card.dart';
 import '../../design/components/pressable.dart';
 import '../../design/squircle.dart';
 import '../../design/tokens.dart';
 import '../../design/typography.dart';
+import '../../domain/academic_period.dart';
 import '../../domain/dates.dart';
 import '../../domain/models.dart';
 import '../../domain/resolve_day.dart';
@@ -140,6 +142,7 @@ class _TodayBody extends StatelessWidget {
     final ResolvedDay day = _resolve(today);
     final DateTime tomorrowDate = Dates.addDays(today, 1);
     final ResolvedDay tomorrow = _resolve(tomorrowDate);
+    final PeriodNotice? notice = periodNotice(today, data.data.periods);
 
     return SliverPadding(
       padding: EdgeInsets.fromLTRB(
@@ -152,6 +155,13 @@ class _TodayBody extends StatelessWidget {
         delegate: SliverChildListDelegate(<Widget>[
           if (data.isOffline)
             OfflineNote(syncedAt: data.syncedAt, now: now()),
+          // The academic year, when it has something to say. Above the lessons
+          // because "midterms start on Monday" outranks any single Tuesday,
+          // and absent on an ordinary week so it never becomes furniture.
+          if (notice != null) ...<Widget>[
+            UPeriodCard(notice: notice),
+            const SizedBox(height: USpace.s24),
+          ],
           if (day.hasLessons) ...<Widget>[
             // Only the hero's ring and countdown tick; the rest of the screen
             // is still.

@@ -1,3 +1,4 @@
+import '../../domain/academic_period.dart';
 import '../../domain/models.dart';
 import '../../domain/timetable_data.dart';
 import 'demo_data.dart';
@@ -21,6 +22,7 @@ class DemoStore {
   late Semester semester;
   late List<Course> courses;
   late List<Holiday> holidays;
+  late List<AcademicPeriod> periods;
   late List<BellPeriod> bellPeriods;
   late List<Lesson> lessons;
   late List<LessonChange> changes;
@@ -39,6 +41,7 @@ class DemoStore {
     semester = DemoData.semester(at);
     courses = <Course>[DemoData.course(at)];
     holidays = DemoData.holidays(at);
+    periods = DemoData.periods(at);
     bellPeriods = List<BellPeriod>.of(DemoData.bells);
     lessons = DemoData.lessons();
     changes = DemoData.changes(at);
@@ -67,6 +70,7 @@ class DemoStore {
   TimetableData timetableFor(String courseId) => TimetableData(
     semester: semester,
     holidays: holidays,
+    periods: periods,
     bellPeriods: bellPeriods,
     lessons: lessons
         .where((Lesson l) => l.courseId == courseId)

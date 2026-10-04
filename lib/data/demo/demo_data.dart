@@ -1,3 +1,4 @@
+import '../../domain/academic_period.dart';
 import '../../domain/dates.dart';
 import '../../domain/models.dart';
 import '../../domain/timetable_data.dart';
@@ -40,6 +41,32 @@ abstract final class DemoData {
       startDate: Dates.addDays(today, -41),
       endDate: Dates.addDays(today, 70),
     );
+  }
+
+  /// The published academic year, around [now].
+  ///
+  /// Anchored so a midterm is a fortnight out: the card's whole point is the
+  /// countdown, and a demo where nothing is ever approaching shows nothing.
+  static List<AcademicPeriod> periods(DateTime now) {
+    final DateTime monday = Dates.startOfWeek(Dates.only(now));
+    AcademicPeriod make(PeriodKind kind, int fromWeek, int weeks, String name) {
+      final DateTime start = Dates.addDays(monday, fromWeek * 7);
+      return AcademicPeriod(
+        id: 'period-${kind.name}-$fromWeek',
+        kind: kind,
+        name: name,
+        startDate: start,
+        endDate: Dates.addDays(start, weeks * 7 - 1),
+      );
+    }
+
+    return <AcademicPeriod>[
+      make(PeriodKind.teaching, -6, 8, 'Teaching'),
+      make(PeriodKind.midterm, 2, 1, 'Midterm R/2'),
+      make(PeriodKind.teaching, 3, 4, 'Teaching'),
+      make(PeriodKind.exams, 7, 2, 'Exam session'),
+      make(PeriodKind.review, 9, 1, 'Session wrap-up'),
+    ];
   }
 
   static List<Holiday> holidays(DateTime now) {

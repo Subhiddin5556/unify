@@ -52,6 +52,37 @@ class LEn extends L {
   String get eyebrowTomorrow => 'Tomorrow';
 
   @override
+  String get periodStartsToday => 'Starts today';
+
+  @override
+  String get periodStartsTomorrow => 'Starts tomorrow';
+
+  @override
+  String periodStartsInDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Starts in $days days',
+      one: 'Starts in 1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String periodNowWeek(int week, int weeks) {
+    return 'Week $week of $weeks';
+  }
+
+  @override
+  String get periodNow => 'Now';
+
+  @override
+  String get periodPrepare => 'Good time to start revising.';
+
+  @override
+  String get periodBreakBody => 'No classes are scheduled.';
+
+  @override
   String get eyebrowAdmin => 'Admin';
 
   @override
