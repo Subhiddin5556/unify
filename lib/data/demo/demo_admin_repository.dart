@@ -201,6 +201,40 @@ class DemoAdminRepository implements AdminRepository {
   }
 
   @override
+  Future<List<Announcement>> announcements() async =>
+      List<Announcement>.unmodifiable(_store.announcements);
+
+  @override
+  Future<void> updateAnnouncement({
+    required String id,
+    required String title,
+    required String body,
+    List<String>? courseIds,
+  }) async {
+    _store.announcements = <Announcement>[
+      for (final Announcement a in _store.announcements)
+        if (a.id == id)
+          Announcement(
+            id: a.id,
+            title: title.trim(),
+            body: body.trim(),
+            courseIds: courseIds,
+            createdAt: a.createdAt,
+          )
+        else
+          a,
+    ];
+  }
+
+  @override
+  Future<void> deleteAnnouncement(String id) async {
+    _store.announcements = <Announcement>[
+      for (final Announcement a in _store.announcements)
+        if (a.id != id) a,
+    ];
+  }
+
+  @override
   Future<void> createAnnouncement({
     required String title,
     required String body,

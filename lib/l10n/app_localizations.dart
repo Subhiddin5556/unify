@@ -807,6 +807,60 @@ abstract class L {
   /// **'New announcement'**
   String get adminNewAnnouncement;
 
+  /// The admin list of everything already sent.
+  ///
+  /// In en, this message translates to:
+  /// **'Announcements'**
+  String get adminAnnouncements;
+
+  /// Title of the sheet when changing one that is already out.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit announcement'**
+  String get adminEditAnnouncement;
+
+  /// Confirms an edit reached every student.
+  ///
+  /// In en, this message translates to:
+  /// **'Announcement updated'**
+  String get adminAnnouncementSaved;
+
+  /// Confirms it has been removed from every feed.
+  ///
+  /// In en, this message translates to:
+  /// **'Announcement withdrawn'**
+  String get adminAnnouncementDeleted;
+
+  /// Destructive action inside the edit sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw announcement'**
+  String get adminDeleteAnnouncement;
+
+  /// Explains what withdrawing does before it is confirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'It disappears from every student’s Updates. This cannot be undone.'**
+  String get adminDeleteAnnouncementBody;
+
+  /// Empty state for the announcements list.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing sent yet.'**
+  String get adminNoAnnouncements;
+
+  /// Audience label on a row in the announcements list.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone'**
+  String get adminAnnouncementEveryone;
+
+  /// Audience label when an announcement went to selected courses.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 course} other{{count} courses}}'**
+  String adminAnnouncementCourses(int count);
+
   /// Quick action.
   ///
   /// In en, this message translates to:

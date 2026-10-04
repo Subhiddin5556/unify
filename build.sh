@@ -182,6 +182,12 @@ fi
 
 export FLUTTER_SUPPRESS_ANALYTICS=true
 
+# Stamped into the app and shown in Settings -> About, so a phone can say which
+# build it is running. Without it every APK calls itself 1.1.0 and "I installed
+# it and the fix isn't there" cannot be answered without guessing.
+readonly BUILD_STAMP="$(date '+%-d %b %H:%M')"
+readonly STAMP_DEFINE="--dart-define=UNIFY_BUILD=$BUILD_STAMP"
+
 # --- 5. the project's own dependencies ----------------------------------------
 
 step 'Fetching dependencies'
@@ -272,21 +278,21 @@ case "$MODE" in
 
   debug)
     step 'Building a debug APK (demo mode)'
-    flutter build apk --debug --dart-define=UNIFY_DEMO=true
+    flutter build apk --debug --dart-define=UNIFY_DEMO=true "$STAMP_DEFINE"
     built
     ;;
 
   demo)
     step 'Building a release APK (demo mode, no backend needed)'
     note 'student code DEMO26 · admin code UNIFYADMIN2026'
-    flutter build apk --release --dart-define=UNIFY_DEMO=true
+    flutter build apk --release --dart-define=UNIFY_DEMO=true "$STAMP_DEFINE"
     built
     ;;
 
   backend)
     needs_backend
     step "Building a release APK against $ENV_FILE"
-    flutter build apk --release --dart-define-from-file="$ENV_FILE"
+    flutter build apk --release --dart-define-from-file="$ENV_FILE" "$STAMP_DEFINE"
     built
     ;;
 
@@ -294,7 +300,7 @@ case "$MODE" in
     needs_backend
     step 'Building one release APK per processor'
     note 'app-arm64-v8a-release.apk is the one almost every phone wants'
-    flutter build apk --release --split-per-abi --dart-define-from-file="$ENV_FILE"
+    flutter build apk --release --split-per-abi --dart-define-from-file="$ENV_FILE" "$STAMP_DEFINE"
     built
     ;;
 

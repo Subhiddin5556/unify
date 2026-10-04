@@ -160,6 +160,32 @@ void main() {
     expect(find.text('Bring a laptop.'), findsOneWidget);
   });
 
+  testWidgets('expanded, every line of the body is actually painted', (
+    WidgetTester tester,
+  ) async {
+    // didExceedMaxLines only says the painter was not asked to stop. This
+    // checks the stronger thing: that the height on screen is the height the
+    // whole message needs, so nothing is cut off the bottom.
+    await _pumpFeed(tester, <UpdateItem>[_announcement(_long)]);
+    await tester.tap(find.text('More'));
+    await tester.pump();
+
+    final RenderParagraph painted = tester.renderObject<RenderParagraph>(
+      find.text(_long),
+    );
+    final TextPainter whole = TextPainter(
+      text: TextSpan(text: _long, style: painted.text.style),
+      textDirection: TextDirection.ltr,
+    )..layout(maxWidth: painted.size.width);
+
+    expect(
+      painted.size.height,
+      closeTo(whole.height, 1),
+      reason: 'the card must be as tall as the full message, not clipped',
+    );
+    whole.dispose();
+  });
+
   testWidgets('at 1.3x text, where more messages overflow, it still works', (
     WidgetTester tester,
   ) async {

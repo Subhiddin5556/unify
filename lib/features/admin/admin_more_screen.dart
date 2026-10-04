@@ -11,6 +11,7 @@ import '../../design/components/grouped_list.dart';
 import '../../design/components/large_title_scaffold.dart';
 import '../../design/tokens.dart';
 import '../../l10n/app_localizations.dart';
+import 'admin_announcements_screen.dart';
 import 'admin_bell_schedule_sheet.dart';
 import 'admin_code_sheet.dart';
 import 'admin_history_screen.dart';
@@ -43,6 +44,15 @@ class AdminMoreScreen extends ConsumerWidget {
               delegate: SliverChildListDelegate(<Widget>[
                 UListSection(
                   children: <Widget>[
+                    UListRow(
+                      label: l10n.adminAnnouncements,
+                      onTap: () => Navigator.of(context).push<void>(
+                        PageRouteBuilder<void>(
+                          pageBuilder: (_, _, _) =>
+                              const AdminAnnouncementsScreen(),
+                        ),
+                      ),
+                    ),
                     UListRow(
                       label: l10n.adminSemester,
                       onTap: () => showSemesterSheet(context),

@@ -46,11 +46,26 @@ abstract interface class AdminRepository {
   Future<List<TimetableVersion>> versions();
   Future<void> restoreVersion(String versionId);
 
+  /// Every announcement, newest first, for the admin's own list.
+  Future<List<Announcement>> announcements();
+
   Future<void> createAnnouncement({
     required String title,
     required String body,
     List<String>? courseIds,
   });
+
+  /// Corrects one that is already out. A typo used to be permanent: the only
+  /// remedy was a second announcement correcting the first, leaving both.
+  Future<void> updateAnnouncement({
+    required String id,
+    required String title,
+    required String body,
+    List<String>? courseIds,
+  });
+
+  /// Withdraws it from every student's feed.
+  Future<void> deleteAnnouncement(String id);
 
   Future<Semester?> currentSemester();
   Future<void> upsertSemester(Semester semester);

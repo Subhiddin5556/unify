@@ -606,6 +606,47 @@
   "@adminNewAnnouncement": {
     "description": "Quick action."
   },
+  "adminAnnouncements": "Announcements",
+  "@adminAnnouncements": {
+    "description": "The admin list of everything already sent."
+  },
+  "adminEditAnnouncement": "Edit announcement",
+  "@adminEditAnnouncement": {
+    "description": "Title of the sheet when changing one that is already out."
+  },
+  "adminAnnouncementSaved": "Announcement updated",
+  "@adminAnnouncementSaved": {
+    "description": "Confirms an edit reached every student."
+  },
+  "adminAnnouncementDeleted": "Announcement withdrawn",
+  "@adminAnnouncementDeleted": {
+    "description": "Confirms it has been removed from every feed."
+  },
+  "adminDeleteAnnouncement": "Withdraw announcement",
+  "@adminDeleteAnnouncement": {
+    "description": "Destructive action inside the edit sheet."
+  },
+  "adminDeleteAnnouncementBody": "It disappears from every student’s Updates. This cannot be undone.",
+  "@adminDeleteAnnouncementBody": {
+    "description": "Explains what withdrawing does before it is confirmed."
+  },
+  "adminNoAnnouncements": "Nothing sent yet.",
+  "@adminNoAnnouncements": {
+    "description": "Empty state for the announcements list."
+  },
+  "adminAnnouncementEveryone": "Everyone",
+  "@adminAnnouncementEveryone": {
+    "description": "Audience label on a row in the announcements list."
+  },
+  "adminAnnouncementCourses": "{count, plural, =1{1 course} other{{count} courses}}",
+  "@adminAnnouncementCourses": {
+    "description": "Audience label when an announcement went to selected courses.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "adminPreviewAsStudent": "Preview as student",
   "@adminPreviewAsStudent": {
     "description": "Quick action."

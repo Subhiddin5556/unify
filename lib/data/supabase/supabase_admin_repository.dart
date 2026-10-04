@@ -279,6 +279,41 @@ class SupabaseAdminRepository implements AdminRepository {
   );
 
   @override
+  Future<List<Announcement>> announcements() async {
+    final List<Map<String, dynamic>> rows = await _client
+        .from('announcements')
+        .select()
+        .order('created_at', ascending: false);
+    return rows.map(Rows.announcement).toList(growable: false);
+  }
+
+  @override
+  Future<void> updateAnnouncement({
+    required String id,
+    required String title,
+    required String body,
+    List<String>? courseIds,
+  }) async {
+    await _client.rpc<void>(
+      'update_announcement',
+      params: <String, dynamic>{
+        'p_id': id,
+        'p_title': title,
+        'p_body': body,
+        'p_course_ids': courseIds,
+      },
+    );
+  }
+
+  @override
+  Future<void> deleteAnnouncement(String id) async {
+    await _client.rpc<void>(
+      'delete_announcement',
+      params: <String, dynamic>{'p_id': id},
+    );
+  }
+
+  @override
   Future<void> createAnnouncement({
     required String title,
     required String body,

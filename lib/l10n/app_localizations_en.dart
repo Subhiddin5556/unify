@@ -433,6 +433,42 @@ class LEn extends L {
   String get adminNewAnnouncement => 'New announcement';
 
   @override
+  String get adminAnnouncements => 'Announcements';
+
+  @override
+  String get adminEditAnnouncement => 'Edit announcement';
+
+  @override
+  String get adminAnnouncementSaved => 'Announcement updated';
+
+  @override
+  String get adminAnnouncementDeleted => 'Announcement withdrawn';
+
+  @override
+  String get adminDeleteAnnouncement => 'Withdraw announcement';
+
+  @override
+  String get adminDeleteAnnouncementBody =>
+      'It disappears from every student’s Updates. This cannot be undone.';
+
+  @override
+  String get adminNoAnnouncements => 'Nothing sent yet.';
+
+  @override
+  String get adminAnnouncementEveryone => 'Everyone';
+
+  @override
+  String adminAnnouncementCourses(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count courses',
+      one: '1 course',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get adminPreviewAsStudent => 'Preview as student';
 
   @override

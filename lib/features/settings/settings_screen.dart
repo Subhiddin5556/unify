@@ -182,9 +182,9 @@ class SettingsScreen extends ConsumerWidget {
                   header: l10n.settingsAbout,
                   footer: l10n.tagline,
                   children: <Widget>[
-                    const UListRow(
+                    UListRow(
                       label: 'Unify',
-                      value: '1.1.0',
+                      value: UnifyConfig.versionLabel,
                       showChevron: false,
                     ),
                     if (UnifyConfig.demo)
