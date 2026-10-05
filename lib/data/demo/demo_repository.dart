@@ -1,6 +1,7 @@
 import '../../domain/code.dart';
 import '../../domain/models.dart';
 import '../../domain/timetable_data.dart';
+import '../cache/timetable_codec.dart';
 import '../repository.dart';
 import 'demo_data.dart';
 import 'demo_store.dart';
@@ -75,6 +76,12 @@ class DemoRepository implements UnifyRepository {
   @override
   Future<bool?> isStillAdmin() async =>
       // Demo mode has no server to disagree with.
+      null;
+
+  @override
+  Future<CachedTimetable?> cached(String courseId) async =>
+      // Demo data is generated in memory and never costs a round trip, so
+      // there is nothing to warm up from.
       null;
 
   @override

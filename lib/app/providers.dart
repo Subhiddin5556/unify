@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show SupabaseClient;
 
 import '../data/admin_repository.dart';
+import '../data/cache/timetable_codec.dart';
 import '../data/demo/demo_admin_repository.dart';
 import '../data/demo/demo_repository.dart';
 import '../data/demo/demo_store.dart';
@@ -310,20 +311,51 @@ final class StudentContext {
 }
 
 /// Null when this device hasn't joined a course yet.
-final FutureProvider<StudentContext?> studentContextProvider =
-    FutureProvider<StudentContext?>((Ref ref) async {
+/// The joined course and its timetable — from disk first, then from the server.
+///
+/// Readme §10: "render from cache immediately, sync behind it". This used to be
+/// a FutureProvider that awaited the network before emitting anything, with the
+/// cache reached only when that threw. So every relaunch showed a spinner for a
+/// round trip while last night's timetable sat on disk, and the offline-first
+/// promise only held when the device was actually offline.
+///
+/// A stream instead, because there are two answers: the one that is already
+/// here, and the one that is correct. The first frame paints from the cache;
+/// the fetch replaces it a moment later, and nothing flickers in between
+/// because the course and its lessons arrive together.
+final StreamProvider<StudentContext?> studentContextProvider =
+    StreamProvider<StudentContext?>((Ref ref) async* {
       final Session session = await ref.watch(sessionProvider.future);
       final String? courseId = session.courseId;
       if (courseId == null) {
-        return null;
+        yield null;
+        return;
       }
       final UnifyRepository repository = ref.watch(repositoryProvider);
+
+      // Whatever this device already knows. Marked as not-yet-synced rather
+      // than offline: the fetch below has not failed, it has not finished.
+      final CachedTimetable? warm = await repository.cached(courseId);
+      if (warm != null) {
+        yield StudentContext(
+          course: warm.course,
+          subgroup: session.subgroup,
+          data: warm.data,
+          syncedAt: warm.syncedAt,
+        );
+      }
+
       final Course? course = await repository.course(courseId);
       if (course == null) {
-        return null;
+        // Nothing from the server and nothing on disk is the only case where
+        // there is genuinely nothing to show.
+        if (warm == null) {
+          yield null;
+        }
+        return;
       }
       final TimetableData data = await repository.timetable(courseId);
-      return StudentContext(
+      yield StudentContext(
         course: course,
         subgroup: session.subgroup,
         data: data,

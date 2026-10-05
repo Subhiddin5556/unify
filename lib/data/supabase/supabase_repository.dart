@@ -146,6 +146,9 @@ class SupabaseRepository implements UnifyRepository {
     }
   }
 
+  @override
+  Future<CachedTimetable?> cached(String courseId) => _cache.read(courseId);
+
   Future<TimetableData> _fetchTimetable(String courseId) async {
     // Seven small reads in parallel rather than one wide join: each is governed
     // by its own row-level security policy, and together they are one round

@@ -81,11 +81,13 @@ class _PreviewOf extends ConsumerWidget {
     return ProviderScope(
       // ignore: always_specify_types — Override is not exported by flutter_riverpod.
       overrides: [
-        studentContextProvider.overrideWith((Ref ref) async {
+        // A stream now, to match: the preview has exactly one answer, so it
+        // yields once and ends.
+        studentContextProvider.overrideWith((Ref ref) async* {
           final TimetableData data = await ref
               .watch(adminRepositoryProvider)
               .timetableFor(course.id);
-          return StudentContext(
+          yield StudentContext(
             course: course,
             subgroup: Subgroup.all,
             data: data,

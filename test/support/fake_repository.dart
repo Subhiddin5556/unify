@@ -1,3 +1,4 @@
+import 'package:unify/data/cache/timetable_codec.dart';
 import 'package:unify/data/repository.dart';
 import 'package:unify/domain/models.dart';
 import 'package:unify/domain/timetable_data.dart';
@@ -52,6 +53,12 @@ class FakeRepository implements UnifyRepository {
   /// Set by [giveUpAdmin], so a test can prove the server was told.
   bool gaveUpAdmin = false;
   int touches = 0;
+
+  /// What a relaunch would find on disk. Null means a cold first join.
+  CachedTimetable? warm;
+
+  @override
+  Future<CachedTimetable?> cached(String courseId) async => warm;
 
   @override
   Future<void> giveUpAdmin() async => gaveUpAdmin = true;

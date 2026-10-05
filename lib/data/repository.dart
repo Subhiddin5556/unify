@@ -2,6 +2,7 @@ import 'package:meta/meta.dart';
 
 import '../domain/models.dart';
 import '../domain/timetable_data.dart';
+import 'cache/timetable_codec.dart';
 
 /// What typing a code produced.
 @immutable
@@ -54,6 +55,18 @@ abstract interface class UnifyRepository {
 
   /// Everything needed to resolve any date for [courseId].
   Future<TimetableData> timetable(String courseId);
+
+  /// What is already on this device, without touching the network.
+  ///
+  /// Readme §10 asks the app to render from cache immediately and sync behind
+  /// it. [course] and [timetable] could not do that: both went to the server
+  /// first and fell back to the cache only when it failed, so an online
+  /// relaunch sat on a spinner for a round trip while a perfectly good copy of
+  /// yesterday's timetable lay on disk.
+  ///
+  /// Null when this device has never synced this course — a first join, where
+  /// waiting is the only honest thing to do.
+  Future<CachedTimetable?> cached(String courseId);
 
   /// Announcements and timetable changes, newest first.
   Future<List<UpdateItem>> updates(String courseId);
