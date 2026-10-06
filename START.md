@@ -148,9 +148,13 @@ project:
 - join with `DEMO26`, pick a subgroup, and arrive on Today;
 - Today's Now/Next card with its progress ring and countdown, the day timeline
   with breaks and the "now" line, and the Tomorrow card;
-- Week, with the Mon–Sat strip and swiping between days;
+- Week, with the Mon–Sat strip and swiping between days — swipe the strip
+  itself to move a whole week, and a midterm, exam or break week names itself
+  at the top of the day;
 - the lesson sheet, the Updates feed, and Settings;
-- odd/even weeks, subgroups, holidays, cancellations and room changes.
+- odd/even weeks, subgroups, holidays, cancellations and room changes;
+- recitations are marked Optional, because attending them is not required;
+- tapping the tab you are already on returns that screen to the top.
 
 The admin panel is complete too — type the admin code into the same field on the
 welcome screen:
