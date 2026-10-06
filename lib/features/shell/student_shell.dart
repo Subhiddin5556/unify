@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/providers.dart';
 import '../../app/reminder_sync.dart';
 import '../../design/components/tab_bar.dart';
+import '../../design/haptics.dart';
 import '../../design/icons.dart';
 import '../../design/tokens.dart';
 import '../../domain/models.dart';
@@ -50,8 +51,42 @@ class _StudentShellState extends ConsumerState<StudentShell> {
 
   int _index = _todayTab;
 
+  /// One per tab, so tapping the tab you are already on goes back to the top.
+  ///
+  /// The screens build a CustomScrollView with no controller of its own, which
+  /// attaches to the ambient PrimaryScrollController — so handing each tab its
+  /// own is enough, and no screen has to know this is happening.
+  final List<ScrollController> _scrollers = List<ScrollController>.generate(
+    4,
+    (_) => ScrollController(),
+  );
+
   /// Lets Today's Tomorrow card and the Updates feed open a specific day.
   final GlobalKey<WeekScreenState> _weekKey = GlobalKey<WeekScreenState>();
+
+  @override
+  void dispose() {
+    for (final ScrollController controller in _scrollers) {
+      controller.dispose();
+    }
+    super.dispose();
+  }
+
+  /// Tapping the current tab again returns it to the top, as the tab bars in
+  /// most apps do. Animated rather than jumped: landing at the top without
+  /// having seen the distance travelled is disorienting.
+  void _scrollToTop(int tab) {
+    final ScrollController controller = _scrollers[tab];
+    if (!controller.hasClients || controller.offset <= 0) {
+      return;
+    }
+    UHaptics.selection();
+    controller.animateTo(
+      0,
+      duration: UMotion.standard,
+      curve: UMotion.easeOut,
+    );
+  }
 
   void _openDay(DateTime date) {
     setState(() => _index = _weekTab);
@@ -108,16 +143,25 @@ class _StudentShellState extends ConsumerState<StudentShell> {
               ),
             ),
             child: IndexedStack(
-            index: _index,
-            children: <Widget>[
-              TodayScreen(onOpenDay: _openDay, onTapLesson: _openLesson),
-              WeekScreen(key: _weekKey, onTapLesson: _openLesson),
-              UpdatesScreen(onOpenDay: _openDay),
-              SettingsScreen(
-                onLeftCourse: widget.onLeftCourse,
-                onOpenGallery: widget.onOpenGallery,
-                isPreview: widget.isPreview,
-              ),
+              index: _index,
+              children: <Widget>[
+                for (final (int tab, Widget screen) in <(int, Widget)>[
+                  (0, TodayScreen(onOpenDay: _openDay, onTapLesson: _openLesson)),
+                  (1, WeekScreen(key: _weekKey, onTapLesson: _openLesson)),
+                  (2, UpdatesScreen(onOpenDay: _openDay)),
+                  (
+                    3,
+                    SettingsScreen(
+                      onLeftCourse: widget.onLeftCourse,
+                      onOpenGallery: widget.onOpenGallery,
+                      isPreview: widget.isPreview,
+                    ),
+                  ),
+                ])
+                  PrimaryScrollController(
+                    controller: _scrollers[tab],
+                    child: screen,
+                  ),
               ],
             ),
           ),
@@ -126,6 +170,10 @@ class _StudentShellState extends ConsumerState<StudentShell> {
             child: UTabBar(
               index: _index,
               onSelect: (int next) {
+                if (next == _index) {
+                  _scrollToTop(next);
+                  return;
+                }
                 setState(() => _index = next);
                 if (next == _updatesTab) {
                   _markUpdatesSeen();

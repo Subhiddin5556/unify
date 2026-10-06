@@ -9,6 +9,7 @@ import '../../design/components/day_strip.dart';
 import '../../design/components/large_title_scaffold.dart';
 import '../../design/haptics.dart';
 import '../../design/tokens.dart';
+import '../../domain/academic_period.dart';
 import '../../domain/dates.dart';
 import '../../domain/models.dart';
 import '../../domain/resolve_day.dart';
@@ -36,6 +37,13 @@ class WeekScreenState extends ConsumerState<WeekScreen> {
 
   late DateTime _anchor;
   late PageController _controller;
+
+  /// The strip's own controller. Swiping the days below moves one day at a
+  /// time, which is right for reading a week but useless for finding one:
+  /// reaching exam week took thirty swipes. Swiping the strip moves a week.
+  late PageController _weekController;
+  late DateTime _weekAnchor;
+
   late DateTime _selected;
 
   @override
@@ -43,29 +51,57 @@ class WeekScreenState extends ConsumerState<WeekScreen> {
     super.initState();
     final DateTime today = Dates.only(ref.read(nowProvider)());
     _anchor = Dates.addDays(today, -_span);
+    _weekAnchor = Dates.startOfWeek(_anchor);
     _selected = Dates.only(widget.initialDate ?? today);
     _controller = PageController(initialPage: _pageFor(_selected));
+    _weekController = PageController(initialPage: _weekPageFor(_selected));
   }
 
   @override
   void dispose() {
     _controller.dispose();
+    _weekController.dispose();
     super.dispose();
   }
 
   int _pageFor(DateTime date) => Dates.between(_anchor, date);
   DateTime _dateFor(int page) => Dates.addDays(_anchor, page);
 
+  int _weekPageFor(DateTime date) =>
+      Dates.between(_weekAnchor, Dates.startOfWeek(date)) ~/ 7;
+  DateTime _mondayFor(int page) => Dates.addDays(_weekAnchor, page * 7);
+
   /// Jumps to [date] — used by the Tomorrow card on Today.
   void showDate(DateTime date) {
     final DateTime target = Dates.only(date);
     setState(() => _selected = target);
     _controller.jumpToPage(_pageFor(target));
+    if (_weekController.hasClients) {
+      _weekController.jumpToPage(_weekPageFor(target));
+    }
   }
 
   void _onPageChanged(int page) {
     UHaptics.selection();
-    setState(() => _selected = _dateFor(page));
+    final DateTime date = _dateFor(page);
+    setState(() => _selected = date);
+    // Keep the strip on the week the day belongs to, without animating it from
+    // under the finger that is still on the page.
+    final int week = _weekPageFor(date);
+    if (_weekController.hasClients && _weekController.page?.round() != week) {
+      _weekController.jumpToPage(week);
+    }
+  }
+
+  /// The strip was swiped: keep the weekday, change the week.
+  void _onWeekChanged(int page) {
+    UHaptics.selection();
+    final DateTime monday = _mondayFor(page);
+    final DateTime next = Dates.addDays(monday, _selected.weekday - 1);
+    setState(() => _selected = next);
+    if (_controller.hasClients) {
+      _controller.jumpToPage(_pageFor(next));
+    }
   }
 
   void _select(DateTime date) {
@@ -89,8 +125,11 @@ class WeekScreenState extends ConsumerState<WeekScreen> {
       color: UColor.bg,
       child: ULargeTitleScaffold(
         title: l10n.tabWeek,
+        // The month, and what this week is for — "DECEMBER 2026 · MIDTERM R/2".
+        // Scrolling ahead is only useful if it says what you are scrolling
+        // past, and the strip cannot carry that without inventing a colour.
         eyebrow: UEyebrow(
-          DateFormat('MMMM y', locale).format(_selected),
+          _eyebrowFor(data, locale),
           tabularFigures: true,
         ),
         slivers: <Widget>[
@@ -100,11 +139,24 @@ class WeekScreenState extends ConsumerState<WeekScreen> {
                 horizontal: USpace.s16,
                 vertical: USpace.s8,
               ),
-              child: UDayStrip(
-                days: _weekEntries(data, _selected),
-                selected: _selected,
-                today: today,
-                onSelect: _select,
+              // A PageView has to be given a height, and the strip's is driven
+              // by its two lines of text — so it scales with them. Hard-coding
+              // 72 overflowed by six pixels at 1.3x, which readme §4.3 forbids.
+              // 28 is the fixed part: vertical padding, the two gaps and the
+              // change dot; 44 is the two text lines at 1.0.
+              child: SizedBox(
+                height: 28 + MediaQuery.textScalerOf(context).scale(44),
+                child: PageView.builder(
+                  controller: _weekController,
+                  onPageChanged: _onWeekChanged,
+                  itemCount: (_span * 2) ~/ 7 + 1,
+                  itemBuilder: (BuildContext context, int page) => UDayStrip(
+                    days: _weekEntries(data, _mondayFor(page)),
+                    selected: _selected,
+                    today: today,
+                    onSelect: _select,
+                  ),
+                ),
               ),
             ),
           ),
@@ -139,10 +191,49 @@ class WeekScreenState extends ConsumerState<WeekScreen> {
         continue;
       }
       entries.add(
-        UDayStripEntry(date: date, hasChanges: day?.hasChanges ?? false),
+        UDayStripEntry(
+          date: date,
+          hasChanges: day?.hasChanges ?? false,
+          isOff: _isOff(data, date, day),
+        ),
       );
     }
     return entries;
+  }
+
+  /// A holiday, or a day inside a break — drawn dim in the strip, so a week
+  /// with nothing in it reads as deliberate rather than as missing data.
+  bool _isOff(StudentContext? data, DateTime date, ResolvedDay? day) {
+    if (data == null) {
+      return false;
+    }
+    if (holidayOn(date, data.data.holidays) != null) {
+      return true;
+    }
+    for (final AcademicPeriod period in data.data.periods) {
+      if (period.contains(date)) {
+        return period.kind == PeriodKind.breakTime;
+      }
+    }
+    return false;
+  }
+
+  /// "DECEMBER 2026", plus the period if the week has a name worth knowing.
+  String _eyebrowFor(StudentContext? data, String locale) {
+    final String month = DateFormat('MMMM y', locale).format(_selected);
+    if (data == null) {
+      return month;
+    }
+    final Holiday? holiday = holidayOn(_selected, data.data.holidays);
+    if (holiday != null) {
+      return '$month · ${holiday.name}';
+    }
+    for (final AcademicPeriod period in data.data.periods) {
+      if (period.contains(_selected) && period.kind != PeriodKind.teaching) {
+        return '$month · ${period.name}';
+      }
+    }
+    return month;
   }
 
   ResolvedDay _resolve(StudentContext data, DateTime date) => resolveDay(

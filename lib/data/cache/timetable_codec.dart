@@ -1,3 +1,4 @@
+import '../../domain/academic_period.dart';
 import '../../domain/models.dart';
 import '../../domain/timetable_data.dart';
 
@@ -10,7 +11,11 @@ import '../../domain/timetable_data.dart';
 abstract final class TimetableCodec {
   /// Bump when a shape here changes. A cache written by an older version is
   /// thrown away and re-synced rather than guessed at.
-  static const int version = 1;
+  /// Bumped to 2 when the academic year joined the cache. A version 1 entry
+  /// has no periods in it, so it is discarded rather than read as a year with
+  /// nothing in it — which would look exactly like a university that had
+  /// scheduled no exams.
+  static const int version = 2;
 
   // --- write ---------------------------------------------------------------
 
@@ -25,6 +30,7 @@ abstract final class TimetableCodec {
     'course': _course(course),
     'semester': data.semester == null ? null : _semester(data.semester!),
     'holidays': data.holidays.map(_holiday).toList(growable: false),
+    'periods': data.periods.map(_period).toList(growable: false),
     'bell_periods': data.bellPeriods.map(_bell).toList(growable: false),
     'lessons': data.lessons.map(_lesson).toList(growable: false),
     'changes': data.changes.map(_change).toList(growable: false),
@@ -56,6 +62,15 @@ abstract final class TimetableCodec {
     'name': h.name,
     'start_date': h.startDate.toIso8601String(),
     'end_date': h.endDate.toIso8601String(),
+  };
+
+  static Map<String, dynamic> _period(AcademicPeriod p) => <String, dynamic>{
+    'id': p.id,
+    'semester_id': p.semesterId,
+    'kind': p.kind.wireName,
+    'name': p.name,
+    'start_date': p.startDate.toIso8601String(),
+    'end_date': p.endDate.toIso8601String(),
   };
 
   static Map<String, dynamic> _bell(BellPeriod b) => <String, dynamic>{
@@ -183,6 +198,7 @@ abstract final class TimetableCodec {
               )
             : null,
         holidays: _list(json['holidays']).map(_readHoliday).toList(growable: false),
+        periods: _list(json['periods']).map(_readPeriod).toList(growable: false),
         bellPeriods: _list(json['bell_periods']).map(_readBell).toList(growable: false),
         lessons: _list(json['lessons']).map(_readLesson).toList(growable: false),
         changes: _list(json['changes']).map(_readChange).toList(growable: false),
@@ -206,6 +222,15 @@ abstract final class TimetableCodec {
   static Holiday _readHoliday(Map<String, dynamic> j) => Holiday(
     id: _s(j['id']),
     semesterId: _sn(j['semester_id']),
+    name: _s(j['name']),
+    startDate: _dateOnly(j['start_date']),
+    endDate: _dateOnly(j['end_date']),
+  );
+
+  static AcademicPeriod _readPeriod(Map<String, dynamic> j) => AcademicPeriod(
+    id: _s(j['id']),
+    semesterId: _sn(j['semester_id']),
+    kind: PeriodKind.parse(_sn(j['kind'])),
     name: _s(j['name']),
     startDate: _dateOnly(j['start_date']),
     endDate: _dateOnly(j['end_date']),

@@ -54,3 +54,7 @@ test/preview/out/
 
 # Generated timetable imports — real data, not part of the app
 timetables/
+
+# Credentials for the university portal — a real student code and password
+api.md
+env/portal.json

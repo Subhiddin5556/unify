@@ -31,7 +31,7 @@ Future<void> _pumpFeed(
       // ignore: always_specify_types — Override is not exported.
       overrides: [
         nowProvider.overrideWithValue(() => kFixedNow),
-        updatesProvider.overrideWith((Ref ref) async => items),
+        updatesProvider.overrideWith((Ref ref) async* { yield items; }),
       ],
       child: const UpdatesScreen(),
     ),

@@ -387,16 +387,21 @@ final AsyncNotifierProvider<UpdatesSeen, DateTime?> updatesSeenProvider =
     AsyncNotifierProvider<UpdatesSeen, DateTime?>(UpdatesSeen.new);
 
 /// The Updates feed for the joined course, with unread items marked.
-final FutureProvider<List<UpdateItem>> updatesProvider =
-    FutureProvider<List<UpdateItem>>((Ref ref) async {
+/// The Updates feed — from disk first, then from the server.
+///
+/// Same shape as [studentContextProvider], and for the same reason. This went
+/// straight to the network and showed nothing until it answered, which is why
+/// Updates was the slowest screen in the app while Today was instant: the
+/// cache already held this feed and nothing was reading it.
+final StreamProvider<List<UpdateItem>> updatesProvider =
+    StreamProvider<List<UpdateItem>>((Ref ref) async* {
       final Session session = await ref.watch(sessionProvider.future);
       final String? courseId = session.courseId;
       if (courseId == null) {
-        return const <UpdateItem>[];
+        yield const <UpdateItem>[];
+        return;
       }
-      final List<UpdateItem> items = await ref
-          .watch(repositoryProvider)
-          .updates(courseId);
+      final UnifyRepository repository = ref.watch(repositoryProvider);
 
       // Unread is "newer than the last time the feed was open" — no per-item
       // state to keep in step, and nothing to sync.
@@ -406,25 +411,24 @@ final FutureProvider<List<UpdateItem>> updatesProvider =
       // storage failure hide the entire feed, which is the one thing this
       // screen must never do.
       final DateTime? seen = ref.watch(updatesSeenProvider).value;
-      if (seen == null) {
-        // Never opened: everything is new, but marking a whole backlog unread
-        // on first run is a wall of dots. Only the last day counts.
-        final DateTime cutoff = ref
-            .read(nowProvider)()
-            .subtract(const Duration(days: 1));
-        return items
-            .map(
-              (UpdateItem item) =>
-                  item.copyWith(unread: item.createdAt.isAfter(cutoff)),
-            )
-            .toList(growable: false);
-      }
-      return items
+      // Never opened: everything is new, but marking a whole backlog unread on
+      // first run is a wall of dots. Only the last day counts.
+      final DateTime cutoff =
+          seen ?? ref.read(nowProvider)().subtract(const Duration(days: 1));
+
+      List<UpdateItem> marked(List<UpdateItem> items) => items
           .map(
             (UpdateItem item) =>
-                item.copyWith(unread: item.createdAt.isAfter(seen)),
+                item.copyWith(unread: item.createdAt.isAfter(cutoff)),
           )
           .toList(growable: false);
+
+      final CachedTimetable? warm = await repository.cached(courseId);
+      if (warm != null) {
+        yield marked(warm.updates);
+      }
+
+      yield marked(await repository.updates(courseId));
     });
 
 final Provider<NotificationPrefsStore> notificationPrefsStoreProvider =

@@ -11,12 +11,18 @@ class UDayStripEntry {
   const UDayStripEntry({
     required this.date,
     this.hasChanges = false,
+    this.isOff = false,
   });
 
   final DateTime date;
 
   /// Shows a small dot, so a student can see at a glance which days moved.
   final bool hasChanges;
+
+  /// A holiday, or a day inside the break. Drawn dim, which is the same thing
+  /// the app already says about a past or cancelled lesson — so scrolling ahead
+  /// shows which days are not teaching days without inventing a new colour.
+  final bool isOff;
 }
 
 /// The Mon–Sat strip at the top of Week.
@@ -114,7 +120,11 @@ class _Day extends StatelessWidget {
                   '${entry.date.day}',
                   style: UText.headline
                       .copyWith(
-                        color: isToday ? UColor.now : UColor.textPrimary,
+                        color: isToday
+                            ? UColor.now
+                            : entry.isOff
+                            ? UColor.textTertiary
+                            : UColor.textPrimary,
                       )
                       .tabular,
                 ),
