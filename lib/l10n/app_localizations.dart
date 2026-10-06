@@ -297,6 +297,42 @@ abstract class L {
   /// **'A recitation. Attendance is not required.'**
   String get lessonOptionalBody;
 
+  /// Title of the timetable search screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get searchTitle;
+
+  /// Placeholder in the search field, naming what can be found.
+  ///
+  /// In en, this message translates to:
+  /// **'Subject, teacher or room'**
+  String get searchHint;
+
+  /// Shown before anything has been typed.
+  ///
+  /// In en, this message translates to:
+  /// **'Find a class in the next four weeks.'**
+  String get searchPrompt;
+
+  /// Shown when a search has no results.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing matches “{query}”.'**
+  String searchNothing(String query);
+
+  /// Second line when a search has no results.
+  ///
+  /// In en, this message translates to:
+  /// **'Try a subject, a teacher\'s name or a room number.'**
+  String get searchNothingSub;
+
+  /// Accessibility label on the magnifier in the Week top bar.
+  ///
+  /// In en, this message translates to:
+  /// **'Open search'**
+  String get searchOpen;
+
   /// Eyebrow on the Week banner for an orientation week.
   ///
   /// In en, this message translates to:

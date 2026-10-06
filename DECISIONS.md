@@ -413,3 +413,42 @@ assertions at the end were verified against the live project directly — as SQL
 and as real HTTP requests — but the fixtures, the rate limit and the
 read-isolation assertions are still unproven. Running `npx supabase test db`
 once against a local stack would close this.
+
+## Search (6 Oct 2026)
+
+The readme does not mention search, so this follows CLAUDE.md's rule: make the
+choice a top Apple team would make and write it down.
+
+**Apple Calendar's pattern, because the question is the same one.** A magnifier
+in Week's top bar opens a full page; picking a result takes you to the *day* it
+is on, in context, rather than to a detail page. Not a fifth tab: four is the
+right number and search is a way of getting somewhere, not a place. Not a
+bottom sheet: with the keyboard up a sheet leaves room for about two results.
+
+**In Week only, not on Today.** Today answers "what is now", which search has
+nothing to add to, and Today's title already carries the demo time-travel
+long-press. Finding a class belongs with the screen about finding days.
+
+**It searches over `resolveDay`, not over the weekly grid.** The obvious
+implementation matches `data.lessons` and then works out dates, and it would
+have had to re-derive parity, subgroups, holidays and semester bounds — a
+second opinion about what is happening on a date, which readme §7 exists to
+prevent. Instead it resolves each day in a four-week window and searches what
+comes back, so cancellations, moved rooms and one-off extra classes are all
+included for free and search can never disagree with the day screens.
+
+**Four weeks ahead, and one row per lesson.** A weekly timetable repeats every
+week and an odd/even one every two, so four weeks finds every recurring lesson
+even when a holiday displaces one. Results are deduplicated by the weekly
+lesson they came from and keep the earliest date, because the useful answer to
+"when is my next Sociology" is a date, not fifteen identical Thursdays.
+
+**It looks forward, and skips what has already finished today.** Searching from
+midnight would answer "my next Sociology" with this morning's, which is worse
+than useless. A cancelled class inside the window is still listed, marked: a
+student looking for Thursday's lesson needs to be told it is off, not shown the
+week after as though nothing happened.
+
+**Every term must match.** "soc 407" finds Sociology in room 407, not every
+lesson in that room. Terms match anywhere, so "pira" finds Pirakova — nobody
+types a full name into a search field.

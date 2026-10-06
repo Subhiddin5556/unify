@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:unify/features/onboarding/notifications_intro_screen.dart';
 import 'package:unify/features/onboarding/subgroup_screen.dart';
 import 'package:unify/features/onboarding/welcome_screen.dart';
+import 'package:unify/features/search/search_screen.dart';
 import 'package:unify/features/settings/settings_screen.dart';
 import 'package:unify/features/today/today_screen.dart';
 import 'package:unify/features/updates/updates_screen.dart';
@@ -25,6 +26,7 @@ void main() {
         ('notifications', const NotificationsIntroScreen(), true),
         ('today', const TodayScreen(), true),
         ('week', const WeekScreen(), true),
+        ('search', const SearchScreen(), true),
         ('updates', const UpdatesScreen(), true),
         ('settings', const SettingsScreen(), true),
       ];

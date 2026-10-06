@@ -151,6 +151,8 @@ project:
 - Week, with the Mon–Sat strip and swiping between days — swipe the strip
   itself to move a whole week, and a midterm, exam or break week names itself
   at the top of the day;
+- search, from the magnifier in Week: a subject, a teacher or a room number
+  finds the next four weeks' classes, and tapping one lands on that day;
 - the lesson sheet, the Updates feed, and Settings;
 - odd/even weeks, subgroups, holidays, cancellations and room changes;
 - recitations are marked Optional, because attending them is not required;

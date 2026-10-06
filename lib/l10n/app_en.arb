@@ -171,6 +171,35 @@
   "@lessonOptionalBody": {
     "description": "Explains the Optional chip in the lesson detail sheet."
   },
+  "searchTitle": "Search",
+  "@searchTitle": {
+    "description": "Title of the timetable search screen."
+  },
+  "searchHint": "Subject, teacher or room",
+  "@searchHint": {
+    "description": "Placeholder in the search field, naming what can be found."
+  },
+  "searchPrompt": "Find a class in the next four weeks.",
+  "@searchPrompt": {
+    "description": "Shown before anything has been typed."
+  },
+  "searchNothing": "Nothing matches \u201C{query}\u201D.",
+  "@searchNothing": {
+    "description": "Shown when a search has no results.",
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "searchNothingSub": "Try a subject, a teacher's name or a room number.",
+  "@searchNothingSub": {
+    "description": "Second line when a search has no results."
+  },
+  "searchOpen": "Open search",
+  "@searchOpen": {
+    "description": "Accessibility label on the magnifier in the Week top bar."
+  },
   "periodKindOrientation": "Orientation",
   "@periodKindOrientation": {
     "description": "Eyebrow on the Week banner for an orientation week."

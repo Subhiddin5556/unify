@@ -7,7 +7,9 @@ import '../../design/components/chips.dart';
 import '../../design/components/clock.dart';
 import '../../design/components/day_strip.dart';
 import '../../design/components/large_title_scaffold.dart';
+import '../../design/components/pressable.dart';
 import '../../design/haptics.dart';
+import '../../design/icons.dart';
 import '../../design/squircle.dart';
 import '../../design/tokens.dart';
 import '../../design/typography.dart';
@@ -16,6 +18,7 @@ import '../../domain/dates.dart';
 import '../../domain/models.dart';
 import '../../domain/resolve_day.dart';
 import '../../l10n/app_localizations.dart';
+import '../search/search_screen.dart';
 import '../shared/day_empty_state.dart';
 import '../shared/day_timeline.dart';
 
@@ -106,6 +109,15 @@ class WeekScreenState extends ConsumerState<WeekScreen> {
     }
   }
 
+  /// Apple Calendar's pattern: a magnifier in the bar, and picking a result
+  /// takes you to the day it is on, in context, rather than to a detail page.
+  Future<void> _openSearch() async {
+    final DateTime? picked = await openTimetableSearch(context);
+    if (picked != null && mounted) {
+      showDate(picked);
+    }
+  }
+
   void _select(DateTime date) {
     setState(() => _selected = date);
     _controller.animateToPage(
@@ -133,6 +145,19 @@ class WeekScreenState extends ConsumerState<WeekScreen> {
         eyebrow: UEyebrow(
           _eyebrowFor(data, locale),
           tabularFigures: true,
+        ),
+        trailing: Semantics(
+          button: true,
+          label: l10n.searchOpen,
+          child: UPressable(
+            onTap: _openSearch,
+            haptic: UPressHaptic.selection,
+            child: const Padding(
+              // 48dp of touch target around a 24dp icon.
+              padding: EdgeInsets.all(USpace.s12),
+              child: Icon(UIcons.search, size: 24, color: UColor.textPrimary),
+            ),
+          ),
         ),
         slivers: <Widget>[
           SliverToBoxAdapter(

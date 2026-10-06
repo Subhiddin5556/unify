@@ -134,6 +134,27 @@ class LEn extends L {
   String get lessonOptionalBody => 'A recitation. Attendance is not required.';
 
   @override
+  String get searchTitle => 'Search';
+
+  @override
+  String get searchHint => 'Subject, teacher or room';
+
+  @override
+  String get searchPrompt => 'Find a class in the next four weeks.';
+
+  @override
+  String searchNothing(String query) {
+    return 'Nothing matches “$query”.';
+  }
+
+  @override
+  String get searchNothingSub =>
+      'Try a subject, a teacher\'s name or a room number.';
+
+  @override
+  String get searchOpen => 'Open search';
+
+  @override
   String get periodKindOrientation => 'Orientation';
 
   @override

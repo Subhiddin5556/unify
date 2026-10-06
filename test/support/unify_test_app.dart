@@ -76,12 +76,22 @@ Future<void> pumpUnify(
   Size size = kPhone,
   double devicePixelRatio = 2,
   double textScale = 1,
+  Widget Function(Widget app)? wrap,
 }) async {
   tester.view.devicePixelRatio = devicePixelRatio;
   tester.view.physicalSize = size * devicePixelRatio;
   addTearDown(tester.view.reset);
 
-  await tester.pumpWidget(
+  final Widget app = _unifyApp(child, textScale: textScale);
+  // The wrapper goes *outside* MaterialApp, where main.dart puts ProviderScope.
+  // Nesting it inside as the home widget looks equivalent and is not: a pushed
+  // route builds under the Navigator, above the home widget, so a screen that
+  // reaches for a provider from a pushed page throws "No ProviderScope found"
+  // in a test while working perfectly in the app.
+  await tester.pumpWidget(wrap == null ? app : wrap(app));
+}
+
+Widget _unifyApp(Widget child, {required double textScale}) =>
     MaterialApp(
       debugShowCheckedModeBanner: false,
       theme: buildUnifyTheme(),
@@ -101,9 +111,7 @@ Future<void> pumpUnify(
           child: inner ?? const SizedBox.shrink(),
         ),
       ),
-    ),
-  );
-}
+    );
 
 /// A fixed moment, so every rendered preview and widget test is deterministic.
 ///
@@ -172,15 +180,16 @@ Future<void> pumpUnifyWithProviders(
 }) async {
   await pumpUnify(
     tester,
-    demoScope(
-      child: child,
+    child,
+    size: size,
+    textScale: textScale,
+    wrap: (Widget app) => demoScope(
+      child: app,
       now: now,
       subgroup: subgroup,
       joined: joined,
       repository: repository,
     ),
-    size: size,
-    textScale: textScale,
   );
   // Let the session and timetable futures resolve.
   await tester.pump();
