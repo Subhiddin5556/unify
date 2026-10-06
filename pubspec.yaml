@@ -43,6 +43,9 @@ dev_dependencies:
   flutter_lints: ^6.0.0
   flutter_test:
     sdk: flutter
+  # Only for tests: gives SharedPreferencesAsync somewhere to write, so a
+  # widget test can pump a screen that records when the feed was last read.
+  shared_preferences_platform_interface: ^2.4.2
 
 flutter:
   uses-material-design: true

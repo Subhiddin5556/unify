@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 import 'package:unify/app/providers.dart';
 import 'package:unify/app/theme.dart';
 import 'package:unify/data/demo/demo_admin_repository.dart';
@@ -48,6 +50,17 @@ Future<void> loadUnifyFonts() async {
     }
     await loader.load();
   }
+}
+
+/// Gives the async preferences API somewhere to write inside a test.
+///
+/// `SharedPreferencesAsync()` throws in its constructor when no platform is
+/// registered, which no amount of care inside the store can catch — so a screen
+/// that records when the feed was last read fails before it renders. Call this
+/// from `setUpAll` in any test that pumps the shell.
+void useInMemoryPreferences() {
+  SharedPreferencesAsyncPlatform.instance =
+      InMemorySharedPreferencesAsync.empty();
 }
 
 /// A typical phone, in logical pixels.

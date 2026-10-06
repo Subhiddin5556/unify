@@ -1,6 +1,7 @@
 import 'package:meta/meta.dart';
 
 import '../local_time.dart';
+import '../recitation.dart';
 import 'enums.dart';
 import 'timetable.dart';
 
@@ -60,6 +61,9 @@ final class ResolvedLesson {
 
   /// The admin's note, shown wherever the change is shown.
   String? get note => change?.note;
+
+  /// A recitation: it is on the timetable, but attending is not required.
+  bool get isRecitation => isRecitationNote(notes);
 
   // --- Before → after, for the amber chips --------------------------------
 

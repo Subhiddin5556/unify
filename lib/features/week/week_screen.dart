@@ -8,7 +8,9 @@ import '../../design/components/clock.dart';
 import '../../design/components/day_strip.dart';
 import '../../design/components/large_title_scaffold.dart';
 import '../../design/haptics.dart';
+import '../../design/squircle.dart';
 import '../../design/tokens.dart';
+import '../../design/typography.dart';
 import '../../domain/academic_period.dart';
 import '../../domain/dates.dart';
 import '../../domain/models.dart';
@@ -269,6 +271,8 @@ class _DayPage extends StatelessWidget {
       data: data!.data,
     );
 
+    final Widget? banner = _banner(context);
+
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(
         USpace.screenX,
@@ -276,16 +280,114 @@ class _DayPage extends StatelessWidget {
         USpace.screenX,
         USpace.s40 + MediaQuery.paddingOf(context).bottom,
       ),
-      child: day.hasLessons
-          ? UDayTimeline(
-              day: day,
-              now: now,
-              onTapLesson: onTapLesson,
-              // Entry animation belongs to arriving on a screen, not to every
-              // swipe between days.
-              animateEntry: false,
-            )
-          : DayEmptyState(day: day, compact: true),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          if (banner != null) ...<Widget>[
+            banner,
+            const SizedBox(height: USpace.s16),
+          ],
+          day.hasLessons
+              ? UDayTimeline(
+                  day: day,
+                  now: now,
+                  onTapLesson: onTapLesson,
+                  // Entry animation belongs to arriving on a screen, not to
+                  // every swipe between days.
+                  animateEntry: false,
+                )
+              : DayEmptyState(day: day, compact: true),
+        ],
+      ),
     );
   }
+
+  /// What the academic year says about this day, when it says anything.
+  ///
+  /// Swiping ahead used to carry this in the screen's eyebrow alone — eleven
+  /// uppercase pixels above the title — so a midterm week looked exactly like
+  /// a teaching week, because it has the same lessons in it. Swiping two weeks
+  /// forward and finding nothing was the reported symptom. The banner says it
+  /// on the page itself, and only when there is something to say: an ordinary
+  /// teaching day gets nothing.
+  Widget? _banner(BuildContext context) {
+    final StudentContext? context_ = data;
+    if (context_ == null) {
+      return null;
+    }
+    final L l10n = L.of(context);
+    final String locale = Localizations.localeOf(context).toLanguageTag();
+
+    final Holiday? holiday = holidayOn(date, context_.data.holidays);
+    if (holiday != null) {
+      return _PeriodBanner(
+        eyebrow: l10n.periodKindHoliday,
+        title: holiday.name,
+        body: l10n.emptyHolidaySub,
+        isToday: Dates.sameDay(date, now()),
+      );
+    }
+
+    for (final AcademicPeriod period in context_.data.periods) {
+      if (!period.contains(date) || period.kind == PeriodKind.teaching) {
+        continue;
+      }
+      final DateFormat day = DateFormat('d MMMM', locale);
+      return _PeriodBanner(
+        eyebrow: _kindLabel(l10n, period.kind),
+        title: period.name,
+        body: l10n.periodRange(
+          day.format(period.startDate),
+          day.format(period.endDate),
+        ),
+        isToday: Dates.sameDay(date, now()),
+      );
+    }
+    return null;
+  }
+
+  String _kindLabel(L l10n, PeriodKind kind) => switch (kind) {
+    PeriodKind.orientation => l10n.periodKindOrientation,
+    PeriodKind.midterm => l10n.periodKindMidterm,
+    PeriodKind.exams => l10n.periodKindExams,
+    PeriodKind.review => l10n.periodKindReview,
+    PeriodKind.breakTime => l10n.periodKindBreak,
+    PeriodKind.teaching => l10n.periodKindOrientation,
+  };
+}
+
+/// One line about the week, above the day's lessons.
+class _PeriodBanner extends StatelessWidget {
+  const _PeriodBanner({
+    required this.eyebrow,
+    required this.title,
+    required this.body,
+    required this.isToday,
+  });
+
+  final String eyebrow;
+  final String title;
+  final String body;
+
+  /// Amber is now, blue is next — the rule the lesson rows follow, applied to
+  /// the day you are looking at rather than to the lesson.
+  final bool isToday;
+
+  @override
+  Widget build(BuildContext context) => USurface(
+    padding: const EdgeInsets.all(USpace.s16),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        UEyebrow(eyebrow, color: isToday ? UColor.now : UColor.next),
+        const SizedBox(height: USpace.s4),
+        Text(title, style: UText.title3),
+        const SizedBox(height: USpace.s4),
+        Text(
+          body,
+          style: UText.subheadline.copyWith(color: UColor.textSecondary),
+        ),
+      ],
+    ),
+  );
 }

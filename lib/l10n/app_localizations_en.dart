@@ -128,6 +128,35 @@ class LEn extends L {
   String get lessonExtra => 'Extra class';
 
   @override
+  String get lessonOptional => 'Optional';
+
+  @override
+  String get lessonOptionalBody => 'A recitation. Attendance is not required.';
+
+  @override
+  String get periodKindOrientation => 'Orientation';
+
+  @override
+  String get periodKindMidterm => 'Midterm';
+
+  @override
+  String get periodKindExams => 'Exams';
+
+  @override
+  String get periodKindReview => 'Wrap-up';
+
+  @override
+  String get periodKindBreak => 'Break';
+
+  @override
+  String get periodKindHoliday => 'Holiday';
+
+  @override
+  String periodRange(String start, String end) {
+    return '$start – $end';
+  }
+
+  @override
   String timeRange(String start, String end) {
     return '$start–$end';
   }

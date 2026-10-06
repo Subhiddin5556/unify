@@ -285,6 +285,60 @@ abstract class L {
   /// **'Extra class'**
   String get lessonExtra;
 
+  /// Chip on a recitation: attending it is not required.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional'**
+  String get lessonOptional;
+
+  /// Explains the Optional chip in the lesson detail sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'A recitation. Attendance is not required.'**
+  String get lessonOptionalBody;
+
+  /// Eyebrow on the Week banner for an orientation week.
+  ///
+  /// In en, this message translates to:
+  /// **'Orientation'**
+  String get periodKindOrientation;
+
+  /// Eyebrow on the Week banner for a midterm checkpoint.
+  ///
+  /// In en, this message translates to:
+  /// **'Midterm'**
+  String get periodKindMidterm;
+
+  /// Eyebrow on the Week banner for the exam session.
+  ///
+  /// In en, this message translates to:
+  /// **'Exams'**
+  String get periodKindExams;
+
+  /// Eyebrow on the Week banner for the end-of-session week.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrap-up'**
+  String get periodKindReview;
+
+  /// Eyebrow on the Week banner for the holidays between terms.
+  ///
+  /// In en, this message translates to:
+  /// **'Break'**
+  String get periodKindBreak;
+
+  /// Eyebrow on the Week banner for a public holiday.
+  ///
+  /// In en, this message translates to:
+  /// **'Holiday'**
+  String get periodKindHoliday;
+
+  /// How long a period runs, as two dates.
+  ///
+  /// In en, this message translates to:
+  /// **'{start} – {end}'**
+  String periodRange(String start, String end);
+
   /// A start and end time together.
   ///
   /// In en, this message translates to:

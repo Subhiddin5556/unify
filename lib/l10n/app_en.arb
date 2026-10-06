@@ -163,6 +163,50 @@
   "@lessonExtra": {
     "description": "Label on a lesson the admin added for one date."
   },
+  "lessonOptional": "Optional",
+  "@lessonOptional": {
+    "description": "Chip on a recitation: attending it is not required."
+  },
+  "lessonOptionalBody": "A recitation. Attendance is not required.",
+  "@lessonOptionalBody": {
+    "description": "Explains the Optional chip in the lesson detail sheet."
+  },
+  "periodKindOrientation": "Orientation",
+  "@periodKindOrientation": {
+    "description": "Eyebrow on the Week banner for an orientation week."
+  },
+  "periodKindMidterm": "Midterm",
+  "@periodKindMidterm": {
+    "description": "Eyebrow on the Week banner for a midterm checkpoint."
+  },
+  "periodKindExams": "Exams",
+  "@periodKindExams": {
+    "description": "Eyebrow on the Week banner for the exam session."
+  },
+  "periodKindReview": "Wrap-up",
+  "@periodKindReview": {
+    "description": "Eyebrow on the Week banner for the end-of-session week."
+  },
+  "periodKindBreak": "Break",
+  "@periodKindBreak": {
+    "description": "Eyebrow on the Week banner for the holidays between terms."
+  },
+  "periodKindHoliday": "Holiday",
+  "@periodKindHoliday": {
+    "description": "Eyebrow on the Week banner for a public holiday."
+  },
+  "periodRange": "{start} – {end}",
+  "@periodRange": {
+    "description": "How long a period runs, as two dates.",
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
   "timeRange": "{start}–{end}",
   "@timeRange": {
     "description": "A start and end time together.",

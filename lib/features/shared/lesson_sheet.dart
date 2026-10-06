@@ -99,6 +99,15 @@ class _LessonSheetBody extends StatelessWidget {
             _Row(label: l10n.labelTeacher, value: lesson.teacher!),
           if (lesson.notes != null && lesson.notes!.isNotEmpty)
             _Row(label: l10n.labelNotes, value: lesson.notes!),
+          // The chip on the row says "Optional"; this says what that means,
+          // because "optional" on a timetable is worth being unambiguous about.
+          if (lesson.isRecitation) ...<Widget>[
+            const SizedBox(height: USpace.s12),
+            Text(
+              l10n.lessonOptionalBody,
+              style: UText.subheadline.copyWith(color: UColor.textSecondary),
+            ),
+          ],
           if (lesson.hasChange) ...<Widget>[
             const SizedBox(height: USpace.s20),
             Text(

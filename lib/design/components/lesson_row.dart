@@ -152,6 +152,7 @@ class _Details extends StatelessWidget {
         if (_showsType ||
             lesson.isCancelled ||
             lesson.isExtra ||
+            lesson.isRecitation ||
             changes.isNotEmpty ||
             (showSubgroup && lesson.subgroup != Subgroup.all)) ...<Widget>[
           const SizedBox(height: USpace.s8),
@@ -168,6 +169,10 @@ class _Details extends StatelessWidget {
                 ),
               if (lesson.isCancelled)
                 UChip(label: l10n.lessonCancelled, tone: UChipTone.danger),
+              // Neutral for the same reason as the type chip: "you need not
+              // come" is a fact about the lesson, not an alert about it.
+              if (lesson.isRecitation)
+                UChip(label: l10n.lessonOptional, tone: UChipTone.neutral),
               if (lesson.isExtra) UChip(label: l10n.lessonExtra),
               if (showSubgroup && lesson.subgroup != Subgroup.all)
                 UChip(

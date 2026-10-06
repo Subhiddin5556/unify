@@ -66,10 +66,15 @@ class UTabBar extends StatelessWidget {
                     isSelected: i == index,
                     accent: accent,
                     onTap: () {
-                      if (i == index) {
-                        return;
+                      // The selected tab is reported too. It used to return
+                      // early here, which silently swallowed the tap — so the
+                      // shell's "tap the current tab to go back to the top"
+                      // handler was never called at all. The haptic still only
+                      // fires on an actual change; whatever handles a repeat
+                      // tap decides whether that deserves one.
+                      if (i != index) {
+                        UHaptics.selection();
                       }
-                      UHaptics.selection();
                       onSelect(i);
                     },
                   ),
