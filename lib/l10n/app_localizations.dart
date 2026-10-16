@@ -1254,7 +1254,7 @@ abstract class L {
   /// Shown when the phone has nothing to open a URL with.
   ///
   /// In en, this message translates to:
-  /// **'That link wouldn't open.'**
+  /// **'That link wouldn\'t open.'**
   String get updatesLinkFailed;
 }
 

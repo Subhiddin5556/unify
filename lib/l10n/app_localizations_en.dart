@@ -714,13 +714,15 @@ class LEn extends L {
   String get updatesEmptyTitle => 'Nothing new';
 
   @override
-  String get updatesEmptyBody => 'Announcements from the university appear here.';
+  String get updatesEmptyBody =>
+      'Announcements from the university appear here.';
 
   @override
   String get updatesUnavailableTitle => 'Not available yet';
 
   @override
-  String get updatesUnavailableBody => 'The portal does not publish announcements to the app yet. When it does, they appear here.';
+  String get updatesUnavailableBody =>
+      'The portal does not publish announcements to the app yet. When it does, they appear here.';
 
   @override
   String get updatesLinkFailed => 'That link wouldn\'t open.';

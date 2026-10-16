@@ -13,6 +13,7 @@ on its own date, their attendance, and the exams.
 | **Setting it up** | [`START.md`](START.md) — from zero to the demo in a few minutes. |
 | **Working on it** | [`CLAUDE.md`](CLAUDE.md) — the rules every change must follow. |
 | **Why things are the way they are** | [`DECISIONS.md`](DECISIONS.md) |
+| **What the portal still needs to add** | [`PORTAL-REQUEST.md`](PORTAL-REQUEST.md) — forward it to DII IT |
 
 ## Build it
 
