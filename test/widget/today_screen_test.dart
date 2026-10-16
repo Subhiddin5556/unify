@@ -8,51 +8,39 @@ import '../support/unify_test_app.dart';
 
 // Monday 5 October 2026. The semester comfortably contains it.
 final DateTime kMonday = DateTime(2026, 10, 5);
-const String kCourseId = 'test-course';
 
-final Course kCourse = Course(
-  id: kCourseId,
-  shortName: 'CS-2A',
-  title: 'Computer Science · Year 2 · Group A',
-  hasSubgroups: true,
-  updatedAt: DateTime(2026, 9),
-);
-
-Lesson _lesson(
-  String id,
+DatedLesson _lesson(
+  String code,
   int startHour,
   int startMinute,
   int endHour,
   int endMinute,
-  String subject,
-) => Lesson(
-  id: id,
-  courseId: kCourseId,
-  weekday: DateTime.monday,
+  String subject, {
+  bool isCancelled = false,
+}) => DatedLesson(
+  date: kMonday,
   start: LocalTime(startHour, startMinute),
   end: LocalTime(endHour, endMinute),
   subject: subject,
+  courseCode: code,
   room: '204',
   teacher: 'Dr. Elena Vasquez',
+  isCancelled: isCancelled,
 );
 
-TimetableData _data({
-  List<Lesson>? lessons,
-  List<Holiday> holidays = const <Holiday>[],
-}) => TimetableData(
+TimetableData _data({List<DatedLesson>? lessons}) => TimetableData(
   semester: Semester(
     id: 's1',
     name: 'Autumn',
     startDate: DateTime(2026, 9),
     endDate: DateTime(2026, 12, 20),
   ),
-  holidays: holidays,
-  lessons:
+  dated:
       lessons ??
-      <Lesson>[
-        _lesson('l1', 8, 0, 9, 20, 'Linear Algebra'),
-        _lesson('l2', 9, 30, 10, 50, 'Data Structures'),
-        _lesson('l3', 11, 0, 12, 20, 'Operating Systems'),
+      <DatedLesson>[
+        _lesson('MATH 201', 8, 0, 9, 20, 'Linear Algebra'),
+        _lesson('CS 201', 9, 30, 10, 50, 'Data Structures'),
+        _lesson('CS 205', 11, 0, 12, 20, 'Operating Systems'),
       ],
 );
 
@@ -65,8 +53,7 @@ Future<void> _pumpToday(
     tester,
     const TodayScreen(),
     now: now,
-    subgroup: Subgroup.all,
-    repository: FakeRepository(course_: kCourse, data: data ?? _data()),
+    repository: FakeRepository(data: data ?? _data()),
   );
   await tester.pump(const Duration(milliseconds: 400));
 }
@@ -112,27 +99,19 @@ void main() {
     expect(find.text('Linear Algebra'), findsOneWidget);
   });
 
-  testWidgets('a holiday names itself and shows no lessons', (
+  testWidgets('a day the portal published nothing for is a day off', (
     WidgetTester tester,
   ) async {
+    // Which is how a university holiday reaches the app now: the portal sends
+    // no lessons for the day, and there is no named holiday to show.
     await _pumpToday(
       tester,
       now: DateTime(2026, 10, 5, 10),
-      data: _data(
-        holidays: <Holiday>[
-          Holiday(
-            id: 'h1',
-            name: 'Autumn break',
-            startDate: DateTime(2026, 10, 5),
-            endDate: DateTime(2026, 10, 9),
-          ),
-        ],
-      ),
+      data: _data(lessons: const <DatedLesson>[]),
     );
 
-    expect(find.text('Autumn break'), findsOneWidget);
+    expect(find.text('Nothing on today.'), findsOneWidget);
     expect(find.text('NOW'), findsNothing);
-    // Lessons are replaced, not merely hidden behind the holiday card.
     expect(find.text('Data Structures'), findsNothing);
   });
 
@@ -160,35 +139,28 @@ void main() {
   testWidgets('a cancelled lesson is still shown, marked', (
     WidgetTester tester,
   ) async {
-    await pumpUnifyWithProviders(
+    await _pumpToday(
       tester,
-      const TodayScreen(),
       now: DateTime(2026, 10, 5, 10),
-      subgroup: Subgroup.all,
-      repository: FakeRepository(
-        course_: kCourse,
-        data: TimetableData(
-          semester: _data().semester,
-          lessons: _data().lessons,
-          changes: <LessonChange>[
-            LessonChange(
-              id: 'c1',
-              courseId: kCourseId,
-              date: kMonday,
-              kind: ChangeKind.cancelled,
-              lessonId: 'l3',
-              note: 'Prof. Holt is away.',
-              createdAt: DateTime(2026, 10, 4),
-            ),
-          ],
-        ),
+      data: _data(
+        lessons: <DatedLesson>[
+          _lesson('MATH 201', 8, 0, 9, 20, 'Linear Algebra'),
+          _lesson('CS 201', 9, 30, 10, 50, 'Data Structures'),
+          _lesson(
+            'CS 205',
+            11,
+            0,
+            12,
+            20,
+            'Operating Systems',
+            isCancelled: true,
+          ),
+        ],
       ),
     );
-    await tester.pump(const Duration(milliseconds: 400));
 
     // It must not vanish — a student needs to know it was cancelled.
     expect(find.text('Operating Systems'), findsOneWidget);
     expect(find.text('Cancelled'), findsOneWidget);
-    expect(find.text('Prof. Holt is away.'), findsOneWidget);
   });
 }

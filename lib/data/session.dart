@@ -2,51 +2,30 @@ import 'package:meta/meta.dart';
 
 import '../domain/models.dart';
 
-/// What this device is: which course it joined, which subgroup, and whether
-/// admin mode is unlocked.
+/// Who this device is signed in as, or nobody.
 ///
-/// There are no accounts and no passwords. This is the whole of a user's
-/// identity, and it never leaves the device except as an anonymous membership
-/// row.
+/// Unify has no account of its own: this is the student's portal identity, and
+/// it is read back from the keystore on each launch rather than kept anywhere a
+/// backup could reach.
 @immutable
 final class Session {
-  const Session({this.membership, this.isAdmin = false});
+  const Session({this.student});
 
   static const Session empty = Session();
 
-  final Membership? membership;
+  final StudentProfile? student;
 
-  /// Admin mode stays on until "Exit admin mode".
-  final bool isAdmin;
+  bool get isSignedIn => student != null;
 
-  bool get hasJoined => membership != null;
-  String? get courseId => membership?.courseId;
-  int get subgroup => membership?.subgroup ?? Subgroup.all;
-
-  Session copyWith({
-    Membership? membership,
-    bool? isAdmin,
-    bool clearMembership = false,
-  }) => Session(
-    membership: clearMembership ? null : (membership ?? this.membership),
-    isAdmin: isAdmin ?? this.isAdmin,
-  );
+  String? get username => student?.username;
 
   @override
   bool operator ==(Object other) =>
-      other is Session &&
-      other.membership == membership &&
-      other.isAdmin == isAdmin;
+      other is Session && other.student == student;
 
   @override
-  int get hashCode => Object.hash(membership, isAdmin);
+  int get hashCode => student.hashCode;
 
   @override
-  String toString() => 'Session($membership, admin: $isAdmin)';
-}
-
-/// Where the session is kept between launches.
-abstract interface class SessionStore {
-  Future<Session> load();
-  Future<void> save(Session session);
+  String toString() => 'Session(${student?.username ?? 'signed out'})';
 }

@@ -181,7 +181,6 @@ class _IllustrationSection extends StatelessWidget {
         children: <Widget>[
           _Illo(label: 'Weekend', child: UIllustration.moon(size: 80)),
           _Illo(label: 'Free day', child: UIllustration.sun(size: 80)),
-          _Illo(label: 'Holiday', child: UIllustration.pennant(size: 80)),
           _Illo(
             label: 'Not started',
             child: UIllustration.semesterAhead(size: 80),

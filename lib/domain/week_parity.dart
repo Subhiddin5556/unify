@@ -1,15 +1,15 @@
 import 'dates.dart';
-import 'models/course.dart';
+import 'models/semester.dart';
 
-/// Which week of the semester a date falls in, and whether that week is odd.
-///
-/// Named for the semester rather than for parity, because [WeekParity] is
-/// already the enum a lesson carries (all / odd / even). This answers the other
-/// question: given a date, which week is it, and is that week an odd one?
+/// Which week of the semester a date falls in.
 ///
 /// Readme §7: week 1 is the Monday–Sunday week containing the semester start
-/// date, and odd weeks are 1, 3, 5 and so on. Universities disagree about which
-/// way to count, so [Semester.week1IsOdd] flips it.
+/// date. The portal anchors that start date, so "week 7" means the same thing
+/// on Today, in Week's header and in a notification.
+///
+/// Odd and even weeks used to live here too. They were how a fortnightly
+/// lesson was placed on a calendar from a weekly grid; the portal sends every
+/// lesson on its own date, so there is nothing left for parity to decide.
 abstract final class SemesterWeeks {
   /// 1-based week of the semester. Weeks before the start are 0 or negative, so
   /// callers that care should check the semester range first.
@@ -20,11 +20,5 @@ abstract final class SemesterWeeks {
     );
     // Floor division, so dates before the semester count backwards sensibly.
     return (days / 7).floor() + 1;
-  }
-
-  /// Whether [date] falls in an odd week, as this semester counts them.
-  static bool isOdd(DateTime date, Semester semester) {
-    final bool naturallyOdd = weekNumber(date, semester).isOdd;
-    return semester.week1IsOdd ? naturallyOdd : !naturallyOdd;
   }
 }

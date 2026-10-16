@@ -1,36 +1,25 @@
-import 'dart:async';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:meta/meta.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-// Only the client type is needed here; Supabase also exports a `Session`,
-// which would collide with Unify's own.
-import 'package:supabase_flutter/supabase_flutter.dart' show SupabaseClient;
 
-import '../data/admin_repository.dart';
-import '../data/cache/timetable_codec.dart';
-import '../data/demo/demo_admin_repository.dart';
 import '../data/demo/demo_repository.dart';
-import '../data/demo/demo_store.dart';
 import '../data/notification_preferences.dart';
-import '../data/preferences_session_store.dart';
+import '../data/portal/portal_api.dart';
+import '../data/portal/portal_repository.dart';
 import '../data/repository.dart';
 import '../data/session.dart';
-import '../data/supabase/supabase_admin_repository.dart';
-import '../data/supabase/supabase_repository.dart';
 import '../domain/models.dart';
+import '../domain/schedule_diff.dart';
 import '../domain/timetable_data.dart';
-import '../services/device_identity.dart';
 import '../services/notifications/notification_service.dart';
 import '../services/notifications/reminder_scheduler.dart';
-import '../services/push/push_service.dart';
 import 'bootstrap.dart';
 import 'config.dart';
 
 /// How far the demo clock is shifted from real time.
 ///
 /// Readme §12: long-pressing the Today title lets the owner preview morning,
-/// mid-class, evening, weekend and holiday states without waiting for them.
+/// mid-class, evening, weekend and exam-week states without waiting for them.
 /// Outside demo mode this is always zero.
 class ClockOffset extends Notifier<Duration> {
   @override
@@ -67,219 +56,57 @@ final Provider<UnifyServices> servicesProvider = Provider<UnifyServices>(
 
 /// Where data comes from.
 ///
-/// Supabase when it is configured and reachable, the demo repository otherwise —
-/// which is also what makes `--dart-define=UNIFY_DEMO=true` work with no setup
-/// at all.
+/// The portal when it is configured, the demo repository otherwise — which is
+/// also what makes `--dart-define=UNIFY_DEMO=true` work with no setup at all.
 final Provider<UnifyRepository> repositoryProvider = Provider<UnifyRepository>((
   Ref ref,
 ) {
   final DateTime Function() now = ref.watch(nowProvider);
   final UnifyServices services = ref.watch(servicesProvider);
-  final SupabaseClient? client = services.client;
+  final PortalApi? api = services.api;
 
-  if (UnifyConfig.demo || client == null) {
-    return DemoRepository(now: now, store: ref.watch(demoStoreProvider));
+  if (UnifyConfig.demo || api == null) {
+    return DemoRepository(now: now);
   }
-  return SupabaseRepository(client, services.cache, now: now);
+  return PortalRepository(api, services.credentials, services.cache, now: now);
 });
 
-/// The demo university's mutable state.
-///
-/// Shared by the student and admin demo repositories, so an edit made in the
-/// admin panel really does change what the student screens show. It outlives
-/// rebuilds; only a different clock rebuilds it.
-final Provider<DemoStore> demoStoreProvider = Provider<DemoStore>(
-  (Ref ref) => DemoStore(now: ref.watch(nowProvider)),
-);
-
-/// The admin panel's write API. Null until admin mode is unlocked is not
-/// modelled here — the panel is simply unreachable without it.
-final Provider<AdminRepository> adminRepositoryProvider =
-    Provider<AdminRepository>((Ref ref) {
-      final UnifyServices services = ref.watch(servicesProvider);
-      final SupabaseClient? client = services.client;
-
-      if (UnifyConfig.demo || client == null) {
-        return DemoAdminRepository(
-          ref.watch(demoStoreProvider),
-          now: ref.watch(nowProvider),
-        );
-      }
-      return SupabaseAdminRepository(client);
-    });
-
-/// The dashboard's three numbers.
-final FutureProvider<AdminStats> adminStatsProvider = FutureProvider<AdminStats>(
-  (Ref ref) => ref.watch(adminRepositoryProvider).stats(),
-);
-
-/// Courses, with their join codes. Admin-only.
-final FutureProvider<List<Course>> adminCoursesProvider =
-    FutureProvider<List<Course>>(
-      (Ref ref) => ref.watch(adminRepositoryProvider).courses(),
-    );
-
-/// Past publishes, newest first.
-final FutureProvider<List<TimetableVersion>> adminVersionsProvider =
-    FutureProvider<List<TimetableVersion>>(
-      (Ref ref) => ref.watch(adminRepositoryProvider).versions(),
-    );
-
-/// The course the admin is currently working on.
-class AdminCourseSelection extends Notifier<String?> {
-  @override
-  String? build() => null;
-
-  void select(String? courseId) => state = courseId;
-}
-
-final NotifierProvider<AdminCourseSelection, String?> adminSelectedCourseProvider =
-    NotifierProvider<AdminCourseSelection, String?>(AdminCourseSelection.new);
-
-/// The timetable of the selected course, for the editor.
-final FutureProvider<TimetableData?> adminTimetableProvider =
-    FutureProvider<TimetableData?>((Ref ref) async {
-      final String? courseId = ref.watch(adminSelectedCourseProvider);
-      if (courseId == null) {
-        return null;
-      }
-      return ref.watch(adminRepositoryProvider).timetableFor(courseId);
-    });
-
-/// Refreshes everything the admin panel shows after a write.
-///
-/// Takes a [WidgetRef] because every caller is a screen reacting to the admin
-/// having just done something.
-void invalidateAdminData(WidgetRef ref) {
-  ref
-    ..invalidate(adminStatsProvider)
-    ..invalidate(adminCoursesProvider)
-    ..invalidate(adminVersionsProvider)
-    ..invalidate(adminTimetableProvider)
-    ..invalidate(studentContextProvider)
-    ..invalidate(updatesProvider);
-}
-
-/// Names this phone, so it counts once however often it rejoins.
-final Provider<DeviceIdentity> deviceIdentityProvider = Provider<DeviceIdentity>(
-  (Ref ref) => DeviceIdentity(),
-);
-
-final Provider<SessionStore> sessionStoreProvider = Provider<SessionStore>(
-  (Ref ref) => PreferencesSessionStore(SharedPreferencesAsync()),
-);
-
-/// Which course this device joined, and whether admin mode is on.
+/// Who is signed in, and the two things a student can do about it.
 class SessionNotifier extends AsyncNotifier<Session> {
   @override
   Future<Session> build() async {
-    final Session stored = await ref.read(sessionStoreProvider).load();
-    if (stored.isAdmin) {
-      // Don't wait for the answer: the panel renders from the stored flag
-      // immediately, exactly as it did before, and stands itself down a moment
-      // later if the server has revoked it.
-      unawaited(_revokeAdminIfServerSaysSo());
-    }
-    return stored;
-  }
-
-  /// Readme §6.1 promises that changing the admin code signs out every other
-  /// admin device. That deleted the row but never reached the phone, which went
-  /// on showing the panel while every write inside it failed with "admins
-  /// only" — the worst of both, because it looks like it still works.
-  ///
-  /// Only a definite `false` revokes. Offline, or a failed call, leaves admin
-  /// mode exactly where it was.
-  Future<void> _revokeAdminIfServerSaysSo() async {
-    try {
-      final bool? stillAdmin = await ref
-          .read(repositoryProvider)
-          .isStillAdmin();
-      if (stillAdmin == false) {
-        final Session current = state.value ?? Session.empty;
-        if (current.isAdmin) {
-          await _update(current.copyWith(isAdmin: false));
-        }
-      }
-    } on Object {
-      // Reading the repository can fail outright — demo mode without a
-      // backend, a test that never built one. Loading the session must not
-      // depend on any of that: the stored flag stands.
-    }
-  }
-
-  /// Checks a typed code and, if it matches, joins or unlocks.
-  Future<RedeemResult> redeem(String code) async {
-    // Asked for here rather than inside the repository so a refusal by the
-    // platform costs nothing: both are null and the server counts per install,
-    // exactly as it did before any of this.
-    final DeviceIdentity identity = ref.read(deviceIdentityProvider);
-    final RedeemResult result = await ref
+    final StudentProfile? student = await ref
         .read(repositoryProvider)
-        .redeemCode(
-          code,
-          deviceHash: await identity.fingerprint(),
-          deviceModel: await identity.model(),
-        );
+        .signedIn();
+    return Session(student: student);
+  }
 
-    switch (result) {
-      case JoinedCourse(course: final Course course):
-        await _update(
-          Session(
-            membership: Membership(
-              courseId: course.id,
-              joinedAt: ref.read(nowProvider)(),
-            ),
-            isAdmin: state.value?.isAdmin ?? false,
-          ),
-        );
-      case UnlockedAdmin():
-        await _update((state.value ?? Session.empty).copyWith(isAdmin: true));
-      case CodeRejected():
-        break;
+  /// Checks the typed details against the portal.
+  Future<SignInResult> signIn({
+    required String username,
+    required String password,
+    required bool staySignedIn,
+  }) async {
+    final SignInResult result = await ref.read(repositoryProvider).signIn(
+      username: username,
+      password: password,
+      staySignedIn: staySignedIn,
+    );
+    if (result case SignedIn(student: final StudentProfile student)) {
+      state = AsyncData<Session>(Session(student: student));
     }
     return result;
   }
 
-  Future<void> chooseSubgroup(int subgroup) async {
-    final Session current = state.value ?? Session.empty;
-    final Membership? membership = current.membership;
-    if (membership == null) {
-      return;
-    }
-    await _update(
-      current.copyWith(membership: membership.copyWith(subgroup: subgroup)),
-    );
+  /// Forgets the student and everything of theirs on this phone.
+  Future<void> signOut() async {
+    await ref.read(repositoryProvider).signOut();
+    state = const AsyncData<Session>(Session.empty);
   }
 
-  /// Leaves the course. Admin mode, if on, is unaffected.
-  Future<void> leaveCourse() async {
-    final Session current = state.value ?? Session.empty;
-    final String? courseId = current.courseId;
-    if (courseId != null) {
-      await ref.read(repositoryProvider).leaveCourse(courseId);
-    }
-    await _update(current.copyWith(clearMembership: true));
-  }
-
-  Future<void> exitAdminMode() async {
-    // Tell the server first, then forget it locally. The device keeps the same
-    // anonymous identity for its whole life, so without this the row granting
-    // admin outlives every exit and re-entry — logging out changed nothing
-    // that anyone but this phone could see.
-    try {
-      await ref.read(repositoryProvider).giveUpAdmin();
-    } on Object {
-      // Exiting is the user's decision; a backend that cannot be reached does
-      // not get a veto over it.
-    }
-    await _update((state.value ?? Session.empty).copyWith(isAdmin: false));
-  }
-
-  Future<void> _update(Session session) async {
-    await ref.read(sessionStoreProvider).save(session);
-    state = AsyncData<Session>(session);
-  }
+  /// The portal has stopped accepting this device. Same end state as signing
+  /// out, without the student having asked for it.
+  void endSession() => state = const AsyncData<Session>(Session.empty);
 }
 
 final AsyncNotifierProvider<SessionNotifier, Session> sessionProvider =
@@ -292,144 +119,76 @@ final AsyncNotifierProvider<SessionNotifier, Session> sessionProvider =
 @immutable
 final class StudentContext {
   const StudentContext({
-    required this.course,
-    required this.subgroup,
+    required this.student,
     required this.data,
+    this.changes = const <ScheduleChange>[],
     this.isOffline = false,
     this.syncedAt,
   });
 
-  final Course course;
-  final int subgroup;
+  final StudentProfile student;
   final TimetableData data;
 
-  /// True when this came from the cache because the server was unreachable.
+  /// What the last sync changed, while the days it affects are still ahead.
+  final List<ScheduleChange> changes;
+
+  /// True when this came from the cache because the portal was unreachable.
   final bool isOffline;
 
   /// When the data was last known to be true. Null if it never has been.
   final DateTime? syncedAt;
 }
 
-/// Null when this device hasn't joined a course yet.
-/// The joined course and its timetable — from disk first, then from the server.
+/// The signed-in student's semester — from disk first, then from the portal.
 ///
-/// Readme §10: "render from cache immediately, sync behind it". This used to be
-/// a FutureProvider that awaited the network before emitting anything, with the
-/// cache reached only when that threw. So every relaunch showed a spinner for a
-/// round trip while last night's timetable sat on disk, and the offline-first
-/// promise only held when the device was actually offline.
-///
-/// A stream instead, because there are two answers: the one that is already
-/// here, and the one that is correct. The first frame paints from the cache;
-/// the fetch replaces it a moment later, and nothing flickers in between
-/// because the course and its lessons arrive together.
+/// Readme §10: "render from cache immediately, sync behind it". A stream,
+/// because there are two answers: the one that is already here, and the one
+/// that is correct. The first frame paints from the cache; the sync replaces it
+/// a moment later.
 final StreamProvider<StudentContext?> studentContextProvider =
     StreamProvider<StudentContext?>((Ref ref) async* {
       final Session session = await ref.watch(sessionProvider.future);
-      final String? courseId = session.courseId;
-      if (courseId == null) {
+      if (!session.isSignedIn) {
         yield null;
         return;
       }
       final UnifyRepository repository = ref.watch(repositoryProvider);
 
       // Whatever this device already knows. Marked as not-yet-synced rather
-      // than offline: the fetch below has not failed, it has not finished.
-      final CachedTimetable? warm = await repository.cached(courseId);
+      // than offline: the sync below has not failed, it has not finished.
+      final StudentSnapshot? warm = await repository.cached();
       if (warm != null) {
-        yield StudentContext(
-          course: warm.course,
-          subgroup: session.subgroup,
-          data: warm.data,
-          syncedAt: warm.syncedAt,
-        );
+        yield _contextOf(warm, isOffline: false);
       }
 
-      final Course? course = await repository.course(courseId);
-      if (course == null) {
-        // Nothing from the server and nothing on disk is the only case where
-        // there is genuinely nothing to show.
-        if (warm == null) {
+      final SyncOutcome outcome = await repository.sync();
+      switch (outcome) {
+        case Synced(snapshot: final StudentSnapshot fresh):
+          yield _contextOf(fresh, isOffline: false);
+        case SyncOffline():
+          if (warm != null) {
+            yield _contextOf(warm, isOffline: true);
+          } else {
+            // Nothing cached and nothing reachable is the one case where there
+            // is genuinely nothing to show.
+            yield null;
+          }
+        case SyncSignedOut():
+          // The portal no longer accepts this device. Telling the session
+          // sends the router back to sign-in, where the student can fix it.
+          ref.read(sessionProvider.notifier).endSession();
           yield null;
-        }
-        return;
       }
-      final TimetableData data = await repository.timetable(courseId);
-      yield StudentContext(
-        course: course,
-        subgroup: session.subgroup,
-        data: data,
-        // Read after the fetch: the repository sets these as a side effect of
-        // deciding whether it could reach the server.
-        isOffline: repository.isOffline,
-        syncedAt: repository.lastSyncedAt,
-      );
     });
 
-final Provider<UpdatesSeenStore> updatesSeenStoreProvider =
-    Provider<UpdatesSeenStore>(
-      (Ref ref) => UpdatesSeenStore(SharedPreferencesAsync()),
+StudentContext _contextOf(StudentSnapshot snapshot, {required bool isOffline}) =>
+    StudentContext(
+      student: snapshot.student,
+      data: snapshot.data,
+      changes: snapshot.changes,
+      isOffline: isOffline,
+      syncedAt: snapshot.syncedAt,
     );
-
-/// When the feed was last opened. Null means never.
-class UpdatesSeen extends AsyncNotifier<DateTime?> {
-  @override
-  Future<DateTime?> build() => ref.read(updatesSeenStoreProvider).load();
-
-  /// Called when the Updates tab is opened: everything there has now been seen.
-  Future<void> markSeen(DateTime at) async {
-    await ref.read(updatesSeenStoreProvider).save(at);
-    state = AsyncData<DateTime?>(at);
-  }
-}
-
-final AsyncNotifierProvider<UpdatesSeen, DateTime?> updatesSeenProvider =
-    AsyncNotifierProvider<UpdatesSeen, DateTime?>(UpdatesSeen.new);
-
-/// The Updates feed for the joined course, with unread items marked.
-/// The Updates feed — from disk first, then from the server.
-///
-/// Same shape as [studentContextProvider], and for the same reason. This went
-/// straight to the network and showed nothing until it answered, which is why
-/// Updates was the slowest screen in the app while Today was instant: the
-/// cache already held this feed and nothing was reading it.
-final StreamProvider<List<UpdateItem>> updatesProvider =
-    StreamProvider<List<UpdateItem>>((Ref ref) async* {
-      final Session session = await ref.watch(sessionProvider.future);
-      final String? courseId = session.courseId;
-      if (courseId == null) {
-        yield const <UpdateItem>[];
-        return;
-      }
-      final UnifyRepository repository = ref.watch(repositoryProvider);
-
-      // Unread is "newer than the last time the feed was open" — no per-item
-      // state to keep in step, and nothing to sync.
-      //
-      // Read without awaiting the future: if the stored timestamp cannot be
-      // loaded, the dots are wrong, and that is all. Awaiting it would make a
-      // storage failure hide the entire feed, which is the one thing this
-      // screen must never do.
-      final DateTime? seen = ref.watch(updatesSeenProvider).value;
-      // Never opened: everything is new, but marking a whole backlog unread on
-      // first run is a wall of dots. Only the last day counts.
-      final DateTime cutoff =
-          seen ?? ref.read(nowProvider)().subtract(const Duration(days: 1));
-
-      List<UpdateItem> marked(List<UpdateItem> items) => items
-          .map(
-            (UpdateItem item) =>
-                item.copyWith(unread: item.createdAt.isAfter(cutoff)),
-          )
-          .toList(growable: false);
-
-      final CachedTimetable? warm = await repository.cached(courseId);
-      if (warm != null) {
-        yield marked(warm.updates);
-      }
-
-      yield marked(await repository.updates(courseId));
-    });
 
 final Provider<NotificationPrefsStore> notificationPrefsStoreProvider =
     Provider<NotificationPrefsStore>(
@@ -473,7 +232,6 @@ notificationPrefsProvider =
       NotificationPrefsNotifier.new,
     );
 
-
 /// Local notifications. One instance for the life of the app.
 final Provider<NotificationService> notificationServiceProvider =
     Provider<NotificationService>((Ref ref) => NotificationService());
@@ -482,9 +240,3 @@ final Provider<ReminderScheduler> reminderSchedulerProvider =
     Provider<ReminderScheduler>(
       (Ref ref) => ReminderScheduler(ref.watch(notificationServiceProvider)),
     );
-
-
-/// Firebase Cloud Messaging, or a quiet no-op when it is not configured.
-final Provider<PushService> pushServiceProvider = Provider<PushService>(
-  (Ref ref) => PushService(),
-);

@@ -1,120 +1,123 @@
 import 'package:meta/meta.dart';
 
 import '../domain/models.dart';
+import '../domain/schedule_diff.dart';
 import '../domain/timetable_data.dart';
-import 'cache/timetable_codec.dart';
 
-/// What typing a code produced.
-@immutable
-sealed class RedeemResult {
-  const RedeemResult();
-}
-
-/// A course code matched. The student is now a member.
-final class JoinedCourse extends RedeemResult {
-  const JoinedCourse(this.course);
-  final Course course;
-}
-
-/// The admin code matched. Admin mode is on until it is switched off.
-final class UnlockedAdmin extends RedeemResult {
-  const UnlockedAdmin();
-}
-
-/// Nothing matched. Readme §11 is deliberate about this: the server returns one
-/// generic error, so a wrong course code and a wrong admin code are
-/// indistinguishable and the admin path stays invisible.
-final class CodeRejected extends RedeemResult {
-  const CodeRejected({this.rateLimited = false});
-
-  /// Too many tries. The message changes; nothing else does.
-  final bool rateLimited;
-}
-
-/// Everything the app reads and writes.
+/// What happened when a student typed their portal details.
 ///
-/// There are two implementations — Supabase and Demo — and the app only ever
-/// talks to this interface, so demo mode is not a special case anywhere above
-/// `lib/data/`.
-abstract interface class UnifyRepository {
-  /// Normalises and checks a typed code.
-  /// Checks a typed code.
-  ///
-  /// [deviceHash] and [deviceModel] let the server count one phone once, however
-  /// many times it leaves, reinstalls and rejoins. Both may be null — the
-  /// platform may decline to say — and the server then falls back to counting
-  /// per install, exactly as it did before.
-  Future<RedeemResult> redeemCode(
-    String code, {
-    String? deviceHash,
-    String? deviceModel,
+/// Four outcomes, because the sign-in screen says something different about
+/// each. Readme §4.6 does not allow a raw error on screen, so the failure a
+/// repository saw is turned into one of these and the words are chosen above.
+@immutable
+sealed class SignInResult {
+  const SignInResult();
+}
+
+final class SignedIn extends SignInResult {
+  const SignedIn(this.student);
+  final StudentProfile student;
+}
+
+/// The portal said no. Wrong username, wrong password, or an account that is
+/// no longer active.
+final class SignInRejected extends SignInResult {
+  const SignInRejected();
+}
+
+/// Nothing answered: no network, or the portal is down. Worth trying again.
+final class SignInUnavailable extends SignInResult {
+  const SignInUnavailable();
+}
+
+/// The portal refused Unify rather than the student — a withdrawn API key, or
+/// a reply the app could not read. Never the student's fault, and never shown
+/// as a wrong password.
+final class SignInBlocked extends SignInResult {
+  const SignInBlocked();
+}
+
+/// Everything this device knows about one student, at one moment.
+@immutable
+final class StudentSnapshot {
+  const StudentSnapshot({
+    required this.student,
+    required this.data,
+    required this.syncedAt,
+    this.changes = const <ScheduleChange>[],
   });
 
-  /// The course this device belongs to, or null if it hasn't joined one.
-  Future<Course?> course(String courseId);
+  final StudentProfile student;
+  final TimetableData data;
 
-  /// Everything needed to resolve any date for [courseId].
-  Future<TimetableData> timetable(String courseId);
+  /// When this came from the portal.
+  final DateTime syncedAt;
+
+  /// What the sync that produced it changed, newest first on screen. Kept with
+  /// the snapshot so "what changed" survives a relaunch.
+  final List<ScheduleChange> changes;
+}
+
+/// What a sync produced.
+@immutable
+sealed class SyncOutcome {
+  const SyncOutcome();
+}
+
+final class Synced extends SyncOutcome {
+  const Synced(this.snapshot);
+  final StudentSnapshot snapshot;
+}
+
+/// The portal could not be reached. Whatever is cached stands, and the app says
+/// quietly how old it is.
+final class SyncOffline extends SyncOutcome {
+  const SyncOffline();
+}
+
+/// The portal no longer accepts this device, and signing in again is the only
+/// way forward — a password changed, or a session revoked.
+final class SyncSignedOut extends SyncOutcome {
+  const SyncSignedOut();
+}
+
+/// Everything the app reads.
+///
+/// There are two implementations — the portal and the demo — and the app only
+/// ever talks to this interface, so demo mode is not a special case anywhere
+/// above `lib/data/`.
+abstract interface class UnifyRepository {
+  /// Who is signed in on this device, from storage. Null when nobody is.
+  Future<StudentProfile?> signedIn();
+
+  /// Signs in against the portal and remembers the session.
+  ///
+  /// [staySignedIn] also keeps the password in the keystore, so the app can
+  /// sign back in by itself when the portal expires a token mid-semester.
+  /// Without it, an expired token means asking the student again.
+  Future<SignInResult> signIn({
+    required String username,
+    required String password,
+    required bool staySignedIn,
+  });
 
   /// What is already on this device, without touching the network.
   ///
   /// Readme §10 asks the app to render from cache immediately and sync behind
-  /// it. [course] and [timetable] could not do that: both went to the server
-  /// first and fell back to the cache only when it failed, so an online
-  /// relaunch sat on a spinner for a round trip while a perfectly good copy of
-  /// yesterday's timetable lay on disk.
-  ///
-  /// Null when this device has never synced this course — a first join, where
+  /// it. Null when this device has never synced — a first sign-in, where
   /// waiting is the only honest thing to do.
-  Future<CachedTimetable?> cached(String courseId);
+  Future<StudentSnapshot?> cached();
 
-  /// Announcements and timetable changes, newest first.
-  Future<List<UpdateItem>> updates(String courseId);
+  /// Fetches the semester again, works out what changed, and caches it.
+  Future<SyncOutcome> sync();
 
-  /// Stops this device receiving anything further for the course.
-  Future<void> leaveCourse(String courseId);
+  /// Forgets the student: the token, the password and the cached semester.
+  Future<void> signOut();
 
-  /// Whether the server still considers this device an admin.
-  ///
-  /// Readme §6.1 promises that changing the admin code signs out every other
-  /// admin device. Deleting the row did that server-side, but the device kept
-  /// its own stored flag and never asked again — so a revoked admin went on
-  /// seeing the panel while every write inside it failed. Nothing but asking
-  /// can tell them.
-  ///
-  /// Returns null when the question could not be answered — offline, or the
-  /// request failed. Only a definite `false` may revoke admin mode locally: an
-  /// admin on a train must not be signed out by a lost connection.
-  Future<bool?> isStillAdmin();
-
-  /// Gives up admin on the server, not just on this device.
-  ///
-  /// "Exit admin mode" used to flip a stored flag and stop there, so the panel
-  /// disappeared while the row granting it stayed. The schema was always built
-  /// for this — `admins_delete_own` exists precisely so a device can stand
-  /// itself down — the app simply never asked.
-  ///
-  /// Never throws: exiting is the user's decision and must work offline. The
-  /// row is then left behind, which costs nothing, because admin mode is not
-  /// restored from the server.
-  Future<void> giveUpAdmin();
-
-  /// Marks this device as still here.
-  ///
-  /// Feeds "students in the last 30 days" on the admin dashboard. Without it
-  /// `last_seen_at` never moves off `joined_at`, so the number answers "who
-  /// joined recently" and falls to zero after a month of daily use. Stores
-  /// nothing about who the student is — that is the whole point of it being a
-  /// timestamp on an anonymous row.
-  Future<void> touchMembership();
-
-  /// When the data last came from the server, or null if it never has.
-  ///
-  /// Readme §10: the app renders from cache immediately and syncs behind it, so
-  /// a student needs to be told quietly when what they are looking at is old.
+  /// When the data last came from the portal, or null if it never has.
   DateTime? get lastSyncedAt;
 
-  /// True when the most recent attempt to reach the server failed and the data
-  /// being served is the cached copy.
+  /// True when the most recent attempt failed and what is being served is the
+  /// cached copy.
   bool get isOffline;
 }

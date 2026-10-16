@@ -22,28 +22,13 @@ abstract final class UIcons {
     fontFamily: 'Phosphor',
     matchTextDirection: true,
   );
-  static const IconData updates = IconData(
-    0xe0ce,
-    fontFamily: 'Phosphor',
-    matchTextDirection: true,
-  );
-  static const IconData settings = IconData(
-    0xe270,
-    fontFamily: 'Phosphor',
-    matchTextDirection: true,
-  );
-  static const IconData dashboard = IconData(
-    0xe464,
-    fontFamily: 'Phosphor',
-    matchTextDirection: true,
-  );
   static const IconData courses = IconData(
     0xe62c,
     fontFamily: 'Phosphor',
     matchTextDirection: true,
   );
-  static const IconData more = IconData(
-    0xe204,
+  static const IconData settings = IconData(
+    0xe270,
     fontFamily: 'Phosphor',
     matchTextDirection: true,
   );
@@ -77,11 +62,6 @@ abstract final class UIcons {
     fontFamily: 'Phosphor',
     matchTextDirection: true,
   );
-  static const IconData add = IconData(
-    0xe3d4,
-    fontFamily: 'Phosphor',
-    matchTextDirection: true,
-  );
   static const IconData search = IconData(
     0xe30c,
     fontFamily: 'Phosphor',
@@ -89,6 +69,21 @@ abstract final class UIcons {
   );
   static const IconData openExternal = IconData(
     0xe5de,
+    fontFamily: 'Phosphor',
+    matchTextDirection: true,
+  );
+  static const IconData eye = IconData(
+    0xe220,
+    fontFamily: 'Phosphor',
+    matchTextDirection: true,
+  );
+  static const IconData eyeOff = IconData(
+    0xe224,
+    fontFamily: 'Phosphor',
+    matchTextDirection: true,
+  );
+  static const IconData signOut = IconData(
+    0xe42a,
     fontFamily: 'Phosphor',
     matchTextDirection: true,
   );
@@ -102,8 +97,8 @@ abstract final class UIcons {
     fontFamily: 'Phosphor',
     matchTextDirection: true,
   );
-  static const IconData notes = IconData(
-    0xe348,
+  static const IconData shared = IconData(
+    0xe68e,
     fontFamily: 'Phosphor',
     matchTextDirection: true,
   );
@@ -112,58 +107,8 @@ abstract final class UIcons {
     fontFamily: 'Phosphor',
     matchTextDirection: true,
   );
-  static const IconData edit = IconData(
-    0xe3b4,
-    fontFamily: 'Phosphor',
-    matchTextDirection: true,
-  );
-  static const IconData delete = IconData(
-    0xe4a6,
-    fontFamily: 'Phosphor',
-    matchTextDirection: true,
-  );
-  static const IconData copy = IconData(
-    0xe1cc,
-    fontFamily: 'Phosphor',
-    matchTextDirection: true,
-  );
-  static const IconData share = IconData(
-    0xe408,
-    fontFamily: 'Phosphor',
-    matchTextDirection: true,
-  );
-  static const IconData sync = IconData(
-    0xe094,
-    fontFamily: 'Phosphor',
-    matchTextDirection: true,
-  );
-  static const IconData import = IconData(
-    0xe61e,
-    fontFamily: 'Phosphor',
-    matchTextDirection: true,
-  );
-  static const IconData announce = IconData(
-    0xe324,
-    fontFamily: 'Phosphor',
-    matchTextDirection: true,
-  );
-  static const IconData history = IconData(
-    0xe1a0,
-    fontFamily: 'Phosphor',
-    matchTextDirection: true,
-  );
-  static const IconData preview = IconData(
-    0xe220,
-    fontFamily: 'Phosphor',
-    matchTextDirection: true,
-  );
-  static const IconData archive = IconData(
-    0xe00c,
-    fontFamily: 'Phosphor',
-    matchTextDirection: true,
-  );
-  static const IconData adminCode = IconData(
-    0xe2d6,
+  static const IconData updates = IconData(
+    0xe0ce,
     fontFamily: 'Phosphor',
     matchTextDirection: true,
   );
@@ -179,6 +124,11 @@ abstract final class UIcons {
   );
   static const IconData offline = IconData(
     0xe1b6,
+    fontFamily: 'Phosphor',
+    matchTextDirection: true,
+  );
+  static const IconData sync = IconData(
+    0xe094,
     fontFamily: 'Phosphor',
     matchTextDirection: true,
   );
@@ -197,28 +147,13 @@ abstract final class UIconsFill {
     fontFamily: 'PhosphorFill',
     matchTextDirection: true,
   );
-  static const IconData updates = IconData(
-    0xe0ce,
-    fontFamily: 'PhosphorFill',
-    matchTextDirection: true,
-  );
-  static const IconData settings = IconData(
-    0xe270,
-    fontFamily: 'PhosphorFill',
-    matchTextDirection: true,
-  );
-  static const IconData dashboard = IconData(
-    0xe464,
-    fontFamily: 'PhosphorFill',
-    matchTextDirection: true,
-  );
   static const IconData courses = IconData(
     0xe62c,
     fontFamily: 'PhosphorFill',
     matchTextDirection: true,
   );
-  static const IconData more = IconData(
-    0xe204,
+  static const IconData settings = IconData(
+    0xe270,
     fontFamily: 'PhosphorFill',
     matchTextDirection: true,
   );
@@ -252,11 +187,6 @@ abstract final class UIconsFill {
     fontFamily: 'PhosphorFill',
     matchTextDirection: true,
   );
-  static const IconData add = IconData(
-    0xe3d4,
-    fontFamily: 'PhosphorFill',
-    matchTextDirection: true,
-  );
   static const IconData search = IconData(
     0xe30c,
     fontFamily: 'PhosphorFill',
@@ -264,6 +194,21 @@ abstract final class UIconsFill {
   );
   static const IconData openExternal = IconData(
     0xe5de,
+    fontFamily: 'PhosphorFill',
+    matchTextDirection: true,
+  );
+  static const IconData eye = IconData(
+    0xe220,
+    fontFamily: 'PhosphorFill',
+    matchTextDirection: true,
+  );
+  static const IconData eyeOff = IconData(
+    0xe224,
+    fontFamily: 'PhosphorFill',
+    matchTextDirection: true,
+  );
+  static const IconData signOut = IconData(
+    0xe42a,
     fontFamily: 'PhosphorFill',
     matchTextDirection: true,
   );
@@ -277,8 +222,8 @@ abstract final class UIconsFill {
     fontFamily: 'PhosphorFill',
     matchTextDirection: true,
   );
-  static const IconData notes = IconData(
-    0xe348,
+  static const IconData shared = IconData(
+    0xe68e,
     fontFamily: 'PhosphorFill',
     matchTextDirection: true,
   );
@@ -287,58 +232,8 @@ abstract final class UIconsFill {
     fontFamily: 'PhosphorFill',
     matchTextDirection: true,
   );
-  static const IconData edit = IconData(
-    0xe3b4,
-    fontFamily: 'PhosphorFill',
-    matchTextDirection: true,
-  );
-  static const IconData delete = IconData(
-    0xe4a6,
-    fontFamily: 'PhosphorFill',
-    matchTextDirection: true,
-  );
-  static const IconData copy = IconData(
-    0xe1cc,
-    fontFamily: 'PhosphorFill',
-    matchTextDirection: true,
-  );
-  static const IconData share = IconData(
-    0xe408,
-    fontFamily: 'PhosphorFill',
-    matchTextDirection: true,
-  );
-  static const IconData sync = IconData(
-    0xe094,
-    fontFamily: 'PhosphorFill',
-    matchTextDirection: true,
-  );
-  static const IconData import = IconData(
-    0xe61e,
-    fontFamily: 'PhosphorFill',
-    matchTextDirection: true,
-  );
-  static const IconData announce = IconData(
-    0xe324,
-    fontFamily: 'PhosphorFill',
-    matchTextDirection: true,
-  );
-  static const IconData history = IconData(
-    0xe1a0,
-    fontFamily: 'PhosphorFill',
-    matchTextDirection: true,
-  );
-  static const IconData preview = IconData(
-    0xe220,
-    fontFamily: 'PhosphorFill',
-    matchTextDirection: true,
-  );
-  static const IconData archive = IconData(
-    0xe00c,
-    fontFamily: 'PhosphorFill',
-    matchTextDirection: true,
-  );
-  static const IconData adminCode = IconData(
-    0xe2d6,
+  static const IconData updates = IconData(
+    0xe0ce,
     fontFamily: 'PhosphorFill',
     matchTextDirection: true,
   );
@@ -354,6 +249,11 @@ abstract final class UIconsFill {
   );
   static const IconData offline = IconData(
     0xe1b6,
+    fontFamily: 'PhosphorFill',
+    matchTextDirection: true,
+  );
+  static const IconData sync = IconData(
+    0xe094,
     fontFamily: 'PhosphorFill',
     matchTextDirection: true,
   );

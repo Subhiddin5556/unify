@@ -3,10 +3,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:workmanager/workmanager.dart';
 
 import '../../data/cache/timetable_cache.dart';
-import '../../data/cache/timetable_codec.dart';
 import '../../data/notification_preferences.dart';
-import '../../data/preferences_session_store.dart';
-import '../../data/session.dart';
+import '../../data/repository.dart';
 import '../../l10n/app_localizations.dart';
 import '../notifications/notification_service.dart';
 import '../notifications/reminder_scheduler.dart';
@@ -50,17 +48,8 @@ void backgroundSyncDispatcher() {
 Future<void> _replanFromCache() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  final SessionStore sessions = PreferencesSessionStore(
-    SharedPreferencesAsync(),
-  );
-  final Session session = await sessions.load();
-  final String? courseId = session.courseId;
-  if (courseId == null) {
-    return;
-  }
-
   final HiveTimetableCache cache = await HiveTimetableCache.open();
-  final CachedTimetable? cached = await cache.read(courseId);
+  final StudentSnapshot? cached = await cache.readLatest();
   if (cached == null) {
     return;
   }
@@ -77,8 +66,6 @@ Future<void> _replanFromCache() async {
   await notifications.initialise(l10n);
 
   await ReminderScheduler(notifications).reschedule(
-    course: cached.course,
-    subgroup: session.subgroup,
     data: cached.data,
     prefs: prefs,
     now: DateTime.now(),

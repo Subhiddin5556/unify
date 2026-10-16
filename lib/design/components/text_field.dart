@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
 
 import '../accent.dart';
+import '../icons.dart';
 import '../squircle.dart';
 import '../tokens.dart';
 import '../typography.dart';
@@ -12,10 +13,11 @@ import '../typography.dart';
 /// this system is the sanctioned alternative, and it brings selection handles
 /// and the paste toolbar with it. Everything visible is ours: a raised surface,
 /// a 14px continuous corner, and an amber or blue cursor depending on mode.
-class UTextField extends StatelessWidget {
+class UTextField extends StatefulWidget {
   const UTextField({
     super.key,
     required this.controller,
+    this.focusNode,
     this.label,
     this.hint,
     this.keyboardType,
@@ -28,9 +30,18 @@ class UTextField extends StatelessWidget {
     this.onSubmitted,
     this.inputFormatters,
     this.tabularFigures = false,
+    this.obscureText = false,
+    this.revealLabel,
+    this.hideLabel,
+    this.textInputAction,
   });
 
   final TextEditingController controller;
+
+  /// So one field can send focus to the next when the keyboard's Next is
+  /// pressed — a two-field form that cannot be tabbed through is a form people
+  /// mistype.
+  final FocusNode? focusNode;
 
   /// Sits above the field in secondary text. Labels inside a field disappear
   /// exactly when they are needed.
@@ -50,19 +61,43 @@ class UTextField extends StatelessWidget {
   /// Turn on for times, dates and room numbers.
   final bool tabularFigures;
 
+  /// A password. The field starts hidden and offers an eye to reveal it —
+  /// typing a password blind on a phone keyboard is how people end up locked
+  /// out of accounts that were never wrong.
+  final bool obscureText;
+
+  /// Spoken labels for the reveal button, in both of its states. Required in
+  /// practice whenever [obscureText] is on: `lib/design/` holds no strings.
+  final String? revealLabel;
+  final String? hideLabel;
+
+  final TextInputAction? textInputAction;
+
+  @override
+  State<UTextField> createState() => _UTextFieldState();
+}
+
+class _UTextFieldState extends State<UTextField> {
+  /// Hidden until asked. Kept here rather than above so a parent rebuild does
+  /// not quietly re-hide what the student just revealed.
+  bool _hidden = true;
+
   @override
   Widget build(BuildContext context) {
     final Color accent = UAccent.colorOf(context);
-    final TextStyle style = tabularFigures ? UText.body.tabular : UText.body;
+    final TextStyle style = widget.tabularFigures
+        ? UText.body.tabular
+        : UText.body;
+    final bool obscured = widget.obscureText && _hidden;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        if (label != null) ...<Widget>[
+        if (widget.label != null) ...<Widget>[
           Padding(
             padding: const EdgeInsets.only(left: USpace.s4, bottom: USpace.s8),
             child: Text(
-              label!,
+              widget.label!,
               style: UText.footnote.copyWith(color: UColor.textSecondary),
             ),
           ),
@@ -76,30 +111,57 @@ class UTextField extends StatelessWidget {
             shape: USquircle.border(URadius.input),
           ),
           child: CupertinoTextField(
-            controller: controller,
-            enabled: enabled,
-            autofocus: autofocus,
-            maxLines: maxLines,
-            maxLength: maxLength,
-            keyboardType: keyboardType,
-            textCapitalization: textCapitalization,
-            onChanged: onChanged,
-            onSubmitted: onSubmitted,
-            inputFormatters: inputFormatters,
+            controller: widget.controller,
+            focusNode: widget.focusNode,
+            enabled: widget.enabled,
+            autofocus: widget.autofocus,
+            maxLines: widget.maxLines,
+            maxLength: widget.maxLength,
+            keyboardType: widget.keyboardType,
+            textCapitalization: widget.textCapitalization,
+            textInputAction: widget.textInputAction,
+            obscureText: obscured,
+            autocorrect: !widget.obscureText,
+            enableSuggestions: !widget.obscureText,
+            onChanged: widget.onChanged,
+            onSubmitted: widget.onSubmitted,
+            inputFormatters: widget.inputFormatters,
             style: style.copyWith(
-              color: enabled ? UColor.textPrimary : UColor.textTertiary,
+              color: widget.enabled ? UColor.textPrimary : UColor.textTertiary,
             ),
-            placeholder: hint,
+            placeholder: widget.hint,
             placeholderStyle: style.copyWith(color: UColor.textTertiary),
             cursorColor: accent,
             padding: const EdgeInsets.symmetric(
               horizontal: USpace.s16,
               vertical: USpace.s12,
             ),
+            suffix: widget.obscureText ? _reveal(accent) : null,
             decoration: null,
           ),
         ),
       ],
     );
   }
+
+  /// 48dp of touch target inside a 56dp field, as readme §4.3 requires.
+  Widget _reveal(Color accent) => Semantics(
+    button: true,
+    label: _hidden ? widget.revealLabel : widget.hideLabel,
+    child: GestureDetector(
+      onTap: () => setState(() => _hidden = !_hidden),
+      behavior: HitTestBehavior.opaque,
+      child: SizedBox(
+        width: 48,
+        height: 48,
+        child: Center(
+          child: Icon(
+            _hidden ? UIcons.eye : UIcons.eyeOff,
+            size: 20,
+            color: accent,
+          ),
+        ),
+      ),
+    ),
+  );
 }

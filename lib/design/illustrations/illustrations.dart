@@ -22,10 +22,6 @@ class UIllustration extends StatelessWidget {
   const UIllustration.sun({double size = 96})
     : this._(const _SunPainter(), size: size);
 
-  /// A pennant — a university holiday.
-  const UIllustration.pennant({double size = 96})
-    : this._(const _PennantPainter(), size: size);
-
   /// A dotted run with the marker at the start — the semester hasn't begun.
   const UIllustration.semesterAhead({double size = 96})
     : this._(const _SemesterPainter(atStart: true), size: size);
@@ -147,41 +143,6 @@ class _SunPainter extends CustomPainter {
   @override
   bool shouldRepaint(_SunPainter oldDelegate) => false;
 }
-
-class _PennantPainter extends CustomPainter {
-  const _PennantPainter();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final double s = size.shortestSide;
-    final double staffX = s * 0.30;
-
-    canvas.drawLine(
-      Offset(staffX, s * 0.18),
-      Offset(staffX, s * 0.84),
-      Paint()
-        ..color = _white
-        ..strokeWidth = s * 0.034
-        ..strokeCap = StrokeCap.round,
-    );
-
-    // A pennant with a swallowtail notch, so it reads as a flag at any size.
-    final Path flag = Path()
-      ..moveTo(staffX, s * 0.22)
-      ..lineTo(s * 0.80, s * 0.34)
-      ..lineTo(s * 0.68, s * 0.44)
-      ..lineTo(s * 0.80, s * 0.54)
-      ..lineTo(staffX, s * 0.54)
-      ..close();
-    canvas.drawPath(flag, Paint()..color = UColor.now);
-
-    _star(canvas, Offset(s * 0.78, s * 0.72), s * 0.06, UColor.next);
-  }
-
-  @override
-  bool shouldRepaint(_PennantPainter oldDelegate) => false;
-}
-
 class _SemesterPainter extends CustomPainter {
   const _SemesterPainter({required this.atStart});
 

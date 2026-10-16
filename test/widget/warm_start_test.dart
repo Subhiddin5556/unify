@@ -5,9 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:unify/app/providers.dart';
 import 'package:unify/app/theme.dart';
-import 'package:unify/data/cache/timetable_codec.dart';
-import 'package:unify/data/preferences_session_store.dart';
-import 'package:unify/data/session.dart';
+import 'package:unify/data/repository.dart';
 import 'package:unify/design/typography.dart';
 import 'package:unify/domain/models.dart';
 import 'package:unify/domain/timetable_data.dart';
@@ -24,20 +22,19 @@ import '../support/unify_test_app.dart';
 /// immediately, sync behind it — but the provider awaited the network before
 /// emitting anything and reached the cache only when that threw. So the
 /// offline-first promise held only when the device was actually offline.
-final Course _course = Course(
-  id: 'c1',
-  shortName: 'CS',
-  title: 'Computer science',
-  updatedAt: DateTime(2026, 9),
+const StudentProfile _student = StudentProfile(
+  username: '210145',
+  name: 'Shahzod Karimov',
+  group: 'CS-2A',
 );
 
-Lesson _lesson(String subject) => Lesson(
-  id: subject,
-  courseId: 'c1',
-  weekday: DateTime.monday,
+DatedLesson _lesson(String subject) => DatedLesson(
+  // kFixedNow is Monday 5 October 2026.
+  date: DateTime(2026, 10, 5),
   start: const LocalTime(9, 30),
   end: const LocalTime(10, 20),
   subject: subject,
+  courseCode: 'CS 201',
   room: '204',
 );
 
@@ -48,25 +45,19 @@ TimetableData _data(String subject) => TimetableData(
     startDate: DateTime(2026, 9),
     endDate: DateTime(2026, 12, 20),
   ),
-  lessons: <Lesson>[_lesson(subject)],
+  dated: <DatedLesson>[_lesson(subject)],
 );
 
-/// A repository whose network call never finishes until told.
+/// A repository whose sync never finishes until told.
 class _SlowRepository extends FakeRepository {
-  _SlowRepository({required super.course_, required super.data});
+  _SlowRepository({required super.data}) : super(student: _student);
 
   final Completer<void> network = Completer<void>();
 
   @override
-  Future<Course?> course(String courseId) async {
+  Future<SyncOutcome> sync() async {
     await network.future;
-    return course_;
-  }
-
-  @override
-  Future<TimetableData> timetable(String courseId) async {
-    await network.future;
-    return data;
+    return super.sync();
   }
 }
 
@@ -81,11 +72,6 @@ Future<void> _launch(WidgetTester tester, _SlowRepository repository) async {
       overrides: [
         nowProvider.overrideWithValue(() => kFixedNow),
         repositoryProvider.overrideWithValue(repository),
-        sessionStoreProvider.overrideWithValue(
-          InMemorySessionStore(
-            const Session(membership: Membership(courseId: 'c1')),
-          ),
-        ),
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
@@ -112,12 +98,10 @@ void main() {
     WidgetTester tester,
   ) async {
     final _SlowRepository repository = _SlowRepository(
-      course_: _course,
       data: _data('Fresh from the server'),
-    )..warm = CachedTimetable(
-      course: _course,
+    )..warm = StudentSnapshot(
+      student: _student,
       data: _data('Already on disk'),
-      updates: const <UpdateItem>[],
       syncedAt: kFixedNow.subtract(const Duration(hours: 9)),
     );
 
@@ -136,12 +120,10 @@ void main() {
     WidgetTester tester,
   ) async {
     final _SlowRepository repository = _SlowRepository(
-      course_: _course,
       data: _data('Fresh from the server'),
-    )..warm = CachedTimetable(
-      course: _course,
+    )..warm = StudentSnapshot(
+      student: _student,
       data: _data('Already on disk'),
-      updates: const <UpdateItem>[],
       syncedAt: kFixedNow.subtract(const Duration(hours: 9)),
     );
 
@@ -156,12 +138,11 @@ void main() {
     expect(find.text('Already on disk'), findsNothing);
   });
 
-  testWidgets('a first join has nothing cached, so it waits', (
+  testWidgets('a first sign-in has nothing cached, so it waits', (
     WidgetTester tester,
   ) async {
     // Nothing on disk is the one case where waiting is the honest answer.
     final _SlowRepository repository = _SlowRepository(
-      course_: _course,
       data: _data('Fresh from the server'),
     );
 

@@ -1,9 +1,9 @@
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../data/demo/demo_fixtures.dart';
 import '../../design/components/buttons.dart';
 import '../../design/components/chips.dart';
-import '../../design/components/code_input.dart';
 import '../../design/components/day_strip.dart';
 import '../../design/components/grouped_list.dart';
 import '../../design/components/hero_card.dart';
@@ -11,6 +11,7 @@ import '../../design/components/lesson_row.dart';
 import '../../design/components/progress_ring.dart';
 import '../../design/components/segmented_control.dart';
 import '../../design/components/sheet.dart';
+import '../../design/components/text_field.dart';
 import '../../design/components/toast.dart';
 import '../../design/components/toggle.dart';
 import '../../design/squircle.dart';
@@ -28,12 +29,10 @@ class GalleryComponents extends StatefulWidget {
 }
 
 class _GalleryComponentsState extends State<GalleryComponents> {
-  final TextEditingController _idleCode = TextEditingController(text: 'DEM');
-  final TextEditingController _errorCode = TextEditingController(text: 'XXXXXX');
-  final TextEditingController _longCode =
-      TextEditingController(text: 'UNIFYADMIN2026');
-  final TextEditingController _acceptedCode =
-      TextEditingController(text: 'DEMO26');
+  final TextEditingController _username = TextEditingController(text: '210145');
+  final TextEditingController _password = TextEditingController(
+    text: 'correct horse',
+  );
 
   String _segment = 'week';
   bool _toggleOn = true;
@@ -46,10 +45,8 @@ class _GalleryComponentsState extends State<GalleryComponents> {
 
   @override
   void dispose() {
-    _idleCode.dispose();
-    _errorCode.dispose();
-    _longCode.dispose();
-    _acceptedCode.dispose();
+    _username.dispose();
+    _password.dispose();
     super.dispose();
   }
 
@@ -64,7 +61,7 @@ class _GalleryComponentsState extends State<GalleryComponents> {
       _rings(),
       _controls(),
       _lists(),
-      _codeInputs(),
+      _textFields(),
       _overlays(context),
     ],
   );
@@ -168,15 +165,10 @@ class _GalleryComponentsState extends State<GalleryComponents> {
           ),
         ),
         GallerySpecimen(
-          label: 'Cancelled — struck through, with the note',
+          label: 'Dropped since the last sync — struck through',
           child: USurface(
             padding: const EdgeInsets.symmetric(horizontal: USpace.s16),
-            child: ULessonRow(
-              lesson: DemoFixtures.cancelled(
-                base,
-                note: 'Prof. Holt is away at a conference.',
-              ),
-            ),
+            child: ULessonRow(lesson: DemoFixtures.cancelled(base)),
           ),
         ),
         GallerySpecimen(
@@ -189,18 +181,17 @@ class _GalleryComponentsState extends State<GalleryComponents> {
           ),
         ),
         GallerySpecimen(
-          label: 'Extra class',
+          label: 'Added since the last sync',
           child: USurface(
             padding: const EdgeInsets.symmetric(horizontal: USpace.s16),
             child: ULessonRow(
-              lesson: DemoFixtures.extra(
+              lesson: DemoFixtures.added(
                 date: date,
                 subject: 'Operating Systems',
                 start: const LocalTime(15, 0),
                 end: const LocalTime(16, 20),
                 room: '312',
                 teacher: 'Prof. Adrian Holt',
-                note: 'Catch-up session before the midterm.',
               ),
             ),
           ),
@@ -214,7 +205,6 @@ class _GalleryComponentsState extends State<GalleryComponents> {
     final DateTime date = _today;
     // A lesson that is genuinely happening, so the ring shows a real value.
     final ResolvedLesson ongoing = DemoFixtures.lesson(
-      key: 'hero-now',
       date: date,
       subject: 'Linear Algebra',
       start: LocalTime.from(now.subtract(const Duration(minutes: 28))),
@@ -223,7 +213,6 @@ class _GalleryComponentsState extends State<GalleryComponents> {
       teacher: 'Dr. Elena Vasquez',
     );
     final ResolvedLesson upcoming = DemoFixtures.lesson(
-      key: 'hero-next',
       date: date,
       subject: 'Data Structures',
       start: LocalTime.from(now.add(const Duration(minutes: 25))),
@@ -354,33 +343,28 @@ class _GalleryComponentsState extends State<GalleryComponents> {
     ],
   );
 
-  Widget _codeInputs() => GallerySection(
-    title: 'Code input',
-    note: 'Past six characters the boxes merge into one wide field — the admin path.',
+  Widget _textFields() => GallerySection(
+    title: 'Text fields',
+    note: 'A raised surface, a 14px continuous corner, and an amber cursor. '
+        'A password field hides what is typed and offers an eye.',
     children: <Widget>[
       GallerySpecimen(
-        label: 'Typing',
-        child: UCodeInput(controller: _idleCode, autofocus: false),
-      ),
-      GallerySpecimen(
-        label: 'Rejected — shakes, with an error haptic',
-        child: UCodeInput(
-          controller: _errorCode,
-          status: UCodeStatus.error,
-          autofocus: false,
+        label: 'Username',
+        child: UTextField(
+          controller: _username,
+          label: 'Username',
+          textCapitalization: TextCapitalization.none,
         ),
       ),
       GallerySpecimen(
-        label: 'Accepted — fills amber, then a checkmark draws itself',
-        child: UCodeInput(
-          controller: _acceptedCode,
-          status: UCodeStatus.accepted,
-          autofocus: false,
+        label: 'Password — hidden, with a reveal',
+        child: UTextField(
+          controller: _password,
+          label: 'Password',
+          obscureText: true,
+          revealLabel: 'Show password',
+          hideLabel: 'Hide password',
         ),
-      ),
-      GallerySpecimen(
-        label: 'Merged — more than six characters',
-        child: UCodeInput(controller: _longCode, autofocus: false),
       ),
     ],
   );

@@ -20,24 +20,14 @@ import 'battery_help_screen.dart';
 
 /// Grouped inset lists, the way iOS does settings.
 class SettingsScreen extends ConsumerWidget {
-  const SettingsScreen({
-    super.key,
-    this.onLeftCourse,
-    this.onOpenGallery,
-    this.isPreview = false,
-  });
+  const SettingsScreen({super.key, this.onSignedOut, this.onOpenGallery});
 
-  /// True when an admin is looking at another course through the preview.
-  /// Everything that would write to the real session is hidden.
-  final bool isPreview;
-
-  final VoidCallback? onLeftCourse;
+  final VoidCallback? onSignedOut;
   final VoidCallback? onOpenGallery;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final L l10n = L.of(context);
-    final StudentContext? data = ref.watch(studentContextProvider).value;
     final NotificationPrefs prefs =
         ref.watch(notificationPrefsProvider).value ??
         NotificationPrefs.defaults;
@@ -45,8 +35,7 @@ class SettingsScreen extends ConsumerWidget {
       notificationPrefsProvider.notifier,
     );
 
-    final bool joinedSomething =
-        ref.watch(sessionProvider).value?.hasJoined ?? false;
+    final StudentProfile? student = ref.watch(sessionProvider).value?.student;
 
     return ColoredBox(
       color: UColor.bg,
@@ -62,47 +51,43 @@ class SettingsScreen extends ConsumerWidget {
             ),
             sliver: SliverList(
               delegate: SliverChildListDelegate(<Widget>[
-                // The way out must not depend on the thing that is stuck.
-                // When the course fails to load, every row below used to
-                // vanish with it — including Leave course — so a student whose
-                // timetable would not come back had no way to leave it either.
-                if (data == null && joinedSomething && !isPreview) ...<Widget>[
+                // The way out must not depend on the thing that is stuck. If
+                // the timetable will not load, Sign out is still here, because
+                // a student whose semester never arrives needs to be able to
+                // try again as someone else.
+                if (student != null) ...<Widget>[
                   UListSection(
-                    header: l10n.settingsCourseUnavailable,
+                    header: l10n.settingsAccount,
                     children: <Widget>[
                       UListRow(
-                        label: l10n.settingsLeaveCourse,
+                        label: l10n.settingsSignedInAs,
+                        value: student.displayName,
+                        showChevron: false,
+                      ),
+                      if (student.group != null)
+                        UListRow(
+                          label: l10n.settingsGroup,
+                          value: student.group!,
+                          showChevron: false,
+                        ),
+                      if (student.programme != null)
+                        UListRow(
+                          label: l10n.settingsProgramme,
+                          value: student.programme!,
+                          showChevron: false,
+                        ),
+                      if (student.studentId != null)
+                        UListRow(
+                          label: l10n.settingsStudentNumber,
+                          value: student.studentId!,
+                          showChevron: false,
+                        ),
+                      UListRow(
+                        label: l10n.settingsSignOut,
                         destructive: true,
                         showChevron: false,
-                        onTap: () => _confirmLeave(context, ref),
+                        onTap: () => _confirmSignOut(context, ref),
                       ),
-                    ],
-                  ),
-                  const SizedBox(height: USpace.s32),
-                ],
-                if (data != null) ...<Widget>[
-                  UListSection(
-                    header: l10n.settingsCourse,
-                    children: <Widget>[
-                      UListRow(
-                        label: data.course.title,
-                        showChevron: false,
-                      ),
-                      if (data.course.hasSubgroups && !isPreview)
-                        UListRow(
-                          label: l10n.settingsSubgroup,
-                          value: data.subgroup == Subgroup.all
-                              ? l10n.subgroupWhole
-                              : l10n.subgroupNumbered(data.subgroup),
-                          onTap: () => _pickSubgroup(context, ref, data),
-                        ),
-                      if (!isPreview)
-                        UListRow(
-                          label: l10n.settingsLeaveCourse,
-                          destructive: true,
-                          showChevron: false,
-                          onTap: () => _confirmLeave(context, ref),
-                        ),
                     ],
                   ),
                   const SizedBox(height: USpace.s32),
@@ -202,30 +187,6 @@ class SettingsScreen extends ConsumerWidget {
     );
   }
 
-  Future<void> _pickSubgroup(
-    BuildContext context,
-    WidgetRef ref,
-    StudentContext data,
-  ) {
-    final L l10n = L.of(context);
-    return showUSheet<void>(
-      context,
-      title: l10n.settingsSubgroup,
-      builder: (BuildContext sheetContext) => _ChoiceList<int>(
-        options: <(int, String)>[
-          (Subgroup.all, l10n.subgroupWhole),
-          (1, l10n.subgroupNumbered(1)),
-          (2, l10n.subgroupNumbered(2)),
-        ],
-        selected: data.subgroup,
-        onSelected: (int value) {
-          ref.read(sessionProvider.notifier).chooseSubgroup(value);
-          Navigator.of(sheetContext).pop();
-        },
-      ),
-    );
-  }
-
   Future<void> _pickLeadTime(
     BuildContext context,
     NotificationPrefsNotifier notify,
@@ -277,11 +238,11 @@ class SettingsScreen extends ConsumerWidget {
     );
   }
 
-  Future<void> _confirmLeave(BuildContext context, WidgetRef ref) {
+  Future<void> _confirmSignOut(BuildContext context, WidgetRef ref) {
     final L l10n = L.of(context);
     return showUSheet<void>(
       context,
-      title: l10n.settingsLeaveConfirmTitle,
+      title: l10n.settingsSignOutTitle,
       builder: (BuildContext sheetContext) => Padding(
         padding: const EdgeInsets.fromLTRB(
           USpace.screenX,
@@ -294,17 +255,17 @@ class SettingsScreen extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
             Text(
-              l10n.settingsLeaveConfirmBody,
+              l10n.settingsSignOutBody,
               style: UText.body.copyWith(color: UColor.textSecondary),
             ),
             const SizedBox(height: USpace.s24),
             UPrimaryButton(
-              label: l10n.actionLeave,
+              label: l10n.settingsSignOut,
               destructive: true,
               onPressed: () async {
                 Navigator.of(sheetContext).pop();
-                await ref.read(sessionProvider.notifier).leaveCourse();
-                onLeftCourse?.call();
+                await ref.read(sessionProvider.notifier).signOut();
+                onSignedOut?.call();
               },
             ),
             const SizedBox(height: USpace.s8),

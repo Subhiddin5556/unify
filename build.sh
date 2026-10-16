@@ -2,8 +2,8 @@
 #
 # Unify — one command to check the requirements and build the app.
 #
-#   ./build.sh            a release APK, demo mode (no backend needed)
-#   ./build.sh backend    a release APK against env/dev.json
+#   ./build.sh            a release APK, demo mode (no portal needed)
+#   ./build.sh portal     a release APK against the university portal
 #   ./build.sh split      three smaller APKs, one per processor
 #   ./build.sh debug      a debug APK
 #   ./build.sh run        run on a connected phone or emulator
@@ -199,17 +199,17 @@ ok 'translations'
 
 # --- what to build ------------------------------------------------------------
 
-readonly ENV_FILE='env/dev.json'
+readonly ENV_FILE='env/portal.json'
 
-needs_backend() {
+needs_portal() {
   if [[ ! -f "$ENV_FILE" ]]; then
-    die "$MODE needs a backend, but $ENV_FILE doesn't exist.
+    die "$MODE builds against the university portal, but $ENV_FILE doesn't exist.
 
   Create it:
-      cp env/dev.example.json env/dev.json
+      cp env/portal.example.json env/portal.json
 
-  then paste in your Supabase project URL and publishable key.
-  START.md section 4 walks through getting them."
+  then paste in the portal's API key. START.md section 4 says where it
+  comes from. The file is gitignored, so it stays on this machine."
   fi
 }
 
@@ -272,7 +272,7 @@ case "$MODE" in
 
   run)
     step 'Running in demo mode'
-    note 'student code DEMO26 · admin code UNIFYADMIN2026'
+    note 'sign in with any username and any password'
     flutter run --dart-define=UNIFY_DEMO=true
     ;;
 
@@ -283,21 +283,21 @@ case "$MODE" in
     ;;
 
   demo)
-    step 'Building a release APK (demo mode, no backend needed)'
-    note 'student code DEMO26 · admin code UNIFYADMIN2026'
+    step 'Building a release APK (demo mode, no portal needed)'
+    note 'sign in with any username and any password'
     flutter build apk --release --dart-define=UNIFY_DEMO=true "$STAMP_DEFINE"
     built
     ;;
 
-  backend)
-    needs_backend
-    step "Building a release APK against $ENV_FILE"
+  portal)
+    needs_portal
+    step "Building a release APK against the portal"
     flutter build apk --release --dart-define-from-file="$ENV_FILE" "$STAMP_DEFINE"
     built
     ;;
 
   split)
-    needs_backend
+    needs_portal
     step 'Building one release APK per processor'
     note 'app-arm64-v8a-release.apk is the one almost every phone wants'
     flutter build apk --release --split-per-abi --dart-define-from-file="$ENV_FILE" "$STAMP_DEFINE"
@@ -309,7 +309,7 @@ case "$MODE" in
 
   Try one of:
       ./build.sh            a release APK, demo mode
-      ./build.sh backend    a release APK against env/dev.json
+      ./build.sh portal     a release APK against the university portal
       ./build.sh split      smaller APKs, one per processor
       ./build.sh debug      a debug APK
       ./build.sh run        run on a connected phone or emulator

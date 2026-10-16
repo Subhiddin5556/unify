@@ -114,13 +114,4 @@ void main() {
     expect(_on('2027-07-01'), isNull);
     expect(_on('2026-01-01'), isNull);
   });
-
-  test('break round-trips through the wire name, which Dart cannot spell', () {
-    expect(PeriodKind.parse('break'), PeriodKind.breakTime);
-    expect(PeriodKind.breakTime.wireName, 'break');
-    expect(PeriodKind.parse('midterm'), PeriodKind.midterm);
-    // Anything unrecognised is an ordinary week, not a crash.
-    expect(PeriodKind.parse('nonsense'), PeriodKind.teaching);
-    expect(PeriodKind.parse(null), PeriodKind.teaching);
-  });
 }

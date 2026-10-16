@@ -36,12 +36,8 @@ ICONS = {
     # Student tabs
     "clock": "today",
     "calendarBlank": "week",
-    "bell": "updates",
-    "gear": "settings",
-    # Admin tabs
-    "squaresFour": "dashboard",
     "graduationCap": "courses",
-    "dotsThreeOutline": "more",
+    "gear": "settings",
     # Navigation and chrome
     "caretRight": "chevron",
     "caretLeft": "back",
@@ -49,30 +45,24 @@ ICONS = {
     "caretUp": "collapse",
     "x": "close",
     "check": "check",
-    "plus": "add",
     "magnifyingGlass": "search",
     "arrowSquareOut": "openExternal",
+    # Signing in, and out
+    "eye": "eye",
+    "eyeSlash": "eyeOff",
+    "signOut": "signOut",
     # Lesson details
     "mapPin": "place",
     "user": "teacher",
-    "note": "notes",
+    "usersThree": "shared",
     "calendarX": "cancelledDay",
-    # Admin actions
-    "pencilSimple": "edit",
-    "trash": "delete",
-    "copySimple": "copy",
-    "shareNetwork": "share",
-    "arrowsClockwise": "sync",
-    "fileArrowUp": "import",
-    "megaphone": "announce",
-    "clockCounterClockwise": "history",
-    "eye": "preview",
-    "archive": "archive",
-    "key": "adminCode",
+    # Notifications, in Settings
+    "bell": "updates",
     # States
     "warningCircle": "warning",
     "info": "info",
     "cloudSlash": "offline",
+    "arrowsClockwise": "sync",
 }
 
 DEFINITION = re.compile(

@@ -1,24 +1,39 @@
 # Unify — rules for every session
 
-`unify_readme.md` is the full spec and the source of truth. **Never edit or delete it.**
-Read it before any non-trivial change. This file is the short version of the rules that
-must hold in every commit.
+`unify_readme.md` is the original spec. **Never edit or delete it.** Read it before any
+non-trivial change — but read this file first, because the app has moved on from it in
+one large way and the readme has not been edited to match:
+
+> **The university portal is now the source of the timetable.** A student signs in with
+> their `portal.dii.tj` username and password, and the app pulls their own semester:
+> every lesson already on its date, the register, the marks and the exams. There is no
+> Supabase, no Firebase, no join codes, no subgroups, no admin panel and no import
+> pipeline. Wherever the readme describes those, this file wins. `api.md` documents the
+> portal's calls, and `DECISIONS.md` records why.
 
 ## Identity
 
 App name **Unify**, tagline *Know what's now. Know what's next.*
 Version `1.1.0+1`, application ID `com.unify.app`.
 Android first, Flutter, so iOS stays possible. English UI, but **every user-facing string
-goes through gen-l10n ARB files** — no hardcoded strings in widgets.
+goes through gen-l10n ARB files** — no hardcoded strings in widgets. The generated
+`lib/l10n/app_localizations*.dart` are committed and must stay byte-identical to what
+`flutter gen-l10n` writes.
 
 ## Non-negotiables
 
 - **Always dark.** There is no light theme. Do not add one, do not add a toggle.
 - **24-hour clock.** Local wall-clock time, device time zone. Weeks start Monday.
   Saturday always shown; Sunday only when it has lessons.
-- **One course code = one student group.** A group may have subgroups 1 and 2.
-- No accounts, no passwords, no names, no emails, no phone numbers. Ever.
-- The app must run fully with **no Supabase and no Firebase** (demo mode, push simply off).
+- **One student, one timetable.** The portal sends that student's own lessons, each
+  already placed on a date. No groups, no subgroups, no week parity to resolve — if you
+  find yourself rebuilding a weekly grid, stop.
+- **Unify has no account of its own.** The only identity is the portal's, and the only
+  things kept are the token, the username and — when "stay signed in" is on — the
+  password, all in the Android keystore, never in shared preferences, never off the
+  device.
+- The app must run fully with **no portal at all**: demo mode takes any username and
+  any password and generates a believable semester around today.
 
 ## Design system (readme §4 is the authority)
 
@@ -59,7 +74,8 @@ Blue is also every primary action in admin mode. Nothing else is coloured.
   Page transitions `CupertinoPageTransitionsBuilder`; Android back gesture must work.
   Honour "remove animations" → plain fades.
 - Haptics: selection tick on day change/segments, light on primary buttons,
-  medium on success, heavy on error.
+  medium on success, heavy on error. `UHaptics` returns void and swallows its own
+  failures — awaiting one took a sign-in down on a device with no vibrator.
 - Icons: **Phosphor only**, Regular (Fill for the selected tab), 22–24dp. No emoji anywhere.
 - Copy is short, warm, sentence case. No "Oops!", no exclamation marks, no raw errors.
 - Text scaling to 1.3× must never clip or overlap.
@@ -85,63 +101,70 @@ Flutter stable · Riverpod · go_router · strict lints.
 ```
 lib/app/       router, shell, theme
 lib/design/    tokens, typography, components, illustrations, logo painter
-lib/domain/    models, resolveDay, week parity, reminder planner, import parse/validate/diff
-lib/data/      repositories (supabase + demo), cache, sync
-lib/features/  onboarding, today, week, updates, settings, admin/{...}
-lib/services/  notifications, push, background, widget bridge
+lib/domain/    models, resolveDay, scheduleDiff, examPeriods, reminder planner
+lib/data/      portal client + parsers, repositories (portal + demo), keystore, cache
+lib/features/  auth, today, week, courses, search, settings
+lib/services/  notifications, background, widget bridge
 ```
 
-- **Every repository interface has two implementations: Supabase and Demo.**
+- **Every repository interface has two implementations: Portal and Demo.**
   Demo is in-memory with realistic data generated *relative to the current date*, so Now
   and Next are always visible. `--dart-define=UNIFY_DEMO=true` selects Demo.
-- **One resolver.** `resolveDay(course, subgroup, date, data)` is pure and fully tested, and
+- **The portal's spelling stops at `lib/data/portal/`.** Everything above it reads the
+  app's own shapes. Parsing is tolerant: one bad row loses one row, never a semester.
+- **Only `scheduleDiff` may say "cancelled".** A portal reply describes how things are
+  now, so what changed is found by comparing a sync against the one before it — which
+  is also where the change notification comes from. There is no push.
+- **One resolver.** `resolveDay(date, data)` is pure and fully tested, and
   is the *only* way a day is computed — screens, widget and reminder planner all use it, so
   they cannot disagree. Week 1 is the Mon–Sun week containing the semester start.
 - **Offline-first.** Render from cache immediately, sync behind it. Show a quiet
-  "Offline · updated 2 h ago". Admin editing requires a connection.
+  "Offline · updated 2 h ago". The cache is keyed by portal username.
 - Domain logic never imports Flutter. Keep files under ~400 lines. No leftover TODOs.
 
 ## Config and secrets
 
-`env/dev.json` (gitignored) holds `SUPABASE_URL` and `SUPABASE_ANON_KEY`; run with
-`--dart-define-from-file=env/dev.json`. `env/dev.example.json` is committed.
-**The service-role key and the real admin code never appear in the app or the repo.**
-The service-role key is used only inside Edge Functions.
+`env/portal.json` (gitignored) holds `PORTAL_BASE_URL` and `PORTAL_API_KEY`; run with
+`--dart-define-from-file=env/portal.json`. `env/portal.example.json` is committed with
+placeholders. The base URL has a default, so the app builds without the file — it just
+cannot reach the portal.
 
-## Database and security
+`api.md` is gitignored: it has held real student credentials. Never commit it, and
+never paste a real username, password or token into another file, a test fixture or a
+commit message.
 
-Tables per readme §11. Every device uses Supabase **anonymous sign-in**, invisible to the user.
+A student's own password is written only to the Android keystore, and only when they
+asked to stay signed in. "Sign out" deletes the token, the password and the cached
+semester.
 
-- `redeem_code(code)` is a security-definer RPC: normalise to A–Z0–9 → match an active
-  course join code → else, if ≥12 chars, match the admin hash → else record the failure and
-  return **one generic error**.
-- Rate limits: 5 failed attempts per device / 15 min; codes ≥12 chars also 10 per IP / hour.
-  Do **not** rate-limit course codes hard per IP — a whole campus shares one address.
-- Students read only their own course plus announcements for everyone or their course.
-  They can never list courses or see join codes.
-- Only `is_admin()` writes, and **all timetable writes go through validating RPCs** that save
-  a version in the same transaction.
-- Admin code ≥12 chars, bcrypt-hashed in `private.admin_secret`. Changing it signs out all
-  other admin devices.
-- Join codes are generated from `ABCDEFGHJKMNPQRSTUVWXYZ23456789` (no look-alikes).
+## Portal API
 
-**Every migration that adds a function to `public` must end with
-`select private.lock_public_functions();`** — and grant execute explicitly to
-`authenticated` for the ones the app calls. Postgres grants EXECUTE on each new
-function to PUBLIC and that grant is built in: `alter default privileges` cannot
-remove it. Skipping this once is how an unauthenticated caller got to
-`set_admin_code` on the first live deploy. `supabase/tests/security_test.sql`
-fails if a function is left reachable.
+Documented in `api.md`. Four constants in `lib/data/portal/portal_api.dart` are
+everything the app knows about the portal's URLs — if a call moves, that is the only
+file to change.
 
-Tables created by hand in the Supabase dashboard are owned by `supabase_admin`,
-whose default privileges still grant everything to `anon` and `authenticated`
-and cannot be cleared from a migration. **Add tables in migrations, not the
-dashboard.**
+- `POST login/` — username and password; the token is read tolerantly (`token` /
+  `access` / `access_token` / …), as is whatever the reply says about the student.
+- `GET schedule/` — the whole semester, flat, with `attendance` on every entry and an
+  `attendance_summary` per subject. Documented fully in `api.md`.
+- `GET grades/` — the marks. The exact shape is **not confirmed yet**: the parser
+  accepts the three plausible ones, and a 404 means "no marks", so a wrong guess
+  cannot break a sync. `test/domain/portal_grades_parse_test.dart` records them.
+- Every call carries `X-API-Key`; everything after sign-in also carries the bearer
+  token. A 401 signs back in from the stored password once, then gives up and asks.
+
+**The portal's own percentages are not used.** `present_pct` divides by every lesson
+of the semester, including the ones that have not happened, so a student who has
+attended all seventeen of their marked lessons is shown "18%". Rates are computed over
+the lessons someone actually took a decision about — see `CourseAttendance`.
 
 ## Demo mode
 
-`--dart-define=UNIFY_DEMO=true`. Student code `DEMO26` (has subgroups and odd/even
-lessons), admin code `UNIFYADMIN2026`. Long-press the Today title to time-travel.
+`--dart-define=UNIFY_DEMO=true`. Any username and any password sign in. The demo
+semester runs from six weeks back to ten weeks ahead, with the register filled in the
+way a real one is — mostly present, the odd absence, the last fortnight not marked yet
+— a midterm nine days out, an exam week seven weeks out, and one cancelled class and
+one moved room in the next two days. Long-press the Today title to time-travel.
 
 ## Working agreement
 

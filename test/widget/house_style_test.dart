@@ -1,16 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:unify/design/tokens.dart';
-import 'package:unify/features/admin/admin_courses_screen.dart';
-import 'package:unify/features/admin/admin_dashboard_screen.dart';
-import 'package:unify/features/admin/admin_more_screen.dart';
-import 'package:unify/features/admin/admin_timetable_screen.dart';
+import 'package:unify/features/auth/sign_in_screen.dart';
+import 'package:unify/features/courses/courses_screen.dart';
 import 'package:unify/features/onboarding/notifications_intro_screen.dart';
-import 'package:unify/features/onboarding/subgroup_screen.dart';
-import 'package:unify/features/onboarding/welcome_screen.dart';
 import 'package:unify/features/settings/settings_screen.dart';
 import 'package:unify/features/today/today_screen.dart';
-import 'package:unify/features/updates/updates_screen.dart';
 import 'package:unify/features/week/week_screen.dart';
 
 import '../support/unify_test_app.dart';
@@ -43,26 +38,21 @@ void main() {
     'NavigationBar': find.byType(NavigationBar),
   };
 
-  final List<(String name, Widget screen, bool joined)> screens =
+  final List<(String name, Widget screen, bool signedIn)> screens =
       <(String, Widget, bool)>[
-        ('welcome', const WelcomeScreen(), false),
-        ('subgroup', const SubgroupScreen(), true),
+        ('sign in', const SignInScreen(), false),
         ('notifications', const NotificationsIntroScreen(), true),
         ('today', const TodayScreen(), true),
         ('week', const WeekScreen(), true),
-        ('updates', const UpdatesScreen(), true),
+        ('courses', const CoursesScreen(), true),
         ('settings', const SettingsScreen(), true),
-        ('admin dashboard', const AdminDashboardScreen(), true),
-        ('admin courses', const AdminCoursesScreen(), true),
-        ('admin timetable', const AdminTimetableScreen(), true),
-        ('admin more', const AdminMoreScreen(), true),
       ];
 
-  for (final (String name, Widget screen, bool joined) in screens) {
+  for (final (String name, Widget screen, bool signedIn) in screens) {
     testWidgets('$name uses no Material components', (
       WidgetTester tester,
     ) async {
-      await pumpUnifyWithProviders(tester, screen, joined: joined);
+      await pumpUnifyWithProviders(tester, screen, signedIn: signedIn);
       await tester.pump(const Duration(milliseconds: 400));
 
       for (final MapEntry<String, Finder> entry in banned.entries) {

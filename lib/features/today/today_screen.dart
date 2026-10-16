@@ -18,6 +18,7 @@ import '../../domain/dates.dart';
 import '../../domain/models.dart';
 import '../../domain/resolve_day.dart';
 import '../../l10n/app_localizations.dart';
+import '../shared/changes_card.dart';
 import '../shared/day_empty_state.dart';
 import '../shared/day_timeline.dart';
 import '../shared/offline_note.dart';
@@ -79,7 +80,13 @@ class TodayScreen extends ConsumerWidget {
   }
 }
 
-/// "Week 6 · Even" — shown only when the course actually has odd/even lessons.
+/// "Week 6" — which week of the semester today is in.
+///
+/// It used to read "Week 6 · Even", because a fortnightly lesson had to be
+/// placed by parity and a student had to know which kind of week they were in.
+/// The portal dates every lesson itself, so parity is no longer a thing anyone
+/// needs to know — but the week number still is, because the whole university
+/// talks in them.
 class _WeekPill extends StatelessWidget {
   const _WeekPill(this.data, this.today);
 
@@ -88,27 +95,13 @@ class _WeekPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bool hasParity = data.data.lessons.any(
-      (Lesson l) => l.week != WeekParity.all,
-    );
-    if (!hasParity) {
-      return const SizedBox.shrink();
-    }
-    final ResolvedDay day = resolveDay(
-      course: data.course,
-      subgroup: data.subgroup,
-      date: today,
-      data: data.data,
-    );
-    if (day.weekNumber == null || day.oddWeek == null) {
+    final ResolvedDay day = resolveDay(date: today, data: data.data);
+    if (day.weekNumber == null) {
       return const SizedBox.shrink();
     }
     final L l10n = L.of(context);
     return UChip(
-      label: l10n.weekPill(
-        day.weekNumber!,
-        day.oddWeek! ? l10n.parityOdd : l10n.parityEven,
-      ),
+      label: l10n.weekNumberPill(day.weekNumber!),
       tone: UChipTone.neutral,
       tabularFigures: true,
     );
@@ -130,12 +123,7 @@ class _TodayBody extends StatelessWidget {
   final ValueChanged<DateTime>? onOpenDay;
   final ValueChanged<ResolvedLesson>? onTapLesson;
 
-  ResolvedDay _resolve(DateTime date) => resolveDay(
-    course: data.course,
-    subgroup: data.subgroup,
-    date: date,
-    data: data.data,
-  );
+  ResolvedDay _resolve(DateTime date) => resolveDay(date: date, data: data.data);
 
   @override
   Widget build(BuildContext context) {
@@ -155,6 +143,13 @@ class _TodayBody extends StatelessWidget {
         delegate: SliverChildListDelegate(<Widget>[
           if (data.isOffline)
             OfflineNote(syncedAt: data.syncedAt, now: now()),
+          // What the last sync moved under them. Above the lessons, because a
+          // class that has been dropped outranks the ones that have not, and
+          // gone entirely once the days it affected are past.
+          if (data.changes.isNotEmpty) ...<Widget>[
+            ChangesCard(changes: data.changes, onOpenDay: onOpenDay),
+            const SizedBox(height: USpace.s24),
+          ],
           // The academic year, when it has something to say. Above the lessons
           // because "midterms start on Monday" outranks any single Tuesday,
           // and absent on an ordinary week so it never becomes furniture.

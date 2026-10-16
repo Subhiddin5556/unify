@@ -1,22 +1,24 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/notification_preferences.dart';
 import '../domain/models.dart';
+import '../domain/schedule_diff.dart';
 import '../l10n/app_localizations.dart';
 import '../services/notifications/notification_service.dart';
 import '../services/notifications/reminder_scheduler.dart';
-import '../services/push/push_service.dart';
 import '../services/widget/widget_bridge.dart';
 import '../services/widget/widget_data.dart';
 import 'providers.dart';
 
-/// Keeps the scheduled reminders in step with the timetable, invisibly.
+/// Keeps the scheduled reminders, the home screen widget and "what changed" in
+/// step with the timetable, invisibly.
 ///
-/// Readme §9: re-plan on every sync — app open, app resume, a push arriving, or
-/// the background task. This covers the first three by watching the data the
-/// screens already watch, so there is no separate notion of "synced" that could
-/// drift from what the student is looking at.
+/// Readme §9: re-plan on every sync — app open, app resume, or the background
+/// task. This covers the first two by watching the data the screens already
+/// watch, so there is no separate notion of "synced" that could drift from
+/// what the student is looking at.
 ///
 /// It renders its child and nothing else.
 class ReminderSync extends ConsumerStatefulWidget {
@@ -56,8 +58,8 @@ class _ReminderSyncState extends ConsumerState<ReminderSync>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    // Coming back to the app is a sync: a push may have arrived while it was
-    // away, or the day may simply have moved on.
+    // Coming back to the app is a sync: the portal may have moved a class
+    // while it was away, or the day may simply have moved on.
     if (state == AppLifecycleState.resumed) {
       ref.invalidate(studentContextProvider);
     }
@@ -68,45 +70,10 @@ class _ReminderSyncState extends ConsumerState<ReminderSync>
       return;
     }
     _initialised = true;
-    // Captured before any await: the words are needed on the far side of
-    // several of them, and this widget may be gone by then.
+    // Captured before the await: the words are needed on the far side of it,
+    // and this widget may be gone by then.
     final L l10n = L.of(context);
     await ref.read(notificationServiceProvider).initialise(l10n);
-
-    // Push is optional. Without Firebase this does nothing at all, which is a
-    // supported state — readme §9.
-    final PushService push = ref.read(pushServiceProvider);
-    await push.initialise();
-    push.onMessage = _onPush;
-    await _syncTopics();
-  }
-
-  /// A push is a sync: refresh the timetable, re-plan the reminders, and show
-  /// the message itself so it is not lost while the app is open.
-  Future<void> _onPush(PushMessage message) async {
-    if (!mounted) {
-      return;
-    }
-    final L l10n = L.of(context);
-    await ref
-        .read(notificationServiceProvider)
-        .showMessage(
-          title: message.title,
-          body: message.body,
-          l10n: l10n,
-          date: message.date,
-        );
-    ref
-      ..invalidate(studentContextProvider)
-      ..invalidate(updatesProvider);
-  }
-
-  /// Listens to the joined course's topic, and to everyone's.
-  Future<void> _syncTopics() async {
-    final String? courseId = ref.read(studentContextProvider).value?.course.id;
-    if (courseId != null) {
-      await ref.read(pushServiceProvider).subscribe(courseId);
-    }
   }
 
   Future<void> _reschedule() async {
@@ -120,11 +87,10 @@ class _ReminderSyncState extends ConsumerState<ReminderSync>
     final ReminderScheduler scheduler = ref.read(reminderSchedulerProvider);
 
     if (data == null) {
-      // No course, nothing to be reminded about.
+      // Nobody signed in: nothing to be reminded about.
       await scheduler.clear();
       return;
     }
-    await ref.read(pushServiceProvider).subscribe(data.course.id);
 
     final NotificationPrefs prefs =
         ref.read(notificationPrefsProvider).value ??
@@ -133,8 +99,6 @@ class _ReminderSyncState extends ConsumerState<ReminderSync>
     final DateTime now = ref.read(nowProvider)();
 
     await scheduler.reschedule(
-      course: data.course,
-      subgroup: data.subgroup,
       data: data.data,
       prefs: prefs,
       now: now,
@@ -146,8 +110,6 @@ class _ReminderSyncState extends ConsumerState<ReminderSync>
     // the screens about which class is next.
     await const WidgetBridge().publish(
       buildWidgetData(
-        course: data.course,
-        subgroup: data.subgroup,
         data: data.data,
         now: now,
         describe: (ResolvedLesson lesson) => _describe(lesson, l10n),
@@ -155,6 +117,60 @@ class _ReminderSyncState extends ConsumerState<ReminderSync>
       ),
       l10n,
     );
+
+    await _tellAboutChanges(data.changes, l10n);
+  }
+
+  /// Says once, and only once, that the timetable moved under them.
+  ///
+  /// This is what the push notification used to do. There is no server to send
+  /// one any more, and there does not need to be: the sync itself knows what
+  /// changed, and a local notification is indistinguishable to the person
+  /// holding the phone.
+  Future<void> _tellAboutChanges(
+    List<ScheduleChange> changes,
+    L l10n,
+  ) async {
+    if (changes.isEmpty) {
+      return;
+    }
+    final ChangesToldStore store = ref.read(changesToldStoreProvider);
+    final Set<String> told = await store.load();
+
+    final List<ScheduleChange> fresh = <ScheduleChange>[
+      for (final ScheduleChange change in changes)
+        if (!told.contains(_keyOf(change))) change,
+    ];
+    if (fresh.isEmpty) {
+      return;
+    }
+
+    await ref.read(notificationServiceProvider).showMessage(
+      title: l10n.changesTitle,
+      body: fresh.length == 1
+          ? _describeChange(fresh.single, l10n)
+          : l10n.changesMany(fresh.length),
+      l10n: l10n,
+      date: fresh.first.date,
+    );
+
+    await store.save(<String>{
+      ...told,
+      for (final ScheduleChange change in fresh) _keyOf(change),
+    });
+  }
+
+  static String _keyOf(ScheduleChange change) =>
+      '${change.kind.name}|${change.lesson.slotKey}';
+
+  /// "Culturology · Moved" — short enough for a lock screen.
+  String _describeChange(ScheduleChange change, L l10n) {
+    final String what = switch (change.kind) {
+      ScheduleChangeKind.added => l10n.changeAdded,
+      ScheduleChangeKind.removed => l10n.changeRemoved,
+      ScheduleChangeKind.moved => l10n.changeMoved,
+    };
+    return '${change.lesson.subject} · $what';
   }
 
   /// "Room 204 · 10:30" — the same shape the lesson rows use.
@@ -211,3 +227,9 @@ void wireNotificationTaps(
     WidgetsBinding.instance.addPostFrameCallback((_) => open(launch));
   }
 }
+
+/// Where the keys of already-announced changes are kept.
+final Provider<ChangesToldStore> changesToldStoreProvider =
+    Provider<ChangesToldStore>(
+      (Ref ref) => ChangesToldStore(SharedPreferencesAsync()),
+    );

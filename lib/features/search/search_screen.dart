@@ -80,8 +80,6 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     final List<SearchHit> hits = data == null || query.isEmpty
         ? const <SearchHit>[]
         : searchTimetable(
-            course: data.course,
-            subgroup: data.subgroup,
             data: data.data,
             query: query,
             from: now,

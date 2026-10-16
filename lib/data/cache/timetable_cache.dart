@@ -2,26 +2,32 @@ import 'dart:convert';
 
 import 'package:hive_ce_flutter/hive_flutter.dart';
 
-import '../../domain/models.dart';
-import '../../domain/timetable_data.dart';
+import '../repository.dart';
 import 'timetable_codec.dart';
 
 /// The offline cache.
 ///
 /// Readme §10 is offline-first: render from here immediately, then sync behind
-/// it. One JSON payload per course — the data is small and always read whole,
+/// it. One JSON payload per student — the data is small and always read whole,
 /// so a relational store would be machinery for its own sake.
+///
+/// Keyed by portal username, so two students who share a phone do not read
+/// each other's timetable, and signing out and back in as someone else shows
+/// their semester and not the last one's.
 abstract interface class TimetableCache {
-  Future<CachedTimetable?> read(String courseId);
+  Future<StudentSnapshot?> read(String username);
 
-  Future<void> write({
-    required Course course,
-    required TimetableData data,
-    required List<UpdateItem> updates,
-    required DateTime syncedAt,
-  });
+  /// The most recently synced student on this device.
+  ///
+  /// For the background task, which runs in its own isolate with no session to
+  /// read: it re-plans reminders from whatever was last synced, and asking the
+  /// cache who that was costs nothing and keeps the keystore out of a
+  /// background isolate.
+  Future<StudentSnapshot?> readLatest();
 
-  Future<void> clear(String courseId);
+  Future<void> write(StudentSnapshot snapshot);
+
+  Future<void> clear(String username);
 }
 
 class HiveTimetableCache implements TimetableCache {
@@ -39,69 +45,73 @@ class HiveTimetableCache implements TimetableCache {
   }
 
   @override
-  Future<CachedTimetable?> read(String courseId) async {
-    final String? raw = _box.get(courseId);
+  Future<StudentSnapshot?> read(String username) async {
+    final String? raw = _box.get(username);
     if (raw == null) {
       return null;
     }
     try {
       final Object? decoded = jsonDecode(raw);
-      if (decoded is! Map<String, dynamic>) {
+      if (decoded is! Map<String, Object?>) {
         return null;
       }
-      return TimetableCodec.decode(decoded);
-    } on FormatException {
-      // A corrupt payload is not worth recovering; drop it and re-sync.
-      await _box.delete(courseId);
+      final StudentSnapshot? snapshot = TimetableCodec.decode(decoded);
+      if (snapshot == null) {
+        // Written by an older version of the app, in a shape this one has no
+        // way to read. Dropped rather than guessed at; the next sync refills
+        // it.
+        await _box.delete(username);
+      }
+      return snapshot;
+    } on Object {
+      // A half-written or corrupt payload is not worth recovering, and a cache
+      // must never be the reason an app cannot start.
+      await _box.delete(username);
       return null;
     }
   }
 
   @override
-  Future<void> write({
-    required Course course,
-    required TimetableData data,
-    required List<UpdateItem> updates,
-    required DateTime syncedAt,
-  }) => _box.put(
-    course.id,
-    jsonEncode(
-      TimetableCodec.encode(
-        course: course,
-        data: data,
-        updates: updates,
-        syncedAt: syncedAt,
-      ),
-    ),
+  Future<StudentSnapshot?> readLatest() async {
+    StudentSnapshot? latest;
+    for (final String key in _box.keys.cast<String>()) {
+      final StudentSnapshot? snapshot = await read(key);
+      if (snapshot == null) {
+        continue;
+      }
+      if (latest == null || snapshot.syncedAt.isAfter(latest.syncedAt)) {
+        latest = snapshot;
+      }
+    }
+    return latest;
+  }
+
+  @override
+  Future<void> write(StudentSnapshot snapshot) => _box.put(
+    snapshot.student.username,
+    jsonEncode(TimetableCodec.encode(snapshot)),
   );
 
   @override
-  Future<void> clear(String courseId) => _box.delete(courseId);
+  Future<void> clear(String username) => _box.delete(username);
 }
 
 /// Keeps the cache in memory. Used by tests and by demo mode, which has nothing
 /// to be offline from.
 class InMemoryTimetableCache implements TimetableCache {
-  final Map<String, CachedTimetable> _entries = <String, CachedTimetable>{};
+  final Map<String, StudentSnapshot> _entries = <String, StudentSnapshot>{};
 
   @override
-  Future<CachedTimetable?> read(String courseId) async => _entries[courseId];
+  Future<StudentSnapshot?> read(String username) async => _entries[username];
 
   @override
-  Future<void> write({
-    required Course course,
-    required TimetableData data,
-    required List<UpdateItem> updates,
-    required DateTime syncedAt,
-  }) async {
-    _entries[course.id] = CachedTimetable(
-      course: course,
-      data: data,
-      updates: updates,
-      syncedAt: syncedAt,
-    );
-  }
+  Future<StudentSnapshot?> readLatest() async =>
+      _entries.values.isEmpty ? null : _entries.values.last;
 
   @override
-  Future<void> clear(String courseId) async => _entries.remove(courseId);
+  Future<void> write(StudentSnapshot snapshot) async =>
+      _entries[snapshot.student.username] = snapshot;
+
+  @override
+  Future<void> clear(String username) async => _entries.remove(username);
 }

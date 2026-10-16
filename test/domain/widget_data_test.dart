@@ -3,13 +3,6 @@ import 'package:unify/domain/models.dart';
 import 'package:unify/domain/timetable_data.dart';
 import 'package:unify/services/widget/widget_data.dart';
 
-final Course kCourse = Course(
-  id: 'c1',
-  shortName: 'CS-2A',
-  title: 'Computer Science · Year 2 · Group A',
-  updatedAt: DateTime(2026, 9),
-);
-
 final Semester kSemester = Semester(
   id: 's1',
   name: 'Autumn',
@@ -17,28 +10,29 @@ final Semester kSemester = Semester(
   endDate: DateTime(2026, 12, 20),
 );
 
-Lesson _lesson(String id, int weekday, int hour, String subject) => Lesson(
-  id: id,
-  courseId: 'c1',
-  weekday: weekday,
+/// Monday 5 October 2026 is the day every case here is set on, so a weekday
+/// is enough to place a lesson.
+DatedLesson _lesson(
+  String code,
+  int weekday,
+  int hour,
+  String subject, {
+  bool isCancelled = false,
+}) => DatedLesson(
+  date: DateTime(2026, 10, 4 + weekday),
   start: LocalTime(hour, 0),
   end: LocalTime(hour + 1, 20),
   subject: subject,
+  courseCode: code,
   room: '204',
+  isCancelled: isCancelled,
 );
 
 WidgetData build({
   required DateTime now,
-  List<Lesson> lessons = const <Lesson>[],
-  List<LessonChange> changes = const <LessonChange>[],
+  List<DatedLesson> lessons = const <DatedLesson>[],
 }) => buildWidgetData(
-  course: kCourse,
-  subgroup: Subgroup.all,
-  data: TimetableData(
-    semester: kSemester,
-    lessons: lessons,
-    changes: changes,
-  ),
+  data: TimetableData(semester: kSemester, dated: lessons),
   now: now,
   describe: (ResolvedLesson lesson) =>
       '${lesson.room} · ${lesson.start.format()}',
@@ -49,7 +43,7 @@ void main() {
   test('a running class comes first, marked as now', () {
     final WidgetData data = build(
       now: DateTime(2026, 10, 5, 8, 30),
-      lessons: <Lesson>[
+      lessons: <DatedLesson>[
         _lesson('l1', DateTime.monday, 8, 'Linear Algebra'),
         _lesson('l2', DateTime.monday, 11, 'Data Structures'),
       ],
@@ -64,7 +58,7 @@ void main() {
   test('between classes, only what is still to come', () {
     final WidgetData data = build(
       now: DateTime(2026, 10, 5, 10),
-      lessons: <Lesson>[
+      lessons: <DatedLesson>[
         _lesson('l1', DateTime.monday, 8, 'Linear Algebra'),
         _lesson('l2', DateTime.monday, 11, 'Data Structures'),
       ],
@@ -78,7 +72,7 @@ void main() {
   test('at most three, because that is what the medium widget fits', () {
     final WidgetData data = build(
       now: DateTime(2026, 10, 5, 6),
-      lessons: <Lesson>[
+      lessons: <DatedLesson>[
         for (int hour = 8; hour <= 16; hour += 2)
           _lesson('l$hour', DateTime.monday, hour, 'Lesson $hour'),
       ],
@@ -89,19 +83,9 @@ void main() {
   test('a cancelled class is never shown', () {
     final WidgetData data = build(
       now: DateTime(2026, 10, 5, 6),
-      lessons: <Lesson>[
-        _lesson('l1', DateTime.monday, 8, 'Linear Algebra'),
+      lessons: <DatedLesson>[
+        _lesson('l1', DateTime.monday, 8, 'Linear Algebra', isCancelled: true),
         _lesson('l2', DateTime.monday, 11, 'Data Structures'),
-      ],
-      changes: <LessonChange>[
-        LessonChange(
-          id: 'ch1',
-          courseId: 'c1',
-          date: DateTime(2026, 10, 5),
-          kind: ChangeKind.cancelled,
-          lessonId: 'l1',
-          createdAt: DateTime(2026, 10, 4),
-        ),
       ],
     );
     expect(
@@ -113,7 +97,7 @@ void main() {
   test("once today is done, it shows tomorrow's first class", () {
     final WidgetData data = build(
       now: DateTime(2026, 10, 5, 20),
-      lessons: <Lesson>[
+      lessons: <DatedLesson>[
         _lesson('l1', DateTime.monday, 8, 'Linear Algebra'),
         _lesson('t1', DateTime.tuesday, 9, 'Discrete Mathematics'),
       ],
@@ -127,7 +111,7 @@ void main() {
   test('with nothing today and nothing tomorrow, it says so', () {
     final WidgetData data = build(
       now: DateTime(2026, 10, 10, 20),
-      lessons: <Lesson>[_lesson('l1', DateTime.monday, 8, 'Linear Algebra')],
+      lessons: <DatedLesson>[_lesson('l1', DateTime.monday, 8, 'Linear Algebra')],
     );
 
     expect(data.isEmpty, isTrue);

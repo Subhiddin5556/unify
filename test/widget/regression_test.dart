@@ -4,15 +4,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:unify/app/providers.dart';
 import 'package:unify/app/router.dart';
 import 'package:unify/app/theme.dart';
-import 'package:unify/data/demo/demo_data.dart';
-import 'package:unify/data/preferences_session_store.dart';
-import 'package:unify/data/session.dart';
+import 'package:unify/data/demo/demo_repository.dart';
 import 'package:unify/design/components/buttons.dart';
-import 'package:unify/design/components/code_input.dart';
+import 'package:unify/design/components/text_field.dart';
+import 'package:unify/design/icons.dart';
 import 'package:unify/design/typography.dart';
-import 'package:unify/domain/models.dart';
-import 'package:unify/features/admin/admin_shell.dart';
-import 'package:unify/features/onboarding/welcome_screen.dart';
+import 'package:unify/features/auth/sign_in_screen.dart';
 import 'package:unify/features/shell/student_shell.dart';
 import 'package:unify/l10n/app_localizations.dart';
 
@@ -20,13 +17,13 @@ import '../support/unify_test_app.dart';
 
 /// Bugs found by running the app on a real phone, kept fixed.
 ///
-/// Neither of these could be caught by the existing tests: one needs a software
+/// Neither of these could be caught by the other tests: one needs a software
 /// keyboard, the other needs the app to be killed and relaunched.
 void main() {
   setUpAll(loadUnifyFonts);
 
-  group('the keyboard does not cover the code entry', () {
-    /// Pumps the welcome screen with a software keyboard taking [keyboard]
+  group('the keyboard does not cover the sign-in form', () {
+    /// Pumps the sign-in screen with a software keyboard taking [keyboard]
     /// logical pixels off the bottom, the way Android reports it.
     Future<void> pumpWithKeyboard(
       WidgetTester tester,
@@ -42,7 +39,9 @@ void main() {
         ProviderScope(
           // ignore: always_specify_types — Override is not exported.
           overrides: [
-            sessionStoreProvider.overrideWithValue(InMemorySessionStore()),
+            repositoryProvider.overrideWithValue(
+              DemoRepository(now: () => kFixedNow),
+            ),
           ],
           child: MaterialApp(
             theme: buildUnifyTheme(),
@@ -53,40 +52,47 @@ void main() {
               style: UText.body,
               child: child ?? const SizedBox.shrink(),
             ),
-            home: const WelcomeScreen(),
+            home: const SignInScreen(),
           ),
         ),
       );
       await tester.pump(const Duration(milliseconds: 1400));
     }
 
-    testWidgets('the code boxes stay above the keyboard', (
+    testWidgets('both fields stay above the keyboard', (
       WidgetTester tester,
     ) async {
       // A 300px keyboard on a 640px phone leaves 340px of usable screen, which
-      // is where the old fixed-Spacer layout put the field underneath it.
+      // is where a fixed-Spacer layout would put the fields underneath it.
       await pumpWithKeyboard(tester, 300);
 
       expect(tester.takeException(), isNull);
 
-      final Rect field = tester.getRect(find.byType(UCodeInput));
-      expect(
-        field.bottom,
-        lessThanOrEqualTo(640 - 300),
-        reason: 'the code boxes must not sit under the keyboard',
-      );
+      for (final Element field in find.byType(UTextField).evaluate()) {
+        expect(
+          tester.getRect(find.byWidget(field.widget)).bottom,
+          lessThanOrEqualTo(640 - 300),
+          reason: 'a field under the keyboard cannot be typed into',
+        );
+      }
     });
 
-    testWidgets('the Continue button stays above the keyboard', (
+    testWidgets('the Sign in button can be reached while typing', (
       WidgetTester tester,
     ) async {
       await pumpWithKeyboard(tester, 300);
+
+      // The form scrolls, which is the right answer on a short phone — what
+      // must never happen is the old bug, where a fixed layout pushed the
+      // button off the screen with no way to scroll to it.
+      await tester.ensureVisible(find.byType(UPrimaryButton));
+      await tester.pump();
 
       final Rect button = tester.getRect(find.byType(UPrimaryButton));
       expect(
         button.bottom,
         lessThanOrEqualTo(640 - 300),
-        reason: 'Continue must be reachable while typing',
+        reason: 'Sign in must be reachable while typing',
       );
     });
 
@@ -98,64 +104,59 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('and typing with the keyboard up actually reaches the boxes', (
+    testWidgets('typing with the keyboard up actually reaches the fields', (
       WidgetTester tester,
     ) async {
-      // The gap the first fix left: `code_input_test.dart` proves typing works
-      // on the component in isolation, and the tests above prove the field sits
-      // above the keyboard — but nothing proved you can *type* once the screen
-      // has been rearranged around an open keyboard. That is precisely what was
-      // reported from the phone: "I couldn't write in the boxes".
+      // The gap the first fix left, on the screen this replaced: the field sat
+      // above the keyboard and still could not be typed into. "I couldn't
+      // write in the boxes" was the report.
       await pumpWithKeyboard(tester, 300);
 
-      await tester.tap(find.byType(UCodeInput));
+      await tester.enterText(find.byType(EditableText).first, '210145');
+      await tester.enterText(find.byType(EditableText).last, 'hunter2');
       await tester.pump();
 
-      tester.testTextInput.enterText('demo26');
-      await tester.pump();
-
-      final List<String> shown = tester
-          .widgetList<Text>(find.byType(Text))
-          .map((Text t) => t.data ?? '')
-          .where((String s) => s.length == 1)
-          .toList(growable: false);
-
-      expect(
-        shown,
-        <String>['D', 'E', 'M', 'O', '2', '6'],
-        reason: 'each character must appear in its box while the keyboard is up',
-      );
       expect(tester.takeException(), isNull);
+      expect(find.text('210145'), findsOneWidget);
+      // The password is in the field, and hidden while it is there.
+      expect(
+        tester.widget<EditableText>(find.byType(EditableText).last).obscureText,
+        isTrue,
+      );
+      expect(
+        tester.widget<UPrimaryButton>(find.byType(UPrimaryButton)).onPressed,
+        isNotNull,
+        reason: 'with both fields filled in, Sign in has to be live',
+      );
     });
 
-    testWidgets('an admin-length code can be typed too', (
+    testWidgets('a password can be revealed, and hidden again', (
       WidgetTester tester,
     ) async {
-      // Past six characters the boxes merge into one field. If the merge broke
-      // under the scrolling layout, a long code would be untypeable — and the
-      // admin code is the only thing that is ever this long.
       await pumpWithKeyboard(tester, 300);
-
-      await tester.tap(find.byType(UCodeInput));
+      await tester.enterText(find.byType(EditableText).last, 'hunter2');
       await tester.pump();
 
-      tester.testTextInput.enterText('ABCDEFGHJKMN');
-      await tester.pumpAndSettle();
+      bool obscured() => tester
+          .widget<EditableText>(find.byType(EditableText).last)
+          .obscureText;
 
-      expect(tester.takeException(), isNull);
-      // `find.text` would match twice here: the visible Text and the invisible
-      // EditableText behind it both hold the string. Only the drawn one counts.
       expect(
-        tester
-            .widgetList<Text>(find.byType(Text))
-            .map((Text t) => t.data ?? '')
-            .toList(growable: false),
-        contains('ABCDEFGHJKMN'),
-        reason: 'the merged field shows the whole code as one string',
+        find.byIcon(UIcons.eye),
+        findsOneWidget,
+        reason: 'a password field needs a way to check what was typed',
+      );
+      await tester.tap(find.byIcon(UIcons.eye));
+      await tester.pump();
+      expect(
+        obscured(),
+        isFalse,
+        reason: 'typing a password blind is how people lock themselves out',
       );
 
-      final Rect field = tester.getRect(find.byType(UCodeInput));
-      expect(field.bottom, lessThanOrEqualTo(640 - 300));
+      await tester.tap(find.byIcon(UIcons.eyeOff));
+      await tester.pump();
+      expect(obscured(), isTrue);
     });
 
     testWidgets('with no keyboard the layout is unchanged', (
@@ -163,15 +164,15 @@ void main() {
     ) async {
       await pumpWithKeyboard(tester, 0);
       expect(tester.takeException(), isNull);
-      expect(find.byType(UCodeInput), findsOneWidget);
+      expect(find.byType(UTextField), findsNWidgets(2));
       expect(find.byType(UPrimaryButton), findsOneWidget);
     });
   });
 
-  group('admin mode survives the app being closed', () {
-    /// Starts the app from cold with whatever is already in storage, exactly as
-    /// a relaunch does.
-    Future<void> launchWith(WidgetTester tester, Session stored) async {
+  group('a session survives the app being closed', () {
+    /// Starts the app from cold with whatever the keystore already holds,
+    /// exactly as a relaunch does.
+    Future<void> launchWith(WidgetTester tester, {required bool signedIn}) async {
       tester.view.devicePixelRatio = 2;
       tester.view.physicalSize = kPhone * 2;
       addTearDown(tester.view.reset);
@@ -181,8 +182,8 @@ void main() {
           // ignore: always_specify_types — Override is not exported.
           overrides: [
             nowProvider.overrideWithValue(() => kFixedNow),
-            sessionStoreProvider.overrideWithValue(
-              InMemorySessionStore(stored),
+            repositoryProvider.overrideWithValue(
+              DemoRepository(now: () => kFixedNow, signedIn: signedIn),
             ),
           ],
           child: Consumer(
@@ -207,50 +208,24 @@ void main() {
       await tester.pump(const Duration(milliseconds: 600));
     }
 
-    testWidgets('an admin relaunches into the admin panel', (
+    testWidgets('a signed-in student relaunches straight into the app', (
       WidgetTester tester,
     ) async {
-      // The bug: the flag was stored, but a cold start begins at Routes.home,
-      // so the app opened on the student screens and looked signed out.
-      await launchWith(tester, const Session(isAdmin: true));
-
-      expect(find.byType(AdminShell), findsOneWidget);
-      expect(find.byType(StudentShell), findsNothing);
-    });
-
-    testWidgets('an admin who also joined a course still lands in the panel', (
-      WidgetTester tester,
-    ) async {
-      await launchWith(
-        tester,
-        const Session(
-          membership: Membership(courseId: DemoData.courseId),
-          isAdmin: true,
-        ),
-      );
-
-      expect(find.byType(AdminShell), findsOneWidget);
-    });
-
-    testWidgets('a plain student still relaunches into the student app', (
-      WidgetTester tester,
-    ) async {
-      await launchWith(
-        tester,
-        const Session(membership: Membership(courseId: DemoData.courseId)),
-      );
+      // The shape of the old bug: the flag was stored, but a cold start begins
+      // at Routes.home and the redirect sent them somewhere else anyway.
+      await launchWith(tester, signedIn: true);
 
       expect(find.byType(StudentShell), findsOneWidget);
-      expect(find.byType(AdminShell), findsNothing);
+      expect(find.byType(SignInScreen), findsNothing);
     });
 
-    testWidgets('someone who has joined nothing gets the code screen', (
+    testWidgets('nobody signed in gets the sign-in screen', (
       WidgetTester tester,
     ) async {
-      await launchWith(tester, Session.empty);
+      await launchWith(tester, signedIn: false);
 
-      expect(find.byType(WelcomeScreen), findsOneWidget);
-      expect(find.byType(AdminShell), findsNothing);
+      expect(find.byType(SignInScreen), findsOneWidget);
+      expect(find.byType(StudentShell), findsNothing);
     });
   });
 }

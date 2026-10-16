@@ -2,7 +2,6 @@ import 'package:meta/meta.dart';
 
 import 'dates.dart';
 import 'local_time.dart';
-import 'models/course.dart';
 import 'models/resolved_day.dart';
 import 'resolve_day.dart';
 import 'timetable_data.dart';
@@ -17,7 +16,7 @@ final class SearchHit {
   final DateTime date;
 
   /// Resolved for [date], so a cancelled class says so and a moved room shows
-  /// the new one rather than the weekly value.
+  /// where it moved to.
   final ResolvedLesson lesson;
 
   @override
@@ -30,7 +29,7 @@ final class SearchHit {
 
 /// How far ahead a search looks.
 ///
-/// A weekly timetable repeats every week, and an odd/even one every two, so
+/// A timetable repeats weekly, and a fortnightly lesson every other week, so
 /// four weeks finds every recurring lesson even when a holiday displaces one —
 /// while keeping the answer to "when is my next X" a date rather than a list of
 /// every remaining occurrence until June.
@@ -54,8 +53,6 @@ const int kSearchLookaheadDays = 28;
 /// otherwise fill the results with fifteen identical rows. The earliest date
 /// wins, and that is the one the result jumps to.
 List<SearchHit> searchTimetable({
-  required Course course,
-  required int subgroup,
   required TimetableData data,
   required String query,
   required DateTime from,
@@ -78,28 +75,31 @@ List<SearchHit> searchTimetable({
 
   for (int i = 0; i < lookaheadDays; i++) {
     final DateTime date = Dates.addDays(start, i);
-    final ResolvedDay day = resolveDay(
-      course: course,
-      subgroup: subgroup,
-      date: date,
-      data: data,
-    );
+    final ResolvedDay day = resolveDay(date: date, data: data);
 
     for (final ResolvedLesson lesson in day.lessons) {
-      // The weekly lesson it came from, so the same Thursday class on four
-      // different Thursdays counts once. An extra class added for one date has
-      // no weekly lesson, and is its own row.
       // "When is my next Sociology" must not answer with this morning's,
       // which is what searching from midnight today would do. Only the first
       // day needs this; every later one is wholly ahead.
       if (i == 0 && lesson.end.compareTo(clock) < 0) {
         continue;
       }
-      final String identity = lesson.source?.id ?? lesson.key;
-      if (!seen.add(identity)) {
+      if (!_matches(lesson, terms)) {
         continue;
       }
-      if (_matches(lesson, terms)) {
+      // The same Thursday class on four different Thursdays is one answer, not
+      // four rows. Every lesson of the semester now arrives with its own date,
+      // so what identifies the recurrence is the slot it recurs in: the
+      // subject, the weekday and the time.
+      //
+      // Counted only once it has matched. Deduplicating before the match
+      // instead hid a whole recurrence behind its first week: searching for
+      // the old room of a class that moved this Thursday found nothing,
+      // because Thursday had already claimed the slot and did not match.
+      final String identity =
+          '${lesson.courseCode ?? lesson.subject}'
+          '|${date.weekday}|${lesson.start.format()}';
+      if (seen.add(identity)) {
         hits.add(SearchHit(date: date, lesson: lesson));
       }
     }
@@ -119,11 +119,13 @@ List<SearchHit> searchTimetable({
 }
 
 bool _matches(ResolvedLesson lesson, List<String> terms) {
+  // The code is searchable too: a student who knows their timetable as
+  // "SS 201" should not have to remember that it is called Culturology.
   final String haystack = <String>[
     lesson.subject,
+    lesson.courseCode ?? '',
     lesson.teacher ?? '',
     lesson.room ?? '',
-    lesson.building ?? '',
   ].join(' ').toLowerCase();
 
   for (final String term in terms) {

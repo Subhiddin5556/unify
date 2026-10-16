@@ -452,3 +452,89 @@ week after as though nothing happened.
 **Every term must match.** "soc 407" finds Sociology in room 407, not every
 lesson in that room. Terms match anywhere, so "pira" finds Pirakova — nobody
 types a full name into a search field.
+
+## The portal becomes the source of the timetable
+
+The university's own student portal grew a mobile API (`api.md`), and it answers
+the question the whole app was built around: it returns one student's entire
+semester, every lesson already placed on its date, with the attendance register
+attached and the marks beside it. Everything Unify had built to *reconstruct* a
+day — join codes, student groups, subgroups, odd/even weeks, an admin panel, an
+xlsx/csv/Sheets import pipeline, a Supabase schema with validating RPCs, and
+Firebase push to tell students when it changed — existed to carry a timetable
+from a spreadsheet to a phone. The portal now carries it, so all of it went.
+
+**What a student types is their portal username and password.** The readme's
+"no accounts, no passwords, ever" was a privacy promise made when Unify had to
+invent an identity of its own; signing in to the account a student already has
+is a *smaller* intrusion than that promise was protecting them from. The token
+and — only if they leave "Stay signed in" on — the password are written to the
+Android keystore through `flutter_secure_storage`, never to shared preferences,
+and "Sign out" deletes them along with the cached semester.
+
+**The domain lost two of its three layers.** `resolveDay` used to take a course,
+a subgroup and a date, and rebuild the day from a weekly grid, a parity rule and
+a list of one-day overrides. The portal sends dated lessons, so the resolver is
+now "which of these is on this date" and the file is a third of its old length.
+`Lesson`, `LessonChange`, `WeekParity`, `Subgroup`, `Holiday`, `BellPeriod`,
+`Announcement` and `Course` are gone with it.
+
+**"Cancelled" is now derived, by diffing syncs.** A portal reply only ever
+describes how things are *now* — nothing in it says a class was dropped or moved.
+So `scheduleDiff` compares each sync against the one before it: a slot that has
+gone is kept, struck through, until its day is over; a slot that is new is marked
+new; a room or time that moved carries where it was. Pairing a disappearance with
+an appearance on the same day turns "Chemistry cancelled, Chemistry added" into
+"Chemistry moved to 10:20". This is also what replaced push: the sync knows what
+changed, so the app raises the notification itself, and a student cannot tell the
+difference. `ChangesToldStore` remembers what has already been announced, or every
+launch would re-announce the same move for a week.
+
+**Exam weeks are read out of the timetable.** The admin used to type the
+university's year table in, which is how Week could say "MIDTERM" above a day.
+The portal publishes no such table — but it publishes the exams, on their dates,
+in the same list as the lessons. `examPeriods` groups them into sessions (a gap
+of more than three days starts a new one), so the banner, the Today countdown and
+the time-travel sheet all still work, from the student's own timetable.
+
+**The portal's percentages are not used.** `attendance_summary` reports
+`present_pct` over every lesson of the semester, including the ones that have not
+happened: a student who has attended all seventeen of their marked Biotechnology
+lessons is reported at 18%. Unify counts only the lessons someone took a decision
+about — present, absent, late, excused — treats an excused absence as waived
+rather than missed, counts late as attended, and shows no percentage at all when
+nothing is marked, because a 0% ring would be a lie about a student who has missed
+nothing. A subject that is on the timetable but missing from the summary is counted
+from its own lessons instead.
+
+**The grades call is parsed tolerantly, and is the one thing still unconfirmed.**
+`api.md` documents the schedule call in full; the marks reply is not recorded. The
+parser accepts the three shapes it realistically is — one object per subject with
+its marks nested, a flat list of marks naming their subject, or either wrapped in
+`results` — a 404 is read as "no marks", and a single untitled mark is read as the
+subject's own grade. `test/domain/portal_grades_parse_test.dart` records all three,
+so confirming the real one is a test to delete rather than a parser to write.
+
+**Tabs are Today · Week · Courses · Settings.** Updates lost its source when
+announcements went, so the tab became Courses: one card per subject with its
+attendance rate and its marks, and a sheet behind it with the whole register. What
+changed in the last sync now appears as one quiet card on Today, which goes away
+by itself once the days it is about are past.
+
+**The accent system collapsed to one colour.** Amber for students, blue for the
+admin panel, chosen by an inherited scope — with no admin panel, the scope chose
+between one option. `UAccent.color` is amber, and the glow on Today still follows
+the clock.
+
+**Three bugs the tests caught on the way.** A lesson that came back after being
+cancelled appeared twice, once alive and once struck through. Search deduplicated
+a recurrence before matching it, so looking for the old room of a class that moved
+this Thursday found nothing. And awaiting `UHaptics.light()` — added to satisfy
+`unawaited_futures` — made a sign-in fail outright wherever the haptic channel
+throws, which includes every widget test and any phone without a vibrator; the
+haptics now return void and swallow their own failures.
+
+**The live Supabase project is left running.** It is not deleted and not paused:
+ten phones joined the old build, and nothing is gained by breaking them before the
+portal build is on real phones. `supabase/` is gone from the repo, so the project
+is now only reachable from the dashboard.

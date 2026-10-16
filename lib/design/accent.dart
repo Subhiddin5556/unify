@@ -2,38 +2,21 @@ import 'package:flutter/widgets.dart';
 
 import 'tokens.dart';
 
-/// Which brand colour drives the primary actions on this part of the tree.
+/// The brand colour that drives primary actions.
 ///
-/// Student mode is amber; admin mode is blue. Everything that needs an accent
-/// reads it from here instead of taking a parameter, so wrapping the admin
-/// shell in one [UAccentScope] re-tints the whole panel.
-enum UAccent {
-  student(UColor.now),
-  admin(UColor.next);
+/// It used to be two: amber for students, blue for the admin panel, chosen by
+/// an inherited scope so that wrapping the panel in one widget re-tinted it.
+/// There is no admin panel any more — the university's own portal is the only
+/// place a timetable is edited — so every primary action in the app is amber,
+/// and the scope that chose between them was machinery for a choice nobody
+/// makes.
+abstract final class UAccent {
+  /// Amber. Readme §4.1: it means *now*, and a primary action is the thing to
+  /// do now.
+  static const Color color = UColor.now;
 
-  const UAccent(this.color);
-
-  final Color color;
-
-  static UAccent of(BuildContext context) =>
-      context
-          .dependOnInheritedWidgetOfExactType<UAccentScope>()
-          ?.accent ??
-      UAccent.student;
-
-  /// The accent colour in scope. The common case.
-  static Color colorOf(BuildContext context) => of(context).color;
-}
-
-class UAccentScope extends InheritedWidget {
-  const UAccentScope({
-    super.key,
-    required this.accent,
-    required super.child,
-  });
-
-  final UAccent accent;
-
-  @override
-  bool updateShouldNotify(UAccentScope oldWidget) => accent != oldWidget.accent;
+  /// Kept as a function because the components ask per-build, and because a
+  /// second accent — a dark-on-light print view, say — would come back here
+  /// rather than to every caller.
+  static Color colorOf(BuildContext context) => color;
 }

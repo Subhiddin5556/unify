@@ -1,7 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../app/providers.dart';
 import '../../app/reminder_sync.dart';
 import '../../design/components/tab_bar.dart';
 import '../../design/haptics.dart';
@@ -10,35 +9,21 @@ import '../../design/tokens.dart';
 import '../../domain/models.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services/notifications/notification_service.dart';
+import '../courses/courses_screen.dart';
 import '../settings/settings_screen.dart';
 import '../shared/lesson_sheet.dart';
 import '../today/today_screen.dart';
-import '../updates/updates_screen.dart';
 import '../week/week_screen.dart';
 
-/// The student app: Today · Week · Updates · Settings.
+/// The student app: Today · Week · Courses · Settings.
 ///
 /// Content scrolls behind the translucent tab bar, which is why the bar is
 /// blurred rather than solid.
 class StudentShell extends ConsumerStatefulWidget {
-  const StudentShell({
-    super.key,
-    this.onLeftCourse,
-    this.onOpenGallery,
-    this.isPreview = false,
-  });
+  const StudentShell({super.key, this.onSignedOut, this.onOpenGallery});
 
-  final VoidCallback? onLeftCourse;
+  final VoidCallback? onSignedOut;
   final VoidCallback? onOpenGallery;
-
-  /// An admin looking at someone else's course through "Preview as student".
-  ///
-  /// The preview runs inside the admin's own session, so anything that writes
-  /// to it has to be hidden: leaving the course would delete the admin's real
-  /// membership, and changing the subgroup would change their real one. Both
-  /// used to be offered here, and leaving did exactly that while appearing to
-  /// do nothing, because a preview passes no onLeftCourse to route with.
-  final bool isPreview;
 
   @override
   ConsumerState<StudentShell> createState() => _StudentShellState();
@@ -47,7 +32,6 @@ class StudentShell extends ConsumerStatefulWidget {
 class _StudentShellState extends ConsumerState<StudentShell> {
   static const int _todayTab = 0;
   static const int _weekTab = 1;
-  static const int _updatesTab = 2;
 
   int _index = _todayTab;
 
@@ -61,7 +45,7 @@ class _StudentShellState extends ConsumerState<StudentShell> {
     (_) => ScrollController(),
   );
 
-  /// Lets Today's Tomorrow card and the Updates feed open a specific day.
+  /// Lets Today's Tomorrow card and the what-changed sheet open a specific day.
   final GlobalKey<WeekScreenState> _weekKey = GlobalKey<WeekScreenState>();
 
   @override
@@ -97,19 +81,6 @@ class _StudentShellState extends ConsumerState<StudentShell> {
   }
 
   void _openLesson(ResolvedLesson lesson) => showLessonSheet(context, lesson);
-
-  /// Opening the feed is what makes its items read.
-  ///
-  /// The dots are cleared on the *next* build rather than immediately, so a
-  /// student can actually see which items were new before they disappear.
-  void _markUpdatesSeen() {
-    final DateTime now = ref.read(nowProvider)();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) {
-        ref.read(updatesSeenProvider.notifier).markSeen(now);
-      }
-    });
-  }
 
   @override
   void initState() {
@@ -148,13 +119,12 @@ class _StudentShellState extends ConsumerState<StudentShell> {
                 for (final (int tab, Widget screen) in <(int, Widget)>[
                   (0, TodayScreen(onOpenDay: _openDay, onTapLesson: _openLesson)),
                   (1, WeekScreen(key: _weekKey, onTapLesson: _openLesson)),
-                  (2, UpdatesScreen(onOpenDay: _openDay)),
+                  (2, const CoursesScreen()),
                   (
                     3,
                     SettingsScreen(
-                      onLeftCourse: widget.onLeftCourse,
+                      onSignedOut: widget.onSignedOut,
                       onOpenGallery: widget.onOpenGallery,
-                      isPreview: widget.isPreview,
                     ),
                   ),
                 ])
@@ -175,9 +145,6 @@ class _StudentShellState extends ConsumerState<StudentShell> {
                   return;
                 }
                 setState(() => _index = next);
-                if (next == _updatesTab) {
-                  _markUpdatesSeen();
-                }
               },
               items: <UTabItem>[
                 UTabItem(
@@ -191,9 +158,9 @@ class _StudentShellState extends ConsumerState<StudentShell> {
                   activeIcon: UIconsFill.week,
                 ),
                 UTabItem(
-                  label: l10n.tabUpdates,
-                  icon: UIcons.updates,
-                  activeIcon: UIconsFill.updates,
+                  label: l10n.tabCourses,
+                  icon: UIcons.courses,
+                  activeIcon: UIconsFill.courses,
                 ),
                 UTabItem(
                   label: l10n.tabSettings,

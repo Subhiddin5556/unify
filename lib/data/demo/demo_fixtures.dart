@@ -1,21 +1,12 @@
 import '../../domain/models.dart';
 
-/// Realistic sample data.
+/// Realistic sample lessons, for the design gallery and for widget tests.
 ///
 /// Readme §4.7 forbids placeholder content — no "Lesson 1 / Teacher 1". These
-/// are the subjects, rooms and names a real second-year computer science group
-/// would actually see, so the app can be judged on how it looks with real data.
+/// are the subjects, codes, rooms and names a real second-year computer science
+/// group would see, so a component can be judged on how it looks with real
+/// data.
 abstract final class DemoFixtures {
-  static const String courseId = 'course-cs-2a';
-
-  static Course course(DateTime now) => Course(
-    id: courseId,
-    shortName: 'CS-2A',
-    title: 'Computer Science · Year 2 · Group A',
-    hasSubgroups: true,
-    updatedAt: now,
-  );
-
   static const List<String> teachers = <String>[
     'Dr. Elena Vasquez',
     'Prof. Adrian Holt',
@@ -31,141 +22,142 @@ abstract final class DemoFixtures {
     required String subject,
     required LocalTime start,
     required LocalTime end,
+    String? code,
     String? room,
     String? teacher,
     LessonType type = LessonType.lecture,
-    String? building,
-    String? notes,
-    String key = 'demo',
-  }) => ResolvedLesson(
-    key: key,
-    date: date,
-    start: start,
-    end: end,
-    subject: subject,
-    type: type,
-    room: room,
-    building: building,
-    teacher: teacher,
-    notes: notes,
-    source: Lesson(
-      id: key,
-      courseId: courseId,
-      weekday: date.weekday,
+    AttendanceStatus status = AttendanceStatus.notMarked,
+    String? note,
+    bool isShared = false,
+    bool isRecitation = false,
+    bool isCancelled = false,
+    bool isNew = false,
+    String? previousRoom,
+    LocalTime? previousStart,
+  }) {
+    final DatedLesson source = DatedLesson(
+      date: date,
       start: start,
       end: end,
       subject: subject,
+      courseCode: code,
       type: type,
       room: room,
-      building: building,
       teacher: teacher,
-    ),
+      isShared: isShared,
+      isRecitation: isRecitation,
+      attendance: status == AttendanceStatus.notMarked && note == null
+          ? null
+          : AttendanceMark(status: status, note: note),
+      isCancelled: isCancelled,
+      isNew: isNew,
+      previousRoom: previousRoom,
+      previousStart: previousStart,
+    );
+    return resolved(source);
+  }
+
+  /// A portal lesson, as `resolveDay` would hand it to a screen.
+  static ResolvedLesson resolved(DatedLesson source) => ResolvedLesson(
+    key: source.slotKey,
+    date: source.date,
+    start: source.start,
+    end: source.end,
+    subject: source.subject,
+    courseCode: source.courseCode,
+    type: source.type,
+    typeLabel: source.typeLabel,
+    room: source.room,
+    teacher: source.teacher,
+    isShared: source.isShared,
+    isRecitation: source.isRecitation,
+    attendance: source.attendance,
+    source: source,
   );
 
-  /// The same lesson, cancelled, with the admin's note.
-  static ResolvedLesson cancelled(ResolvedLesson base, {String? note}) =>
-      base.copyWith(
-        change: LessonChange(
-          id: '${base.key}-cancelled',
-          courseId: courseId,
-          date: base.date,
-          kind: ChangeKind.cancelled,
-          lessonId: base.key,
-          note: note,
-          createdAt: base.date,
-        ),
-      );
+  /// The same lesson, dropped from the timetable since the last sync.
+  static ResolvedLesson cancelled(ResolvedLesson base) =>
+      resolved(base.source!.copyWith(isCancelled: true));
 
-  /// The same lesson, moved to another room.
+  /// The same lesson, in a different room from the one it was in.
   static ResolvedLesson movedRoom(
     ResolvedLesson base, {
     required String newRoom,
-    String? note,
-  }) => base.copyWith(
-    room: newRoom,
-    change: LessonChange(
-      id: '${base.key}-moved',
-      courseId: courseId,
-      date: base.date,
-      kind: ChangeKind.modified,
-      lessonId: base.key,
-      newRoom: newRoom,
-      note: note,
-      createdAt: base.date,
-    ),
-  );
+  }) {
+    final DatedLesson was = base.source!;
+    return lesson(
+      date: was.date,
+      subject: was.subject,
+      code: was.courseCode,
+      start: was.start,
+      end: was.end,
+      room: newRoom,
+      teacher: was.teacher,
+      type: was.type,
+      previousRoom: was.room,
+    );
+  }
 
-  /// A lesson the admin added for one date only.
-  static ResolvedLesson extra({
+  /// A lesson that was not on the timetable at the last sync.
+  static ResolvedLesson added({
     required DateTime date,
     required String subject,
     required LocalTime start,
     required LocalTime end,
+    String? code,
     String? room,
     String? teacher,
-    String? note,
     LessonType type = LessonType.seminar,
-  }) => ResolvedLesson(
-    key: 'extra-$subject',
+  }) => lesson(
     date: date,
+    subject: subject,
+    code: code,
     start: start,
     end: end,
-    subject: subject,
-    type: type,
     room: room,
     teacher: teacher,
-    change: LessonChange(
-      id: 'extra-$subject',
-      courseId: courseId,
-      date: date,
-      kind: ChangeKind.extra,
-      note: note,
-      createdAt: date,
-    ),
+    type: type,
+    isNew: true,
   );
 
-  /// A believable weekday for the gallery and for widget tests.
+  /// A believable weekday.
   static List<ResolvedLesson> sampleDay(DateTime date) => <ResolvedLesson>[
     lesson(
-      key: 'linear-algebra',
       date: date,
+      code: 'MATH 201',
       subject: 'Linear Algebra',
       start: const LocalTime(8, 0),
       end: const LocalTime(9, 20),
       room: '204',
-      building: 'Main',
       teacher: 'Dr. Elena Vasquez',
+      status: AttendanceStatus.present,
     ),
     lesson(
-      key: 'data-structures',
       date: date,
+      code: 'CS 201',
       subject: 'Data Structures',
       start: const LocalTime(9, 30),
       end: const LocalTime(10, 50),
       room: '204',
-      building: 'Main',
       teacher: 'Prof. Adrian Holt',
     ),
     lesson(
-      key: 'data-structures-lab',
       date: date,
+      code: 'CS 201',
       subject: 'Data Structures',
       start: const LocalTime(11, 0),
       end: const LocalTime(12, 20),
       room: 'Lab 3',
-      building: 'Science',
       teacher: 'Marcus Reed',
       type: LessonType.lab,
-      notes: 'Bring a laptop',
     ),
     lesson(
-      key: 'computer-architecture',
       date: date,
+      code: 'CS 203',
       subject: 'Computer Architecture',
       start: const LocalTime(13, 0),
       end: const LocalTime(14, 20),
       room: '206',
-      building: 'Main',
       teacher: 'Dr. Priya Nair',
     ),
   ];

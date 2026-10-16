@@ -1,16 +1,16 @@
 import 'package:meta/meta.dart';
 
 import '../local_time.dart';
-import '../recitation.dart';
+import 'attendance.dart';
+import 'dated_lesson.dart';
 import 'enums.dart';
-import 'timetable.dart';
 
 /// A lesson exactly as it should appear on one specific date.
 ///
-/// This is what `resolveDay` produces and what every screen, the widget and the
-/// reminder planner render. The weekly lesson it came from ([source]) and the
-/// admin's override ([change]) are both kept, so the UI can show "204 → 311"
-/// without having to look anything up again.
+/// This is what `resolveDay` produces and what every screen, the home screen
+/// widget and the reminder planner render. The portal lesson it came from is
+/// kept as [source], so a screen can reach the register — or what the last sync
+/// changed — without looking anything up again.
 @immutable
 final class ResolvedLesson {
   const ResolvedLesson({
@@ -20,13 +20,14 @@ final class ResolvedLesson {
     required this.end,
     required this.subject,
     required this.type,
+    this.courseCode,
+    this.typeLabel,
     this.room,
-    this.building,
     this.teacher,
-    this.notes,
-    this.subgroup = Subgroup.all,
+    this.isShared = false,
+    this.isRecitation = false,
+    this.attendance,
     this.source,
-    this.change,
   });
 
   /// Stable for this lesson on this date. Used for list keys and for the ids of
@@ -38,55 +39,61 @@ final class ResolvedLesson {
 
   final LocalTime start;
   final LocalTime end;
+
+  /// `Culturology`.
   final String subject;
+
+  /// `SS 201`, when the subject has a code.
+  final String? courseCode;
+
   final LessonType type;
+
+  /// The portal's own short label, read only when [type] is
+  /// [LessonType.other].
+  final String? typeLabel;
+
   final String? room;
-  final String? building;
   final String? teacher;
-  final String? notes;
-  final int subgroup;
 
-  /// The weekly lesson behind this. Null for an extra lesson.
-  final Lesson? source;
+  /// Several groups in the room together.
+  final bool isShared;
 
-  /// The admin's override for this date, when there is one.
-  final LessonChange? change;
+  /// On the timetable, but attending is not required.
+  final bool isRecitation;
 
-  // --- What the admin did -------------------------------------------------
+  /// What the register says about this lesson.
+  final AttendanceMark? attendance;
 
-  bool get isCancelled => change?.kind == ChangeKind.cancelled;
-  bool get isExtra => change?.kind == ChangeKind.extra;
-  bool get isModified => change?.kind == ChangeKind.modified;
-  bool get hasChange => change != null;
+  /// The portal lesson behind this.
+  final DatedLesson? source;
 
-  /// The admin's note, shown wherever the change is shown.
-  String? get note => change?.note;
+  // --- what the register says ----------------------------------------------
 
-  /// A recitation: it is on the timetable, but attending is not required.
-  bool get isRecitation => isRecitationNote(notes);
+  AttendanceStatus get status =>
+      attendance?.status ?? AttendanceStatus.notMarked;
 
-  // --- Before → after, for the amber chips --------------------------------
+  bool get isMarked => status.isMarked;
 
-  LocalTime? get previousStart =>
-      isModified && source != null && source!.start != start ? source!.start : null;
+  /// The teacher's note, when they left one.
+  String? get note => attendance?.note;
 
-  LocalTime? get previousEnd =>
-      isModified && source != null && source!.end != end ? source!.end : null;
+  // --- what changed in the last sync ---------------------------------------
 
-  String? get previousRoom =>
-      isModified && source != null && source!.room != room ? source!.room : null;
+  /// Dropped from the timetable since the last sync. It still shows, struck
+  /// through, because a class disappearing silently is worse than a class
+  /// cancelled loudly.
+  bool get isCancelled => source?.isCancelled ?? false;
 
-  String? get previousTeacher => isModified && source != null && source!.teacher != teacher
-      ? source!.teacher
-      : null;
+  /// Added since the last sync.
+  bool get isNew => source?.isNew ?? false;
 
-  String? get previousSubject => isModified && source != null && source!.subject != subject
-      ? source!.subject
-      : null;
+  bool get hasChange => source?.hasChanged ?? false;
 
-  bool get timeChanged => previousStart != null || previousEnd != null;
+  String? get previousRoom => source?.previousRoom;
+  LocalTime? get previousStart => source?.previousStart;
+  bool get timeChanged => previousStart != null;
 
-  // --- Where we are in the day --------------------------------------------
+  // --- where we are in the day ---------------------------------------------
 
   DateTime get startsAt => start.onDate(date);
   DateTime get endsAt => end.onDate(date);
@@ -111,32 +118,6 @@ final class ResolvedLesson {
     return (elapsed / total).clamp(0.0, 1.0);
   }
 
-  ResolvedLesson copyWith({
-    LocalTime? start,
-    LocalTime? end,
-    String? subject,
-    LessonType? type,
-    String? room,
-    String? building,
-    String? teacher,
-    String? notes,
-    LessonChange? change,
-  }) => ResolvedLesson(
-    key: key,
-    date: date,
-    start: start ?? this.start,
-    end: end ?? this.end,
-    subject: subject ?? this.subject,
-    type: type ?? this.type,
-    room: room ?? this.room,
-    building: building ?? this.building,
-    teacher: teacher ?? this.teacher,
-    notes: notes ?? this.notes,
-    subgroup: subgroup,
-    source: source,
-    change: change ?? this.change,
-  );
-
   @override
   bool operator ==(Object other) =>
       other is ResolvedLesson &&
@@ -145,36 +126,38 @@ final class ResolvedLesson {
       other.start == start &&
       other.end == end &&
       other.subject == subject &&
+      other.courseCode == courseCode &&
       other.type == type &&
+      other.typeLabel == typeLabel &&
       other.room == room &&
-      other.building == building &&
       other.teacher == teacher &&
-      other.notes == notes &&
-      other.subgroup == subgroup &&
-      other.source == source &&
-      other.change == change;
+      other.isShared == isShared &&
+      other.isRecitation == isRecitation &&
+      other.attendance == attendance &&
+      other.source == source;
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll(<Object?>[
     key,
     date,
     start,
     end,
     subject,
+    courseCode,
     type,
+    typeLabel,
     room,
-    building,
     teacher,
-    notes,
-    subgroup,
+    isShared,
+    isRecitation,
+    attendance,
     source,
-    change,
-  );
+  ]);
 
   @override
   String toString() =>
       'ResolvedLesson($subject ${start.format()}–${end.format()}'
-      '${isCancelled ? ' CANCELLED' : ''}${isExtra ? ' EXTRA' : ''})';
+      '${isCancelled ? ' CANCELLED' : ''})';
 }
 
 /// Why a day looks the way it does. Each one has its own illustration and words.
@@ -184,9 +167,6 @@ enum DayState {
 
   /// The semester is over.
   afterSemester,
-
-  /// A university holiday. [ResolvedDay.holidayName] says which.
-  holiday,
 
   /// Saturday or Sunday with nothing on.
   weekend,
@@ -205,9 +185,7 @@ final class ResolvedDay {
     required this.date,
     required this.state,
     required this.lessons,
-    this.holidayName,
     this.weekNumber,
-    this.oddWeek,
   });
 
   final DateTime date;
@@ -217,16 +195,11 @@ final class ResolvedDay {
   /// struck through — so this is never a reason a lesson disappears.
   final List<ResolvedLesson> lessons;
 
-  final String? holidayName;
+  bool get hasLessons => lessons.isNotEmpty;
 
   /// 1-based, counted from the week containing the semester start. Null outside
   /// the semester.
   final int? weekNumber;
-
-  /// Null outside the semester.
-  final bool? oddWeek;
-
-  bool get hasLessons => lessons.isNotEmpty;
 
   /// Lessons that still count as happening — what "4 classes" means.
   Iterable<ResolvedLesson> get active =>

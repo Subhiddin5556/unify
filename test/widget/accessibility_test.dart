@@ -1,42 +1,35 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:unify/features/auth/sign_in_screen.dart';
+import 'package:unify/features/courses/courses_screen.dart';
 import 'package:unify/features/onboarding/notifications_intro_screen.dart';
-import 'package:unify/features/onboarding/subgroup_screen.dart';
-import 'package:unify/features/onboarding/welcome_screen.dart';
 import 'package:unify/features/search/search_screen.dart';
 import 'package:unify/features/settings/settings_screen.dart';
 import 'package:unify/features/today/today_screen.dart';
-import 'package:unify/features/updates/updates_screen.dart';
 import 'package:unify/features/week/week_screen.dart';
 
 import '../support/unify_test_app.dart';
 
-/// Readme §4.3: "System text scaling up to 1.3× must never clip or overlap."
-///
-/// A RenderFlex overflow is reported to the test binding as an exception, so
-/// pumping each screen at 1.3× and asserting no exception was recorded is a
-/// real check rather than a visual guess.
 void main() {
   setUpAll(loadUnifyFonts);
 
-  final List<(String name, Widget screen, bool joined)> screens =
+  final List<(String name, Widget screen, bool signedIn)> screens =
       <(String, Widget, bool)>[
-        ('welcome', const WelcomeScreen(), false),
-        ('subgroup', const SubgroupScreen(), true),
+        ('sign in', const SignInScreen(), false),
         ('notifications', const NotificationsIntroScreen(), true),
         ('today', const TodayScreen(), true),
         ('week', const WeekScreen(), true),
         ('search', const SearchScreen(), true),
-        ('updates', const UpdatesScreen(), true),
+        ('courses', const CoursesScreen(), true),
         ('settings', const SettingsScreen(), true),
       ];
 
-  for (final (String name, Widget screen, bool joined) in screens) {
+  for (final (String name, Widget screen, bool signedIn) in screens) {
     testWidgets('$name survives 1.3x text', (WidgetTester tester) async {
       await pumpUnifyWithProviders(
         tester,
         screen,
-        joined: joined,
+        signedIn: signedIn,
         textScale: 1.3,
       );
       await tester.pump(const Duration(milliseconds: 600));
@@ -54,7 +47,7 @@ void main() {
       await pumpUnifyWithProviders(
         tester,
         screen,
-        joined: joined,
+        signedIn: signedIn,
         size: const Size(360, 640),
       );
       await tester.pump(const Duration(milliseconds: 600));

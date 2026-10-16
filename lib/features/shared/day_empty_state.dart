@@ -23,12 +23,8 @@ class DayEmptyState extends StatelessWidget {
     final L l10n = L.of(context);
     final double size = compact ? 72 : 96;
 
-    final (Widget illustration, String title, String? subtitle) = switch (day.state) {
-      DayState.holiday => (
-        UIllustration.pennant(size: size),
-        day.holidayName ?? l10n.emptyHolidaySub,
-        day.holidayName == null ? null : l10n.emptyHolidaySub,
-      ),
+    final (Widget illustration, String title, String subtitle) =
+        switch (day.state) {
       DayState.weekend => (
         UIllustration.moon(size: size),
         l10n.emptyWeekend,
@@ -60,13 +56,11 @@ class DayEmptyState extends StatelessWidget {
           // Left-aligned text would look broken under a centred illustration,
           // so this is the one place centring is right.
           Text(title, style: compact ? UText.headline : UText.title3),
-          if (subtitle != null) ...<Widget>[
-            const SizedBox(height: USpace.s4),
-            Text(
-              subtitle,
-              style: UText.subheadline.copyWith(color: UColor.textSecondary),
-            ),
-          ],
+          const SizedBox(height: USpace.s4),
+          Text(
+            subtitle,
+            style: UText.subheadline.copyWith(color: UColor.textSecondary),
+          ),
         ],
       ),
     );

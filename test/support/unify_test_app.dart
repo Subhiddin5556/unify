@@ -8,15 +8,9 @@ import 'package:shared_preferences_platform_interface/in_memory_shared_preferenc
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 import 'package:unify/app/providers.dart';
 import 'package:unify/app/theme.dart';
-import 'package:unify/data/demo/demo_admin_repository.dart';
-import 'package:unify/data/demo/demo_data.dart';
 import 'package:unify/data/demo/demo_repository.dart';
-import 'package:unify/data/demo/demo_store.dart';
-import 'package:unify/data/preferences_session_store.dart';
 import 'package:unify/data/repository.dart';
-import 'package:unify/data/session.dart';
 import 'package:unify/design/typography.dart';
-import 'package:unify/domain/models.dart';
 import 'package:unify/l10n/app_localizations.dart';
 
 /// Loads the bundled Inter faces into the test binding.
@@ -116,11 +110,11 @@ Widget _unifyApp(Widget child, {required double textScale}) =>
 /// A fixed moment, so every rendered preview and widget test is deterministic.
 ///
 /// Monday 5 October 2026 at 10:00 — the middle of Data Structures, which the
-/// demo data runs 09:30–10:50. The demo's cancellation lands on that Monday's
-/// *first* lesson, so this also shows a cancelled row above a running one.
+/// demo timetable runs 09:30–10:50. The demo's moved room lands on that same
+/// lesson, so a running row also carries its "204 → 311" chip.
 final DateTime kFixedNow = DateTime(2026, 10, 5, 10);
 
-/// Wraps [child] in a scope that is joined to the demo course with the clock
+/// Wraps [child] in a scope signed in as the demo student, with the clock
 /// stopped at [now].
 ///
 /// This builds the `ProviderScope` rather than returning a list of overrides
@@ -130,37 +124,17 @@ final DateTime kFixedNow = DateTime(2026, 10, 5, 10);
 Widget demoScope({
   required Widget child,
   DateTime? now,
-  int subgroup = 1,
-  bool joined = true,
+  bool signedIn = true,
   UnifyRepository? repository,
 }) {
   final DateTime at = now ?? kFixedNow;
-  // One store, shared by the student and admin repositories, exactly as the app
-  // wires it — so a test can publish as an admin and assert as a student.
-  final DemoStore store = DemoStore(now: () => at);
 
   return ProviderScope(
     // ignore: always_specify_types — Override is not exported (see above).
     overrides: [
       nowProvider.overrideWithValue(() => at),
-      demoStoreProvider.overrideWithValue(store),
-      adminRepositoryProvider.overrideWithValue(
-        DemoAdminRepository(store, now: () => at),
-      ),
       repositoryProvider.overrideWithValue(
-        repository ?? DemoRepository(now: () => at, store: store),
-      ),
-      sessionStoreProvider.overrideWithValue(
-        InMemorySessionStore(
-          joined
-              ? Session(
-                  membership: Membership(
-                    courseId: DemoData.courseId,
-                    subgroup: subgroup,
-                  ),
-                )
-              : Session.empty,
-        ),
+        repository ?? DemoRepository(now: () => at, signedIn: signedIn),
       ),
     ],
     child: child,
@@ -172,8 +146,7 @@ Future<void> pumpUnifyWithProviders(
   WidgetTester tester,
   Widget child, {
   DateTime? now,
-  int subgroup = 1,
-  bool joined = true,
+  bool signedIn = true,
   UnifyRepository? repository,
   Size size = kPhone,
   double textScale = 1,
@@ -186,8 +159,7 @@ Future<void> pumpUnifyWithProviders(
     wrap: (Widget app) => demoScope(
       child: app,
       now: now,
-      subgroup: subgroup,
-      joined: joined,
+      signedIn: signedIn,
       repository: repository,
     ),
   );

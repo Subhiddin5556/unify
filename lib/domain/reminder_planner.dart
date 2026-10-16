@@ -1,7 +1,6 @@
 import 'package:meta/meta.dart';
 
 import 'dates.dart';
-import 'models/course.dart';
 import 'models/resolved_day.dart';
 import 'resolve_day.dart';
 import 'timetable_data.dart';
@@ -101,8 +100,6 @@ final class ReminderPreferences {
 /// Nothing in the past is planned, so calling this twice a minute apart does not
 /// resurrect a reminder that has already fired.
 List<PlannedReminder> planReminders({
-  required Course course,
-  required int subgroup,
   required TimetableData data,
   required DateTime from,
   ReminderPreferences preferences = const ReminderPreferences(),
@@ -113,22 +110,12 @@ List<PlannedReminder> planReminders({
 
   for (int offset = 0; offset < days; offset++) {
     final DateTime date = Dates.addDays(today, offset);
-    final ResolvedDay day = resolveDay(
-      course: course,
-      subgroup: subgroup,
-      date: date,
-      data: data,
-    );
+    final ResolvedDay day = resolveDay(date: date, data: data);
 
     // --- the evening summary, which is about *tomorrow* ---
     if (preferences.dailySummary) {
       final DateTime tomorrow = Dates.addDays(date, 1);
-      final ResolvedDay next = resolveDay(
-        course: course,
-        subgroup: subgroup,
-        date: tomorrow,
-        data: data,
-      );
+      final ResolvedDay next = resolveDay(date: tomorrow, data: data);
 
       // Nothing on tomorrow means nothing to say tonight. A notification that
       // reads "no classes tomorrow" every Friday and Saturday is noise.

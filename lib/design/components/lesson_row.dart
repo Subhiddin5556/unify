@@ -21,7 +21,6 @@ class ULessonRow extends StatelessWidget {
     this.onTap,
     this.onLongPress,
     this.isPast = false,
-    this.showSubgroup = false,
   });
 
   final ResolvedLesson lesson;
@@ -30,11 +29,6 @@ class ULessonRow extends StatelessWidget {
 
   /// Fades the row. Driven by the clock, so the caller decides when.
   final bool isPast;
-
-  /// Adds a "Subgroup 1" chip. Students only ever see their own subgroup, so
-  /// this is for the admin editor, where two identical lab rows would otherwise
-  /// be indistinguishable.
-  final bool showSubgroup;
 
   static const double _timeColumn = 46;
   static const double _barWidth = 3;
@@ -73,13 +67,7 @@ class ULessonRow extends StatelessWidget {
             ),
           ),
           const SizedBox(width: USpace.s12),
-          Expanded(
-            child: _Details(
-              lesson: lesson,
-              l10n: l10n,
-              showSubgroup: showSubgroup,
-            ),
-          ),
+          Expanded(child: _Details(lesson: lesson, l10n: l10n)),
         ],
       ),
     );
@@ -111,19 +99,23 @@ class ULessonRow extends StatelessWidget {
 }
 
 class _Details extends StatelessWidget {
-  const _Details({
-    required this.lesson,
-    required this.l10n,
-    this.showSubgroup = false,
-  });
+  const _Details({required this.lesson, required this.l10n});
 
   final ResolvedLesson lesson;
   final L l10n;
-  final bool showSubgroup;
 
   /// A lecture is the default and the commonest kind, so saying so on nearly
   /// every row is noise. Anything else is worth a chip.
   bool get _showsType => lesson.type != LessonType.lecture;
+
+  /// Absent, late or excused. Present and not-marked are the two states a
+  /// student does not need told on a list.
+  String? get _attendance => switch (lesson.status) {
+    AttendanceStatus.absent => l10n.statusAbsent,
+    AttendanceStatus.late => l10n.statusLate,
+    AttendanceStatus.excused => l10n.statusExcused,
+    AttendanceStatus.present || AttendanceStatus.notMarked => null,
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -151,10 +143,10 @@ class _Details extends StatelessWidget {
         ),
         if (_showsType ||
             lesson.isCancelled ||
-            lesson.isExtra ||
+            lesson.isNew ||
             lesson.isRecitation ||
-            changes.isNotEmpty ||
-            (showSubgroup && lesson.subgroup != Subgroup.all)) ...<Widget>[
+            _attendance != null ||
+            changes.isNotEmpty) ...<Widget>[
           const SizedBox(height: USpace.s8),
           Wrap(
             spacing: USpace.s8,
@@ -173,23 +165,19 @@ class _Details extends StatelessWidget {
               // come" is a fact about the lesson, not an alert about it.
               if (lesson.isRecitation)
                 UChip(label: l10n.lessonOptional, tone: UChipTone.neutral),
-              if (lesson.isExtra) UChip(label: l10n.lessonExtra),
-              if (showSubgroup && lesson.subgroup != Subgroup.all)
-                UChip(
-                  label: l10n.subgroupNumbered(lesson.subgroup),
-                  tone: UChipTone.neutral,
-                ),
+              if (lesson.isNew) UChip(label: l10n.lessonAdded),
+              // What the register says, for the states worth noticing. Being
+              // marked present is the ordinary case and earns no chip, and
+              // nothing that happens here is coloured: readme §4.1 keeps
+              // danger for Cancelled and for destructive actions, and being
+              // marked absent is neither.
+              if (_attendance != null)
+                UChip(label: _attendance!, tone: UChipTone.neutral),
               ...changes,
             ],
           ),
         ],
-        if (lesson.note != null && lesson.note!.isNotEmpty) ...<Widget>[
-          const SizedBox(height: USpace.s8),
-          Text(
-            lesson.note!,
-            style: UText.footnote.copyWith(color: UColor.textSecondary),
-          ),
-        ],
+
       ],
     );
   }
@@ -209,16 +197,13 @@ class _Details extends StatelessWidget {
     return parts.join(' · ');
   }
 
-  /// Amber chips reading "old → new", one per thing the admin changed.
+  /// Amber chips reading "old → new", one per thing the last sync moved.
   List<Widget> _changeChips(L l10n) => <Widget>[
     if (lesson.timeChanged)
       UChip(
         label: l10n.changeArrow(
-          l10n.timeRange(
-            (lesson.previousStart ?? lesson.start).format(),
-            (lesson.previousEnd ?? lesson.end).format(),
-          ),
-          l10n.timeRange(lesson.start.format(), lesson.end.format()),
+          lesson.previousStart!.format(),
+          lesson.start.format(),
         ),
         tabularFigures: true,
       ),
@@ -226,17 +211,6 @@ class _Details extends StatelessWidget {
       UChip(
         label: l10n.changeArrow(lesson.previousRoom!, lesson.room ?? '—'),
         tabularFigures: true,
-      ),
-    if (lesson.previousTeacher != null)
-      UChip(
-        label: l10n.changeArrow(
-          lesson.previousTeacher!,
-          lesson.teacher ?? '—',
-        ),
-      ),
-    if (lesson.previousSubject != null)
-      UChip(
-        label: l10n.changeArrow(lesson.previousSubject!, lesson.subject),
       ),
   ];
 }

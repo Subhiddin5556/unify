@@ -54,20 +54,13 @@ class WidgetData {
 /// [roomLabel] and [emptyMessage] are passed in rather than built here, because
 /// the words belong in the ARB files and this is plain domain-facing code.
 WidgetData buildWidgetData({
-  required Course course,
-  required int subgroup,
   required TimetableData data,
   required DateTime now,
   required String Function(ResolvedLesson lesson) describe,
   required String emptyMessage,
 }) {
   final DateTime today = Dates.only(now);
-  final ResolvedDay day = resolveDay(
-    course: course,
-    subgroup: subgroup,
-    date: today,
-    data: data,
-  );
+  final ResolvedDay day = resolveDay(date: today, data: data);
 
   final ResolvedLesson? current = day.currentAt(now);
   final List<ResolvedLesson> upcoming = day.lessons
@@ -97,8 +90,6 @@ WidgetData buildWidgetData({
   // Today is done. Readme §6.4: show tomorrow's first lesson instead of an
   // empty box — the widget's whole job is to answer "what's next".
   final ResolvedDay tomorrow = resolveDay(
-    course: course,
-    subgroup: subgroup,
     date: Dates.addDays(today, 1),
     data: data,
   );

@@ -105,36 +105,6 @@ abstract class L {
   /// **'Know what\'s now. Know what\'s next.'**
   String get tagline;
 
-  /// Heading on the code entry screen.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter your course code'**
-  String get welcomeTitle;
-
-  /// Explains where a student gets their code.
-  ///
-  /// In en, this message translates to:
-  /// **'Your admin shares this with your group.'**
-  String get welcomeSubtitle;
-
-  /// Primary button on the code entry screen.
-  ///
-  /// In en, this message translates to:
-  /// **'Continue'**
-  String get actionContinue;
-
-  /// Shown when a typed code is not recognised.
-  ///
-  /// In en, this message translates to:
-  /// **'That code doesn\'t match any course.'**
-  String get codeNoMatch;
-
-  /// Shown when too many codes have failed.
-  ///
-  /// In en, this message translates to:
-  /// **'Too many tries. Try again in 15 minutes.'**
-  String get codeRateLimited;
-
   /// Bottom tab label.
   ///
   /// In en, this message translates to:
@@ -146,12 +116,6 @@ abstract class L {
   /// In en, this message translates to:
   /// **'Week'**
   String get tabWeek;
-
-  /// Bottom tab label.
-  ///
-  /// In en, this message translates to:
-  /// **'Updates'**
-  String get tabUpdates;
 
   /// Bottom tab label.
   ///
@@ -219,12 +183,6 @@ abstract class L {
   /// **'No classes are scheduled.'**
   String get periodBreakBody;
 
-  /// Pill shown in the header while admin mode is on. Shown uppercase.
-  ///
-  /// In en, this message translates to:
-  /// **'Admin'**
-  String get eyebrowAdmin;
-
   /// Label on a cancelled lesson.
   ///
   /// In en, this message translates to:
@@ -279,12 +237,6 @@ abstract class L {
   /// **'{from} → {to}'**
   String changeArrow(String from, String to);
 
-  /// Label on a lesson the admin added for one date.
-  ///
-  /// In en, this message translates to:
-  /// **'Extra class'**
-  String get lessonExtra;
-
   /// Chip on a recitation: attending it is not required.
   ///
   /// In en, this message translates to:
@@ -296,12 +248,6 @@ abstract class L {
   /// In en, this message translates to:
   /// **'A recitation. Attendance is not required.'**
   String get lessonOptionalBody;
-
-  /// Title of the timetable search screen.
-  ///
-  /// In en, this message translates to:
-  /// **'Search'**
-  String get searchTitle;
 
   /// Placeholder in the search field, naming what can be found.
   ///
@@ -363,12 +309,6 @@ abstract class L {
   /// **'Break'**
   String get periodKindBreak;
 
-  /// Eyebrow on the Week banner for a public holiday.
-  ///
-  /// In en, this message translates to:
-  /// **'Holiday'**
-  String get periodKindHoliday;
-
   /// How long a period runs, as two dates.
   ///
   /// In en, this message translates to:
@@ -411,30 +351,6 @@ abstract class L {
   /// **'Tomorrow at {time} · {subject}'**
   String tomorrowFirstAt(String time, String subject);
 
-  /// Heading on the subgroup picker.
-  ///
-  /// In en, this message translates to:
-  /// **'Which subgroup are you in?'**
-  String get subgroupTitle;
-
-  /// Explains why subgroups exist.
-  ///
-  /// In en, this message translates to:
-  /// **'Your group splits for labs and language classes.'**
-  String get subgroupSubtitle;
-
-  /// Subgroup option meaning no split.
-  ///
-  /// In en, this message translates to:
-  /// **'The whole group'**
-  String get subgroupWhole;
-
-  /// A numbered subgroup option.
-  ///
-  /// In en, this message translates to:
-  /// **'Subgroup {number}'**
-  String subgroupNumbered(int number);
-
   /// Heading on the notifications explainer, shown before the Android permission prompt.
   ///
   /// In en, this message translates to:
@@ -470,30 +386,6 @@ abstract class L {
   /// In en, this message translates to:
   /// **'Not now'**
   String get notificationsNotNow;
-
-  /// Shown when the admin code is accepted.
-  ///
-  /// In en, this message translates to:
-  /// **'Admin mode'**
-  String get adminUnlocked;
-
-  /// The small pill on Today, shown only when the course has odd/even lessons.
-  ///
-  /// In en, this message translates to:
-  /// **'Week {number} · {parity}'**
-  String weekPill(int number, String parity);
-
-  /// Name of an odd week.
-  ///
-  /// In en, this message translates to:
-  /// **'Odd'**
-  String get parityOdd;
-
-  /// Name of an even week.
-  ///
-  /// In en, this message translates to:
-  /// **'Even'**
-  String get parityEven;
 
   /// The Tomorrow card on Today.
   ///
@@ -531,12 +423,6 @@ abstract class L {
   /// **'Enjoy it.'**
   String get emptyWeekendSub;
 
-  /// Second line under a holiday's name.
-  ///
-  /// In en, this message translates to:
-  /// **'No classes today.'**
-  String get emptyHolidaySub;
-
   /// Shown for dates before the semester begins.
   ///
   /// In en, this message translates to:
@@ -560,12 +446,6 @@ abstract class L {
   /// In en, this message translates to:
   /// **'Nothing more is scheduled.'**
   String get emptyAfterSemesterSub;
-
-  /// An empty day in the Week view.
-  ///
-  /// In en, this message translates to:
-  /// **'Nothing on this day.'**
-  String get dayNoLessons;
 
   /// Title of the demo-only time travel sheet.
   ///
@@ -609,12 +489,6 @@ abstract class L {
   /// **'Weekend'**
   String get timeTravelWeekend;
 
-  /// Jumps the demo clock into the holiday.
-  ///
-  /// In en, this message translates to:
-  /// **'Holiday'**
-  String get timeTravelHoliday;
-
   /// Shown while the demo clock is shifted.
   ///
   /// In en, this message translates to:
@@ -636,20 +510,8 @@ abstract class L {
   /// Row label on the lesson sheet.
   ///
   /// In en, this message translates to:
-  /// **'Building'**
-  String get labelBuilding;
-
-  /// Row label on the lesson sheet.
-  ///
-  /// In en, this message translates to:
   /// **'Teacher'**
   String get labelTeacher;
-
-  /// Row label on the lesson sheet.
-  ///
-  /// In en, this message translates to:
-  /// **'Notes'**
-  String get labelNotes;
 
   /// Section header on the lesson sheet when the admin changed something.
   ///
@@ -657,65 +519,11 @@ abstract class L {
   /// **'What changed'**
   String get labelChange;
 
-  /// Empty state for the Updates feed.
-  ///
-  /// In en, this message translates to:
-  /// **'Nothing new.'**
-  String get updatesEmpty;
-
-  /// Second line of the Updates empty state.
-  ///
-  /// In en, this message translates to:
-  /// **'Changes and announcements appear here.'**
-  String get updatesEmptySub;
-
-  /// Relative date on an update from today.
-  ///
-  /// In en, this message translates to:
-  /// **'Today'**
-  String get updatesToday;
-
-  /// Relative date on an update from yesterday.
-  ///
-  /// In en, this message translates to:
-  /// **'Yesterday'**
-  String get updatesYesterday;
-
   /// Settings section header.
   ///
   /// In en, this message translates to:
   /// **'Course'**
   String get settingsCourse;
-
-  /// Settings row label.
-  ///
-  /// In en, this message translates to:
-  /// **'Subgroup'**
-  String get settingsSubgroup;
-
-  /// Destructive settings row.
-  ///
-  /// In en, this message translates to:
-  /// **'Leave course'**
-  String get settingsLeaveCourse;
-
-  /// Header for the fallback section shown when the course fails to load.
-  ///
-  /// In en, this message translates to:
-  /// **'Your course couldn\'t be loaded.'**
-  String get settingsCourseUnavailable;
-
-  /// Confirmation sheet title.
-  ///
-  /// In en, this message translates to:
-  /// **'Leave this course?'**
-  String get settingsLeaveConfirmTitle;
-
-  /// Confirmation sheet body.
-  ///
-  /// In en, this message translates to:
-  /// **'You\'ll need the course code to join again.'**
-  String get settingsLeaveConfirmBody;
 
   /// Settings section header.
   ///
@@ -789,12 +597,6 @@ abstract class L {
   /// **'About'**
   String get settingsAbout;
 
-  /// Settings row label.
-  ///
-  /// In en, this message translates to:
-  /// **'Version'**
-  String get settingsVersion;
-
   /// Demo-only settings row.
   ///
   /// In en, this message translates to:
@@ -806,24 +608,6 @@ abstract class L {
   /// In en, this message translates to:
   /// **'Cancel'**
   String get actionCancel;
-
-  /// Expands a long announcement in the Updates feed.
-  ///
-  /// In en, this message translates to:
-  /// **'More'**
-  String get actionMore;
-
-  /// Collapses an expanded announcement.
-  ///
-  /// In en, this message translates to:
-  /// **'Less'**
-  String get actionLess;
-
-  /// Confirms leaving a course.
-  ///
-  /// In en, this message translates to:
-  /// **'Leave'**
-  String get actionLeave;
 
   /// Settings row label for how long before a class the reminder arrives.
   ///
@@ -861,923 +645,11 @@ abstract class L {
   /// **'Offline'**
   String get offlineUnknown;
 
-  /// Admin bottom tab label.
-  ///
-  /// In en, this message translates to:
-  /// **'Dashboard'**
-  String get adminTabDashboard;
-
-  /// Admin bottom tab label.
-  ///
-  /// In en, this message translates to:
-  /// **'Timetable'**
-  String get adminTabTimetable;
-
-  /// Admin bottom tab label.
-  ///
-  /// In en, this message translates to:
-  /// **'Courses'**
-  String get adminTabCourses;
-
-  /// Admin bottom tab label.
-  ///
-  /// In en, this message translates to:
-  /// **'More'**
-  String get adminTabMore;
-
-  /// Leaves the admin panel and returns to the student app.
-  ///
-  /// In en, this message translates to:
-  /// **'Exit admin mode'**
-  String get adminExit;
-
-  /// Dashboard statistic label.
-  ///
-  /// In en, this message translates to:
-  /// **'Last published'**
-  String get adminLastPublished;
-
-  /// Dashboard value when no timetable has been published.
-  ///
-  /// In en, this message translates to:
-  /// **'Nothing published yet'**
-  String get adminNeverPublished;
-
-  /// Dashboard statistic.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 course} other{{count} courses}}'**
-  String adminCourseCount(int count);
-
-  /// Dashboard statistic.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 student in the last 30 days} other{{count} students in the last 30 days}}'**
-  String adminActiveStudents(int count);
-
-  /// Dashboard section header.
-  ///
-  /// In en, this message translates to:
-  /// **'Quick actions'**
-  String get adminQuickActions;
-
-  /// Quick action.
-  ///
-  /// In en, this message translates to:
-  /// **'Import timetable'**
-  String get adminImportTimetable;
-
-  /// Quick action.
-  ///
-  /// In en, this message translates to:
-  /// **'One-day change'**
-  String get adminOneDayChange;
-
-  /// Quick action.
-  ///
-  /// In en, this message translates to:
-  /// **'New announcement'**
-  String get adminNewAnnouncement;
-
-  /// The admin list of everything already sent.
-  ///
-  /// In en, this message translates to:
-  /// **'Announcements'**
-  String get adminAnnouncements;
-
-  /// Title of the sheet when changing one that is already out.
-  ///
-  /// In en, this message translates to:
-  /// **'Edit announcement'**
-  String get adminEditAnnouncement;
-
-  /// Confirms an edit reached every student.
-  ///
-  /// In en, this message translates to:
-  /// **'Announcement updated'**
-  String get adminAnnouncementSaved;
-
-  /// Confirms it has been removed from every feed.
-  ///
-  /// In en, this message translates to:
-  /// **'Announcement withdrawn'**
-  String get adminAnnouncementDeleted;
-
-  /// Destructive action inside the edit sheet.
-  ///
-  /// In en, this message translates to:
-  /// **'Withdraw announcement'**
-  String get adminDeleteAnnouncement;
-
-  /// Explains what withdrawing does before it is confirmed.
-  ///
-  /// In en, this message translates to:
-  /// **'It disappears from every student’s Updates. This cannot be undone.'**
-  String get adminDeleteAnnouncementBody;
-
-  /// Empty state for the announcements list.
-  ///
-  /// In en, this message translates to:
-  /// **'Nothing sent yet.'**
-  String get adminNoAnnouncements;
-
-  /// Audience label on a row in the announcements list.
-  ///
-  /// In en, this message translates to:
-  /// **'Everyone'**
-  String get adminAnnouncementEveryone;
-
-  /// Audience label when an announcement went to selected courses.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 course} other{{count} courses}}'**
-  String adminAnnouncementCourses(int count);
-
-  /// Quick action.
-  ///
-  /// In en, this message translates to:
-  /// **'Preview as student'**
-  String get adminPreviewAsStudent;
-
-  /// Floating label while an admin is inside a student preview.
-  ///
-  /// In en, this message translates to:
-  /// **'Preview'**
-  String get adminPreviewEyebrow;
-
-  /// Leaves the student preview and returns to the admin panel.
-  ///
-  /// In en, this message translates to:
-  /// **'Done'**
-  String get adminPreviewExit;
-
-  /// Dashboard section header.
-  ///
-  /// In en, this message translates to:
-  /// **'Recent activity'**
-  String get adminRecentActivity;
-
-  /// Button that creates a course.
-  ///
-  /// In en, this message translates to:
-  /// **'New course'**
-  String get adminNewCourse;
-
-  /// Field label. The name the import file refers to the course by.
-  ///
-  /// In en, this message translates to:
-  /// **'Short name'**
-  String get adminCourseShortName;
-
-  /// Example short name.
-  ///
-  /// In en, this message translates to:
-  /// **'CS-2A'**
-  String get adminCourseShortNameHint;
-
-  /// Field label. What students see.
-  ///
-  /// In en, this message translates to:
-  /// **'Full name'**
-  String get adminCourseTitle;
-
-  /// Example full course name.
-  ///
-  /// In en, this message translates to:
-  /// **'Computer Science · Year 2 · Group A'**
-  String get adminCourseTitleHint;
-
-  /// Toggle label.
-  ///
-  /// In en, this message translates to:
-  /// **'Splits into subgroups'**
-  String get adminCourseHasSubgroups;
-
-  /// Toggle label on the new course sheet.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose the code myself'**
-  String get adminCourseCustomCode;
-
-  /// Field label.
-  ///
-  /// In en, this message translates to:
-  /// **'Join code'**
-  String get adminCourseCode;
-
-  /// Action on a course.
-  ///
-  /// In en, this message translates to:
-  /// **'Copy code'**
-  String get adminCopyCode;
-
-  /// Action on a course.
-  ///
-  /// In en, this message translates to:
-  /// **'Share code'**
-  String get adminShareCode;
-
-  /// Action that replaces a course's join code.
-  ///
-  /// In en, this message translates to:
-  /// **'New code'**
-  String get adminRegenerateCode;
-
-  /// Explains what regenerating a code does.
-  ///
-  /// In en, this message translates to:
-  /// **'The old code stops working straight away. Students who already joined stay joined.'**
-  String get adminRegenerateWarning;
-
-  /// Action on a course.
-  ///
-  /// In en, this message translates to:
-  /// **'Archive'**
-  String get adminArchiveCourse;
-
-  /// Action on an archived course.
-  ///
-  /// In en, this message translates to:
-  /// **'Bring back'**
-  String get adminUnarchiveCourse;
-
-  /// Chip on an archived course.
-  ///
-  /// In en, this message translates to:
-  /// **'Archived'**
-  String get adminArchived;
-
-  /// How many devices joined a course.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =0{No students yet} =1{1 student} other{{count} students}}'**
-  String adminStudentCount(int count);
-
-  /// Toast after copying a join code.
-  ///
-  /// In en, this message translates to:
-  /// **'Code copied'**
-  String get adminCodeCopied;
-
-  /// Empty state on the Courses tab.
-  ///
-  /// In en, this message translates to:
-  /// **'No courses yet.'**
-  String get adminNoCourses;
-
-  /// Second line of the Courses empty state.
-  ///
-  /// In en, this message translates to:
-  /// **'Create one, then share its code with the group.'**
-  String get adminNoCoursesSub;
-
-  /// Prompt on the Timetable tab before a course is selected.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose a course'**
-  String get adminPickCourse;
-
-  /// Action in the timetable editor.
-  ///
-  /// In en, this message translates to:
-  /// **'Add lesson'**
-  String get adminAddLesson;
-
-  /// Sheet title.
-  ///
-  /// In en, this message translates to:
-  /// **'Edit lesson'**
-  String get adminEditLesson;
-
-  /// Destructive action.
-  ///
-  /// In en, this message translates to:
-  /// **'Delete lesson'**
-  String get adminDeleteLesson;
-
-  /// Long-press action on a lesson.
-  ///
-  /// In en, this message translates to:
-  /// **'Duplicate to another day'**
-  String get adminDuplicateLesson;
-
-  /// Asked when editing a lesson opened from a date.
-  ///
-  /// In en, this message translates to:
-  /// **'What should this change?'**
-  String get adminScopeQuestion;
-
-  /// Option: the change applies to one date.
-  ///
-  /// In en, this message translates to:
-  /// **'Only {date}'**
-  String adminScopeOnlyDate(String date);
-
-  /// Option: the change edits the weekly timetable.
-  ///
-  /// In en, this message translates to:
-  /// **'Every week'**
-  String get adminScopeEveryWeek;
-
-  /// Lesson field label.
-  ///
-  /// In en, this message translates to:
-  /// **'Subject'**
-  String get adminFieldSubject;
-
-  /// Lesson field label.
-  ///
-  /// In en, this message translates to:
-  /// **'Type'**
-  String get adminFieldType;
-
-  /// Lesson field label.
-  ///
-  /// In en, this message translates to:
-  /// **'Room'**
-  String get adminFieldRoom;
-
-  /// Lesson field label.
-  ///
-  /// In en, this message translates to:
-  /// **'Building'**
-  String get adminFieldBuilding;
-
-  /// Lesson field label.
-  ///
-  /// In en, this message translates to:
-  /// **'Teacher'**
-  String get adminFieldTeacher;
-
-  /// Lesson field label.
-  ///
-  /// In en, this message translates to:
-  /// **'Notes'**
-  String get adminFieldNotes;
-
-  /// Lesson field label for odd/even.
-  ///
-  /// In en, this message translates to:
-  /// **'Week'**
-  String get adminFieldWeek;
-
-  /// Lesson field label.
-  ///
-  /// In en, this message translates to:
-  /// **'Subgroup'**
-  String get adminFieldSubgroup;
-
-  /// Lesson field label.
-  ///
-  /// In en, this message translates to:
-  /// **'Day'**
-  String get adminFieldDay;
-
-  /// Lesson field label.
-  ///
-  /// In en, this message translates to:
-  /// **'Starts'**
-  String get adminFieldStart;
-
-  /// Lesson field label.
-  ///
-  /// In en, this message translates to:
-  /// **'Ends'**
-  String get adminFieldEnd;
-
-  /// A bell schedule period.
-  ///
-  /// In en, this message translates to:
-  /// **'Period {number}'**
-  String adminBellPeriod(int number);
-
-  /// Option in the period picker.
-  ///
-  /// In en, this message translates to:
-  /// **'Custom time'**
-  String get adminCustomTime;
-
-  /// Week parity option.
-  ///
-  /// In en, this message translates to:
-  /// **'Every week'**
-  String get adminWeekAll;
-
-  /// Week parity option.
-  ///
-  /// In en, this message translates to:
-  /// **'Odd weeks'**
-  String get adminWeekOdd;
-
-  /// Week parity option.
-  ///
-  /// In en, this message translates to:
-  /// **'Even weeks'**
-  String get adminWeekEven;
-
-  /// Screen title.
-  ///
-  /// In en, this message translates to:
-  /// **'One-day change'**
-  String get adminChangeTitle;
-
-  /// Kind of one-day change.
-  ///
-  /// In en, this message translates to:
-  /// **'Cancel the class'**
-  String get adminChangeCancel;
-
-  /// Kind of one-day change.
-  ///
-  /// In en, this message translates to:
-  /// **'Change the room'**
-  String get adminChangeRoom;
-
-  /// Kind of one-day change.
-  ///
-  /// In en, this message translates to:
-  /// **'Change the time'**
-  String get adminChangeTime;
-
-  /// Kind of one-day change.
-  ///
-  /// In en, this message translates to:
-  /// **'Change the teacher'**
-  String get adminChangeTeacher;
-
-  /// Kind of one-day change.
-  ///
-  /// In en, this message translates to:
-  /// **'Add an extra class'**
-  String get adminChangeExtra;
-
-  /// Optional note field label.
-  ///
-  /// In en, this message translates to:
-  /// **'Note for students'**
-  String get adminChangeNote;
-
-  /// Placeholder for the note field.
-  ///
-  /// In en, this message translates to:
-  /// **'Say why, in one line.'**
-  String get adminChangeNoteHint;
-
-  /// Primary button on the one-day change screen.
-  ///
-  /// In en, this message translates to:
-  /// **'Publish & notify'**
-  String get adminPublishAndNotify;
-
-  /// Toast after a one-day change goes live.
-  ///
-  /// In en, this message translates to:
-  /// **'Published'**
-  String get adminChangePublished;
-
-  /// Field label.
-  ///
-  /// In en, this message translates to:
-  /// **'Date'**
-  String get adminPickDate;
-
-  /// Field label.
-  ///
-  /// In en, this message translates to:
-  /// **'Lesson'**
-  String get adminPickLesson;
-
-  /// Shown when the chosen date has nothing to change.
-  ///
-  /// In en, this message translates to:
-  /// **'No lessons that day.'**
-  String get adminNoLessonsThatDay;
-
-  /// Screen title.
-  ///
-  /// In en, this message translates to:
-  /// **'Import timetable'**
-  String get adminImportTitle;
-
-  /// Button that opens the file picker.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose a file'**
-  String get adminImportChooseFile;
-
-  /// Button that fetches the linked sheet.
-  ///
-  /// In en, this message translates to:
-  /// **'Sync from Google Sheets'**
-  String get adminImportFromSheets;
-
-  /// Shares the .xlsx template.
-  ///
-  /// In en, this message translates to:
-  /// **'Get the template'**
-  String get adminImportGetTemplate;
-
-  /// Warns about Google Sheets publishing lag.
-  ///
-  /// In en, this message translates to:
-  /// **'Google can take a few minutes to refresh a published sheet after you edit it.'**
-  String get adminImportSheetsNote;
-
-  /// Field label for the published CSV link.
-  ///
-  /// In en, this message translates to:
-  /// **'Google Sheets link'**
-  String get adminImportSheetsLink;
-
-  /// Placeholder for the sheets link field.
-  ///
-  /// In en, this message translates to:
-  /// **'Paste the Publish to web → CSV link'**
-  String get adminImportSheetsLinkHint;
-
-  /// Header over the blocking errors.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 problem to fix} other{{count} problems to fix}}'**
-  String adminImportErrors(int count);
-
-  /// Header over the non-blocking warnings.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 thing to check} other{{count} things to check}}'**
-  String adminImportWarnings(int count);
-
-  /// Shown when the file matches what is already published.
-  ///
-  /// In en, this message translates to:
-  /// **'Nothing would change.'**
-  String get adminImportNoChanges;
-
-  /// Turns unknown courses into new ones.
-  ///
-  /// In en, this message translates to:
-  /// **'Create these courses'**
-  String get adminImportCreateCourses;
-
-  /// Lists course short names the file mentions that do not exist.
-  ///
-  /// In en, this message translates to:
-  /// **'{names} are not courses yet.'**
-  String adminImportUnknownCourses(String names);
-
-  /// Preview summary.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 added} other{{count} added}}'**
-  String adminPreviewAdded(int count);
-
-  /// Preview summary.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 changed} other{{count} changed}}'**
-  String adminPreviewChanged(int count);
-
-  /// Preview summary.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 removed} other{{count} removed}}'**
-  String adminPreviewRemoved(int count);
-
-  /// Preview summary.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 unchanged} other{{count} unchanged}}'**
-  String adminPreviewUnchanged(int count);
-
-  /// Warns that cancellations pointing at removed lessons go too.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 one-day change will be removed with it} other{{count} one-day changes will be removed with them}}'**
-  String adminPreviewOrphans(int count);
-
-  /// Toggle on the publish step.
-  ///
-  /// In en, this message translates to:
-  /// **'Notify students'**
-  String get adminNotifyStudents;
-
-  /// Primary button that commits an import.
-  ///
-  /// In en, this message translates to:
-  /// **'Publish'**
-  String get adminPublish;
-
-  /// Toast after publishing.
-  ///
-  /// In en, this message translates to:
-  /// **'Timetable published'**
-  String get adminPublished;
-
-  /// Screen title.
-  ///
-  /// In en, this message translates to:
-  /// **'New announcement'**
-  String get adminAnnouncementTitle;
-
-  /// Field label.
-  ///
-  /// In en, this message translates to:
-  /// **'Title'**
-  String get adminAnnouncementHeading;
-
-  /// Field label.
-  ///
-  /// In en, this message translates to:
-  /// **'Message'**
-  String get adminAnnouncementBody;
-
-  /// Field label.
-  ///
-  /// In en, this message translates to:
-  /// **'Who sees it'**
-  String get adminAnnouncementAudience;
-
-  /// Announcement audience option.
-  ///
-  /// In en, this message translates to:
-  /// **'Everyone'**
-  String get adminAudienceEveryone;
-
-  /// Announcement audience option.
-  ///
-  /// In en, this message translates to:
-  /// **'Selected courses'**
-  String get adminAudienceSelected;
-
-  /// Toast after sending.
-  ///
-  /// In en, this message translates to:
-  /// **'Announcement sent'**
-  String get adminAnnouncementSent;
-
-  /// Primary button on the announcement screen.
-  ///
-  /// In en, this message translates to:
-  /// **'Send'**
-  String get adminSend;
-
-  /// Settings row and screen title.
-  ///
-  /// In en, this message translates to:
-  /// **'Semester'**
-  String get adminSemester;
-
-  /// Field label.
-  ///
-  /// In en, this message translates to:
-  /// **'Name'**
-  String get adminSemesterName;
-
-  /// Field label.
-  ///
-  /// In en, this message translates to:
-  /// **'Starts'**
-  String get adminSemesterStart;
-
-  /// Field label.
-  ///
-  /// In en, this message translates to:
-  /// **'Ends'**
-  String get adminSemesterEnd;
-
-  /// Field label for which parity week one has.
-  ///
-  /// In en, this message translates to:
-  /// **'Week 1 is'**
-  String get adminWeek1Parity;
-
-  /// Settings row and screen title.
-  ///
-  /// In en, this message translates to:
-  /// **'Holidays'**
-  String get adminHolidays;
-
-  /// Button.
-  ///
-  /// In en, this message translates to:
-  /// **'Add holiday'**
-  String get adminAddHoliday;
-
-  /// Field label.
-  ///
-  /// In en, this message translates to:
-  /// **'Name'**
-  String get adminHolidayName;
-
-  /// Settings row and screen title.
-  ///
-  /// In en, this message translates to:
-  /// **'Bell schedule'**
-  String get adminBellSchedule;
-
-  /// Settings row and screen title.
-  ///
-  /// In en, this message translates to:
-  /// **'History'**
-  String get adminHistory;
-
-  /// Action on a past version.
-  ///
-  /// In en, this message translates to:
-  /// **'Restore'**
-  String get adminRestore;
-
-  /// Confirmation title.
-  ///
-  /// In en, this message translates to:
-  /// **'Republish this timetable?'**
-  String get adminRestoreConfirm;
-
-  /// Confirmation body.
-  ///
-  /// In en, this message translates to:
-  /// **'It goes through the same check and preview as any other publish.'**
-  String get adminRestoreConfirmBody;
-
-  /// Toast after restoring a version.
-  ///
-  /// In en, this message translates to:
-  /// **'Timetable restored'**
-  String get adminRestored;
-
-  /// Empty state on the history screen.
-  ///
-  /// In en, this message translates to:
-  /// **'Nothing published yet.'**
-  String get adminNoHistory;
-
-  /// Settings row.
-  ///
-  /// In en, this message translates to:
-  /// **'Change admin code'**
-  String get adminChangeAdminCode;
-
-  /// Field label.
-  ///
-  /// In en, this message translates to:
-  /// **'New admin code'**
-  String get adminNewAdminCode;
-
-  /// Explains the admin code rules.
-  ///
-  /// In en, this message translates to:
-  /// **'At least 12 characters. Every other admin device is signed out.'**
-  String get adminAdminCodeRule;
-
-  /// Toast after changing the admin code.
-  ///
-  /// In en, this message translates to:
-  /// **'Admin code changed'**
-  String get adminAdminCodeChanged;
-
-  /// Settings row.
-  ///
-  /// In en, this message translates to:
-  /// **'Google Sheets'**
-  String get adminGoogleSheets;
-
   /// Saves a form.
   ///
   /// In en, this message translates to:
   /// **'Save'**
   String get actionSave;
-
-  /// Destructive action.
-  ///
-  /// In en, this message translates to:
-  /// **'Delete'**
-  String get actionDelete;
-
-  /// Adds something.
-  ///
-  /// In en, this message translates to:
-  /// **'Add'**
-  String get actionAdd;
-
-  /// Puts the spreadsheet row number in front of an import message.
-  ///
-  /// In en, this message translates to:
-  /// **'Row {row}: {message}'**
-  String importRowPrefix(int row, String message);
-
-  /// No header row could be found.
-  ///
-  /// In en, this message translates to:
-  /// **'this file has no heading row. The first row should name the columns — course, day, start, end, subject.'**
-  String get importMissingHeader;
-
-  /// A required column is absent.
-  ///
-  /// In en, this message translates to:
-  /// **'the file has no “{column}” column.'**
-  String importMissingColumn(String column);
-
-  /// The header was found but there are no data rows.
-  ///
-  /// In en, this message translates to:
-  /// **'the file has headings but no lessons under them.'**
-  String get importNoRows;
-
-  /// A required value is blank.
-  ///
-  /// In en, this message translates to:
-  /// **'“{column}” is empty, and it is required.'**
-  String importMissingValue(String column);
-
-  /// The day column could not be read.
-  ///
-  /// In en, this message translates to:
-  /// **'“{value}” is not a day. Use Monday to Sunday, Mon to Sun, or 1 to 7.'**
-  String importUnknownDay(String value);
-
-  /// A time could not be read.
-  ///
-  /// In en, this message translates to:
-  /// **'“{value}” is not a time. Write it as 08:00.'**
-  String importBadTime(String value, String column);
-
-  /// The end time is not after the start time.
-  ///
-  /// In en, this message translates to:
-  /// **'end time {end} is before start time {start}.'**
-  String importEndBeforeStart(String end, String start);
-
-  /// The week column is invalid.
-  ///
-  /// In en, this message translates to:
-  /// **'“{value}” is not a week. Use all, odd or even.'**
-  String importInvalidWeek(String value);
-
-  /// The subgroup column is invalid.
-  ///
-  /// In en, this message translates to:
-  /// **'“{value}” is not a subgroup. Use all, 1 or 2.'**
-  String importInvalidSubgroup(String value);
-
-  /// The course short name matches nothing.
-  ///
-  /// In en, this message translates to:
-  /// **'there is no course called “{value}”.'**
-  String importUnknownCourse(String value);
-
-  /// Two lessons sit on top of each other.
-  ///
-  /// In en, this message translates to:
-  /// **'{subject} overlaps {other}, on row {otherRow}.'**
-  String importOverlap(String subject, String other, int otherRow);
-
-  /// A suspiciously long lesson.
-  ///
-  /// In en, this message translates to:
-  /// **'{subject} runs for more than four hours. Check the end time.'**
-  String importTooLong(String subject);
-
-  /// An exact repeat.
-  ///
-  /// In en, this message translates to:
-  /// **'this is the same lesson as row {otherRow}.'**
-  String importDuplicate(int otherRow);
-
-  /// Times that match no bell period.
-  ///
-  /// In en, this message translates to:
-  /// **'{start}–{end} does not match any period in the bell schedule.'**
-  String importOffBellSchedule(String start, String end);
-
-  /// Title of the day picker when duplicating a lesson.
-  ///
-  /// In en, this message translates to:
-  /// **'Copy to these days'**
-  String get adminDuplicateTo;
-
-  /// Toast after duplicating a lesson.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{Copied to 1 day} other{Copied to {count} days}}'**
-  String adminDuplicated(int count);
-
-  /// Button that makes the bell schedule editable.
-  ///
-  /// In en, this message translates to:
-  /// **'Edit periods'**
-  String get adminEditBellSchedule;
-
-  /// Button on the bell schedule editor.
-  ///
-  /// In en, this message translates to:
-  /// **'Add a period'**
-  String get adminAddPeriod;
-
-  /// Toast after saving the bell schedule.
-  ///
-  /// In en, this message translates to:
-  /// **'Bell schedule saved'**
-  String get adminBellSaved;
 
   /// Android notification channel name.
   ///
@@ -1935,12 +807,6 @@ abstract class L {
   /// **'Settings → Battery → High background power consumption. Allow Unify, then turn on Autostart for it.'**
   String get batteryHelpVivoSteps;
 
-  /// Button that opens the phone's own settings page.
-  ///
-  /// In en, this message translates to:
-  /// **'Open battery settings'**
-  String get batteryHelpOpenSettings;
-
   /// Button that opens Android's exact alarm permission screen.
   ///
   /// In en, this message translates to:
@@ -1958,6 +824,324 @@ abstract class L {
   /// In en, this message translates to:
   /// **'Nothing coming up'**
   String get widgetNothingComing;
+
+  /// Lesson type.
+  ///
+  /// In en, this message translates to:
+  /// **'Exam'**
+  String get typeExam;
+
+  /// Heading on the sign-in screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get signInTitle;
+
+  /// Explains which account to use.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the same username and password as the student portal.'**
+  String get signInSubtitle;
+
+  /// Label for the portal username field.
+  ///
+  /// In en, this message translates to:
+  /// **'Username'**
+  String get signInUsername;
+
+  /// Label for the portal password field.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get signInPassword;
+
+  /// Primary button on the sign-in screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get signInAction;
+
+  /// Shown when the portal rejects the credentials.
+  ///
+  /// In en, this message translates to:
+  /// **'That username and password didn\'t work.'**
+  String get signInWrongDetails;
+
+  /// Shown when signing in while offline.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection. Try again when you\'re back online.'**
+  String get signInOffline;
+
+  /// Shown when the portal refuses the app itself, which is not the student’s fault.
+  ///
+  /// In en, this message translates to:
+  /// **'Unify can\'t reach the portal right now.'**
+  String get signInBlocked;
+
+  /// Toggle on the sign-in screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Stay signed in'**
+  String get signInStaySignedIn;
+
+  /// Explains the stay signed in toggle.
+  ///
+  /// In en, this message translates to:
+  /// **'Signs you back in by itself when the portal ends its session.'**
+  String get signInStaySignedInNote;
+
+  /// Accessibility label for the reveal button in the password field.
+  ///
+  /// In en, this message translates to:
+  /// **'Show password'**
+  String get signInShowPassword;
+
+  /// Accessibility label for the reveal button once the password is visible.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide password'**
+  String get signInHidePassword;
+
+  /// Settings section title.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get settingsAccount;
+
+  /// Row label above the portal username.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in as'**
+  String get settingsSignedInAs;
+
+  /// Row label for the student group the portal reports.
+  ///
+  /// In en, this message translates to:
+  /// **'Group'**
+  String get settingsGroup;
+
+  /// Destructive row in Settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get settingsSignOut;
+
+  /// Title of the sign-out confirmation sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out?'**
+  String get settingsSignOutTitle;
+
+  /// Body of the sign-out confirmation sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Your timetable and marks are removed from this phone. Signing in again brings them back.'**
+  String get settingsSignOutBody;
+
+  /// Bottom tab label.
+  ///
+  /// In en, this message translates to:
+  /// **'Courses'**
+  String get tabCourses;
+
+  /// Chip on a lesson that was not on the timetable at the last sync.
+  ///
+  /// In en, this message translates to:
+  /// **'Added'**
+  String get lessonAdded;
+
+  /// Chip on a lesson several groups attend together.
+  ///
+  /// In en, this message translates to:
+  /// **'With other groups'**
+  String get lessonSharedGroups;
+
+  /// Attendance state.
+  ///
+  /// In en, this message translates to:
+  /// **'Present'**
+  String get statusPresent;
+
+  /// Attendance state.
+  ///
+  /// In en, this message translates to:
+  /// **'Absent'**
+  String get statusAbsent;
+
+  /// Attendance state.
+  ///
+  /// In en, this message translates to:
+  /// **'Late'**
+  String get statusLate;
+
+  /// Attendance state.
+  ///
+  /// In en, this message translates to:
+  /// **'Excused'**
+  String get statusExcused;
+
+  /// Attendance state.
+  ///
+  /// In en, this message translates to:
+  /// **'Not marked'**
+  String get statusNotMarked;
+
+  /// Section heading on the lesson sheet, above what the register says.
+  ///
+  /// In en, this message translates to:
+  /// **'Register'**
+  String get lessonRegister;
+
+  /// Large title on the Courses screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Courses'**
+  String get coursesTitle;
+
+  /// Empty state on the Courses screen.
+  ///
+  /// In en, this message translates to:
+  /// **'No subjects yet'**
+  String get coursesEmptyTitle;
+
+  /// Empty state body on the Courses screen.
+  ///
+  /// In en, this message translates to:
+  /// **'When the portal publishes your semester, your subjects appear here.'**
+  String get coursesEmptyBody;
+
+  /// Section heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance'**
+  String get attendanceHeading;
+
+  /// The share of marked classes a student was at.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% attended'**
+  String attendanceAttended(int percent);
+
+  /// How many of the marked classes were attended.
+  ///
+  /// In en, this message translates to:
+  /// **'{attended} of {expected} classes'**
+  String attendanceOf(int attended, int expected);
+
+  /// How many classes of a subject were missed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 missed} other{{count} missed}}'**
+  String attendanceMissed(int count);
+
+  /// How many of a subject’s classes have no register entry yet.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 not marked yet} other{{count} not marked yet}}'**
+  String attendanceUnmarked(int count);
+
+  /// Shown for a subject whose register is empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing marked yet'**
+  String get attendanceNothingYet;
+
+  /// Shown when a percentage is built on only a few marked classes.
+  ///
+  /// In en, this message translates to:
+  /// **'Too early to mean much'**
+  String get attendanceTooEarly;
+
+  /// Section heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Marks'**
+  String get marksHeading;
+
+  /// Shown for a subject with nothing marked.
+  ///
+  /// In en, this message translates to:
+  /// **'No marks yet'**
+  String get marksNone;
+
+  /// A mark and what it was out of.
+  ///
+  /// In en, this message translates to:
+  /// **'{score} of {max}'**
+  String marksOutOf(String score, String max);
+
+  /// A piece of work that has been set but not marked.
+  ///
+  /// In en, this message translates to:
+  /// **'Not marked yet'**
+  String get marksAwaited;
+
+  /// Heading of the card listing what the last sync changed.
+  ///
+  /// In en, this message translates to:
+  /// **'What changed'**
+  String get changesTitle;
+
+  /// Subtitle of the what-changed card.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} changes to your timetable'**
+  String changesMany(int count);
+
+  /// What happened to a lesson that disappeared.
+  ///
+  /// In en, this message translates to:
+  /// **'No longer on the timetable'**
+  String get changeRemoved;
+
+  /// What happened to a lesson.
+  ///
+  /// In en, this message translates to:
+  /// **'Moved'**
+  String get changeMoved;
+
+  /// What happened to a lesson that appeared.
+  ///
+  /// In en, this message translates to:
+  /// **'Added to your timetable'**
+  String get changeAdded;
+
+  /// Row label for the faculty or speciality the portal reports.
+  ///
+  /// In en, this message translates to:
+  /// **'Programme'**
+  String get settingsProgramme;
+
+  /// Row label for the student number the portal reports.
+  ///
+  /// In en, this message translates to:
+  /// **'Student number'**
+  String get settingsStudentNumber;
+
+  /// Chip on Today saying which week of the semester it is.
+  ///
+  /// In en, this message translates to:
+  /// **'Week {number}'**
+  String weekNumberPill(int number);
+
+  /// How many exams fall in an exam session.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 exam} other{{count} exams}}'**
+  String examCount(int count);
+
+  /// What kind of week it is.
+  ///
+  /// In en, this message translates to:
+  /// **'Teaching'**
+  String get periodKindTeaching;
+
+  /// Time travel destination in demo mode.
+  ///
+  /// In en, this message translates to:
+  /// **'Exam week'**
+  String get timeTravelExams;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

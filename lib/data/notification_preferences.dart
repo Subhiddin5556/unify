@@ -92,32 +92,40 @@ class NotificationPrefsStore {
 
 /// When the Updates feed was last looked at.
 ///
-/// Readme §6.2: unread items carry a blue dot. "Unread" is simply "newer than
-/// the last time the feed was open" — there is no per-item state to keep in
-/// step, and nothing to sync.
-class UpdatesSeenStore {
-  UpdatesSeenStore(this._prefs);
+/// Which timetable changes this phone has already been told about.
+///
+/// The portal has no way to push anything, so the app finds out that a class
+/// moved by comparing one sync against the last — and would then find out
+/// again on the next launch, and the next. Keeping the keys it has announced
+/// is what turns "what changed" into news rather than a standing complaint.
+class ChangesToldStore {
+  ChangesToldStore(this._prefs);
 
   final SharedPreferencesAsync _prefs;
 
-  static const String _key = 'unify.updates.last_seen';
+  static const String _key = 'unify.changes.told';
 
-  Future<DateTime?> load() async {
+  /// More than this and the phone is remembering a timetable being rebuilt.
+  static const int _limit = 80;
+
+  Future<Set<String>> load() async {
     try {
-      final int? millis = await _prefs.getInt(_key);
-      return millis == null ? null : DateTime.fromMillisecondsSinceEpoch(millis);
+      return (await _prefs.getStringList(_key) ?? const <String>[]).toSet();
     } on Object {
-      // Not knowing when the feed was last read is worth a few stray dots. It
-      // is not worth an error, and it must never cost the feed itself.
-      return null;
+      // Not knowing costs one repeated notification, once. It must never cost
+      // the sync itself.
+      return <String>{};
     }
   }
 
-  Future<void> save(DateTime at) async {
+  Future<void> save(Set<String> keys) async {
     try {
-      await _prefs.setInt(_key, at.millisecondsSinceEpoch);
+      final List<String> kept = keys.length > _limit
+          ? keys.toList().sublist(keys.length - _limit)
+          : keys.toList();
+      await _prefs.setStringList(_key, kept);
     } on Object {
-      // The dots will come back next launch. Nothing else is affected.
+      // See load().
     }
   }
 }

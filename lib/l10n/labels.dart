@@ -1,3 +1,4 @@
+import '../domain/academic_period.dart';
 import '../domain/models/enums.dart';
 import 'app_localizations.dart';
 
@@ -11,6 +12,19 @@ extension UnifyLabels on L {
     LessonType.seminar => typeSeminar,
     LessonType.lab => typeLab,
     LessonType.practice => typePractice,
+    LessonType.exam => typeExam,
     LessonType.other => typeOther,
+  };
+
+  /// What kind of week it is. The exam sessions are read out of the timetable
+  /// rather than out of a calendar someone typed in, so they have no name of
+  /// their own and this is the whole of what there is to say about one.
+  String periodKind(PeriodKind kind) => switch (kind) {
+    PeriodKind.orientation => periodKindOrientation,
+    PeriodKind.teaching => periodKindTeaching,
+    PeriodKind.midterm => periodKindMidterm,
+    PeriodKind.exams => periodKindExams,
+    PeriodKind.review => periodKindReview,
+    PeriodKind.breakTime => periodKindBreak,
   };
 }

@@ -8,23 +8,20 @@ environment:
 
 dependencies:
   collection: ^1.19.1
-  crypto: ^3.0.7
-  csv: ^8.0.0
   # CupertinoTextField draws its clear button with a CupertinoIcons glyph, so
   # the font has to be bundled or it renders as an empty box. Tree-shaking cuts
   # it down to the one icon actually reachable.
   cupertino_icons: ^2.0.0
-  device_info_plus: ^13.3.0
-  excel: ^4.0.6
-  file_picker: ^13.1.0
-  firebase_core: ^4.15.0
-  firebase_messaging: ^16.7.0
   flutter:
     sdk: flutter
   flutter_local_notifications: ^22.0.0
   flutter_localizations:
     sdk: flutter
   flutter_riverpod: ^3.4.3
+  # The portal's token and password live in the Android keystore, never in
+  # shared preferences: a password is a password even when the phone is the
+  # only thing that ever sees it.
+  flutter_secure_storage: ^11.2.0
   flutter_timezone: ^5.1.0
   go_router: ^18.0.2
   hive_ce: ^2.20.1
@@ -34,9 +31,7 @@ dependencies:
   intl: ^0.20.3
   meta: ^1.19.0
   path_provider: ^2.1.6
-  share_plus: ^13.3.1
   shared_preferences: ^2.5.5
-  supabase_flutter: ^2.18.0
   timezone: ^0.11.0
   workmanager: ^0.10.10
 dev_dependencies:
@@ -54,8 +49,6 @@ flutter:
   assets:
     - assets/fonts/Inter-OFL.txt
     - assets/fonts/Phosphor-LICENSE.txt
-    # Bundled so the admin panel's "Get template" can share the real file.
-    - templates/unify-timetable-template.xlsx
 
   # Inter is the closest open-source match to Apple's SF Pro, which is licensed
   # only for Apple platforms. The files are bundled under the SIL Open Font

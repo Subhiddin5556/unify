@@ -75,7 +75,14 @@ class _LessonSheetBody extends StatelessWidget {
               UChip(label: l10n.lessonType(lesson.type), color: UColor.next),
               if (lesson.isCancelled)
                 UChip(label: l10n.lessonCancelled, tone: UChipTone.danger),
-              if (lesson.isExtra) UChip(label: l10n.lessonExtra),
+              if (lesson.isNew) UChip(label: l10n.lessonAdded),
+              // The portal says only that a lesson is shared, never with whom,
+              // so the app says exactly that much.
+              if (lesson.isShared)
+                UChip(
+                  label: l10n.lessonSharedGroups,
+                  tone: UChipTone.neutral,
+                ),
             ],
           ),
           const SizedBox(height: USpace.s20),
@@ -93,12 +100,30 @@ class _LessonSheetBody extends StatelessWidget {
           ),
           if (lesson.room != null && lesson.room!.isNotEmpty)
             _Row(label: l10n.labelRoom, value: lesson.room!, tabular: true),
-          if (lesson.building != null && lesson.building!.isNotEmpty)
-            _Row(label: l10n.labelBuilding, value: lesson.building!),
           if (lesson.teacher != null && lesson.teacher!.isNotEmpty)
             _Row(label: l10n.labelTeacher, value: lesson.teacher!),
-          if (lesson.notes != null && lesson.notes!.isNotEmpty)
-            _Row(label: l10n.labelNotes, value: lesson.notes!),
+          if (lesson.courseCode != null)
+            _Row(
+              label: l10n.settingsCourse,
+              value: lesson.courseCode!,
+              tabular: true,
+            ),
+          // What the register says about this one lesson. Only once there is
+          // something to say: every lesson of the semester is unmarked until a
+          // teacher opens the register, and "Not marked" on tomorrow's classes
+          // would be a screenful of nothing.
+          if (lesson.isMarked)
+            _Row(
+              label: l10n.lessonRegister,
+              value: _statusLabel(lesson.status, l10n),
+            ),
+          if (lesson.note != null && lesson.note!.isNotEmpty) ...<Widget>[
+            const SizedBox(height: USpace.s12),
+            Text(
+              lesson.note!,
+              style: UText.subheadline.copyWith(color: UColor.textSecondary),
+            ),
+          ],
           // The chip on the row says "Optional"; this says what that means,
           // because "optional" on a timetable is worth being unambiguous about.
           if (lesson.isRecitation) ...<Widget>[
@@ -119,17 +144,11 @@ class _LessonSheetBody extends StatelessWidget {
               spacing: USpace.s8,
               runSpacing: USpace.s8,
               children: <Widget>[
-                if (lesson.previousStart != null || lesson.previousEnd != null)
+                if (lesson.previousStart != null)
                   UChip(
                     label: l10n.changeArrow(
-                      l10n.timeRange(
-                        (lesson.previousStart ?? lesson.start).format(),
-                        (lesson.previousEnd ?? lesson.end).format(),
-                      ),
-                      l10n.timeRange(
-                        lesson.start.format(),
-                        lesson.end.format(),
-                      ),
+                      lesson.previousStart!.format(),
+                      lesson.start.format(),
                     ),
                     tabularFigures: true,
                   ),
@@ -141,28 +160,25 @@ class _LessonSheetBody extends StatelessWidget {
                     ),
                     tabularFigures: true,
                   ),
-                if (lesson.previousTeacher != null)
-                  UChip(
-                    label: l10n.changeArrow(
-                      lesson.previousTeacher!,
-                      lesson.teacher ?? '—',
-                    ),
-                  ),
               ],
             ),
-            if (lesson.note != null && lesson.note!.isNotEmpty) ...<Widget>[
-              const SizedBox(height: USpace.s12),
-              Text(
-                lesson.note!,
-                style: UText.subheadline.copyWith(color: UColor.textSecondary),
-              ),
-            ],
           ],
         ],
       ),
     );
   }
 }
+
+/// The register, in the app's words rather than the portal's: readme §4.6 puts
+/// every string a student reads in the ARB files, including the ones a server
+/// was kind enough to send already worded.
+String _statusLabel(AttendanceStatus status, L l10n) => switch (status) {
+  AttendanceStatus.present => l10n.statusPresent,
+  AttendanceStatus.absent => l10n.statusAbsent,
+  AttendanceStatus.late => l10n.statusLate,
+  AttendanceStatus.excused => l10n.statusExcused,
+  AttendanceStatus.notMarked => l10n.statusNotMarked,
+};
 
 class _Row extends StatelessWidget {
   const _Row({required this.label, required this.value, this.tabular = false});

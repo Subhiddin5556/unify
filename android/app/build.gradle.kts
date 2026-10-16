@@ -5,21 +5,12 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
-// Firebase is optional.
+// No Firebase, and nothing to configure.
 //
-// Readme §9: "the app must work fully without Firebase configured; push is
-// simply off." The Google Services plugin fails the build outright when
-// google-services.json is missing, so it is applied only once that file exists.
-// Drop the file in, rebuild, and push starts working — with no edit here.
-val googleServicesFile = file("google-services.json")
-if (googleServicesFile.exists()) {
-    apply(plugin = "com.google.gms.google-services")
-} else {
-    logger.lifecycle(
-        "Unify: android/app/google-services.json not found, so push notifications " +
-            "are off. Everything else works. See START.md section 5."
-    )
-}
+// Push used to arrive through Firebase Cloud Messaging, from a server that no
+// longer exists: the portal cannot send anything, so the app works out what
+// changed by comparing one sync against the last and raises the notification
+// itself. Nothing on this side is needed for that.
 
 android {
     namespace = "com.unify.app"

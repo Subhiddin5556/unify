@@ -8,6 +8,7 @@ import '../../design/components/grouped_list.dart';
 import '../../design/components/sheet.dart';
 import '../../design/tokens.dart';
 import '../../design/typography.dart';
+import '../../domain/academic_period.dart';
 import '../../domain/dates.dart';
 import '../../domain/models.dart';
 import '../../domain/resolve_day.dart';
@@ -95,12 +96,13 @@ class _TimeTravelBody extends ConsumerWidget {
                 showChevron: false,
                 onTap: () => jump(_at(_nextWeekend(now), 10, 30)),
               ),
-              if (data != null && data.data.holidays.isNotEmpty)
+              // The exam session, which is the one week in the semester that
+              // looks different from every other.
+              if (_examWeek(data) case final DateTime exams)
                 UListRow(
-                  label: l10n.timeTravelHoliday,
+                  label: l10n.timeTravelExams,
                   showChevron: false,
-                  onTap: () =>
-                      jump(_at(data.data.holidays.first.startDate, 10, 30)),
+                  onTap: () => jump(_at(exams, 9, 10)),
                 ),
             ],
           ),
@@ -152,11 +154,13 @@ class _TimeTravelBody extends ConsumerWidget {
     if (data == null) {
       return const <ResolvedLesson>[];
     }
-    return resolveDay(
-      course: data.course,
-      subgroup: data.subgroup,
-      date: day,
-      data: data.data,
-    ).lessons;
+    return resolveDay(date: day, data: data.data).lessons;
+  }
+
+  /// When the exams start, if the portal has published any.
+  static DateTime? _examWeek(StudentContext? data) {
+    final List<AcademicPeriod> periods =
+        data?.data.periods ?? const <AcademicPeriod>[];
+    return periods.isEmpty ? null : periods.last.startDate;
   }
 }

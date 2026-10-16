@@ -18,6 +18,7 @@ import '../../domain/dates.dart';
 import '../../domain/models.dart';
 import '../../domain/resolve_day.dart';
 import '../../l10n/app_localizations.dart';
+import '../../l10n/labels.dart';
 import '../search/search_screen.dart';
 import '../shared/day_empty_state.dart';
 import '../shared/day_timeline.dart';
@@ -143,7 +144,7 @@ class WeekScreenState extends ConsumerState<WeekScreen> {
         // Scrolling ahead is only useful if it says what you are scrolling
         // past, and the strip cannot carry that without inventing a colour.
         eyebrow: UEyebrow(
-          _eyebrowFor(data, locale),
+          _eyebrowFor(data, locale, L.of(context)),
           tabularFigures: true,
         ),
         trailing: Semantics(
@@ -221,54 +222,40 @@ class WeekScreenState extends ConsumerState<WeekScreen> {
         UDayStripEntry(
           date: date,
           hasChanges: day?.hasChanges ?? false,
-          isOff: _isOff(data, date, day),
+          isOff: _isOff(day),
         ),
       );
     }
     return entries;
   }
 
-  /// A holiday, or a day inside a break — drawn dim in the strip, so a week
-  /// with nothing in it reads as deliberate rather than as missing data.
-  bool _isOff(StudentContext? data, DateTime date, ResolvedDay? day) {
-    if (data == null) {
-      return false;
-    }
-    if (holidayOn(date, data.data.holidays) != null) {
-      return true;
-    }
-    for (final AcademicPeriod period in data.data.periods) {
-      if (period.contains(date)) {
-        return period.kind == PeriodKind.breakTime;
-      }
-    }
-    return false;
-  }
+  /// A weekday inside the semester with nothing on it — drawn dim in the strip,
+  /// so a week with a gap in it reads as a day off rather than as missing data.
+  ///
+  /// The university's holiday list used to say which days these were. The
+  /// portal does not publish one: it simply sends no lessons, which for a
+  /// student is the same fact arriving by a quieter route.
+  bool _isOff(ResolvedDay? day) =>
+      day != null &&
+      !day.hasLessons &&
+      (day.state == DayState.free || day.state == DayState.weekend);
 
   /// "DECEMBER 2026", plus the period if the week has a name worth knowing.
-  String _eyebrowFor(StudentContext? data, String locale) {
+  String _eyebrowFor(StudentContext? data, String locale, L l10n) {
     final String month = DateFormat('MMMM y', locale).format(_selected);
     if (data == null) {
       return month;
     }
-    final Holiday? holiday = holidayOn(_selected, data.data.holidays);
-    if (holiday != null) {
-      return '$month · ${holiday.name}';
-    }
     for (final AcademicPeriod period in data.data.periods) {
       if (period.contains(_selected) && period.kind != PeriodKind.teaching) {
-        return '$month · ${period.name}';
+        return '$month · ${l10n.periodKind(period.kind)}';
       }
     }
     return month;
   }
 
-  ResolvedDay _resolve(StudentContext data, DateTime date) => resolveDay(
-    course: data.course,
-    subgroup: data.subgroup,
-    date: date,
-    data: data.data,
-  );
+  ResolvedDay _resolve(StudentContext data, DateTime date) =>
+      resolveDay(date: date, data: data.data);
 }
 
 class _DayPage extends StatelessWidget {
@@ -289,12 +276,7 @@ class _DayPage extends StatelessWidget {
     if (data == null) {
       return const SizedBox.shrink();
     }
-    final ResolvedDay day = resolveDay(
-      course: data!.course,
-      subgroup: data!.subgroup,
-      date: date,
-      data: data!.data,
-    );
+    final ResolvedDay day = resolveDay(date: date, data: data!.data);
 
     final Widget? banner = _banner(context);
 
@@ -343,42 +325,38 @@ class _DayPage extends StatelessWidget {
     final L l10n = L.of(context);
     final String locale = Localizations.localeOf(context).toLanguageTag();
 
-    final Holiday? holiday = holidayOn(date, context_.data.holidays);
-    if (holiday != null) {
-      return _PeriodBanner(
-        eyebrow: l10n.periodKindHoliday,
-        title: holiday.name,
-        body: l10n.emptyHolidaySub,
-        isToday: Dates.sameDay(date, now()),
-      );
-    }
-
     for (final AcademicPeriod period in context_.data.periods) {
       if (!period.contains(date) || period.kind == PeriodKind.teaching) {
         continue;
       }
       final DateFormat day = DateFormat('d MMMM', locale);
       return _PeriodBanner(
-        eyebrow: _kindLabel(l10n, period.kind),
-        title: period.name,
-        body: l10n.periodRange(
+        // The eyebrow says what kind of week it is; the title says when it
+        // runs. The sessions are read out of the timetable rather than out of
+        // a calendar someone typed in, so they have no name of their own —
+        // and the dates are the more useful half anyway.
+        eyebrow: l10n.periodKind(period.kind),
+        title: l10n.periodRange(
           day.format(period.startDate),
           day.format(period.endDate),
         ),
+        body: l10n.examCount(_examsIn(context_, period)),
         isToday: Dates.sameDay(date, now()),
       );
     }
     return null;
   }
 
-  String _kindLabel(L l10n, PeriodKind kind) => switch (kind) {
-    PeriodKind.orientation => l10n.periodKindOrientation,
-    PeriodKind.midterm => l10n.periodKindMidterm,
-    PeriodKind.exams => l10n.periodKindExams,
-    PeriodKind.review => l10n.periodKindReview,
-    PeriodKind.breakTime => l10n.periodKindBreak,
-    PeriodKind.teaching => l10n.periodKindOrientation,
-  };
+  /// How many exams the session holds — the thing a student actually wants to
+  /// know when they scroll ahead and find a week with a name.
+  int _examsIn(StudentContext data, AcademicPeriod period) => data.data.dated
+      .where(
+        (DatedLesson lesson) =>
+            lesson.type.isAssessment &&
+            !lesson.isCancelled &&
+            period.contains(lesson.date),
+      )
+      .length;
 }
 
 /// One line about the week, above the day's lessons.

@@ -1,77 +1,88 @@
-import 'package:unify/data/cache/timetable_codec.dart';
 import 'package:unify/data/repository.dart';
 import 'package:unify/domain/models.dart';
+import 'package:unify/domain/schedule_diff.dart';
 import 'package:unify/domain/timetable_data.dart';
 
 /// A repository that returns exactly what a test hands it.
 ///
-/// The demo data generates itself relative to "now", which is perfect for the
-/// app and awkward for a test that wants to pin a specific holiday or an empty
-/// day. This takes the data as given.
+/// The demo data generates itself relative to "now", which is right for the app
+/// and awkward for a test that wants to pin an empty day or a specific mark.
+/// This takes the data as given.
 class FakeRepository implements UnifyRepository {
   FakeRepository({
-    required this.course_,
     required this.data,
-    this.feed = const <UpdateItem>[],
-    this.stillAdmin,
+    this.student = const StudentProfile(
+      username: '210145',
+      name: 'Shahzod Karimov',
+      group: 'CS-2A',
+    ),
+    this.changes = const <ScheduleChange>[],
+    this.outcome,
+    this.isSignedIn = true,
+    this.offline = false,
   });
 
-  final Course course_;
   final TimetableData data;
-  final List<UpdateItem> feed;
+  final StudentProfile student;
+  final List<ScheduleChange> changes;
 
-  /// What the server would say to `is_admin()`. Null means "cannot tell".
-  final bool? stillAdmin;
+  /// What `sync()` should answer. Defaults to a successful sync of [data].
+  final SyncOutcome? outcome;
 
-  /// What the last redeem was told about this phone.
-  String? lastDeviceHash;
-  String? lastDeviceModel;
+  bool isSignedIn;
+  final bool offline;
+
+  /// What a relaunch would find on disk. Null means a first sign-in.
+  StudentSnapshot? warm;
+
+  int syncs = 0;
+  bool signedOut = false;
+  String? lastUsername;
+  bool? lastStaySignedIn;
+
+  StudentSnapshot get snapshot => StudentSnapshot(
+    student: student,
+    data: data,
+    syncedAt: DateTime(2026, 10, 5, 9),
+    changes: changes,
+  );
 
   @override
-  Future<RedeemResult> redeemCode(
-    String code, {
-    String? deviceHash,
-    String? deviceModel,
+  Future<StudentProfile?> signedIn() async => isSignedIn ? student : null;
+
+  @override
+  Future<SignInResult> signIn({
+    required String username,
+    required String password,
+    required bool staySignedIn,
   }) async {
-    lastDeviceHash = deviceHash;
-    lastDeviceModel = deviceModel;
-    return const CodeRejected();
+    lastUsername = username;
+    lastStaySignedIn = staySignedIn;
+    if (password == 'wrong') {
+      return const SignInRejected();
+    }
+    isSignedIn = true;
+    return SignedIn(student);
   }
 
   @override
-  Future<Course?> course(String courseId) async => course_;
+  Future<StudentSnapshot?> cached() async => warm;
 
   @override
-  Future<TimetableData> timetable(String courseId) async => data;
+  Future<SyncOutcome> sync() async {
+    syncs++;
+    return outcome ?? Synced(snapshot);
+  }
 
   @override
-  Future<List<UpdateItem>> updates(String courseId) async => feed;
-
-  @override
-  Future<bool?> isStillAdmin() async => stillAdmin;
-
-  /// Set by [giveUpAdmin], so a test can prove the server was told.
-  bool gaveUpAdmin = false;
-  int touches = 0;
-
-  /// What a relaunch would find on disk. Null means a cold first join.
-  CachedTimetable? warm;
-
-  @override
-  Future<CachedTimetable?> cached(String courseId) async => warm;
-
-  @override
-  Future<void> giveUpAdmin() async => gaveUpAdmin = true;
-
-  @override
-  Future<void> touchMembership() async => touches++;
-
-  @override
-  Future<void> leaveCourse(String courseId) async {}
+  Future<void> signOut() async {
+    signedOut = true;
+    isSignedIn = false;
+  }
 
   @override
   DateTime? get lastSyncedAt => DateTime(2026, 10, 5, 9);
 
   @override
-  bool get isOffline => false;
+  bool get isOffline => offline;
 }

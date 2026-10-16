@@ -6,13 +6,6 @@ import 'package:unify/domain/timetable_data.dart';
 // Monday 5 October 2026, inside the semester.
 final DateTime kMonday = DateTime(2026, 10, 5);
 
-final Course kCourse = Course(
-  id: 'c1',
-  shortName: 'CS-2A',
-  title: 'Computer Science · Year 2 · Group A',
-  updatedAt: DateTime(2026, 9),
-);
-
 final Semester kSemester = Semester(
   id: 's1',
   name: 'Autumn',
@@ -20,39 +13,40 @@ final Semester kSemester = Semester(
   endDate: DateTime(2026, 12, 20),
 );
 
-Lesson _lesson(
+/// One lesson, on the [weekday] of the week kMonday is in.
+///
+/// The portal sends every lesson of the semester on its own date, so there is
+/// no weekly grid to repeat: the planner's window is seven days, and one
+/// occurrence of each weekday is exactly what falls inside it.
+DatedLesson _lesson(
   String id,
   int weekday,
   int startHour,
   int startMinute,
   String subject, {
   String? room = '204',
-}) => Lesson(
-  id: id,
-  courseId: 'c1',
-  weekday: weekday,
+  bool isCancelled = false,
+  bool isNew = false,
+  LocalTime? previousStart,
+}) => DatedLesson(
+  date: kMonday.add(Duration(days: weekday - 1)),
   start: LocalTime(startHour, startMinute),
   end: LocalTime(startHour + 1, startMinute + 20),
   subject: subject,
+  courseCode: id.toUpperCase(),
   room: room,
+  isCancelled: isCancelled,
+  isNew: isNew,
+  previousStart: previousStart,
 );
 
 List<PlannedReminder> plan({
   required DateTime from,
-  List<Lesson> lessons = const <Lesson>[],
-  List<LessonChange> changes = const <LessonChange>[],
-  List<Holiday> holidays = const <Holiday>[],
+  List<DatedLesson> lessons = const <DatedLesson>[],
   ReminderPreferences preferences = const ReminderPreferences(),
   int days = 7,
 }) => planReminders(
-  course: kCourse,
-  subgroup: Subgroup.all,
-  data: TimetableData(
-    semester: kSemester,
-    holidays: holidays,
-    lessons: lessons,
-    changes: changes,
-  ),
+  data: TimetableData(semester: kSemester, dated: lessons),
   from: from,
   preferences: preferences,
   days: days,
@@ -66,7 +60,7 @@ void main() {
     test('one per lesson, at the chosen lead time', () {
       final List<PlannedReminder> planned = plan(
         from: DateTime(2026, 10, 5, 6),
-        lessons: <Lesson>[
+        lessons: <DatedLesson>[
           _lesson('l1', DateTime.monday, 8, 0, 'Linear Algebra'),
           _lesson('l2', DateTime.monday, 9, 30, 'Data Structures'),
         ],
@@ -87,7 +81,7 @@ void main() {
       for (final int minutes in <int>[5, 10, 15, 30]) {
         final List<PlannedReminder> planned = plan(
           from: DateTime(2026, 10, 5, 6),
-          lessons: <Lesson>[_lesson('l1', DateTime.monday, 9, 0, 'Physics')],
+          lessons: <DatedLesson>[_lesson('l1', DateTime.monday, 9, 0, 'Physics')],
           preferences: ReminderPreferences(minutesBefore: minutes),
           days: 1,
         );
@@ -103,19 +97,10 @@ void main() {
       // This is the whole reason the planner is built on resolveDay.
       final List<PlannedReminder> planned = plan(
         from: DateTime(2026, 10, 5, 6),
-        lessons: <Lesson>[
-          _lesson('l1', DateTime.monday, 8, 0, 'Linear Algebra'),
+        lessons: <DatedLesson>[
+          _lesson('l1', DateTime.monday, 8, 0, 'Linear Algebra',
+              isCancelled: true),
           _lesson('l2', DateTime.monday, 9, 30, 'Data Structures'),
-        ],
-        changes: <LessonChange>[
-          LessonChange(
-            id: 'ch1',
-            courseId: 'c1',
-            date: kMonday,
-            kind: ChangeKind.cancelled,
-            lessonId: 'l1',
-            createdAt: DateTime(2026, 10, 4),
-          ),
         ],
         days: 1,
       );
@@ -131,18 +116,9 @@ void main() {
     test('a moved class is reminded at its new time', () {
       final List<PlannedReminder> planned = plan(
         from: DateTime(2026, 10, 5, 6),
-        lessons: <Lesson>[_lesson('l1', DateTime.monday, 8, 0, 'Linear Algebra')],
-        changes: <LessonChange>[
-          LessonChange(
-            id: 'ch1',
-            courseId: 'c1',
-            date: kMonday,
-            kind: ChangeKind.modified,
-            lessonId: 'l1',
-            newStart: const LocalTime(15, 0),
-            newEnd: const LocalTime(16, 20),
-            createdAt: DateTime(2026, 10, 4),
-          ),
+        lessons: <DatedLesson>[
+          _lesson('l1', DateTime.monday, 15, 0, 'Linear Algebra',
+              previousStart: const LocalTime(8, 0)),
         ],
         days: 1,
       );
@@ -152,20 +128,12 @@ void main() {
       );
     });
 
-    test('an extra class gets one too', () {
+    test('a class added since the last sync gets one too', () {
       final List<PlannedReminder> planned = plan(
         from: DateTime(2026, 10, 5, 6),
-        changes: <LessonChange>[
-          LessonChange(
-            id: 'extra',
-            courseId: 'c1',
-            date: kMonday,
-            kind: ChangeKind.extra,
-            newStart: const LocalTime(15, 0),
-            newEnd: const LocalTime(16, 20),
-            newSubject: 'Operating Systems',
-            createdAt: DateTime(2026, 10, 4),
-          ),
+        lessons: <DatedLesson>[
+          _lesson('os', DateTime.monday, 15, 0, 'Operating Systems',
+              isNew: true),
         ],
         days: 1,
       );
@@ -177,28 +145,27 @@ void main() {
       expect(reminder.at, DateTime(2026, 10, 5, 14, 50));
     });
 
-    test('a holiday means no reminders at all', () {
+    test('a day the portal sent no lessons for gets no class reminders', () {
+      // Which is how a university holiday reaches the app: not as a named
+      // holiday, but as a Monday with nothing on it. Tonight's summary still
+      // goes out, because tomorrow has classes in it — that is the summary
+      // doing its job rather than ignoring the day off.
       final List<PlannedReminder> planned = plan(
         from: DateTime(2026, 10, 5, 6),
-        lessons: <Lesson>[_lesson('l1', DateTime.monday, 8, 0, 'Linear Algebra')],
-        holidays: <Holiday>[
-          Holiday(
-            id: 'h1',
-            name: 'Autumn break',
-            startDate: kMonday,
-            endDate: kMonday,
-          ),
+        lessons: <DatedLesson>[
+          _lesson('t1', DateTime.tuesday, 8, 0, 'Linear Algebra'),
         ],
         days: 1,
       );
-      expect(planned, isEmpty);
+      expect(_of(planned, ReminderKind.beforeClass), isEmpty);
+      expect(_of(planned, ReminderKind.dailySummary), hasLength(1));
     });
 
     test('nothing already in the past is planned', () {
       // 09:00: the 08:00 lesson's reminder is long gone.
       final List<PlannedReminder> planned = plan(
         from: DateTime(2026, 10, 5, 9),
-        lessons: <Lesson>[
+        lessons: <DatedLesson>[
           _lesson('l1', DateTime.monday, 8, 0, 'Linear Algebra'),
           _lesson('l2', DateTime.monday, 11, 0, 'Data Structures'),
         ],
@@ -215,7 +182,7 @@ void main() {
     test('switched off, none are planned', () {
       final List<PlannedReminder> planned = plan(
         from: DateTime(2026, 10, 5, 6),
-        lessons: <Lesson>[_lesson('l1', DateTime.monday, 8, 0, 'Linear Algebra')],
+        lessons: <DatedLesson>[_lesson('l1', DateTime.monday, 8, 0, 'Linear Algebra')],
         preferences: const ReminderPreferences(
           beforeClass: false,
           dailySummary: false,
@@ -230,7 +197,7 @@ void main() {
     test('fires tonight, and is about tomorrow', () {
       final List<PlannedReminder> planned = plan(
         from: DateTime(2026, 10, 5, 6),
-        lessons: <Lesson>[
+        lessons: <DatedLesson>[
           _lesson('t1', DateTime.tuesday, 9, 30, 'Discrete Mathematics'),
           _lesson('t2', DateTime.tuesday, 11, 0, 'Academic English'),
         ],
@@ -251,7 +218,7 @@ void main() {
     test('the chosen time is honoured', () {
       final List<PlannedReminder> planned = plan(
         from: DateTime(2026, 10, 5, 6),
-        lessons: <Lesson>[_lesson('t1', DateTime.tuesday, 9, 30, 'Maths')],
+        lessons: <DatedLesson>[_lesson('t1', DateTime.tuesday, 9, 30, 'Maths')],
         preferences: const ReminderPreferences(
           beforeClass: false,
           summaryHour: 18,
@@ -270,7 +237,7 @@ void main() {
       // tells a student nothing they want to know.
       final List<PlannedReminder> planned = plan(
         from: DateTime(2026, 10, 5, 6),
-        lessons: <Lesson>[_lesson('m1', DateTime.monday, 8, 0, 'Maths')],
+        lessons: <DatedLesson>[_lesson('m1', DateTime.monday, 8, 0, 'Maths')],
         preferences: const ReminderPreferences(beforeClass: false),
         days: 1,
       );
@@ -280,16 +247,8 @@ void main() {
     test('nothing is said when every class tomorrow is cancelled', () {
       final List<PlannedReminder> planned = plan(
         from: DateTime(2026, 10, 5, 6),
-        lessons: <Lesson>[_lesson('t1', DateTime.tuesday, 9, 30, 'Maths')],
-        changes: <LessonChange>[
-          LessonChange(
-            id: 'ch1',
-            courseId: 'c1',
-            date: DateTime(2026, 10, 6),
-            kind: ChangeKind.cancelled,
-            lessonId: 't1',
-            createdAt: DateTime(2026, 10, 5),
-          ),
+        lessons: <DatedLesson>[
+          _lesson('t1', DateTime.tuesday, 9, 30, 'Maths', isCancelled: true),
         ],
         preferences: const ReminderPreferences(beforeClass: false),
         days: 1,
@@ -300,7 +259,7 @@ void main() {
     test('tonight is skipped once its time has passed', () {
       final List<PlannedReminder> planned = plan(
         from: DateTime(2026, 10, 5, 21),
-        lessons: <Lesson>[
+        lessons: <DatedLesson>[
           _lesson('t1', DateTime.tuesday, 9, 30, 'Maths'),
           // Wednesday too, so Tuesday night actually has something to say.
           _lesson('w1', DateTime.wednesday, 9, 30, 'Physics'),
@@ -325,7 +284,7 @@ void main() {
     test('covers seven days and comes back in order', () {
       final List<PlannedReminder> planned = plan(
         from: DateTime(2026, 10, 5, 6),
-        lessons: <Lesson>[
+        lessons: <DatedLesson>[
           for (int weekday = 1; weekday <= 5; weekday++)
             _lesson('l$weekday', weekday, 9, 0, 'Lesson $weekday'),
         ],
@@ -351,7 +310,7 @@ void main() {
     test('ids are stable, so re-planning replaces rather than duplicates', () {
       List<PlannedReminder> once() => plan(
         from: DateTime(2026, 10, 5, 6),
-        lessons: <Lesson>[
+        lessons: <DatedLesson>[
           _lesson('l1', DateTime.monday, 8, 0, 'Linear Algebra'),
           _lesson('t1', DateTime.tuesday, 9, 30, 'Maths'),
         ],
@@ -366,8 +325,8 @@ void main() {
     test('every reminder has its own id', () {
       final List<PlannedReminder> planned = plan(
         from: DateTime(2026, 10, 5, 6),
-        lessons: <Lesson>[
-          for (int weekday = 1; weekday <= 6; weekday++) ...<Lesson>[
+        lessons: <DatedLesson>[
+          for (int weekday = 1; weekday <= 6; weekday++) ...<DatedLesson>[
             _lesson('a$weekday', weekday, 8, 0, 'First'),
             _lesson('b$weekday', weekday, 11, 0, 'Second'),
           ],
@@ -382,7 +341,7 @@ void main() {
       // truncated, which would make two reminders collide.
       final List<PlannedReminder> planned = plan(
         from: DateTime(2026, 10, 5, 6),
-        lessons: <Lesson>[
+        lessons: <DatedLesson>[
           for (int weekday = 1; weekday <= 6; weekday++)
             _lesson('l$weekday', weekday, 9, 0, 'Lesson'),
         ],

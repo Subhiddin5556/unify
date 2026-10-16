@@ -5,10 +5,14 @@
 /// planner.
 library;
 
+export 'attendance_summary.dart';
+export 'course_label.dart';
 export 'local_time.dart';
-export 'models/course.dart';
+export 'models/attendance.dart';
+export 'models/dated_lesson.dart';
 export 'models/enums.dart';
-export 'models/feed.dart';
+export 'models/grades.dart';
 export 'models/resolved_day.dart';
-export 'models/timetable.dart';
+export 'models/semester.dart';
+export 'models/student.dart';
 export 'weekday.dart';

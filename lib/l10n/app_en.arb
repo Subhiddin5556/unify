@@ -8,36 +8,12 @@
   "@tagline": {
     "description": "Shown under the app name on the About screen."
   },
-  "welcomeTitle": "Enter your course code",
-  "@welcomeTitle": {
-    "description": "Heading on the code entry screen."
-  },
-  "welcomeSubtitle": "Your admin shares this with your group.",
-  "@welcomeSubtitle": {
-    "description": "Explains where a student gets their code."
-  },
-  "actionContinue": "Continue",
-  "@actionContinue": {
-    "description": "Primary button on the code entry screen."
-  },
-  "codeNoMatch": "That code doesn't match any course.",
-  "@codeNoMatch": {
-    "description": "Shown when a typed code is not recognised."
-  },
-  "codeRateLimited": "Too many tries. Try again in 15 minutes.",
-  "@codeRateLimited": {
-    "description": "Shown when too many codes have failed."
-  },
   "tabToday": "Today",
   "@tabToday": {
     "description": "Bottom tab label."
   },
   "tabWeek": "Week",
   "@tabWeek": {
-    "description": "Bottom tab label."
-  },
-  "tabUpdates": "Updates",
-  "@tabUpdates": {
     "description": "Bottom tab label."
   },
   "tabSettings": "Settings",
@@ -97,10 +73,6 @@
   "@periodBreakBody": {
     "description": "Explains an empty timetable during a break or wrap-up week."
   },
-  "eyebrowAdmin": "Admin",
-  "@eyebrowAdmin": {
-    "description": "Pill shown in the header while admin mode is on. Shown uppercase."
-  },
   "lessonCancelled": "Cancelled",
   "@lessonCancelled": {
     "description": "Label on a cancelled lesson."
@@ -159,10 +131,6 @@
       }
     }
   },
-  "lessonExtra": "Extra class",
-  "@lessonExtra": {
-    "description": "Label on a lesson the admin added for one date."
-  },
   "lessonOptional": "Optional",
   "@lessonOptional": {
     "description": "Chip on a recitation: attending it is not required."
@@ -170,10 +138,6 @@
   "lessonOptionalBody": "A recitation. Attendance is not required.",
   "@lessonOptionalBody": {
     "description": "Explains the Optional chip in the lesson detail sheet."
-  },
-  "searchTitle": "Search",
-  "@searchTitle": {
-    "description": "Title of the timetable search screen."
   },
   "searchHint": "Subject, teacher or room",
   "@searchHint": {
@@ -183,7 +147,7 @@
   "@searchPrompt": {
     "description": "Shown before anything has been typed."
   },
-  "searchNothing": "Nothing matches \u201C{query}\u201D.",
+  "searchNothing": "Nothing matches “{query}”.",
   "@searchNothing": {
     "description": "Shown when a search has no results.",
     "placeholders": {
@@ -219,10 +183,6 @@
   "periodKindBreak": "Break",
   "@periodKindBreak": {
     "description": "Eyebrow on the Week banner for the holidays between terms."
-  },
-  "periodKindHoliday": "Holiday",
-  "@periodKindHoliday": {
-    "description": "Eyebrow on the Week banner for a public holiday."
   },
   "periodRange": "{start} – {end}",
   "@periodRange": {
@@ -296,28 +256,6 @@
       }
     }
   },
-  "subgroupTitle": "Which subgroup are you in?",
-  "@subgroupTitle": {
-    "description": "Heading on the subgroup picker."
-  },
-  "subgroupSubtitle": "Your group splits for labs and language classes.",
-  "@subgroupSubtitle": {
-    "description": "Explains why subgroups exist."
-  },
-  "subgroupWhole": "The whole group",
-  "@subgroupWhole": {
-    "description": "Subgroup option meaning no split."
-  },
-  "subgroupNumbered": "Subgroup {number}",
-  "@subgroupNumbered": {
-    "description": "A numbered subgroup option.",
-    "placeholders": {
-      "number": {
-        "type": "int",
-        "example": "1"
-      }
-    }
-  },
   "notificationsIntroTitle": "Know before it happens",
   "@notificationsIntroTitle": {
     "description": "Heading on the notifications explainer, shown before the Android permission prompt."
@@ -341,32 +279,6 @@
   "notificationsNotNow": "Not now",
   "@notificationsNotNow": {
     "description": "Dismiss button on the explainer."
-  },
-  "adminUnlocked": "Admin mode",
-  "@adminUnlocked": {
-    "description": "Shown when the admin code is accepted."
-  },
-  "weekPill": "Week {number} · {parity}",
-  "@weekPill": {
-    "description": "The small pill on Today, shown only when the course has odd/even lessons.",
-    "placeholders": {
-      "number": {
-        "type": "int",
-        "example": "6"
-      },
-      "parity": {
-        "type": "String",
-        "example": "Even"
-      }
-    }
-  },
-  "parityOdd": "Odd",
-  "@parityOdd": {
-    "description": "Name of an odd week."
-  },
-  "parityEven": "Even",
-  "@parityEven": {
-    "description": "Name of an even week."
   },
   "tomorrowSummary": "{count, plural, =1{1 class · {time} · {subject}} other{{count} classes · first at {time} · {subject}}}",
   "@tomorrowSummary": {
@@ -406,10 +318,6 @@
   "@emptyWeekendSub": {
     "description": "Second line on an empty weekend."
   },
-  "emptyHolidaySub": "No classes today.",
-  "@emptyHolidaySub": {
-    "description": "Second line under a holiday's name."
-  },
   "emptyBeforeSemester": "The semester hasn't started yet.",
   "@emptyBeforeSemester": {
     "description": "Shown for dates before the semester begins."
@@ -425,10 +333,6 @@
   "emptyAfterSemesterSub": "Nothing more is scheduled.",
   "@emptyAfterSemesterSub": {
     "description": "Second line after the semester ends."
-  },
-  "dayNoLessons": "Nothing on this day.",
-  "@dayNoLessons": {
-    "description": "An empty day in the Week view."
   },
   "timeTravelTitle": "Time travel",
   "@timeTravelTitle": {
@@ -458,10 +362,6 @@
   "@timeTravelWeekend": {
     "description": "Jumps the demo clock to Saturday."
   },
-  "timeTravelHoliday": "Holiday",
-  "@timeTravelHoliday": {
-    "description": "Jumps the demo clock into the holiday."
-  },
   "timeTravelActive": "Showing {time}",
   "@timeTravelActive": {
     "description": "Shown while the demo clock is shifted.",
@@ -480,61 +380,17 @@
   "@labelRoom": {
     "description": "Row label on the lesson sheet."
   },
-  "labelBuilding": "Building",
-  "@labelBuilding": {
-    "description": "Row label on the lesson sheet."
-  },
   "labelTeacher": "Teacher",
   "@labelTeacher": {
-    "description": "Row label on the lesson sheet."
-  },
-  "labelNotes": "Notes",
-  "@labelNotes": {
     "description": "Row label on the lesson sheet."
   },
   "labelChange": "What changed",
   "@labelChange": {
     "description": "Section header on the lesson sheet when the admin changed something."
   },
-  "updatesEmpty": "Nothing new.",
-  "@updatesEmpty": {
-    "description": "Empty state for the Updates feed."
-  },
-  "updatesEmptySub": "Changes and announcements appear here.",
-  "@updatesEmptySub": {
-    "description": "Second line of the Updates empty state."
-  },
-  "updatesToday": "Today",
-  "@updatesToday": {
-    "description": "Relative date on an update from today."
-  },
-  "updatesYesterday": "Yesterday",
-  "@updatesYesterday": {
-    "description": "Relative date on an update from yesterday."
-  },
   "settingsCourse": "Course",
   "@settingsCourse": {
     "description": "Settings section header."
-  },
-  "settingsSubgroup": "Subgroup",
-  "@settingsSubgroup": {
-    "description": "Settings row label."
-  },
-  "settingsLeaveCourse": "Leave course",
-  "@settingsLeaveCourse": {
-    "description": "Destructive settings row."
-  },
-  "settingsCourseUnavailable": "Your course couldn't be loaded.",
-  "@settingsCourseUnavailable": {
-    "description": "Header for the fallback section shown when the course fails to load."
-  },
-  "settingsLeaveConfirmTitle": "Leave this course?",
-  "@settingsLeaveConfirmTitle": {
-    "description": "Confirmation sheet title."
-  },
-  "settingsLeaveConfirmBody": "You'll need the course code to join again.",
-  "@settingsLeaveConfirmBody": {
-    "description": "Confirmation sheet body."
   },
   "settingsNotifications": "Notifications",
   "@settingsNotifications": {
@@ -590,10 +446,6 @@
   "@settingsAbout": {
     "description": "Settings section header."
   },
-  "settingsVersion": "Version",
-  "@settingsVersion": {
-    "description": "Settings row label."
-  },
   "settingsDesignGallery": "Design gallery",
   "@settingsDesignGallery": {
     "description": "Demo-only settings row."
@@ -601,18 +453,6 @@
   "actionCancel": "Cancel",
   "@actionCancel": {
     "description": "Dismisses a confirmation."
-  },
-  "actionMore": "More",
-  "@actionMore": {
-    "description": "Expands a long announcement in the Updates feed."
-  },
-  "actionLess": "Less",
-  "@actionLess": {
-    "description": "Collapses an expanded announcement."
-  },
-  "actionLeave": "Leave",
-  "@actionLeave": {
-    "description": "Confirms leaving a course."
   },
   "settingsRemindMe": "Remind me",
   "@settingsRemindMe": {
@@ -656,807 +496,9 @@
   "@offlineUnknown": {
     "description": "Shown when there is no connection and nothing has ever synced."
   },
-  "adminTabDashboard": "Dashboard",
-  "@adminTabDashboard": {
-    "description": "Admin bottom tab label."
-  },
-  "adminTabTimetable": "Timetable",
-  "@adminTabTimetable": {
-    "description": "Admin bottom tab label."
-  },
-  "adminTabCourses": "Courses",
-  "@adminTabCourses": {
-    "description": "Admin bottom tab label."
-  },
-  "adminTabMore": "More",
-  "@adminTabMore": {
-    "description": "Admin bottom tab label."
-  },
-  "adminExit": "Exit admin mode",
-  "@adminExit": {
-    "description": "Leaves the admin panel and returns to the student app."
-  },
-  "adminLastPublished": "Last published",
-  "@adminLastPublished": {
-    "description": "Dashboard statistic label."
-  },
-  "adminNeverPublished": "Nothing published yet",
-  "@adminNeverPublished": {
-    "description": "Dashboard value when no timetable has been published."
-  },
-  "adminCourseCount": "{count, plural, =1{1 course} other{{count} courses}}",
-  "@adminCourseCount": {
-    "description": "Dashboard statistic.",
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "example": "3"
-      }
-    }
-  },
-  "adminActiveStudents": "{count, plural, =1{1 student in the last 30 days} other{{count} students in the last 30 days}}",
-  "@adminActiveStudents": {
-    "description": "Dashboard statistic.",
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "example": "34"
-      }
-    }
-  },
-  "adminQuickActions": "Quick actions",
-  "@adminQuickActions": {
-    "description": "Dashboard section header."
-  },
-  "adminImportTimetable": "Import timetable",
-  "@adminImportTimetable": {
-    "description": "Quick action."
-  },
-  "adminOneDayChange": "One-day change",
-  "@adminOneDayChange": {
-    "description": "Quick action."
-  },
-  "adminNewAnnouncement": "New announcement",
-  "@adminNewAnnouncement": {
-    "description": "Quick action."
-  },
-  "adminAnnouncements": "Announcements",
-  "@adminAnnouncements": {
-    "description": "The admin list of everything already sent."
-  },
-  "adminEditAnnouncement": "Edit announcement",
-  "@adminEditAnnouncement": {
-    "description": "Title of the sheet when changing one that is already out."
-  },
-  "adminAnnouncementSaved": "Announcement updated",
-  "@adminAnnouncementSaved": {
-    "description": "Confirms an edit reached every student."
-  },
-  "adminAnnouncementDeleted": "Announcement withdrawn",
-  "@adminAnnouncementDeleted": {
-    "description": "Confirms it has been removed from every feed."
-  },
-  "adminDeleteAnnouncement": "Withdraw announcement",
-  "@adminDeleteAnnouncement": {
-    "description": "Destructive action inside the edit sheet."
-  },
-  "adminDeleteAnnouncementBody": "It disappears from every student’s Updates. This cannot be undone.",
-  "@adminDeleteAnnouncementBody": {
-    "description": "Explains what withdrawing does before it is confirmed."
-  },
-  "adminNoAnnouncements": "Nothing sent yet.",
-  "@adminNoAnnouncements": {
-    "description": "Empty state for the announcements list."
-  },
-  "adminAnnouncementEveryone": "Everyone",
-  "@adminAnnouncementEveryone": {
-    "description": "Audience label on a row in the announcements list."
-  },
-  "adminAnnouncementCourses": "{count, plural, =1{1 course} other{{count} courses}}",
-  "@adminAnnouncementCourses": {
-    "description": "Audience label when an announcement went to selected courses.",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "adminPreviewAsStudent": "Preview as student",
-  "@adminPreviewAsStudent": {
-    "description": "Quick action."
-  },
-  "adminPreviewEyebrow": "Preview",
-  "@adminPreviewEyebrow": {
-    "description": "Floating label while an admin is inside a student preview."
-  },
-  "adminPreviewExit": "Done",
-  "@adminPreviewExit": {
-    "description": "Leaves the student preview and returns to the admin panel."
-  },
-  "adminRecentActivity": "Recent activity",
-  "@adminRecentActivity": {
-    "description": "Dashboard section header."
-  },
-  "adminNewCourse": "New course",
-  "@adminNewCourse": {
-    "description": "Button that creates a course."
-  },
-  "adminCourseShortName": "Short name",
-  "@adminCourseShortName": {
-    "description": "Field label. The name the import file refers to the course by."
-  },
-  "adminCourseShortNameHint": "CS-2A",
-  "@adminCourseShortNameHint": {
-    "description": "Example short name."
-  },
-  "adminCourseTitle": "Full name",
-  "@adminCourseTitle": {
-    "description": "Field label. What students see."
-  },
-  "adminCourseTitleHint": "Computer Science · Year 2 · Group A",
-  "@adminCourseTitleHint": {
-    "description": "Example full course name."
-  },
-  "adminCourseHasSubgroups": "Splits into subgroups",
-  "@adminCourseHasSubgroups": {
-    "description": "Toggle label."
-  },
-  "adminCourseCustomCode": "Choose the code myself",
-  "@adminCourseCustomCode": {
-    "description": "Toggle label on the new course sheet."
-  },
-  "adminCourseCode": "Join code",
-  "@adminCourseCode": {
-    "description": "Field label."
-  },
-  "adminCopyCode": "Copy code",
-  "@adminCopyCode": {
-    "description": "Action on a course."
-  },
-  "adminShareCode": "Share code",
-  "@adminShareCode": {
-    "description": "Action on a course."
-  },
-  "adminRegenerateCode": "New code",
-  "@adminRegenerateCode": {
-    "description": "Action that replaces a course's join code."
-  },
-  "adminRegenerateWarning": "The old code stops working straight away. Students who already joined stay joined.",
-  "@adminRegenerateWarning": {
-    "description": "Explains what regenerating a code does."
-  },
-  "adminArchiveCourse": "Archive",
-  "@adminArchiveCourse": {
-    "description": "Action on a course."
-  },
-  "adminUnarchiveCourse": "Bring back",
-  "@adminUnarchiveCourse": {
-    "description": "Action on an archived course."
-  },
-  "adminArchived": "Archived",
-  "@adminArchived": {
-    "description": "Chip on an archived course."
-  },
-  "adminStudentCount": "{count, plural, =0{No students yet} =1{1 student} other{{count} students}}",
-  "@adminStudentCount": {
-    "description": "How many devices joined a course.",
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "example": "34"
-      }
-    }
-  },
-  "adminCodeCopied": "Code copied",
-  "@adminCodeCopied": {
-    "description": "Toast after copying a join code."
-  },
-  "adminNoCourses": "No courses yet.",
-  "@adminNoCourses": {
-    "description": "Empty state on the Courses tab."
-  },
-  "adminNoCoursesSub": "Create one, then share its code with the group.",
-  "@adminNoCoursesSub": {
-    "description": "Second line of the Courses empty state."
-  },
-  "adminPickCourse": "Choose a course",
-  "@adminPickCourse": {
-    "description": "Prompt on the Timetable tab before a course is selected."
-  },
-  "adminAddLesson": "Add lesson",
-  "@adminAddLesson": {
-    "description": "Action in the timetable editor."
-  },
-  "adminEditLesson": "Edit lesson",
-  "@adminEditLesson": {
-    "description": "Sheet title."
-  },
-  "adminDeleteLesson": "Delete lesson",
-  "@adminDeleteLesson": {
-    "description": "Destructive action."
-  },
-  "adminDuplicateLesson": "Duplicate to another day",
-  "@adminDuplicateLesson": {
-    "description": "Long-press action on a lesson."
-  },
-  "adminScopeQuestion": "What should this change?",
-  "@adminScopeQuestion": {
-    "description": "Asked when editing a lesson opened from a date."
-  },
-  "adminScopeOnlyDate": "Only {date}",
-  "@adminScopeOnlyDate": {
-    "description": "Option: the change applies to one date.",
-    "placeholders": {
-      "date": {
-        "type": "String",
-        "example": "Tue, 13 Oct"
-      }
-    }
-  },
-  "adminScopeEveryWeek": "Every week",
-  "@adminScopeEveryWeek": {
-    "description": "Option: the change edits the weekly timetable."
-  },
-  "adminFieldSubject": "Subject",
-  "@adminFieldSubject": {
-    "description": "Lesson field label."
-  },
-  "adminFieldType": "Type",
-  "@adminFieldType": {
-    "description": "Lesson field label."
-  },
-  "adminFieldRoom": "Room",
-  "@adminFieldRoom": {
-    "description": "Lesson field label."
-  },
-  "adminFieldBuilding": "Building",
-  "@adminFieldBuilding": {
-    "description": "Lesson field label."
-  },
-  "adminFieldTeacher": "Teacher",
-  "@adminFieldTeacher": {
-    "description": "Lesson field label."
-  },
-  "adminFieldNotes": "Notes",
-  "@adminFieldNotes": {
-    "description": "Lesson field label."
-  },
-  "adminFieldWeek": "Week",
-  "@adminFieldWeek": {
-    "description": "Lesson field label for odd/even."
-  },
-  "adminFieldSubgroup": "Subgroup",
-  "@adminFieldSubgroup": {
-    "description": "Lesson field label."
-  },
-  "adminFieldDay": "Day",
-  "@adminFieldDay": {
-    "description": "Lesson field label."
-  },
-  "adminFieldStart": "Starts",
-  "@adminFieldStart": {
-    "description": "Lesson field label."
-  },
-  "adminFieldEnd": "Ends",
-  "@adminFieldEnd": {
-    "description": "Lesson field label."
-  },
-  "adminBellPeriod": "Period {number}",
-  "@adminBellPeriod": {
-    "description": "A bell schedule period.",
-    "placeholders": {
-      "number": {
-        "type": "int",
-        "example": "2"
-      }
-    }
-  },
-  "adminCustomTime": "Custom time",
-  "@adminCustomTime": {
-    "description": "Option in the period picker."
-  },
-  "adminWeekAll": "Every week",
-  "@adminWeekAll": {
-    "description": "Week parity option."
-  },
-  "adminWeekOdd": "Odd weeks",
-  "@adminWeekOdd": {
-    "description": "Week parity option."
-  },
-  "adminWeekEven": "Even weeks",
-  "@adminWeekEven": {
-    "description": "Week parity option."
-  },
-  "adminChangeTitle": "One-day change",
-  "@adminChangeTitle": {
-    "description": "Screen title."
-  },
-  "adminChangeCancel": "Cancel the class",
-  "@adminChangeCancel": {
-    "description": "Kind of one-day change."
-  },
-  "adminChangeRoom": "Change the room",
-  "@adminChangeRoom": {
-    "description": "Kind of one-day change."
-  },
-  "adminChangeTime": "Change the time",
-  "@adminChangeTime": {
-    "description": "Kind of one-day change."
-  },
-  "adminChangeTeacher": "Change the teacher",
-  "@adminChangeTeacher": {
-    "description": "Kind of one-day change."
-  },
-  "adminChangeExtra": "Add an extra class",
-  "@adminChangeExtra": {
-    "description": "Kind of one-day change."
-  },
-  "adminChangeNote": "Note for students",
-  "@adminChangeNote": {
-    "description": "Optional note field label."
-  },
-  "adminChangeNoteHint": "Say why, in one line.",
-  "@adminChangeNoteHint": {
-    "description": "Placeholder for the note field."
-  },
-  "adminPublishAndNotify": "Publish & notify",
-  "@adminPublishAndNotify": {
-    "description": "Primary button on the one-day change screen."
-  },
-  "adminChangePublished": "Published",
-  "@adminChangePublished": {
-    "description": "Toast after a one-day change goes live."
-  },
-  "adminPickDate": "Date",
-  "@adminPickDate": {
-    "description": "Field label."
-  },
-  "adminPickLesson": "Lesson",
-  "@adminPickLesson": {
-    "description": "Field label."
-  },
-  "adminNoLessonsThatDay": "No lessons that day.",
-  "@adminNoLessonsThatDay": {
-    "description": "Shown when the chosen date has nothing to change."
-  },
-  "adminImportTitle": "Import timetable",
-  "@adminImportTitle": {
-    "description": "Screen title."
-  },
-  "adminImportChooseFile": "Choose a file",
-  "@adminImportChooseFile": {
-    "description": "Button that opens the file picker."
-  },
-  "adminImportFromSheets": "Sync from Google Sheets",
-  "@adminImportFromSheets": {
-    "description": "Button that fetches the linked sheet."
-  },
-  "adminImportGetTemplate": "Get the template",
-  "@adminImportGetTemplate": {
-    "description": "Shares the .xlsx template."
-  },
-  "adminImportSheetsNote": "Google can take a few minutes to refresh a published sheet after you edit it.",
-  "@adminImportSheetsNote": {
-    "description": "Warns about Google Sheets publishing lag."
-  },
-  "adminImportSheetsLink": "Google Sheets link",
-  "@adminImportSheetsLink": {
-    "description": "Field label for the published CSV link."
-  },
-  "adminImportSheetsLinkHint": "Paste the Publish to web → CSV link",
-  "@adminImportSheetsLinkHint": {
-    "description": "Placeholder for the sheets link field."
-  },
-  "adminImportErrors": "{count, plural, =1{1 problem to fix} other{{count} problems to fix}}",
-  "@adminImportErrors": {
-    "description": "Header over the blocking errors.",
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "example": "3"
-      }
-    }
-  },
-  "adminImportWarnings": "{count, plural, =1{1 thing to check} other{{count} things to check}}",
-  "@adminImportWarnings": {
-    "description": "Header over the non-blocking warnings.",
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "example": "2"
-      }
-    }
-  },
-  "adminImportNoChanges": "Nothing would change.",
-  "@adminImportNoChanges": {
-    "description": "Shown when the file matches what is already published."
-  },
-  "adminImportCreateCourses": "Create these courses",
-  "@adminImportCreateCourses": {
-    "description": "Turns unknown courses into new ones."
-  },
-  "adminImportUnknownCourses": "{names} are not courses yet.",
-  "@adminImportUnknownCourses": {
-    "description": "Lists course short names the file mentions that do not exist.",
-    "placeholders": {
-      "names": {
-        "type": "String",
-        "example": "PHYS-1A, CHEM-1A"
-      }
-    }
-  },
-  "adminPreviewAdded": "{count, plural, =1{1 added} other{{count} added}}",
-  "@adminPreviewAdded": {
-    "description": "Preview summary.",
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "example": "4"
-      }
-    }
-  },
-  "adminPreviewChanged": "{count, plural, =1{1 changed} other{{count} changed}}",
-  "@adminPreviewChanged": {
-    "description": "Preview summary.",
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "example": "2"
-      }
-    }
-  },
-  "adminPreviewRemoved": "{count, plural, =1{1 removed} other{{count} removed}}",
-  "@adminPreviewRemoved": {
-    "description": "Preview summary.",
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "example": "1"
-      }
-    }
-  },
-  "adminPreviewUnchanged": "{count, plural, =1{1 unchanged} other{{count} unchanged}}",
-  "@adminPreviewUnchanged": {
-    "description": "Preview summary.",
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "example": "38"
-      }
-    }
-  },
-  "adminPreviewOrphans": "{count, plural, =1{1 one-day change will be removed with it} other{{count} one-day changes will be removed with them}}",
-  "@adminPreviewOrphans": {
-    "description": "Warns that cancellations pointing at removed lessons go too.",
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "example": "1"
-      }
-    }
-  },
-  "adminNotifyStudents": "Notify students",
-  "@adminNotifyStudents": {
-    "description": "Toggle on the publish step."
-  },
-  "adminPublish": "Publish",
-  "@adminPublish": {
-    "description": "Primary button that commits an import."
-  },
-  "adminPublished": "Timetable published",
-  "@adminPublished": {
-    "description": "Toast after publishing."
-  },
-  "adminAnnouncementTitle": "New announcement",
-  "@adminAnnouncementTitle": {
-    "description": "Screen title."
-  },
-  "adminAnnouncementHeading": "Title",
-  "@adminAnnouncementHeading": {
-    "description": "Field label."
-  },
-  "adminAnnouncementBody": "Message",
-  "@adminAnnouncementBody": {
-    "description": "Field label."
-  },
-  "adminAnnouncementAudience": "Who sees it",
-  "@adminAnnouncementAudience": {
-    "description": "Field label."
-  },
-  "adminAudienceEveryone": "Everyone",
-  "@adminAudienceEveryone": {
-    "description": "Announcement audience option."
-  },
-  "adminAudienceSelected": "Selected courses",
-  "@adminAudienceSelected": {
-    "description": "Announcement audience option."
-  },
-  "adminAnnouncementSent": "Announcement sent",
-  "@adminAnnouncementSent": {
-    "description": "Toast after sending."
-  },
-  "adminSend": "Send",
-  "@adminSend": {
-    "description": "Primary button on the announcement screen."
-  },
-  "adminSemester": "Semester",
-  "@adminSemester": {
-    "description": "Settings row and screen title."
-  },
-  "adminSemesterName": "Name",
-  "@adminSemesterName": {
-    "description": "Field label."
-  },
-  "adminSemesterStart": "Starts",
-  "@adminSemesterStart": {
-    "description": "Field label."
-  },
-  "adminSemesterEnd": "Ends",
-  "@adminSemesterEnd": {
-    "description": "Field label."
-  },
-  "adminWeek1Parity": "Week 1 is",
-  "@adminWeek1Parity": {
-    "description": "Field label for which parity week one has."
-  },
-  "adminHolidays": "Holidays",
-  "@adminHolidays": {
-    "description": "Settings row and screen title."
-  },
-  "adminAddHoliday": "Add holiday",
-  "@adminAddHoliday": {
-    "description": "Button."
-  },
-  "adminHolidayName": "Name",
-  "@adminHolidayName": {
-    "description": "Field label."
-  },
-  "adminBellSchedule": "Bell schedule",
-  "@adminBellSchedule": {
-    "description": "Settings row and screen title."
-  },
-  "adminHistory": "History",
-  "@adminHistory": {
-    "description": "Settings row and screen title."
-  },
-  "adminRestore": "Restore",
-  "@adminRestore": {
-    "description": "Action on a past version."
-  },
-  "adminRestoreConfirm": "Republish this timetable?",
-  "@adminRestoreConfirm": {
-    "description": "Confirmation title."
-  },
-  "adminRestoreConfirmBody": "It goes through the same check and preview as any other publish.",
-  "@adminRestoreConfirmBody": {
-    "description": "Confirmation body."
-  },
-  "adminRestored": "Timetable restored",
-  "@adminRestored": {
-    "description": "Toast after restoring a version."
-  },
-  "adminNoHistory": "Nothing published yet.",
-  "@adminNoHistory": {
-    "description": "Empty state on the history screen."
-  },
-  "adminChangeAdminCode": "Change admin code",
-  "@adminChangeAdminCode": {
-    "description": "Settings row."
-  },
-  "adminNewAdminCode": "New admin code",
-  "@adminNewAdminCode": {
-    "description": "Field label."
-  },
-  "adminAdminCodeRule": "At least 12 characters. Every other admin device is signed out.",
-  "@adminAdminCodeRule": {
-    "description": "Explains the admin code rules."
-  },
-  "adminAdminCodeChanged": "Admin code changed",
-  "@adminAdminCodeChanged": {
-    "description": "Toast after changing the admin code."
-  },
-  "adminGoogleSheets": "Google Sheets",
-  "@adminGoogleSheets": {
-    "description": "Settings row."
-  },
   "actionSave": "Save",
   "@actionSave": {
     "description": "Saves a form."
-  },
-  "actionDelete": "Delete",
-  "@actionDelete": {
-    "description": "Destructive action."
-  },
-  "actionAdd": "Add",
-  "@actionAdd": {
-    "description": "Adds something."
-  },
-  "importRowPrefix": "Row {row}: {message}",
-  "@importRowPrefix": {
-    "description": "Puts the spreadsheet row number in front of an import message.",
-    "placeholders": {
-      "row": {
-        "type": "int",
-        "example": "14"
-      },
-      "message": {
-        "type": "String"
-      }
-    }
-  },
-  "importMissingHeader": "this file has no heading row. The first row should name the columns — course, day, start, end, subject.",
-  "@importMissingHeader": {
-    "description": "No header row could be found."
-  },
-  "importMissingColumn": "the file has no “{column}” column.",
-  "@importMissingColumn": {
-    "description": "A required column is absent.",
-    "placeholders": {
-      "column": {
-        "type": "String",
-        "example": "end"
-      }
-    }
-  },
-  "importNoRows": "the file has headings but no lessons under them.",
-  "@importNoRows": {
-    "description": "The header was found but there are no data rows."
-  },
-  "importMissingValue": "“{column}” is empty, and it is required.",
-  "@importMissingValue": {
-    "description": "A required value is blank.",
-    "placeholders": {
-      "column": {
-        "type": "String",
-        "example": "subject"
-      }
-    }
-  },
-  "importUnknownDay": "“{value}” is not a day. Use Monday to Sunday, Mon to Sun, or 1 to 7.",
-  "@importUnknownDay": {
-    "description": "The day column could not be read.",
-    "placeholders": {
-      "value": {
-        "type": "String",
-        "example": "Someday"
-      }
-    }
-  },
-  "importBadTime": "“{value}” is not a time. Write it as 08:00.",
-  "@importBadTime": {
-    "description": "A time could not be read.",
-    "placeholders": {
-      "value": {
-        "type": "String",
-        "example": "half past"
-      },
-      "column": {
-        "type": "String",
-        "example": "start"
-      }
-    }
-  },
-  "importEndBeforeStart": "end time {end} is before start time {start}.",
-  "@importEndBeforeStart": {
-    "description": "The end time is not after the start time.",
-    "placeholders": {
-      "end": {
-        "type": "String",
-        "example": "09:20"
-      },
-      "start": {
-        "type": "String",
-        "example": "10:00"
-      }
-    }
-  },
-  "importInvalidWeek": "“{value}” is not a week. Use all, odd or even.",
-  "@importInvalidWeek": {
-    "description": "The week column is invalid.",
-    "placeholders": {
-      "value": {
-        "type": "String",
-        "example": "fortnightly"
-      }
-    }
-  },
-  "importInvalidSubgroup": "“{value}” is not a subgroup. Use all, 1 or 2.",
-  "@importInvalidSubgroup": {
-    "description": "The subgroup column is invalid.",
-    "placeholders": {
-      "value": {
-        "type": "String",
-        "example": "3"
-      }
-    }
-  },
-  "importUnknownCourse": "there is no course called “{value}”.",
-  "@importUnknownCourse": {
-    "description": "The course short name matches nothing.",
-    "placeholders": {
-      "value": {
-        "type": "String",
-        "example": "PHYS-1A"
-      }
-    }
-  },
-  "importOverlap": "{subject} overlaps {other}, on row {otherRow}.",
-  "@importOverlap": {
-    "description": "Two lessons sit on top of each other.",
-    "placeholders": {
-      "subject": {
-        "type": "String",
-        "example": "Physics"
-      },
-      "other": {
-        "type": "String",
-        "example": "Linear Algebra"
-      },
-      "otherRow": {
-        "type": "int",
-        "example": "7"
-      }
-    }
-  },
-  "importTooLong": "{subject} runs for more than four hours. Check the end time.",
-  "@importTooLong": {
-    "description": "A suspiciously long lesson.",
-    "placeholders": {
-      "subject": {
-        "type": "String",
-        "example": "Field Trip"
-      }
-    }
-  },
-  "importDuplicate": "this is the same lesson as row {otherRow}.",
-  "@importDuplicate": {
-    "description": "An exact repeat.",
-    "placeholders": {
-      "otherRow": {
-        "type": "int",
-        "example": "7"
-      }
-    }
-  },
-  "importOffBellSchedule": "{start}–{end} does not match any period in the bell schedule.",
-  "@importOffBellSchedule": {
-    "description": "Times that match no bell period.",
-    "placeholders": {
-      "start": {
-        "type": "String",
-        "example": "08:05"
-      },
-      "end": {
-        "type": "String",
-        "example": "09:25"
-      }
-    }
-  },
-  "adminDuplicateTo": "Copy to these days",
-  "@adminDuplicateTo": {
-    "description": "Title of the day picker when duplicating a lesson."
-  },
-  "adminDuplicated": "{count, plural, =1{Copied to 1 day} other{Copied to {count} days}}",
-  "@adminDuplicated": {
-    "description": "Toast after duplicating a lesson.",
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "example": "3"
-      }
-    }
-  },
-  "adminEditBellSchedule": "Edit periods",
-  "@adminEditBellSchedule": {
-    "description": "Button that makes the bell schedule editable."
-  },
-  "adminAddPeriod": "Add a period",
-  "@adminAddPeriod": {
-    "description": "Button on the bell schedule editor."
-  },
-  "adminBellSaved": "Bell schedule saved",
-  "@adminBellSaved": {
-    "description": "Toast after saving the bell schedule."
   },
   "channelSummary": "Daily summary",
   "@channelSummary": {
@@ -1598,10 +640,6 @@
   "@batteryHelpVivoSteps": {
     "description": "Battery help steps."
   },
-  "batteryHelpOpenSettings": "Open battery settings",
-  "@batteryHelpOpenSettings": {
-    "description": "Button that opens the phone's own settings page."
-  },
   "batteryHelpExactAlarms": "Allow exact timing",
   "@batteryHelpExactAlarms": {
     "description": "Button that opens Android's exact alarm permission screen."
@@ -1613,5 +651,273 @@
   "widgetNothingComing": "Nothing coming up",
   "@widgetNothingComing": {
     "description": "Shown on the home screen widget when there are no classes today or tomorrow."
+  },
+  "typeExam": "Exam",
+  "@typeExam": {
+    "description": "Lesson type."
+  },
+  "signInTitle": "Sign in",
+  "@signInTitle": {
+    "description": "Heading on the sign-in screen."
+  },
+  "signInSubtitle": "Use the same username and password as the student portal.",
+  "@signInSubtitle": {
+    "description": "Explains which account to use."
+  },
+  "signInUsername": "Username",
+  "@signInUsername": {
+    "description": "Label for the portal username field."
+  },
+  "signInPassword": "Password",
+  "@signInPassword": {
+    "description": "Label for the portal password field."
+  },
+  "signInAction": "Sign in",
+  "@signInAction": {
+    "description": "Primary button on the sign-in screen."
+  },
+  "signInWrongDetails": "That username and password didn't work.",
+  "@signInWrongDetails": {
+    "description": "Shown when the portal rejects the credentials."
+  },
+  "signInOffline": "No connection. Try again when you're back online.",
+  "@signInOffline": {
+    "description": "Shown when signing in while offline."
+  },
+  "signInBlocked": "Unify can't reach the portal right now.",
+  "@signInBlocked": {
+    "description": "Shown when the portal refuses the app itself, which is not the student’s fault."
+  },
+  "signInStaySignedIn": "Stay signed in",
+  "@signInStaySignedIn": {
+    "description": "Toggle on the sign-in screen."
+  },
+  "signInStaySignedInNote": "Signs you back in by itself when the portal ends its session.",
+  "@signInStaySignedInNote": {
+    "description": "Explains the stay signed in toggle."
+  },
+  "signInShowPassword": "Show password",
+  "@signInShowPassword": {
+    "description": "Accessibility label for the reveal button in the password field."
+  },
+  "signInHidePassword": "Hide password",
+  "@signInHidePassword": {
+    "description": "Accessibility label for the reveal button once the password is visible."
+  },
+  "settingsAccount": "Account",
+  "@settingsAccount": {
+    "description": "Settings section title."
+  },
+  "settingsSignedInAs": "Signed in as",
+  "@settingsSignedInAs": {
+    "description": "Row label above the portal username."
+  },
+  "settingsGroup": "Group",
+  "@settingsGroup": {
+    "description": "Row label for the student group the portal reports."
+  },
+  "settingsSignOut": "Sign out",
+  "@settingsSignOut": {
+    "description": "Destructive row in Settings."
+  },
+  "settingsSignOutTitle": "Sign out?",
+  "@settingsSignOutTitle": {
+    "description": "Title of the sign-out confirmation sheet."
+  },
+  "settingsSignOutBody": "Your timetable and marks are removed from this phone. Signing in again brings them back.",
+  "@settingsSignOutBody": {
+    "description": "Body of the sign-out confirmation sheet."
+  },
+  "tabCourses": "Courses",
+  "@tabCourses": {
+    "description": "Bottom tab label."
+  },
+  "lessonAdded": "Added",
+  "@lessonAdded": {
+    "description": "Chip on a lesson that was not on the timetable at the last sync."
+  },
+  "lessonSharedGroups": "With other groups",
+  "@lessonSharedGroups": {
+    "description": "Chip on a lesson several groups attend together."
+  },
+  "statusPresent": "Present",
+  "@statusPresent": {
+    "description": "Attendance state."
+  },
+  "statusAbsent": "Absent",
+  "@statusAbsent": {
+    "description": "Attendance state."
+  },
+  "statusLate": "Late",
+  "@statusLate": {
+    "description": "Attendance state."
+  },
+  "statusExcused": "Excused",
+  "@statusExcused": {
+    "description": "Attendance state."
+  },
+  "statusNotMarked": "Not marked",
+  "@statusNotMarked": {
+    "description": "Attendance state."
+  },
+  "lessonRegister": "Register",
+  "@lessonRegister": {
+    "description": "Section heading on the lesson sheet, above what the register says."
+  },
+  "coursesTitle": "Courses",
+  "@coursesTitle": {
+    "description": "Large title on the Courses screen."
+  },
+  "coursesEmptyTitle": "No subjects yet",
+  "@coursesEmptyTitle": {
+    "description": "Empty state on the Courses screen."
+  },
+  "coursesEmptyBody": "When the portal publishes your semester, your subjects appear here.",
+  "@coursesEmptyBody": {
+    "description": "Empty state body on the Courses screen."
+  },
+  "attendanceHeading": "Attendance",
+  "@attendanceHeading": {
+    "description": "Section heading."
+  },
+  "attendanceAttended": "{percent}% attended",
+  "@attendanceAttended": {
+    "description": "The share of marked classes a student was at.",
+    "placeholders": {
+      "percent": {
+        "type": "int",
+        "example": "96"
+      }
+    }
+  },
+  "attendanceOf": "{attended} of {expected} classes",
+  "@attendanceOf": {
+    "description": "How many of the marked classes were attended.",
+    "placeholders": {
+      "attended": {
+        "type": "int",
+        "example": "17"
+      },
+      "expected": {
+        "type": "int",
+        "example": "18"
+      }
+    }
+  },
+  "attendanceMissed": "{count, plural, =1{1 missed} other{{count} missed}}",
+  "@attendanceMissed": {
+    "description": "How many classes of a subject were missed.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "attendanceUnmarked": "{count, plural, =1{1 not marked yet} other{{count} not marked yet}}",
+  "@attendanceUnmarked": {
+    "description": "How many of a subject’s classes have no register entry yet.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "27"
+      }
+    }
+  },
+  "attendanceNothingYet": "Nothing marked yet",
+  "@attendanceNothingYet": {
+    "description": "Shown for a subject whose register is empty."
+  },
+  "attendanceTooEarly": "Too early to mean much",
+  "@attendanceTooEarly": {
+    "description": "Shown when a percentage is built on only a few marked classes."
+  },
+  "marksHeading": "Marks",
+  "@marksHeading": {
+    "description": "Section heading."
+  },
+  "marksNone": "No marks yet",
+  "@marksNone": {
+    "description": "Shown for a subject with nothing marked."
+  },
+  "marksOutOf": "{score} of {max}",
+  "@marksOutOf": {
+    "description": "A mark and what it was out of.",
+    "placeholders": {
+      "score": {
+        "type": "String",
+        "example": "38"
+      },
+      "max": {
+        "type": "String",
+        "example": "40"
+      }
+    }
+  },
+  "marksAwaited": "Not marked yet",
+  "@marksAwaited": {
+    "description": "A piece of work that has been set but not marked."
+  },
+  "changesTitle": "What changed",
+  "@changesTitle": {
+    "description": "Heading of the card listing what the last sync changed."
+  },
+  "changesMany": "{count} changes to your timetable",
+  "@changesMany": {
+    "description": "Subtitle of the what-changed card.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "changeRemoved": "No longer on the timetable",
+  "@changeRemoved": {
+    "description": "What happened to a lesson that disappeared."
+  },
+  "changeMoved": "Moved",
+  "@changeMoved": {
+    "description": "What happened to a lesson."
+  },
+  "changeAdded": "Added to your timetable",
+  "@changeAdded": {
+    "description": "What happened to a lesson that appeared."
+  },
+  "settingsProgramme": "Programme",
+  "@settingsProgramme": {
+    "description": "Row label for the faculty or speciality the portal reports."
+  },
+  "settingsStudentNumber": "Student number",
+  "@settingsStudentNumber": {
+    "description": "Row label for the student number the portal reports."
+  },
+  "weekNumberPill": "Week {number}",
+  "@weekNumberPill": {
+    "description": "Chip on Today saying which week of the semester it is.",
+    "placeholders": {
+      "number": {
+        "type": "int",
+        "example": "6"
+      }
+    }
+  },
+  "examCount": "{count, plural, =1{1 exam} other{{count} exams}}",
+  "@examCount": {
+    "description": "How many exams fall in an exam session.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "periodKindTeaching": "Teaching",
+  "@periodKindTeaching": {
+    "description": "What kind of week it is."
+  },
+  "timeTravelExams": "Exam week",
+  "@timeTravelExams": {
+    "description": "Time travel destination in demo mode."
   }
 }

@@ -1,13 +1,15 @@
 import 'package:meta/meta.dart';
 
 import 'dates.dart';
-import 'models/course.dart';
 
-/// What kind of week it is, from the university's published year table.
+/// What kind of week it is.
 ///
-/// The colours in that table are the whole vocabulary: an orientation week, a
-/// run of teaching weeks, the two midterm checkpoints, the exam session, the
-/// wrap-up, the break.
+/// The university's published year table is the vocabulary: an orientation
+/// week, a run of teaching weeks, the two midterm checkpoints, the exam
+/// session, the wrap-up, the break. Only the two that matter to a student are
+/// ever produced now — `examPeriods` reads midterms and exam sessions out of
+/// the timetable — and the rest are kept because the table still has them and
+/// a week with a name is better than a week without one.
 enum PeriodKind {
   orientation,
   teaching,
@@ -15,18 +17,6 @@ enum PeriodKind {
   exams,
   review,
   breakTime;
-
-  /// The database spells the last one `break`, which is a keyword in Dart.
-  static PeriodKind parse(String? value) => switch (value?.trim()) {
-    'orientation' => PeriodKind.orientation,
-    'midterm' => PeriodKind.midterm,
-    'exams' => PeriodKind.exams,
-    'review' => PeriodKind.review,
-    'break' => PeriodKind.breakTime,
-    _ => PeriodKind.teaching,
-  };
-
-  String get wireName => this == PeriodKind.breakTime ? 'break' : name;
 
   /// Whether it is worth telling a student about in advance.
   ///
@@ -181,16 +171,5 @@ PeriodNotice? periodNotice(DateTime date, List<AcademicPeriod> periods) {
     return PeriodNotice(period: current, isNow: true, daysAway: 0);
   }
 
-  return null;
-}
-
-/// The holiday covering [date], if any.
-Holiday? holidayOn(DateTime date, List<Holiday> holidays) {
-  final DateTime today = Dates.only(date);
-  for (final Holiday holiday in holidays) {
-    if (Dates.inRange(today, holiday.startDate, holiday.endDate)) {
-      return holiday;
-    }
-  }
   return null;
 }
