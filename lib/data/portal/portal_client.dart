@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:http/http.dart' as http;
 
 import '../../app/config.dart';
@@ -110,6 +111,8 @@ class PortalClient {
       if (body != null) 'Content-Type': 'application/json; charset=utf-8',
     };
 
+    _trace(method, url, headers, body);
+
     final http.Response response;
     try {
       final Future<http.Response> call = switch (method) {
@@ -126,6 +129,8 @@ class PortalClient {
     } on HandshakeException catch (e) {
       throw PortalUnavailable(detail: e.message);
     }
+
+    _traceReply(response, raw: raw);
 
     final Object? decoded = raw ? response.bodyBytes : _decode(response);
 
@@ -146,6 +151,73 @@ class PortalClient {
       ),
     };
   }
+
+  /// What went out, and what came back, in a debug build only.
+  ///
+  /// `kDebugMode` is a compile-time constant, so a release build has none of
+  /// this in it — there is no switch to leave on by accident. The password is
+  /// replaced by its length and the token by its first few characters: enough
+  /// to tell "it is there" from "it is empty", and not enough to be worth
+  /// anything to anyone reading a log.
+  void _trace(
+    String method,
+    Uri url,
+    Map<String, String> headers,
+    Map<String, Object?>? body,
+  ) {
+    if (!kDebugMode) {
+      return;
+    }
+    debugPrint('[portal] $method $url');
+    headers.forEach((String name, String value) {
+      debugPrint('[portal]   $name: ${_safeHeader(name, value)}');
+    });
+    if (body != null) {
+      final Map<String, Object?> masked = <String, Object?>{
+        for (final MapEntry<String, Object?> field in body.entries)
+          field.key: field.key.toLowerCase().contains('password')
+              ? '<${field.value.toString().length} characters>'
+              : field.value,
+      };
+      debugPrint('[portal]   body: ${jsonEncode(masked)}');
+    }
+  }
+
+  void _traceReply(http.Response response, {required bool raw}) {
+    if (!kDebugMode) {
+      return;
+    }
+    debugPrint(
+      '[portal] <- ${response.statusCode} '
+      '${response.headers['content-type'] ?? 'no content-type'} '
+      '${response.bodyBytes.length} bytes',
+    );
+    if (raw || response.bodyBytes.isEmpty) {
+      return;
+    }
+    // Trimmed, and with anything token-shaped shortened: the point is to see
+    // the *shape* of the reply — which keys it has — not to copy a token out
+    // of a terminal.
+    final String body = utf8.decode(response.bodyBytes, allowMalformed: true);
+    debugPrint(
+      '[portal]   ${_shortenSecrets(body.length > 600 ? '${body.substring(0, 600)}…' : body)}',
+    );
+  }
+
+  static String _safeHeader(String name, String value) {
+    if (name.toLowerCase() != 'authorization') {
+      return value;
+    }
+    // "Bearer abcd…" — enough to see that a token is attached.
+    return value.length > 14 ? '${value.substring(0, 14)}…' : value;
+  }
+
+  /// Shortens anything that looks like a long opaque string, so a token in a
+  /// reply is visible as a key with a value rather than as a value.
+  static String _shortenSecrets(String body) => body.replaceAllMapped(
+    RegExp(r'"([A-Za-z0-9._\-]{24,})"'),
+    (Match m) => '"${m.group(1)!.substring(0, 8)}…(${m.group(1)!.length} chars)"',
+  );
 
   /// An empty body is valid JSON-less success (a 204), and a body that isn't
   /// JSON at all is usually an HTML error page from in front of the portal —

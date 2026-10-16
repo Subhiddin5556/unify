@@ -61,7 +61,7 @@ class PortalRepository implements UnifyRepository {
   }) async {
     try {
       final ({String token, StudentProfile profile}) result = await _api
-          .signIn(username: username.trim(), password: password);
+          .signIn(username: username, password: password);
       // The token, and nothing else. The password is not written anywhere.
       await _credentials.write(
         PortalSession(student: result.profile, token: result.token),

@@ -36,8 +36,11 @@ class PortalApi {
     required String username,
     required String password,
   }) async {
+    // Trimmed here, where the body is built, rather than in the caller: a
+    // student ID pasted or autocorrected with a space on the end is a real way
+    // to be told your password is wrong.
     final Object? json = await _client.post(loginPath, <String, Object?>{
-      loginField: username,
+      loginField: username.trim(),
       passwordField: password,
     });
 
