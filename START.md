@@ -256,11 +256,8 @@ flutter build apk --release --split-per-abi --dart-define-from-file=env/dev.json
 That produces three APKs of roughly 20 MB each. `app-arm64-v8a-release.apk` is
 the one almost every phone made since 2017 wants.
 
-For a demo build with no backend at all:
-
-```bash
-flutter build apk --release --dart-define=UNIFY_DEMO=true
-```
+Whoever installs it needs their own portal ID and password to get in, and has
+to be on a network that can reach `portal.dii.tj`.
 
 ### Before Google Play
 
