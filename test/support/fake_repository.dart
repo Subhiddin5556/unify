@@ -44,6 +44,9 @@ class FakeRepository implements UnifyRepository {
   /// What a test hands back as the student's photo. Null is the common case.
   Uint8List? photoBytes;
 
+  /// What the portal has published. Unavailable is today's reality.
+  Announcements posts = Announcements.unavailable;
+
   StudentSnapshot get snapshot => StudentSnapshot(
     student: student,
     data: data,
@@ -75,6 +78,9 @@ class FakeRepository implements UnifyRepository {
     syncs++;
     return outcome ?? Synced(snapshot);
   }
+
+  @override
+  Future<Announcements> announcements() async => posts;
 
   @override
   Future<Uint8List?> photo() async => photoBytes;

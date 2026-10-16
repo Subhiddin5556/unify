@@ -1,5 +1,29 @@
 import 'package:meta/meta.dart';
 
+/// Below this, the app says attendance is getting low.
+const int kAttendanceLow = 75;
+
+/// Below this, it says they risk being barred from exams.
+const int kAttendanceCritical = 60;
+
+/// How a semester is going, as far as the register is concerned.
+enum AttendanceStanding {
+  /// Nothing marked yet. A percentage would be invented, so nothing is said.
+  tooEarly,
+
+  /// At or above [kAttendanceLow]. Nothing is said about this either: a banner
+  /// that is always there is furniture.
+  fine,
+
+  /// Below [kAttendanceLow].
+  low,
+
+  /// Below [kAttendanceCritical].
+  critical;
+
+  bool get needsSaying => this == low || this == critical;
+}
+
 /// What the register says about one student at one lesson.
 ///
 /// `notMarked` is not "absent": most of a semester is unmarked at any moment,
@@ -107,11 +131,34 @@ final class CourseAttendance {
   /// direction or the other.
   int get expected => present + absent + late;
 
-  int get attended => present + late;
+  /// Lessons they were counted at.
+  ///
+  /// Present only: a late arrival sits in [expected] but not here, so it
+  /// counts against the rate. That is the university's convention as the owner
+  /// stated it, and it is the safe direction for a number a warning hangs off
+  /// — being told 78% when the registry says 73% is worse than the reverse.
+  /// **Worth confirming with the portal team**, because if DII counts late as
+  /// attended this is one `+ late` away from agreeing with them.
+  int get attended => present;
 
   /// 0–1, or null when nothing is marked yet and a percentage would be a
   /// number invented out of no data.
   double? get rate => expected == 0 ? null : attended / expected;
+
+  /// What the banner on Profile says, if anything.
+  AttendanceStanding get standing {
+    final int? value = percent;
+    if (value == null) {
+      return AttendanceStanding.tooEarly;
+    }
+    if (value < kAttendanceCritical) {
+      return AttendanceStanding.critical;
+    }
+    if (value < kAttendanceLow) {
+      return AttendanceStanding.low;
+    }
+    return AttendanceStanding.fine;
+  }
 
   /// Whole percent, for the one place that shows it.
   int? get percent => rate == null ? null : (rate! * 100).round();

@@ -3,6 +3,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:unify/design/components/chips.dart';
 import 'package:unify/design/components/lesson_row.dart';
+import 'package:unify/design/icons.dart';
+import 'package:unify/design/tokens.dart';
 import 'package:unify/domain/models.dart';
 
 import '../support/unify_test_app.dart';
@@ -18,6 +20,7 @@ ResolvedLesson _lesson({
   String? room = '204',
   String? teacher = 'Dr. Elena Vasquez',
   LessonType type = LessonType.lecture,
+  AttendanceStatus status = AttendanceStatus.notMarked,
 }) => ResolvedLesson(
   key: 'l1',
   date: DateTime(2026, 10, 5),
@@ -27,6 +30,7 @@ ResolvedLesson _lesson({
   type: type,
   room: room,
   teacher: teacher,
+  attendance: AttendanceMark(status: status),
 );
 
 Future<void> _pump(WidgetTester tester, ResolvedLesson lesson) =>
@@ -91,5 +95,76 @@ void main() {
     await _pump(tester, _lesson(teacher: null));
 
     expect(find.text('Room 204'), findsOneWidget);
+  });
+
+  group('the register, in the corner', () {
+    testWidgets('a tick for present, drawn quietly', (
+      WidgetTester tester,
+    ) async {
+      await _pump(tester, _lesson(status: AttendanceStatus.present));
+
+      final Icon mark = tester.widget<Icon>(find.byIcon(UIcons.check));
+      expect(
+        mark.color,
+        UColor.textSecondary,
+        reason: 'being where you should be is the ordinary case',
+      );
+    });
+
+    testWidgets('a cross in danger for absent — the one state worth a colour', (
+      WidgetTester tester,
+    ) async {
+      await _pump(tester, _lesson(status: AttendanceStatus.absent));
+
+      expect(tester.widget<Icon>(find.byIcon(UIcons.close)).color, UColor.danger);
+    });
+
+    testWidgets('a clock for late and a dash for excused, uncoloured', (
+      WidgetTester tester,
+    ) async {
+      await _pump(tester, _lesson(status: AttendanceStatus.late));
+      expect(tester.widget<Icon>(find.byIcon(UIcons.late)).color, UColor.textSecondary);
+
+      await _pump(tester, _lesson(status: AttendanceStatus.excused));
+      expect(
+        tester.widget<Icon>(find.byIcon(UIcons.excused)).color,
+        UColor.textTertiary,
+      );
+    });
+
+    testWidgets('nothing at all for a lesson nobody has marked', (
+      WidgetTester tester,
+    ) async {
+      // Most of a semester, most of the time. It must not look like a problem.
+      await _pump(tester, _lesson());
+
+      expect(find.byIcon(UIcons.check), findsNothing);
+      expect(find.byIcon(UIcons.close), findsNothing);
+      expect(find.byIcon(UIcons.late), findsNothing);
+      expect(find.byIcon(UIcons.excused), findsNothing);
+    });
+
+    testWidgets('the row keeps its width either way, so a week does not reflow', (
+      WidgetTester tester,
+    ) async {
+      await _pump(tester, _lesson(status: AttendanceStatus.present));
+      final double marked = tester.getSize(find.byType(ULessonRow)).width;
+
+      await _pump(tester, _lesson());
+      expect(tester.getSize(find.byType(ULessonRow)).width, marked);
+    });
+
+    testWidgets('a screen reader is told which state it is', (
+      WidgetTester tester,
+    ) async {
+      // Disposed here rather than in a tearDown, which runs after the
+      // framework's own end-of-test check and so fails it.
+      final SemanticsHandle semantics = tester.ensureSemantics();
+
+      await _pump(tester, _lesson(status: AttendanceStatus.absent));
+      expect(find.bySemanticsLabel('Absent'), findsOneWidget);
+
+      semantics.dispose();
+    });
   });
 }

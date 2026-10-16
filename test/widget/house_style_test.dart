@@ -5,6 +5,7 @@ import 'package:unify/features/auth/sign_in_screen.dart';
 import 'package:unify/features/onboarding/notifications_intro_screen.dart';
 import 'package:unify/features/profile/profile_screen.dart';
 import 'package:unify/features/today/today_screen.dart';
+import 'package:unify/features/updates/updates_screen.dart';
 import 'package:unify/features/week/week_screen.dart';
 
 import '../support/unify_test_app.dart';
@@ -43,6 +44,7 @@ void main() {
         ('notifications', const NotificationsIntroScreen(), true),
         ('today', const TodayScreen(), true),
         ('week', const WeekScreen(), true),
+        ('updates', const UpdatesScreen(), true),
         ('profile', const ProfileScreen(), true),
       ];
 

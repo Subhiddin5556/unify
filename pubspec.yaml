@@ -33,6 +33,10 @@ dependencies:
   path_provider: ^2.1.6
   shared_preferences: ^2.5.5
   timezone: ^0.11.0
+  # Opens a link in an announcement in the phone's own browser. The app has no
+  # web view and wants none: a post from the dean's office goes to the browser,
+  # where the address bar is visible.
+  url_launcher: ^6.3.2
   workmanager: ^0.10.10
 dev_dependencies:
   flutter_lints: ^6.0.0

@@ -5,6 +5,7 @@ import '../../l10n/app_localizations.dart';
 import '../../l10n/labels.dart';
 import '../tokens.dart';
 import '../typography.dart';
+import 'attendance_mark.dart';
 import 'chips.dart';
 import 'pressable.dart';
 
@@ -68,6 +69,9 @@ class ULessonRow extends StatelessWidget {
           ),
           const SizedBox(width: USpace.s12),
           Expanded(child: _Details(lesson: lesson, l10n: l10n)),
+          // The register, in the corner furthest from the subject name so the
+          // two never fight for the same pixels.
+          UAttendanceMark(status: lesson.status, l10n: l10n),
         ],
       ),
     );
@@ -108,15 +112,6 @@ class _Details extends StatelessWidget {
   /// every row is noise. Anything else is worth a chip.
   bool get _showsType => lesson.type != LessonType.lecture;
 
-  /// Absent, late or excused. Present and not-marked are the two states a
-  /// student does not need told on a list.
-  String? get _attendance => switch (lesson.status) {
-    AttendanceStatus.absent => l10n.statusAbsent,
-    AttendanceStatus.late => l10n.statusLate,
-    AttendanceStatus.excused => l10n.statusExcused,
-    AttendanceStatus.present || AttendanceStatus.notMarked => null,
-  };
-
   @override
   Widget build(BuildContext context) {
     final List<Widget> changes = _changeChips(l10n);
@@ -145,7 +140,6 @@ class _Details extends StatelessWidget {
             lesson.isCancelled ||
             lesson.isNew ||
             lesson.isRecitation ||
-            _attendance != null ||
             changes.isNotEmpty) ...<Widget>[
           const SizedBox(height: USpace.s8),
           Wrap(
@@ -166,13 +160,6 @@ class _Details extends StatelessWidget {
               if (lesson.isRecitation)
                 UChip(label: l10n.lessonOptional, tone: UChipTone.neutral),
               if (lesson.isNew) UChip(label: l10n.lessonAdded),
-              // What the register says, for the states worth noticing. Being
-              // marked present is the ordinary case and earns no chip, and
-              // nothing that happens here is coloured: readme §4.1 keeps
-              // danger for Cancelled and for destructive actions, and being
-              // marked absent is neither.
-              if (_attendance != null)
-                UChip(label: _attendance!, tone: UChipTone.neutral),
               ...changes,
             ],
           ),

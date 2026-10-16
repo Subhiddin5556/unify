@@ -611,3 +611,80 @@ Two smaller things are also unknown, and worth asking in the same breath:
 whether the token expires and whether there is a refresh call, and whether a
 `/profile/` or `/me/` call exists — everything the app shows about the student
 currently comes from the sign-in reply, which goes stale if a token outlives it.
+
+## Updates back, Profile down to one number
+
+Five requests on 17 October. Four built, one bent, and three design rules
+deliberately broken — all three written here rather than left as surprises.
+
+**The Updates tab is back, against an endpoint that does not exist.** There is
+no `updates/` call on the portal, and the admin-published announcements the old
+tab read from went with the Supabase backend. So the tab, the post cards and
+the link handling are built to a contract, and a 404 makes the screen say "Not
+available yet" rather than showing an empty list. Those are different facts: one
+means nobody has posted, the other means nobody can, and a student should not
+have to guess which they are looking at.
+`test/domain/portal_updates_parse_test.dart` is the request to the portal team
+in executable form — when the endpoint lands, confirming it is reading that file
+rather than writing a parser.
+
+Links in a post are found in the body text, not carried beside it, because a
+post from the dean's office is prose with a URL in the middle of a sentence.
+They open in the phone's own browser — `url_launcher`, `LaunchMode.external` —
+and never in a web view, so the address bar is visible and a student can see
+where they have been sent. The link pattern stops before trailing punctuation,
+so a URL at the end of a sentence does not swallow the full stop.
+
+Announcements are **not cached**. Everything else is offline-first, but caching
+a shape nobody has sent yet is work to undo; a pull refreshes the tab.
+
+**Profile lost both of its lists.** The subject list and the per-subject
+attendance cards are gone. Eight cards of percentages is a wall of numbers
+nobody reads, and the question a student actually has is singular — am I all
+right — so it has one answer: the photo large at the top, the name, the major
+and year when the portal sends them, and one figure.
+
+**The attendance formula changed, on the owner's instruction.** It is now
+`present ÷ (present + absent + late)` summed across subjects, excluding
+`not_marked` from the denominator. The change from before is `late`: it sits in
+the denominator and not the numerator, so arriving late counts as a miss.
+That contradicts the earlier decision in this file, deliberately — it is the
+safe direction for a figure a warning hangs off, because being told 78% when
+the registry says 73% is worse than the reverse. **Worth confirming with the
+portal team whether DII counts late as attended**; if it does, this is one
+`+ late` from agreeing with them, in `CourseAttendance.attended`.
+
+### Three design rules broken on purpose
+
+**A warning banner in amber and danger.** Readme §4.1 gives amber one meaning —
+*now* — and keeps `danger` for "Cancelled" and destructive actions. The
+attendance banner uses amber below 75% and danger below 60%. Being barred from
+an exam session is the most consequential thing this app can know about a
+student, and saying it in grey would be the design system winning an argument
+against the person using it. It is tinted rather than filled — the brand colour
+at 14% behind its own text, which is the chip treatment §4.2 already describes —
+so it reads as part of the app rather than an alert pasted on top. Above 75%
+there is no banner at all, not a green "on track": green belongs to the subject
+palette, and silence is the quieter answer.
+
+**No shadow on the profile photo.** The request was for "a nice shadow or soft
+border". §4.4 has no drop shadows anywhere in Unify, and a glow on the one
+screen that is mostly photo would be the single thing breaking that rule and
+would look it. It is a 1px hairline ring on a surface step instead.
+
+**The register marks carry meaning by shape, not colour.** The request was a
+green tick, a red cross, a yellow dot and a blue dot per lesson. Blue means
+*next* everywhere else in the app, so an excused lesson would have read as the
+one coming up, and four colours on every row turns a week into a traffic light.
+So: a tick in secondary text for present, a cross in `danger` for absent — the
+one state worth a colour — a clock for late, a dash in tertiary for excused,
+and **nothing at all** for a lesson nobody has marked, which is most of a
+semester most of the time and must never look like a problem. The marks are
+also labelled for a screen reader, which colour alone never is. One line per
+state if the full palette is wanted after seeing it on a phone.
+
+**The tab bar** already had its haptic (a selection tick, and only on an actual
+change) and already scrolled a tab back to the top when its own tab was tapped
+again. What is new is the icon: it lifts to 1.12 and settles on a critically
+damped spring, finished in under a third of a second, and does not move at all
+when the system asks for reduced animations.

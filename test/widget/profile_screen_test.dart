@@ -69,52 +69,79 @@ void main() {
     expect(find.text('CS-2A'), findsOneWidget);
   });
 
-  testWidgets('every subject is listed under Enrolled courses', (
+  testWidgets('one figure for the semester, over the marked lessons only', (
     WidgetTester tester,
   ) async {
     await _pump(tester);
 
-    expect(find.text('Enrolled courses'), findsOneWidget);
-    expect(
-      find.text('BIO 108 Fundamentals of Biotechnology'),
-      findsOneWidget,
-    );
-    expect(find.text('CHEM 201 Organic Chemistry'), findsOneWidget);
-  });
-
-  testWidgets('the rate counts the marked lessons, not the semester', (
-    WidgetTester tester,
-  ) async {
-    await _pump(tester);
-
-    // The portal's own present_pct for Biotechnology is 18, because 79 of its
-    // 96 lessons are unmarked. The student has attended every lesson anyone
-    // took a decision about.
-    expect(find.text('100%'), findsOneWidget);
+    // 22 present of 23 expected across both subjects. The portal's own
+    // percentages are 18 and 10, because they divide by every lesson of the
+    // semester including the 121 nobody has marked.
+    expect(find.text('96%'), findsOneWidget);
+    expect(find.text('Overall attendance'), findsOneWidget);
+    expect(find.text('22 of 23 classes attended'), findsOneWidget);
     expect(find.text('18%'), findsNothing);
+    // Per-subject percentages are gone: eight cards of numbers is a wall.
+    expect(find.text('100%'), findsNothing);
+    expect(find.text('83%'), findsNothing);
   });
 
-  testWidgets('the raw counts are shown as the portal sent them', (
+  testWidgets('a healthy semester gets no banner at all', (
     WidgetTester tester,
   ) async {
     await _pump(tester);
 
-    expect(
-      find.text('17 present · 0 absent · 0 late · 0 excused'),
-      findsOneWidget,
-    );
-    expect(
-      find.text('5 present · 1 absent · 0 late · 0 excused'),
-      findsOneWidget,
-    );
-    expect(find.text('79 of 96 not marked yet'), findsOneWidget);
+    expect(find.text('Your attendance is getting low'), findsNothing);
+    expect(find.text('Attendance critically low'), findsNothing);
   });
 
-  testWidgets('one absence pulls the rate down to 83%', (
+  testWidgets('below 75% it says attendance is getting low', (
     WidgetTester tester,
   ) async {
-    await _pump(tester);
-    expect(find.text('83%'), findsOneWidget);
+    await _pump(
+      tester,
+      data: _data(
+        attendance: const <CourseAttendance>[
+          CourseAttendance(
+            courseCode: 'BIO 108',
+            courseName: 'Fundamentals of Biotechnology',
+            present: 7,
+            absent: 3,
+            total: 10,
+          ),
+        ],
+      ),
+    );
+
+    expect(find.text('70%'), findsOneWidget);
+    expect(find.text('Your attendance is getting low'), findsOneWidget);
+    expect(find.text('Attendance critically low'), findsNothing);
+  });
+
+  testWidgets('below 60% it says they risk being barred from exams', (
+    WidgetTester tester,
+  ) async {
+    await _pump(
+      tester,
+      data: _data(
+        attendance: const <CourseAttendance>[
+          CourseAttendance(
+            courseCode: 'BIO 108',
+            courseName: 'Fundamentals of Biotechnology',
+            present: 5,
+            absent: 5,
+            total: 10,
+          ),
+        ],
+      ),
+    );
+
+    expect(find.text('50%'), findsOneWidget);
+    expect(find.text('Attendance critically low'), findsOneWidget);
+    expect(
+      find.textContaining('risk being barred from exams'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('a subject with nothing marked has no percentage at all', (
@@ -134,21 +161,11 @@ void main() {
       ),
     );
 
-    // A 0% would be a lie about a student who has missed nothing. Once for the
-    // subject, once for the semester above it.
-    expect(find.text('—'), findsNWidgets(2));
+    // A 0% would be a lie about a student who has missed nothing, and a
+    // warning banner over it would be worse.
+    expect(find.text('—'), findsOneWidget);
     expect(find.text('0%'), findsNothing);
-  });
-
-  testWidgets('the semester is summed above the subjects', (
-    WidgetTester tester,
-  ) async {
-    await _pump(tester);
-
-    // 22 attended of 23 expected across the two subjects.
-    expect(find.text('This semester'), findsOneWidget);
-    expect(find.text('96%'), findsOneWidget);
-    expect(find.text('2 subjects · 23 classes marked'), findsOneWidget);
+    expect(find.text('Attendance critically low'), findsNothing);
   });
 
   testWidgets('a student with no semester yet still has a profile', (
@@ -156,9 +173,11 @@ void main() {
   ) async {
     await _pump(tester, data: _data(attendance: const <CourseAttendance>[]));
 
+    // The student is still themselves with no semester published: photo, name,
+    // and nothing pretending to be data.
     expect(find.text('Shahzod Karimov'), findsOneWidget);
-    expect(find.text('No subjects yet'), findsOneWidget);
-    expect(find.text('ATTENDANCE'), findsNothing);
+    expect(find.text('Overall attendance'), findsNothing);
+    expect(find.text('Attendance critically low'), findsNothing);
   });
 
   testWidgets('there is a way out, at the bottom', (

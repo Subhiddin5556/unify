@@ -40,6 +40,7 @@ class KeystorePortalCredentials implements PortalCredentials {
   static const String _nameKey = 'unify.portal.name';
   static const String _groupKey = 'unify.portal.group';
   static const String _programmeKey = 'unify.portal.programme';
+  static const String _yearKey = 'unify.portal.year';
   static const String _studentIdKey = 'unify.portal.student_id';
 
   @override
@@ -56,6 +57,7 @@ class KeystorePortalCredentials implements PortalCredentials {
           name: await _storage.read(key: _nameKey),
           group: await _storage.read(key: _groupKey),
           programme: await _storage.read(key: _programmeKey),
+          year: await _storage.read(key: _yearKey),
           studentId: await _storage.read(key: _studentIdKey),
         ),
         token: token,
@@ -76,6 +78,7 @@ class KeystorePortalCredentials implements PortalCredentials {
     await _write(_nameKey, student.name);
     await _write(_groupKey, student.group);
     await _write(_programmeKey, student.programme);
+    await _write(_yearKey, student.year);
     await _write(_studentIdKey, student.studentId);
   }
 

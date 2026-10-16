@@ -8,6 +8,7 @@ library;
 export 'attendance_summary.dart';
 export 'course_label.dart';
 export 'local_time.dart';
+export 'models/announcement.dart';
 export 'models/attendance.dart';
 export 'models/dated_lesson.dart';
 export 'models/enums.dart';

@@ -13,6 +13,7 @@ final class StudentProfile {
     this.name,
     this.group,
     this.programme,
+    this.year,
     this.studentId,
   });
 
@@ -27,6 +28,11 @@ final class StudentProfile {
 
   /// Faculty, speciality or programme, when the portal says.
   final String? programme;
+
+  /// Which year of it they are in — "2", or "2nd" — exactly as sent. The
+  /// portal does not currently send one; the field is here so that the day it
+  /// does, nothing above the data layer changes.
+  final String? year;
 
   final String? studentId;
 
@@ -56,10 +62,12 @@ final class StudentProfile {
       other.name == name &&
       other.group == group &&
       other.programme == programme &&
+      other.year == year &&
       other.studentId == studentId;
 
   @override
-  int get hashCode => Object.hash(username, name, group, programme, studentId);
+  int get hashCode =>
+      Object.hash(username, name, group, programme, year, studentId);
 
   @override
   String toString() => 'StudentProfile($username, ${group ?? 'no group'})';

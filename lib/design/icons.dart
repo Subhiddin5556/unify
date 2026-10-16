@@ -52,16 +52,6 @@ abstract final class UIcons {
     fontFamily: 'Phosphor',
     matchTextDirection: true,
   );
-  static const IconData close = IconData(
-    0xe4f6,
-    fontFamily: 'Phosphor',
-    matchTextDirection: true,
-  );
-  static const IconData check = IconData(
-    0xe182,
-    fontFamily: 'Phosphor',
-    matchTextDirection: true,
-  );
   static const IconData search = IconData(
     0xe30c,
     fontFamily: 'Phosphor',
@@ -84,6 +74,26 @@ abstract final class UIcons {
   );
   static const IconData signOut = IconData(
     0xe42a,
+    fontFamily: 'Phosphor',
+    matchTextDirection: true,
+  );
+  static const IconData check = IconData(
+    0xe182,
+    fontFamily: 'Phosphor',
+    matchTextDirection: true,
+  );
+  static const IconData close = IconData(
+    0xe4f6,
+    fontFamily: 'Phosphor',
+    matchTextDirection: true,
+  );
+  static const IconData late = IconData(
+    0xe19c,
+    fontFamily: 'Phosphor',
+    matchTextDirection: true,
+  );
+  static const IconData excused = IconData(
+    0xe32a,
     fontFamily: 'Phosphor',
     matchTextDirection: true,
   );
@@ -177,16 +187,6 @@ abstract final class UIconsFill {
     fontFamily: 'PhosphorFill',
     matchTextDirection: true,
   );
-  static const IconData close = IconData(
-    0xe4f6,
-    fontFamily: 'PhosphorFill',
-    matchTextDirection: true,
-  );
-  static const IconData check = IconData(
-    0xe182,
-    fontFamily: 'PhosphorFill',
-    matchTextDirection: true,
-  );
   static const IconData search = IconData(
     0xe30c,
     fontFamily: 'PhosphorFill',
@@ -209,6 +209,26 @@ abstract final class UIconsFill {
   );
   static const IconData signOut = IconData(
     0xe42a,
+    fontFamily: 'PhosphorFill',
+    matchTextDirection: true,
+  );
+  static const IconData check = IconData(
+    0xe182,
+    fontFamily: 'PhosphorFill',
+    matchTextDirection: true,
+  );
+  static const IconData close = IconData(
+    0xe4f6,
+    fontFamily: 'PhosphorFill',
+    matchTextDirection: true,
+  );
+  static const IconData late = IconData(
+    0xe19c,
+    fontFamily: 'PhosphorFill',
+    matchTextDirection: true,
+  );
+  static const IconData excused = IconData(
+    0xe32a,
     fontFamily: 'PhosphorFill',
     matchTextDirection: true,
   );

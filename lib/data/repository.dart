@@ -112,6 +112,13 @@ abstract interface class UnifyRepository {
   /// Fetches the semester again, works out what changed, and caches it.
   Future<SyncOutcome> sync();
 
+  /// What the university has published for students to read.
+  ///
+  /// [Announcements.unavailable] when the portal has no such call, which is
+  /// where things stand — the Updates tab says so rather than showing an empty
+  /// list that reads as silence.
+  Future<Announcements> announcements();
+
   /// The student's own photo, from the cache if it is there and from the portal
   /// if it is not. Null when they have none, or when it could not be fetched —
   /// the screen then draws their initials, which is not an error state.

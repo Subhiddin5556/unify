@@ -680,4 +680,48 @@ class LEn extends L {
   String attendancePortalPercent(int percent, int total) {
     return 'Portal: $percent% of all $total';
   }
+
+  @override
+  String profileYear(String year) {
+    return 'Year $year';
+  }
+
+  @override
+  String get attendanceOverall2 => 'Overall attendance';
+
+  @override
+  String get attendanceLowTitle => 'Your attendance is getting low';
+
+  @override
+  String get attendanceCriticalTitle => 'Attendance critically low';
+
+  @override
+  String get attendanceCriticalBody =>
+      'You risk being barred from exams. Talk to your dean’s office.';
+
+  @override
+  String attendanceOfExpected(int attended, int expected) {
+    return '$attended of $expected classes attended';
+  }
+
+  @override
+  String get tabUpdates2 => 'Updates';
+
+  @override
+  String get updatesTitle => 'Updates';
+
+  @override
+  String get updatesEmptyTitle => 'Nothing new';
+
+  @override
+  String get updatesEmptyBody => 'Announcements from the university appear here.';
+
+  @override
+  String get updatesUnavailableTitle => 'Not available yet';
+
+  @override
+  String get updatesUnavailableBody => 'The portal does not publish announcements to the app yet. When it does, they appear here.';
+
+  @override
+  String get updatesLinkFailed => 'That link wouldn\'t open.';
 }

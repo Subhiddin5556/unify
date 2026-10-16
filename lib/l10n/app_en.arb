@@ -981,5 +981,73 @@
               "example": "96"
           }
       }
+  },
+  "profileYear": "Year {year}",
+  "@profileYear": {
+      "description": "Which year of their programme a student is in.",
+      "placeholders": {
+          "year": {
+              "type": "String",
+              "example": "2"
+          }
+      }
+  },
+  "attendanceOverall2": "Overall attendance",
+  "@attendanceOverall2": {
+      "description": "Label above the one attendance figure on Profile."
+  },
+  "attendanceLowTitle": "Your attendance is getting low",
+  "@attendanceLowTitle": {
+      "description": "Warning banner on Profile, below 75%."
+  },
+  "attendanceCriticalTitle": "Attendance critically low",
+  "@attendanceCriticalTitle": {
+      "description": "Warning banner on Profile, below 60%."
+  },
+  "attendanceCriticalBody": "You risk being barred from exams. Talk to your dean’s office.",
+  "@attendanceCriticalBody": {
+      "description": "Body of the critical attendance banner."
+  },
+  "attendanceOfExpected": "{attended} of {expected} classes attended",
+  "@attendanceOfExpected": {
+      "description": "The counts the overall percentage is worked out from.",
+      "placeholders": {
+          "attended": {
+              "type": "int",
+              "example": "112"
+          },
+          "expected": {
+              "type": "int",
+              "example": "153"
+          }
+      }
+  },
+  "tabUpdates2": "Updates",
+  "@tabUpdates2": {
+      "description": "Bottom tab label."
+  },
+  "updatesTitle": "Updates",
+  "@updatesTitle": {
+      "description": "Large title on the Updates screen."
+  },
+  "updatesEmptyTitle": "Nothing new",
+  "@updatesEmptyTitle": {
+      "description": "Empty state when the university has published nothing."
+  },
+  "updatesEmptyBody": "Announcements from the university appear here.",
+  "@updatesEmptyBody": {
+      "description": "Empty state body on the Updates screen."
+  },
+  "updatesUnavailableTitle": "Not available yet",
+  "@updatesUnavailableTitle": {
+      "description": "Shown when the portal has no announcements endpoint."
+  },
+  "updatesUnavailableBody": "The portal does not publish announcements to the app yet. When it does, they appear here.",
+  "@updatesUnavailableBody": {
+      "description": "Explains why the Updates screen is empty."
+  },
+  "updatesLinkFailed": "That link wouldn't open.",
+  "@updatesLinkFailed": {
+      "description": "Shown when the phone has nothing to open a URL with."
   }
 }

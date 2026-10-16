@@ -123,6 +123,22 @@ class PortalRepository implements UnifyRepository {
   }
 
   @override
+  Future<Announcements> announcements() async {
+    final PortalSession? session = await _credentials.read();
+    if (session == null) {
+      return Announcements.unavailable;
+    }
+    try {
+      return await _api.updates(session.token);
+    } on PortalFailure {
+      // Offline, or the portal said no. Not cached: there is no endpoint to
+      // cache from yet, and guessing at a shape to persist would be work to
+      // undo. The tab shows its empty state and a pull refreshes it.
+      return const Announcements();
+    }
+  }
+
+  @override
   Future<Uint8List?> photo() async {
     final PortalSession? session = await _credentials.read();
     if (session == null) {

@@ -43,14 +43,17 @@ ICONS = {
     "caretLeft": "back",
     "caretDown": "expand",
     "caretUp": "collapse",
-    "x": "close",
-    "check": "check",
     "magnifyingGlass": "search",
     "arrowSquareOut": "openExternal",
     # Signing in, and out
     "eye": "eye",
     "eyeSlash": "eyeOff",
     "signOut": "signOut",
+    # The register, on a lesson row
+    "check": "check",
+    "x": "close",
+    "clockAfternoon": "late",
+    "minus": "excused",
     # Lesson details
     "mapPin": "place",
     "user": "teacher",

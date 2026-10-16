@@ -82,6 +82,7 @@ abstract final class TimetableCodec {
     'name': s.name,
     'group': s.group,
     'programme': s.programme,
+    'year': s.year,
     'student_id': s.studentId,
   };
 
@@ -151,6 +152,7 @@ abstract final class TimetableCodec {
         name: _text(json['name']),
         group: _text(json['group']),
         programme: _text(json['programme']),
+        year: _text(json['year']),
         studentId: _text(json['student_id']),
       );
 

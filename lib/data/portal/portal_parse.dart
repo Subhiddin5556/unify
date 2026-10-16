@@ -104,6 +104,7 @@ abstract final class PortalParse {
         'class',
       ]),
       programme: Json.first(source, <String>[
+        'major',
         'programme',
         'program',
         'speciality',
@@ -111,6 +112,15 @@ abstract final class PortalParse {
         'faculty',
         'department',
         'direction',
+      ]),
+      // Not sent by the portal today. Read anyway, under every name it might
+      // arrive under, so adding it upstream needs no change here.
+      year: Json.first(source, <String>[
+        'year',
+        'study_year',
+        'course',
+        'course_number',
+        'grade',
       ]),
       studentId: Json.first(source, <String>[
         'student_id',

@@ -129,9 +129,12 @@ app shows that student's own semester:
   room number finds the next four weeks' classes, and tapping one lands on
   that day;
 - the lesson sheet, with the register entry for that lesson;
-- Profile: the student's photo, name and group, every subject they are enrolled
-  on with whoever teaches it, attendance per subject and across the semester,
-  the notification settings, and the way out;
+- Profile: the student's photo large at the top, their name, their major and
+  year when the portal sends them, one overall attendance figure, a warning
+  banner if it has fallen below 75% (or 60%), the notification settings, and
+  the way out;
+- Updates, for announcements from the university, with any link in a post
+  opening in the phone's browser;
 - what changed since the last sync — a dropped class stays on the day struck
   through, a moved room carries where it was — as a card on Today and as a
   notification;
@@ -143,9 +146,13 @@ class, and one when a sync finds that the timetable moved. They are re-planned
 from the latest data on every sync, so they never mention a class that is no
 longer there. There is also a home screen widget.
 
-**Not there yet:** marks. The portal has no grades endpoint — the Profile tab
-has the section and says "Not available yet" rather than showing numbers the
-app made up. See the end of `api.md`.
+**Not there yet**, all three waiting on the portal side — see the end of
+`api.md` for the exact shapes to ask for:
+
+- **announcements**, so the Updates tab has something to show;
+- **a major and a year**, for the two lines under the name on Profile;
+- **marks**. The section says "Not available yet" rather than inventing
+  numbers.
 
 ## 4. Signing in
 
@@ -195,9 +202,10 @@ Android keystore. The password is never stored.
 
 | Call | What it is for |
 |---|---|
-| `POST login/` | the student ID and password; returns the bearer token |
+| `POST login/` | the student code and password; returns the bearer token |
 | `GET schedule/` | the whole semester, with the register on every lesson and a summary per subject |
 | `GET photo/` | the student's photo, cached on disk after the first fetch |
+| `GET updates/` | announcements. **Does not exist yet** — the tab says so |
 
 `api.md` has the full shapes, the fields the app reads tolerantly, and the list
 of what the portal does not expose yet.

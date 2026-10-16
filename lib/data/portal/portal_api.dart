@@ -1,8 +1,10 @@
 import 'dart:typed_data';
 
+import '../../domain/models/announcement.dart';
 import '../../domain/models/student.dart';
 import 'portal_client.dart';
 import 'portal_parse.dart';
+import 'portal_updates_parse.dart';
 
 /// The three calls Unify makes, and the paths they live at.
 ///
@@ -24,6 +26,14 @@ class PortalApi {
 
   /// `GET` — the student's photo, as JPEG bytes.
   static const String photoPath = 'photo/';
+
+  /// `GET` — what the university has published for students to read.
+  ///
+  /// **The portal does not have this call yet.** A 404 is read as "the portal
+  /// does not offer announcements", which the Updates tab says plainly rather
+  /// than showing an empty list that looks like silence from the dean's
+  /// office. See `portal_updates_parse.dart` for the shape being asked for.
+  static const String updatesPath = 'updates/';
 
   /// What the sign-in fields are called in the request body.
   ///
@@ -63,6 +73,20 @@ class PortalApi {
 
   Future<PortalSchedule> schedule(String token) async =>
       PortalParse.schedule(await _client.get(schedulePath, token: token));
+
+  /// What the university has published, or [Announcements.unavailable] when
+  /// the portal has no such call.
+  Future<Announcements> updates(String token) async {
+    try {
+      return PortalUpdatesParse.parse(
+        await _client.get(updatesPath, token: token),
+      );
+    } on PortalBadReply {
+      // 404, or a reply in a shape this cannot read. Either way the app has no
+      // announcements to show and should say why.
+      return Announcements.unavailable;
+    }
+  }
 
   /// The student's own photo, or null when the portal has none for them.
   ///

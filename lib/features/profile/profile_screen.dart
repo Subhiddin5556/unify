@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/providers.dart';
 import '../../design/components/avatar.dart';
-import '../../design/components/grouped_list.dart';
 import '../../design/components/large_title_scaffold.dart';
 import '../../design/components/refresh.dart';
 import '../../design/tokens.dart';
@@ -14,14 +13,18 @@ import '../../domain/models.dart';
 import '../../l10n/app_localizations.dart';
 import '../shared/offline_note.dart';
 import '../shared/resync.dart';
-import 'attendance_card.dart';
+import 'attendance_summary_card.dart';
 import 'notification_settings.dart';
 
-/// Who the student is, what they are taking, and how they are doing.
+/// Who the student is, and the one number that says how the semester is going.
 ///
 /// Read-only throughout: everything here is the portal's, and nothing in Unify
-/// can change any of it. The photo, the name and the group come from the sign-in
-/// reply; the courses and the attendance from `/schedule/`.
+/// can change any of it. The photo, the name, the major and the year come from
+/// the sign-in reply; the attendance from `/schedule/`.
+///
+/// It held two lists before — every subject, and a card of percentages per
+/// subject. Both are gone. Eight cards of numbers is a wall nobody reads, and
+/// the question a student has is singular: am I all right.
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key, this.onSignedOut});
 
@@ -56,13 +59,11 @@ class ProfileScreen extends ConsumerWidget {
                     now: ref.watch(nowProvider)(),
                   ),
                 if (student != null) ...<Widget>[
-                  _Header(student: student),
+                  _Header(student: student, l10n: l10n),
                   const SizedBox(height: USpace.s32),
                 ],
-                _Courses(subjects: subjects, data: data, l10n: l10n),
-                const SizedBox(height: USpace.s32),
                 if (subjects.isNotEmpty) ...<Widget>[
-                  AttendanceSection(subjects: subjects, l10n: l10n),
+                  AttendanceSummaryCard(subjects: subjects, l10n: l10n),
                   const SizedBox(height: USpace.s32),
                 ],
                 const NotificationSettings(),
@@ -80,12 +81,13 @@ class ProfileScreen extends ConsumerWidget {
   }
 }
 
-/// The photo, the name, the group. Display only — there is no edit button
+/// The hero: photo, name, major, year. Display only — there is no edit button
 /// because there is nothing here Unify is allowed to change.
 class _Header extends ConsumerWidget {
-  const _Header({required this.student});
+  const _Header({required this.student, required this.l10n});
 
   final StudentProfile student;
+  final L l10n;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -93,78 +95,47 @@ class _Header extends ConsumerWidget {
 
     return Column(
       children: <Widget>[
-        UAvatar(name: student.displayName, photo: photo, size: 96),
-        const SizedBox(height: USpace.s16),
+        UAvatar(
+          name: student.displayName,
+          photo: photo,
+          size: 128,
+          ring: true,
+        ),
+        const SizedBox(height: USpace.s20),
         Text(
           student.displayName,
-          style: UText.title2,
+          style: UText.title1,
           textAlign: TextAlign.center,
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
         ),
-        if (student.affiliation case final String affiliation) ...<Widget>[
-          const SizedBox(height: USpace.s4),
+        // Each line only when the portal actually sent it. A "Major: —" row
+        // would be the app admitting it does not know, in the place a student
+        // looks to see themselves.
+        if (student.programme case final String major) ...<Widget>[
+          const SizedBox(height: USpace.s8),
           Text(
-            affiliation,
+            major,
             style: UText.subheadline.copyWith(color: UColor.textSecondary),
+            textAlign: TextAlign.center,
+          ),
+        ],
+        if (student.year case final String year) ...<Widget>[
+          const SizedBox(height: 2),
+          Text(
+            l10n.profileYear(year),
+            style: UText.subheadline.copyWith(color: UColor.textTertiary),
+            textAlign: TextAlign.center,
+          ),
+        ] else if (student.group case final String group) ...<Widget>[
+          const SizedBox(height: 2),
+          Text(
+            group,
+            style: UText.subheadline.copyWith(color: UColor.textTertiary),
             textAlign: TextAlign.center,
           ),
         ],
       ],
     );
-  }
-}
-
-/// Every subject the portal has this student enrolled on, with whoever teaches
-/// it — which the attendance summary does not say, so it is read off the
-/// lessons themselves.
-class _Courses extends StatelessWidget {
-  const _Courses({
-    required this.subjects,
-    required this.data,
-    required this.l10n,
-  });
-
-  final List<CourseAttendance> subjects;
-  final StudentContext? data;
-  final L l10n;
-
-  @override
-  Widget build(BuildContext context) => UListSection(
-    header: l10n.profileCourses,
-    children: <Widget>[
-      if (subjects.isEmpty)
-        UListRow(label: l10n.profileNoCourses, showChevron: false)
-      else
-        for (final CourseAttendance subject in subjects)
-          UListRow(
-            label: subject.label,
-            value: _teacherOf(subject),
-            showChevron: false,
-          ),
-    ],
-  );
-
-  /// The teacher who takes most of a subject's lessons. A subject split between
-  /// two is common enough that "most" is the honest answer rather than "the
-  /// first one we saw".
-  String? _teacherOf(CourseAttendance subject) {
-    final Map<String, int> counts = <String, int>{};
-    for (final DatedLesson lesson in data?.data.dated ?? const <DatedLesson>[]) {
-      final String? teacher = lesson.teacher;
-      if (teacher == null || subjectLabelOf(lesson) != subject.label) {
-        continue;
-      }
-      counts[teacher] = (counts[teacher] ?? 0) + 1;
-    }
-    if (counts.isEmpty) {
-      return null;
-    }
-    return counts.entries
-        .reduce(
-          (MapEntry<String, int> a, MapEntry<String, int> b) =>
-              b.value > a.value ? b : a,
-        )
-        .key;
   }
 }

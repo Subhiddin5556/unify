@@ -77,9 +77,10 @@ Every primary action is amber. Nothing else is coloured.
 - Motion is spring, ~350ms (sheets ~450ms). Press = scale 0.97 + slight dim.
   Page transitions `CupertinoPageTransitionsBuilder`; Android back gesture must work.
   Honour "remove animations" → plain fades.
-- Haptics: selection tick on day change/segments, light on primary buttons,
-  medium on success, heavy on error. `UHaptics` returns void and swallows its own
-  failures — awaiting one took a sign-in down on a device with no vibrator.
+- Haptics: selection tick on day change/segments and on a tab change, light on
+  primary buttons, medium on success, heavy on error. `UHaptics` returns void and
+  swallows its own failures — awaiting one took a sign-in down on a device with no
+  vibrator.
 - Icons: **Phosphor only**, Regular (Fill for the selected tab), 22–24dp. No emoji anywhere.
 - Copy is short, warm, sentence case. No "Oops!", no exclamation marks, no raw errors.
 - Text scaling to 1.3× must never clip or overlap.
@@ -166,13 +167,21 @@ the lessons someone actually took a decision about — see `CourseAttendance`.
 
 ## Screens
 
-**Today · Week · Profile.** Three tabs, and Profile is the one that changed: it holds
-the student's photo, name and group, the subjects they are enrolled on with whoever
-teaches each, attendance per subject and across the semester, the notification
-settings and the way out. Read-only throughout — everything on it is the portal's.
+**Today · Week · Updates · Profile.**
 
-Marks have no endpoint. The section is there and says "Not available yet"; it must
-never show a number the app worked out itself.
+- **Profile** is read-only and deliberately short: the photo large at the top, the
+  name, the major and the year *when the portal sends them*, one overall attendance
+  figure, a warning banner below 75%, the notification switches, the way out. No
+  per-subject lists — eight cards of percentages is a wall nobody reads.
+- **Updates** reads `GET updates/`, which **does not exist yet**: a 404 makes it say
+  "Not available yet" rather than showing an empty list that reads as silence.
+- Three things wait on the portal: announcements, a major and year, and marks. Each
+  shows an honest state and **none of them may be invented**. `api.md` has the shapes.
+
+Three design rules are broken on purpose, and only these three: the attendance
+warning banner uses amber and `danger`; the profile photo has a hairline ring where
+a shadow was asked for (§4.4 allows no shadows); the register marks on a lesson row
+carry meaning by glyph with colour only on `absent`. `DECISIONS.md` says why.
 
 ## Working agreement
 

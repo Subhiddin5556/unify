@@ -12,9 +12,10 @@ import '../../services/notifications/notification_service.dart';
 import '../profile/profile_screen.dart';
 import '../shared/lesson_sheet.dart';
 import '../today/today_screen.dart';
+import '../updates/updates_screen.dart';
 import '../week/week_screen.dart';
 
-/// The student app: Today · Week · Profile.
+/// The student app: Today · Week · Updates · Profile.
 ///
 /// Content scrolls behind the translucent tab bar, which is why the bar is
 /// blurred rather than solid.
@@ -39,7 +40,7 @@ class _StudentShellState extends ConsumerState<StudentShell> {
   /// attaches to the ambient PrimaryScrollController — so handing each tab its
   /// own is enough, and no screen has to know this is happening.
   final List<ScrollController> _scrollers = List<ScrollController>.generate(
-    3,
+    4,
     (_) => ScrollController(),
   );
 
@@ -117,7 +118,8 @@ class _StudentShellState extends ConsumerState<StudentShell> {
                 for (final (int tab, Widget screen) in <(int, Widget)>[
                   (0, TodayScreen(onOpenDay: _openDay, onTapLesson: _openLesson)),
                   (1, WeekScreen(key: _weekKey, onTapLesson: _openLesson)),
-                  (2, ProfileScreen(onSignedOut: widget.onSignedOut)),
+                  (2, const UpdatesScreen()),
+                  (3, ProfileScreen(onSignedOut: widget.onSignedOut)),
                 ])
                   PrimaryScrollController(
                     controller: _scrollers[tab],
@@ -147,6 +149,11 @@ class _StudentShellState extends ConsumerState<StudentShell> {
                   label: l10n.tabWeek,
                   icon: UIcons.week,
                   activeIcon: UIconsFill.week,
+                ),
+                UTabItem(
+                  label: l10n.tabUpdates2,
+                  icon: UIcons.updates,
+                  activeIcon: UIconsFill.updates,
                 ),
                 UTabItem(
                   label: l10n.tabProfile,

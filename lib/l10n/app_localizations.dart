@@ -1178,6 +1178,84 @@ abstract class L {
   /// In en, this message translates to:
   /// **'Portal: {percent}% of all {total}'**
   String attendancePortalPercent(int percent, int total);
+
+  /// Which year of their programme a student is in.
+  ///
+  /// In en, this message translates to:
+  /// **'Year {year}'**
+  String profileYear(String year);
+
+  /// Label above the one attendance figure on Profile.
+  ///
+  /// In en, this message translates to:
+  /// **'Overall attendance'**
+  String get attendanceOverall2;
+
+  /// Warning banner on Profile, below 75%.
+  ///
+  /// In en, this message translates to:
+  /// **'Your attendance is getting low'**
+  String get attendanceLowTitle;
+
+  /// Warning banner on Profile, below 60%.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance critically low'**
+  String get attendanceCriticalTitle;
+
+  /// Body of the critical attendance banner.
+  ///
+  /// In en, this message translates to:
+  /// **'You risk being barred from exams. Talk to your dean’s office.'**
+  String get attendanceCriticalBody;
+
+  /// The counts the overall percentage is worked out from.
+  ///
+  /// In en, this message translates to:
+  /// **'{attended} of {expected} classes attended'**
+  String attendanceOfExpected(int attended, int expected);
+
+  /// Bottom tab label.
+  ///
+  /// In en, this message translates to:
+  /// **'Updates'**
+  String get tabUpdates2;
+
+  /// Large title on the Updates screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Updates'**
+  String get updatesTitle;
+
+  /// Empty state when the university has published nothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing new'**
+  String get updatesEmptyTitle;
+
+  /// Empty state body on the Updates screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Announcements from the university appear here.'**
+  String get updatesEmptyBody;
+
+  /// Shown when the portal has no announcements endpoint.
+  ///
+  /// In en, this message translates to:
+  /// **'Not available yet'**
+  String get updatesUnavailableTitle;
+
+  /// Explains why the Updates screen is empty.
+  ///
+  /// In en, this message translates to:
+  /// **'The portal does not publish announcements to the app yet. When it does, they appear here.'**
+  String get updatesUnavailableBody;
+
+  /// Shown when the phone has nothing to open a URL with.
+  ///
+  /// In en, this message translates to:
+  /// **'That link wouldn't open.'**
+  String get updatesLinkFailed;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

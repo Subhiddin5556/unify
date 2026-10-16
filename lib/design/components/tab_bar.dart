@@ -1,5 +1,6 @@
 import 'dart:ui' as ui;
 
+import 'package:flutter/physics.dart';
 import 'package:flutter/widgets.dart';
 
 import '../accent.dart';
@@ -97,7 +98,7 @@ class UTabBar extends StatelessWidget {
   }
 }
 
-class _Tab extends StatelessWidget {
+class _Tab extends StatefulWidget {
   const _Tab({
     required this.item,
     required this.isSelected,
@@ -111,23 +112,76 @@ class _Tab extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
+  State<_Tab> createState() => _TabState();
+}
+
+class _TabState extends State<_Tab> with SingleTickerProviderStateMixin {
+  /// The icon settles rather than bounces.
+  ///
+  /// Readme §4.5 is spring motion, and the press language elsewhere is a scale
+  /// *down* to 0.97. A tab is the one place a little lift reads as "you are
+  /// here now", so this goes the other way: out to 1.12 and back on a
+  /// critically damped spring, which overshoots by nothing and is finished in
+  /// under a third of a second. Anything springier looks like a toy.
+  late final AnimationController _settle = AnimationController.unbounded(
+    vsync: this,
+    value: 1,
+  );
+
+  @override
+  void didUpdateWidget(_Tab old) {
+    super.didUpdateWidget(old);
+    if (widget.isSelected && !old.isSelected) {
+      _lift();
+    }
+  }
+
+  @override
+  void dispose() {
+    _settle.dispose();
+    super.dispose();
+  }
+
+  void _lift() {
+    if (reduceMotion(context)) {
+      return;
+    }
+    _settle.value = 1.12;
+    _settle.animateWith(
+      SpringSimulation(UMotion.press, _settle.value, 1, 0),
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final Color color = isSelected ? accent : UColor.textTertiary;
+    final Color color = widget.isSelected
+        ? widget.accent
+        : UColor.textTertiary;
+
     return Semantics(
       button: true,
-      selected: isSelected,
-      label: item.label,
+      selected: widget.isSelected,
+      label: widget.item.label,
       excludeSemantics: true,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTap: onTap,
+        onTap: widget.onTap,
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: <Widget>[
-            Icon(isSelected ? item.activeIcon : item.icon, size: 24, color: color),
+            AnimatedBuilder(
+              animation: _settle,
+              builder: (BuildContext context, Widget? child) =>
+                  Transform.scale(scale: _settle.value, child: child),
+              child: Icon(
+                widget.isSelected ? widget.item.activeIcon : widget.item.icon,
+                size: 24,
+                color: color,
+              ),
+            ),
             const SizedBox(height: 2),
             Text(
-              item.label,
+              widget.item.label,
               style: UText.caption2.copyWith(color: color),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,

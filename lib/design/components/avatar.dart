@@ -17,6 +17,7 @@ class UAvatar extends StatelessWidget {
     required this.name,
     this.photo,
     this.size = 56,
+    this.ring = false,
   });
 
   /// The name the initials come from. The username does as well as a name.
@@ -28,30 +29,51 @@ class UAvatar extends StatelessWidget {
 
   final double size;
 
+  /// A 1px hairline around it, for the hero on Profile.
+  ///
+  /// Not a shadow: readme §4.4 has no drop shadows anywhere, and depth here
+  /// comes from the ring plus the surface step the photo sits on. A glow or a
+  /// soft shadow would be the one thing on the screen breaking that rule, and
+  /// it would look it.
+  final bool ring;
+
   @override
   Widget build(BuildContext context) {
     final Uint8List? bytes = photo;
 
+    final Widget circle = ClipOval(
+      child: ColoredBox(
+        color: UColor.surfaceRaised,
+        child: bytes == null
+            ? Center(child: Text(_initials, style: _style))
+            : Image.memory(
+                bytes,
+                fit: BoxFit.cover,
+                width: size,
+                height: size,
+                // A photo the decoder cannot read is a photo nobody needs to
+                // hear about.
+                errorBuilder: (BuildContext _, Object _, StackTrace? _) =>
+                    Center(child: Text(_initials, style: _style)),
+              ),
+      ),
+    );
+
     return SizedBox(
       width: size,
       height: size,
-      child: ClipOval(
-        child: ColoredBox(
-          color: UColor.surfaceRaised,
-          child: bytes == null
-              ? Center(child: Text(_initials, style: _style))
-              : Image.memory(
-                  bytes,
-                  fit: BoxFit.cover,
-                  width: size,
-                  height: size,
-                  // A photo the decoder cannot read is a photo nobody needs to
-                  // hear about.
-                  errorBuilder: (BuildContext _, Object _, StackTrace? _) =>
-                      Center(child: Text(_initials, style: _style)),
-                ),
-        ),
-      ),
+      child: ring
+          ? DecoratedBox(
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(color: UColor.hairline),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(3),
+                child: circle,
+              ),
+            )
+          : circle,
     );
   }
 

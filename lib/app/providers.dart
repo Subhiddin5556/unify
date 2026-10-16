@@ -163,8 +163,18 @@ StudentContext _contextOf(StudentSnapshot snapshot, {required bool isOffline}) =
       syncedAt: snapshot.syncedAt,
     );
 
+/// What the university has published. Re-read on a pull-to-refresh.
+final FutureProvider<Announcements> announcementsProvider =
+    FutureProvider<Announcements>((Ref ref) async {
+      final Session session = await ref.watch(sessionProvider.future);
+      if (!session.isSignedIn) {
+        return Announcements.unavailable;
+      }
+      return ref.watch(repositoryProvider).announcements();
+    });
+
 /// The student's own photo. Null while it loads, and null for good when they
-/// have none — Settings draws their initials instead.
+/// have none — Profile draws their initials instead.
 final FutureProvider<Uint8List?> studentPhotoProvider =
     FutureProvider<Uint8List?>((Ref ref) async {
       final Session session = await ref.watch(sessionProvider.future);
