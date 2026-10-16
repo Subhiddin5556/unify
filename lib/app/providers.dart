@@ -1,10 +1,12 @@
+import 'dart:typed_data';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:meta/meta.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../data/demo/demo_repository.dart';
 import '../data/notification_preferences.dart';
 import '../data/portal/portal_api.dart';
+import '../data/portal/portal_client.dart';
 import '../data/portal/portal_repository.dart';
 import '../data/repository.dart';
 import '../data/session.dart';
@@ -14,38 +16,12 @@ import '../domain/timetable_data.dart';
 import '../services/notifications/notification_service.dart';
 import '../services/notifications/reminder_scheduler.dart';
 import 'bootstrap.dart';
-import 'config.dart';
 
-/// How far the demo clock is shifted from real time.
-///
-/// Readme §12: long-pressing the Today title lets the owner preview morning,
-/// mid-class, evening, weekend and exam-week states without waiting for them.
-/// Outside demo mode this is always zero.
-class ClockOffset extends Notifier<Duration> {
-  @override
-  Duration build() => Duration.zero;
-
-  /// Pretends it is [target].
-  void travelTo(DateTime target) => state = target.difference(DateTime.now());
-
-  void reset() => state = Duration.zero;
-
-  bool get isTravelling => state != Duration.zero;
-}
-
-final NotifierProvider<ClockOffset, Duration> clockOffsetProvider =
-    NotifierProvider<ClockOffset, Duration>(ClockOffset.new);
-
-/// The app's "now". Everything that needs the time reads this, never
-/// `DateTime.now` directly, so time travel reaches every screen at once.
+/// The app's "now". Everything that needs the time reads this rather than
+/// `DateTime.now` directly, so a test can stop the clock in one place and every
+/// screen agrees about what time it is.
 final Provider<DateTime Function()> nowProvider =
-    Provider<DateTime Function()>((Ref ref) {
-      final Duration offset = ref.watch(clockOffsetProvider);
-      if (offset == Duration.zero) {
-        return DateTime.now;
-      }
-      return () => DateTime.now().add(offset);
-    });
+    Provider<DateTime Function()>((Ref ref) => DateTime.now);
 
 /// What `bootstrap()` built. Overridden in `main()` before the first frame.
 final Provider<UnifyServices> servicesProvider = Provider<UnifyServices>(
@@ -54,21 +30,21 @@ final Provider<UnifyServices> servicesProvider = Provider<UnifyServices>(
   ),
 );
 
-/// Where data comes from.
+/// Where data comes from: the university portal, and nothing else.
 ///
-/// The portal when it is configured, the demo repository otherwise — which is
-/// also what makes `--dart-define=UNIFY_DEMO=true` work with no setup at all.
+/// A build with no API key still has a repository — every call simply fails the
+/// way an unreachable portal does, and the sign-in screen says so.
 final Provider<UnifyRepository> repositoryProvider = Provider<UnifyRepository>((
   Ref ref,
 ) {
-  final DateTime Function() now = ref.watch(nowProvider);
   final UnifyServices services = ref.watch(servicesProvider);
-  final PortalApi? api = services.api;
-
-  if (UnifyConfig.demo || api == null) {
-    return DemoRepository(now: now);
-  }
-  return PortalRepository(api, services.credentials, services.cache, now: now);
+  return PortalRepository(
+    services.api ?? PortalApi(PortalClient()),
+    services.credentials,
+    services.cache,
+    services.photos,
+    now: ref.watch(nowProvider),
+  );
 });
 
 /// Who is signed in, and the two things a student can do about it.
@@ -85,13 +61,10 @@ class SessionNotifier extends AsyncNotifier<Session> {
   Future<SignInResult> signIn({
     required String username,
     required String password,
-    required bool staySignedIn,
   }) async {
-    final SignInResult result = await ref.read(repositoryProvider).signIn(
-      username: username,
-      password: password,
-      staySignedIn: staySignedIn,
-    );
+    final SignInResult result = await ref
+        .read(repositoryProvider)
+        .signIn(username: username, password: password);
     if (result case SignedIn(student: final StudentProfile student)) {
       state = AsyncData<Session>(Session(student: student));
     }
@@ -189,6 +162,17 @@ StudentContext _contextOf(StudentSnapshot snapshot, {required bool isOffline}) =
       isOffline: isOffline,
       syncedAt: snapshot.syncedAt,
     );
+
+/// The student's own photo. Null while it loads, and null for good when they
+/// have none — Settings draws their initials instead.
+final FutureProvider<Uint8List?> studentPhotoProvider =
+    FutureProvider<Uint8List?>((Ref ref) async {
+      final Session session = await ref.watch(sessionProvider.future);
+      if (!session.isSignedIn) {
+        return null;
+      }
+      return ref.watch(repositoryProvider).photo();
+    });
 
 final Provider<NotificationPrefsStore> notificationPrefsStoreProvider =
     Provider<NotificationPrefsStore>(

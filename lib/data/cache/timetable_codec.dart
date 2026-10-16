@@ -34,7 +34,6 @@ abstract final class TimetableCodec {
         'attendance': snapshot.data.attendance
             .map(_attendance)
             .toList(growable: false),
-        'grades': snapshot.data.grades.map(_grades).toList(growable: false),
         'changes': snapshot.changes.map(_change).toList(growable: false),
       };
 
@@ -67,9 +66,6 @@ abstract final class TimetableCodec {
         attendance: List<CourseAttendance>.unmodifiable(<CourseAttendance>[
           for (final Object? row in _rows(json['attendance']))
             _readAttendance(row),
-        ]),
-        grades: List<CourseGrades>.unmodifiable(<CourseGrades>[
-          for (final Object? row in _rows(json['grades'])) _readGrades(row),
         ]),
       ),
       changes: List<ScheduleChange>.unmodifiable(<ScheduleChange>[
@@ -128,26 +124,6 @@ abstract final class TimetableCodec {
         'total': a.total,
       };
 
-  static Map<String, Object?> _grades(CourseGrades g) => <String, Object?>{
-    'code': g.courseCode,
-    'name': g.courseName,
-    'score': g.score,
-    'max': g.max,
-    'letter': g.letter,
-    'entries': g.entries
-        .map(
-          (GradeEntry e) => <String, Object?>{
-            'title': e.title,
-            'score': e.score,
-            'max': e.max,
-            'weight': e.weight,
-            'letter': e.letter,
-            'date': e.date?.toIso8601String(),
-          },
-        )
-        .toList(growable: false),
-  };
-
   static Map<String, Object?> _change(ScheduleChange c) => <String, Object?>{
     'kind': c.kind.name,
     'lesson': _lesson(c.lesson),
@@ -168,7 +144,6 @@ abstract final class TimetableCodec {
 
   static int _int(Object? raw) => raw is num ? raw.round() : 0;
 
-  static double? _double(Object? raw) => raw is num ? raw.toDouble() : null;
 
   static StudentProfile _readStudent(Map<String, Object?> json) =>
       StudentProfile(
@@ -230,32 +205,6 @@ abstract final class TimetableCodec {
       excused: _int(json['excused']),
       notMarked: _int(json['not_marked']),
       total: _int(json['total']),
-    );
-  }
-
-  static CourseGrades _readGrades(Object? raw) {
-    final Map<String, Object?> json = _map(raw);
-    return CourseGrades(
-      courseCode: _text(json['code']),
-      courseName: json['name']?.toString() ?? '',
-      score: _double(json['score']),
-      max: _double(json['max']),
-      letter: _text(json['letter']),
-      entries: List<GradeEntry>.unmodifiable(<GradeEntry>[
-        for (final Object? row in _rows(json['entries'])) _readEntry(row),
-      ]),
-    );
-  }
-
-  static GradeEntry _readEntry(Object? raw) {
-    final Map<String, Object?> json = _map(raw);
-    return GradeEntry(
-      title: json['title']?.toString() ?? '',
-      score: _double(json['score']),
-      max: _double(json['max']),
-      weight: _double(json['weight']),
-      letter: _text(json['letter']),
-      date: DateTime.tryParse(json['date']?.toString() ?? ''),
     );
   }
 

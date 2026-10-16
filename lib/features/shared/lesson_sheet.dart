@@ -76,13 +76,6 @@ class _LessonSheetBody extends StatelessWidget {
               if (lesson.isCancelled)
                 UChip(label: l10n.lessonCancelled, tone: UChipTone.danger),
               if (lesson.isNew) UChip(label: l10n.lessonAdded),
-              // The portal says only that a lesson is shared, never with whom,
-              // so the app says exactly that much.
-              if (lesson.isShared)
-                UChip(
-                  label: l10n.lessonSharedGroups,
-                  tone: UChipTone.neutral,
-                ),
             ],
           ),
           const SizedBox(height: USpace.s20),

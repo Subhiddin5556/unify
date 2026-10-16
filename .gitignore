@@ -52,9 +52,8 @@ test/preview/out/
 # LibreOffice lock files, if a doc is opened from the repo
 .~lock.*#
 
-# Generated timetable imports — real data, not part of the app
-timetables/
-
-# Credentials for the university portal — a real student code and password
+# Credentials for the university portal — api.md has held a real student's
+# login, and test-login.json is there to hold one on purpose.
 api.md
 env/portal.json
+env/test-login.json

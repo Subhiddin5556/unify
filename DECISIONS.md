@@ -538,3 +538,76 @@ haptics now return void and swallow their own failures.
 ten phones joined the old build, and nothing is gained by breaking them before the
 portal build is on real phones. `supabase/` is gone from the repo, so the project
 is now only reachable from the dashboard.
+
+## Real auth only, and a Profile tab
+
+Four decisions came out of a round of questions on 16 October, after the portal
+pivot above. All of them narrow the app.
+
+**There is no demo mode.** It was a build flag — `--dart-define=UNIFY_DEMO=true`
+— that swapped in an in-memory repository and let any username and any password
+through. A real build could not reach it, but the sample data shipped inside
+`lib/`, and the owner's instruction was unambiguous: real auth only. So the
+demo repository, the generated demo semester and the demo login are gone, and
+with them the Design Gallery and the time-travel sheet, which had no other data
+source and were only reachable from a demo build.
+
+The semester generator survived, as `test/support/sample_semester.dart`. The
+tests still need a believable timetable to pump screens with, and the screen
+previews still render without an emulator — but the data is test-only, and
+`lib/` now contains no made-up anything. The cost is real and worth naming: the
+app can no longer be shown to anyone outside Tajikistan, because the portal is
+not reachable from anywhere else.
+
+**The password is never stored.** The previous commit kept it in the keystore
+behind a "Stay signed in" switch, so that an expired token could be refreshed
+without the student noticing. The instruction was explicit, and it is the
+better call: a password the app does not hold cannot leak from it. The switch
+is gone, only the bearer token is kept, and a 401 from any call clears the
+session and sends them back to sign-in.
+
+**The login call is `POST login/` with `{student_id, password}`.** Confirmed by
+the owner — api.md documents only the schedule call, and the app had been built
+against a guess. The token field is still read tolerantly, because which one it
+is has never been written down. Everything the app knows about the portal's URLs
+is four constants in `portal_api.dart`.
+
+**Settings became Profile, and absorbed Courses.** Three tabs now: Today, Week,
+Profile. Profile is a read-only page — photo, name, group, the subjects the
+student is enrolled on with whoever teaches each of them, attendance per subject
+and across the semester, then the notification switches and the way out. The
+Courses tab added in the previous commit was redundant the moment Profile held
+the same attendance, so it went rather than being left to overlap.
+
+The photo comes from `GET /photo/` as JPEG bytes and is cached on disk — the
+portal says it cannot be changed, so it is fetched once per sign-in and read
+from the cache after that. An account without one draws the student's initials:
+there is no silhouette placeholder, because a grey stranger is exactly the stock
+look readme §4.7 rules out.
+
+**Both attendance numbers are shown, and the honest one leads.** The portal's
+`present_pct` divides by `total`, which counts every lesson of the semester
+including the ones that have not happened — so a student who has attended all
+seventeen of their marked Biotechnology lessons is reported at 18%. The headline
+is therefore computed over the lessons someone actually took a decision about
+(100%), with the portal's own counts beneath it — "17 present · 0 absent · 0
+late · 0 excused" — and "79 of 96 not marked yet" under that, so the 18% on the
+website is reconcilable rather than mysterious.
+
+### Open: the portal has no grades endpoint
+
+`api.md` documents `GET /schedule/` and nothing else. An earlier version of this
+work shipped a *tolerant* grades parser against a guessed `GET /grades/`, which
+would have accepted any of three plausible shapes. That is gone: guessing an
+endpoint is still inventing one, and the instruction was to show a clear "Not
+available yet" rather than numbers the app made up.
+
+**Someone needs to ask Rustam at DII IT for a grades endpoint.** What the app
+needs, per subject: the marks, what each was out of, what each is worth, and the
+subject's total. When it exists, the Marks section on Profile is the place it
+goes, and `lib/data/portal/` is the only layer that has to change.
+
+Two smaller things are also unknown, and worth asking in the same breath:
+whether the token expires and whether there is a refresh call, and whether a
+`/profile/` or `/me/` call exists — everything the app shows about the student
+currently comes from the sign-in reply, which goes stale if a token outlives it.

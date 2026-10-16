@@ -11,7 +11,6 @@ export 'local_time.dart';
 export 'models/attendance.dart';
 export 'models/dated_lesson.dart';
 export 'models/enums.dart';
-export 'models/grades.dart';
 export 'models/resolved_day.dart';
 export 'models/semester.dart';
 export 'models/student.dart';

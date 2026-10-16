@@ -29,16 +29,19 @@ goes through gen-l10n ARB files** — no hardcoded strings in widgets. The gener
   already placed on a date. No groups, no subgroups, no week parity to resolve — if you
   find yourself rebuilding a weekly grid, stop.
 - **Unify has no account of its own.** The only identity is the portal's, and the only
-  things kept are the token, the username and — when "stay signed in" is on — the
-  password, all in the Android keystore, never in shared preferences, never off the
-  device.
-- The app must run fully with **no portal at all**: demo mode takes any username and
-  any password and generates a believable semester around today.
+  things kept are the bearer token and the few facts the portal told us about the
+  student, in the Android keystore — never in shared preferences, never off the device.
+- **No demo mode, no sample data, no bypass.** The portal is the only source the app
+  has and a real student's own login is the only way in. The sample semester the tests
+  pump screens with lives in `test/support/`, never in `lib/`.
+- **The password is never stored.** The bearer token goes in the Android keystore and
+  nothing else does, so an expired token sends the student back to sign-in rather than
+  being refreshed behind them. Never log a token or a password.
 
 ## Design system (readme §4 is the authority)
 
 Colour has meaning: **amber `#FFB547` = now**, **blue `#5CB8FF` = next**.
-Blue is also every primary action in admin mode. Nothing else is coloured.
+Every primary action is amber. Nothing else is coloured.
 
 | token | value |
 |---|---|
@@ -62,7 +65,8 @@ Blue is also every primary action in admin mode. Nothing else is coloured.
   fetched at runtime. Scale and weights per readme §4.3. Tracking tightens with size:
   `letterSpacing = size × (−0.0223 + 0.185 × e^(−0.1745 × size))`.
 - Every time, date, countdown and room number uses `FontFeature.tabularFigures()`.
-- Eyebrows (NOW / NEXT / TOMORROW / ADMIN) are the **only uppercase text in the app**:
+- Eyebrows (NOW / NEXT / TOMORROW / WHAT CHANGED) are the **only uppercase text in
+  the app**:
   caption1, w600, +0.6 tracking.
 - 4pt grid. Spacing 4·8·12·16·20·24·32·40·56. Screen side margins **20**.
 - Continuous (squircle) corners everywhere. Radii: 10 chips, 14 inputs/code boxes,
@@ -85,7 +89,8 @@ Blue is also every primary action in admin mode. Nothing else is coloured.
 No purple/indigo/violet. No rainbow or multi-colour gradients, no gradient text.
 No glows, neon, drop shadows, glassmorphism everywhere. No emoji icons or clip-art.
 No centred paragraphs, no borders around everything, no mixed radii, no tiny faint text.
-No meaningless charts or stat tiles. No placeholder content — demo data must look real.
+No meaningless charts or stat tiles. No placeholder content, and no made-up data at
+all: an attendance bar is the student's own register, or it is not drawn.
 
 **No stock Material.** Never use the default `AppBar`, `FloatingActionButton`, elevated
 `Card`, ink ripples, Material `Switch`, Material date/time pickers, or `SnackBar`.
@@ -102,14 +107,14 @@ Flutter stable · Riverpod · go_router · strict lints.
 lib/app/       router, shell, theme
 lib/design/    tokens, typography, components, illustrations, logo painter
 lib/domain/    models, resolveDay, scheduleDiff, examPeriods, reminder planner
-lib/data/      portal client + parsers, repositories (portal + demo), keystore, cache
-lib/features/  auth, today, week, courses, search, settings
+lib/data/      portal client + parsers, the repository, keystore, caches
+lib/features/  auth, today, week, profile, search
 lib/services/  notifications, background, widget bridge
 ```
 
-- **Every repository interface has two implementations: Portal and Demo.**
-  Demo is in-memory with realistic data generated *relative to the current date*, so Now
-  and Next are always visible. `--dart-define=UNIFY_DEMO=true` selects Demo.
+- **One repository implementation: the portal.** Tests inject a fake
+  (`test/support/fake_repository.dart`) over a generated semester; the app has no
+  second source to fall back to.
 - **The portal's spelling stops at `lib/data/portal/`.** Everything above it reads the
   app's own shapes. Parsing is tolerant: one bad row loses one row, never a semester.
 - **Only `scheduleDiff` may say "cancelled".** A portal reply describes how things are
@@ -143,28 +148,31 @@ Documented in `api.md`. Four constants in `lib/data/portal/portal_api.dart` are
 everything the app knows about the portal's URLs — if a call moves, that is the only
 file to change.
 
-- `POST login/` — username and password; the token is read tolerantly (`token` /
+- `POST login/` — `student_id` and `password`; the token is read tolerantly (`token` /
   `access` / `access_token` / …), as is whatever the reply says about the student.
 - `GET schedule/` — the whole semester, flat, with `attendance` on every entry and an
   `attendance_summary` per subject. Documented fully in `api.md`.
-- `GET grades/` — the marks. The exact shape is **not confirmed yet**: the parser
-  accepts the three plausible ones, and a 404 means "no marks", so a wrong guess
-  cannot break a sync. `test/domain/portal_grades_parse_test.dart` records them.
+- `GET photo/` — the student's photo, as JPEG bytes. Cached on disk; a 404 means they
+  have none, and the avatar draws their initials.
+- **There is no grades call.** Do not invent one.
 - Every call carries `X-API-Key`; everything after sign-in also carries the bearer
-  token. A 401 signs back in from the stored password once, then gives up and asks.
+  token. A 401 anywhere clears the session and sends the student to sign-in — there is
+  no stored password to refresh with.
 
 **The portal's own percentages are not used.** `present_pct` divides by every lesson
 of the semester, including the ones that have not happened, so a student who has
 attended all seventeen of their marked lessons is shown "18%". Rates are computed over
 the lessons someone actually took a decision about — see `CourseAttendance`.
 
-## Demo mode
+## Screens
 
-`--dart-define=UNIFY_DEMO=true`. Any username and any password sign in. The demo
-semester runs from six weeks back to ten weeks ahead, with the register filled in the
-way a real one is — mostly present, the odd absence, the last fortnight not marked yet
-— a midterm nine days out, an exam week seven weeks out, and one cancelled class and
-one moved room in the next two days. Long-press the Today title to time-travel.
+**Today · Week · Profile.** Three tabs, and Profile is the one that changed: it holds
+the student's photo, name and group, the subjects they are enrolled on with whoever
+teaches each, attendance per subject and across the semester, the notification
+settings and the way out. Read-only throughout — everything on it is the portal's.
+
+Marks have no endpoint. The section is there and says "Not available yet"; it must
+never show a number the app worked out itself.
 
 ## Working agreement
 

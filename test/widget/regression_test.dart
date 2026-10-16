@@ -4,7 +4,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:unify/app/providers.dart';
 import 'package:unify/app/router.dart';
 import 'package:unify/app/theme.dart';
-import 'package:unify/data/demo/demo_repository.dart';
 import 'package:unify/design/components/buttons.dart';
 import 'package:unify/design/components/text_field.dart';
 import 'package:unify/design/icons.dart';
@@ -40,7 +39,7 @@ void main() {
           // ignore: always_specify_types — Override is not exported.
           overrides: [
             repositoryProvider.overrideWithValue(
-              DemoRepository(now: () => kFixedNow),
+              sampleRepository(kFixedNow, signedIn: false),
             ),
           ],
           child: MaterialApp(
@@ -183,7 +182,7 @@ void main() {
           overrides: [
             nowProvider.overrideWithValue(() => kFixedNow),
             repositoryProvider.overrideWithValue(
-              DemoRepository(now: () => kFixedNow, signedIn: signedIn),
+              sampleRepository(kFixedNow, signedIn: signedIn),
             ),
           ],
           child: Consumer(

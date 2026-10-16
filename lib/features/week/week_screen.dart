@@ -8,6 +8,7 @@ import '../../design/components/clock.dart';
 import '../../design/components/day_strip.dart';
 import '../../design/components/large_title_scaffold.dart';
 import '../../design/components/pressable.dart';
+import '../../design/components/refresh.dart';
 import '../../design/haptics.dart';
 import '../../design/icons.dart';
 import '../../design/squircle.dart';
@@ -22,6 +23,7 @@ import '../../l10n/labels.dart';
 import '../search/search_screen.dart';
 import '../shared/day_empty_state.dart';
 import '../shared/day_timeline.dart';
+import '../shared/resync.dart';
 
 /// The week, a day at a time.
 ///
@@ -161,6 +163,7 @@ class WeekScreenState extends ConsumerState<WeekScreen> {
           ),
         ),
         slivers: <Widget>[
+          URefreshControl(onRefresh: () => resync(ref)),
           SliverToBoxAdapter(
             child: Padding(
               padding: const EdgeInsets.symmetric(

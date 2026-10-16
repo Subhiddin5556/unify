@@ -42,7 +42,7 @@ void main() {
     await pumpUnifyWithProviders(tester, const StudentShell());
     await tester.pump(const Duration(milliseconds: 400));
 
-    for (final String label in <String>['Today', 'Week', 'Courses', 'Settings']) {
+    for (final String label in <String>['Today', 'Week', 'Profile']) {
       expect(
         find.bySemanticsLabel(label),
         findsWidgets,

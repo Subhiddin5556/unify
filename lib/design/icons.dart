@@ -22,8 +22,8 @@ abstract final class UIcons {
     fontFamily: 'Phosphor',
     matchTextDirection: true,
   );
-  static const IconData courses = IconData(
-    0xe62c,
+  static const IconData profile = IconData(
+    0xe4c4,
     fontFamily: 'Phosphor',
     matchTextDirection: true,
   );
@@ -147,8 +147,8 @@ abstract final class UIconsFill {
     fontFamily: 'PhosphorFill',
     matchTextDirection: true,
   );
-  static const IconData courses = IconData(
-    0xe62c,
+  static const IconData profile = IconData(
+    0xe4c4,
     fontFamily: 'PhosphorFill',
     matchTextDirection: true,
   );

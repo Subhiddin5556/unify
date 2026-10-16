@@ -4,17 +4,14 @@ import 'package:go_router/go_router.dart';
 
 import '../data/session.dart';
 import '../features/auth/sign_in_screen.dart';
-import '../features/gallery/design_gallery.dart';
 import '../features/onboarding/notifications_intro_screen.dart';
 import '../features/shell/student_shell.dart';
-import 'config.dart';
 import 'providers.dart';
 
 abstract final class Routes {
   static const String home = '/';
   static const String signIn = '/sign-in';
   static const String notifications = '/sign-in/notifications';
-  static const String gallery = '/gallery';
 }
 
 /// Rebuilds the router when the session changes — on a fresh launch, when a
@@ -48,7 +45,7 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
       final String at = state.matchedLocation;
       final bool signingIn = at.startsWith(Routes.signIn);
 
-      if (!signedIn && !signingIn && at != Routes.gallery) {
+      if (!signedIn && !signingIn) {
         return Routes.signIn;
       }
       // Already signed in and sitting on the sign-in screen: that only happens
@@ -63,12 +60,8 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
     routes: <RouteBase>[
       GoRoute(
         path: Routes.home,
-        builder: (BuildContext context, GoRouterState state) => StudentShell(
-          onSignedOut: () => context.go(Routes.signIn),
-          onOpenGallery: UnifyConfig.demo
-              ? () => context.push(Routes.gallery)
-              : null,
-        ),
+        builder: (BuildContext context, GoRouterState state) =>
+            StudentShell(onSignedOut: () => context.go(Routes.signIn)),
       ),
       GoRoute(
         path: Routes.signIn,
@@ -85,11 +78,6 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
                 ),
           ),
         ],
-      ),
-      GoRoute(
-        path: Routes.gallery,
-        builder: (BuildContext context, GoRouterState state) =>
-            const DesignGallery(),
       ),
     ],
   );

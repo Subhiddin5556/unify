@@ -6,7 +6,6 @@ import '../../app/providers.dart';
 import '../../data/repository.dart';
 import '../../design/components/buttons.dart';
 import '../../design/components/text_field.dart';
-import '../../design/components/toggle.dart';
 import '../../design/haptics.dart';
 import '../../design/logo.dart';
 import '../../design/motion.dart';
@@ -37,7 +36,6 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
   /// The form appears only once the mark has finished drawing.
   bool _ready = false;
   bool _busy = false;
-  bool _staySignedIn = true;
   String? _error;
 
   @override
@@ -83,11 +81,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
 
     final SignInResult result = await ref
         .read(sessionProvider.notifier)
-        .signIn(
-          username: _username.text,
-          password: _password.text,
-          staySignedIn: _staySignedIn,
-        );
+        .signIn(username: _username.text, password: _password.text);
     if (!mounted) {
       return;
     }
@@ -224,8 +218,6 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
         enabled: !_busy,
         onSubmitted: (_) => _submit(),
       ),
-      SizedBox(height: keyboardUp ? USpace.s16 : USpace.s20),
-      _stayRow(l10n, compact: keyboardUp),
       SizedBox(
         height: USpace.s32,
         child: _error == null
@@ -242,33 +234,6 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
         label: l10n.signInAction,
         busy: _busy,
         onPressed: _canSubmit ? _submit : null,
-      ),
-    ],
-  );
-
-  Widget _stayRow(L l10n, {required bool compact}) => Row(
-    children: <Widget>[
-      Expanded(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Text(l10n.signInStaySignedIn, style: UText.body),
-            if (!compact) ...<Widget>[
-              const SizedBox(height: USpace.s4),
-              Text(
-                l10n.signInStaySignedInNote,
-                style: UText.footnote.copyWith(color: UColor.textSecondary),
-              ),
-            ],
-          ],
-        ),
-      ),
-      const SizedBox(width: USpace.s16),
-      UToggle(
-        value: _staySignedIn,
-        onChanged: _busy
-            ? null
-            : (bool value) => setState(() => _staySignedIn = value),
       ),
     ],
   );

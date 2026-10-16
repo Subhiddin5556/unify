@@ -63,3 +63,36 @@ CourseAttendance _count(List<DatedLesson> group) {
     total: group.length,
   );
 }
+
+/// Every subject added together.
+///
+/// A student wants the one number as well as the eight: "am I all right" is a
+/// different question from "am I all right in Genetics". Summed from the
+/// per-subject counts rather than from the lessons, so it agrees with the cards
+/// above it even when the portal's own summary disagrees with the timetable.
+CourseAttendance overallAttendance(List<CourseAttendance> subjects) {
+  int present = 0;
+  int absent = 0;
+  int late = 0;
+  int excused = 0;
+  int notMarked = 0;
+  int total = 0;
+  for (final CourseAttendance subject in subjects) {
+    present += subject.present;
+    absent += subject.absent;
+    late += subject.late;
+    excused += subject.excused;
+    notMarked += subject.notMarked;
+    total += subject.total;
+  }
+  return CourseAttendance(
+    courseCode: null,
+    courseName: '',
+    present: present,
+    absent: absent,
+    late: late,
+    excused: excused,
+    notMarked: notMarked,
+    total: total,
+  );
+}

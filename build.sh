@@ -2,7 +2,7 @@
 #
 # Unify — one command to check the requirements and build the app.
 #
-#   ./build.sh            a release APK, demo mode (no portal needed)
+#   ./build.sh            a release APK against the university portal
 #   ./build.sh portal     a release APK against the university portal
 #   ./build.sh split      three smaller APKs, one per processor
 #   ./build.sh debug      a debug APK
@@ -17,7 +17,7 @@ set -euo pipefail
 
 cd "$(dirname "$0")"
 
-readonly MODE="${1:-demo}"
+readonly MODE="${1:-portal}"
 
 # --- how it talks -------------------------------------------------------------
 
@@ -271,21 +271,16 @@ case "$MODE" in
     ;;
 
   run)
-    step 'Running in demo mode'
-    note 'sign in with any username and any password'
-    flutter run --dart-define=UNIFY_DEMO=true
+    needs_portal
+    step 'Running on a connected phone or emulator'
+    note 'sign in with a real portal student ID and password'
+    flutter run --dart-define-from-file="$ENV_FILE"
     ;;
 
   debug)
-    step 'Building a debug APK (demo mode)'
-    flutter build apk --debug --dart-define=UNIFY_DEMO=true "$STAMP_DEFINE"
-    built
-    ;;
-
-  demo)
-    step 'Building a release APK (demo mode, no portal needed)'
-    note 'sign in with any username and any password'
-    flutter build apk --release --dart-define=UNIFY_DEMO=true "$STAMP_DEFINE"
+    needs_portal
+    step 'Building a debug APK'
+    flutter build apk --debug --dart-define-from-file="$ENV_FILE" "$STAMP_DEFINE"
     built
     ;;
 
@@ -308,8 +303,8 @@ case "$MODE" in
     die "I don't know '$MODE'.
 
   Try one of:
-      ./build.sh            a release APK, demo mode
-      ./build.sh portal     a release APK against the university portal
+      ./build.sh            a release APK against the university portal
+      ./build.sh portal     the same thing, named
       ./build.sh split      smaller APKs, one per processor
       ./build.sh debug      a debug APK
       ./build.sh run        run on a connected phone or emulator

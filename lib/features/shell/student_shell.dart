@@ -9,21 +9,19 @@ import '../../design/tokens.dart';
 import '../../domain/models.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services/notifications/notification_service.dart';
-import '../courses/courses_screen.dart';
-import '../settings/settings_screen.dart';
+import '../profile/profile_screen.dart';
 import '../shared/lesson_sheet.dart';
 import '../today/today_screen.dart';
 import '../week/week_screen.dart';
 
-/// The student app: Today · Week · Courses · Settings.
+/// The student app: Today · Week · Profile.
 ///
 /// Content scrolls behind the translucent tab bar, which is why the bar is
 /// blurred rather than solid.
 class StudentShell extends ConsumerStatefulWidget {
-  const StudentShell({super.key, this.onSignedOut, this.onOpenGallery});
+  const StudentShell({super.key, this.onSignedOut});
 
   final VoidCallback? onSignedOut;
-  final VoidCallback? onOpenGallery;
 
   @override
   ConsumerState<StudentShell> createState() => _StudentShellState();
@@ -41,7 +39,7 @@ class _StudentShellState extends ConsumerState<StudentShell> {
   /// attaches to the ambient PrimaryScrollController — so handing each tab its
   /// own is enough, and no screen has to know this is happening.
   final List<ScrollController> _scrollers = List<ScrollController>.generate(
-    4,
+    3,
     (_) => ScrollController(),
   );
 
@@ -119,14 +117,7 @@ class _StudentShellState extends ConsumerState<StudentShell> {
                 for (final (int tab, Widget screen) in <(int, Widget)>[
                   (0, TodayScreen(onOpenDay: _openDay, onTapLesson: _openLesson)),
                   (1, WeekScreen(key: _weekKey, onTapLesson: _openLesson)),
-                  (2, const CoursesScreen()),
-                  (
-                    3,
-                    SettingsScreen(
-                      onSignedOut: widget.onSignedOut,
-                      onOpenGallery: widget.onOpenGallery,
-                    ),
-                  ),
+                  (2, ProfileScreen(onSignedOut: widget.onSignedOut)),
                 ])
                   PrimaryScrollController(
                     controller: _scrollers[tab],
@@ -158,14 +149,9 @@ class _StudentShellState extends ConsumerState<StudentShell> {
                   activeIcon: UIconsFill.week,
                 ),
                 UTabItem(
-                  label: l10n.tabCourses,
-                  icon: UIcons.courses,
-                  activeIcon: UIconsFill.courses,
-                ),
-                UTabItem(
-                  label: l10n.tabSettings,
-                  icon: UIcons.settings,
-                  activeIcon: UIconsFill.settings,
+                  label: l10n.tabProfile,
+                  icon: UIcons.profile,
+                  activeIcon: UIconsFill.profile,
                 ),
               ],
             ),

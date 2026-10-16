@@ -489,13 +489,6 @@ class LEn extends L {
   String get signInBlocked => 'Unify can\'t reach the portal right now.';
 
   @override
-  String get signInStaySignedIn => 'Stay signed in';
-
-  @override
-  String get signInStaySignedInNote =>
-      'Signs you back in by itself when the portal ends its session.';
-
-  @override
   String get signInShowPassword => 'Show password';
 
   @override
@@ -602,17 +595,6 @@ class LEn extends L {
   String get marksHeading => 'Marks';
 
   @override
-  String get marksNone => 'No marks yet';
-
-  @override
-  String marksOutOf(String score, String max) {
-    return '$score of $max';
-  }
-
-  @override
-  String get marksAwaited => 'Not marked yet';
-
-  @override
   String get changesTitle => 'What changed';
 
   @override
@@ -656,4 +638,46 @@ class LEn extends L {
 
   @override
   String get timeTravelExams => 'Exam week';
+
+  @override
+  String get marksUnavailable => 'Not available yet';
+
+  @override
+  String get marksUnavailableBody =>
+      'The portal does not publish marks to the app yet. When it does, they appear here.';
+
+  @override
+  String get attendanceOverall => 'This semester';
+
+  @override
+  String attendanceAcross(int subjects, int marked) {
+    return '$subjects subjects · $marked classes marked';
+  }
+
+  @override
+  String get tabProfile => 'Profile';
+
+  @override
+  String get profileTitle => 'Profile';
+
+  @override
+  String get profileCourses => 'Enrolled courses';
+
+  @override
+  String get profileNoCourses => 'No subjects yet';
+
+  @override
+  String attendanceCounts(int present, int absent, int late, int excused) {
+    return '$present present · $absent absent · $late late · $excused excused';
+  }
+
+  @override
+  String attendanceUnmarkedOf(int unmarked, int total) {
+    return '$unmarked of $total not marked yet';
+  }
+
+  @override
+  String attendancePortalPercent(int percent, int total) {
+    return 'Portal: $percent% of all $total';
+  }
 }

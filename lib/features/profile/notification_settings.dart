@@ -1,0 +1,278 @@
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../app/config.dart';
+import '../../app/providers.dart';
+import '../../data/notification_preferences.dart';
+import '../../design/components/buttons.dart';
+import '../../design/components/grouped_list.dart';
+import '../../design/components/sheet.dart';
+import '../../design/components/toast.dart';
+import '../../design/components/toggle.dart';
+import '../../design/icons.dart';
+import '../../design/tokens.dart';
+import '../../design/typography.dart';
+import '../../domain/models.dart';
+import '../../l10n/app_localizations.dart';
+import '../../services/notifications/notification_service.dart';
+import 'battery_help_screen.dart';
+
+/// What the student has asked to be told, and when — plus the build they are
+/// running.
+///
+/// These rows were a Settings tab of their own. Settings became Profile, and a
+/// handful of notification switches did not earn a tab, so they live here as a
+/// section near the bottom.
+class NotificationSettings extends ConsumerWidget {
+  const NotificationSettings({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final L l10n = L.of(context);
+    final NotificationPrefs prefs =
+        ref.watch(notificationPrefsProvider).value ??
+        NotificationPrefs.defaults;
+    final NotificationPrefsNotifier notify = ref.read(
+      notificationPrefsProvider.notifier,
+    );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        UListSection(
+          header: l10n.settingsNotifications,
+          footer: l10n.settingsNotificationsFooter,
+          children: <Widget>[
+            UListRow(
+              label: l10n.settingsDailySummary,
+              trailing: UToggle(
+                value: prefs.dailySummary,
+                onChanged: (bool on) =>
+                    notify.setDailySummary(enabled: on),
+              ),
+            ),
+            if (prefs.dailySummary)
+              UListRow(
+                label: l10n.settingsSummaryTime,
+                value: prefs.summaryTime.format(),
+                onTap: () => _pickSummaryTime(context, notify, prefs),
+              ),
+            UListRow(
+              label: l10n.settingsBeforeClass,
+              trailing: UToggle(
+                value: prefs.beforeClass,
+                onChanged: (bool on) =>
+                    notify.setBeforeClass(enabled: on),
+              ),
+            ),
+            if (prefs.beforeClass)
+              UListRow(
+                label: l10n.settingsRemindMe,
+                value: l10n.settingsMinutesBefore(prefs.minutesBefore),
+                onTap: () => _pickLeadTime(context, notify, prefs),
+              ),
+            UListRow(
+              label: l10n.settingsTestNotification,
+              showChevron: false,
+              onTap: () async {
+                // The service does the whole sequence and says which
+                // part failed. Every outcome is reported: tapping this
+                // and watching nothing happen is what made a refused
+                // permission indistinguishable from a broken app.
+                final TestNotification result = await ref
+                    .read(notificationServiceProvider)
+                    .sendTest(l10n);
+                if (!context.mounted) {
+                  return;
+                }
+                showUToast(
+                  context,
+                  switch (result) {
+                    TestNotification.sent => l10n.settingsTestSent,
+                    TestNotification.noPermission =>
+                      l10n.settingsTestBlocked,
+                    TestNotification.notReady =>
+                      l10n.settingsTestFailed,
+                  },
+                  success: result == TestNotification.sent,
+                  isError: result != TestNotification.sent,
+                );
+              },
+            ),
+            UListRow(
+              label: l10n.settingsBatteryHelp,
+              onTap: () => Navigator.of(context).push<void>(
+                PageRouteBuilder<void>(
+                  pageBuilder: (_, _, _) => const BatteryHelpScreen(),
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: USpace.s32),
+        UListSection(
+          header: l10n.settingsAbout,
+          footer: l10n.tagline,
+          children: <Widget>[
+            UListRow(
+              label: 'Unify',
+              value: UnifyConfig.versionLabel,
+              showChevron: false,
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Future<void> _pickLeadTime(
+    BuildContext context,
+    NotificationPrefsNotifier notify,
+    NotificationPrefs prefs,
+  ) {
+    final L l10n = L.of(context);
+    return showUSheet<void>(
+      context,
+      title: l10n.settingsBeforeClass,
+      builder: (BuildContext sheetContext) => _ChoiceList<int>(
+        options: NotificationPrefs.leadTimeChoices
+            .map((int m) => (m, l10n.settingsMinutesBefore(m)))
+            .toList(growable: false),
+        selected: prefs.minutesBefore,
+        onSelected: (int value) {
+          notify.setMinutesBefore(value);
+          Navigator.of(sheetContext).pop();
+        },
+      ),
+    );
+  }
+
+  Future<void> _pickSummaryTime(
+    BuildContext context,
+    NotificationPrefsNotifier notify,
+    NotificationPrefs prefs,
+  ) {
+    final L l10n = L.of(context);
+    // Whole hours in the evening: a minute-accurate picker would be precision
+    // nobody needs for "remind me tonight".
+    final List<(LocalTime, String)> options = <int>[18, 19, 20, 21, 22]
+        .map((int hour) {
+          final LocalTime time = LocalTime(hour, 0);
+          return (time, time.format());
+        })
+        .toList(growable: false);
+
+    return showUSheet<void>(
+      context,
+      title: l10n.settingsSummaryTime,
+      builder: (BuildContext sheetContext) => _ChoiceList<LocalTime>(
+        options: options,
+        selected: prefs.summaryTime,
+        onSelected: (LocalTime value) {
+          notify.setSummaryTime(value);
+          Navigator.of(sheetContext).pop();
+        },
+      ),
+    );
+  }
+
+}
+
+/// "Log out", and the sheet that asks first.
+class SignOutSection extends ConsumerWidget {
+  const SignOutSection({super.key, this.onSignedOut});
+
+  final VoidCallback? onSignedOut;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final L l10n = L.of(context);
+
+    return UListSection(
+      children: <Widget>[
+        UListRow(
+          label: l10n.settingsSignOut,
+          destructive: true,
+          showChevron: false,
+          onTap: () => _confirm(context, ref, l10n),
+        ),
+      ],
+    );
+  }
+
+  Future<void> _confirm(BuildContext context, WidgetRef ref, L l10n) =>
+      showUSheet<void>(
+        context,
+        title: l10n.settingsSignOutTitle,
+        builder: (BuildContext sheetContext) => Padding(
+          padding: const EdgeInsets.fromLTRB(
+            USpace.screenX,
+            0,
+            USpace.screenX,
+            USpace.s16,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Text(
+                l10n.settingsSignOutBody,
+                style: UText.body.copyWith(color: UColor.textSecondary),
+              ),
+              const SizedBox(height: USpace.s24),
+              UPrimaryButton(
+                label: l10n.settingsSignOut,
+                destructive: true,
+                onPressed: () async {
+                  Navigator.of(sheetContext).pop();
+                  await ref.read(sessionProvider.notifier).signOut();
+                  onSignedOut?.call();
+                },
+              ),
+              const SizedBox(height: USpace.s8),
+              Center(
+                child: UTextButton(
+                  label: l10n.actionCancel,
+                  onPressed: () => Navigator.of(sheetContext).pop(),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+}
+
+class _ChoiceList<T> extends StatelessWidget {
+  const _ChoiceList({
+    required this.options,
+    required this.selected,
+    required this.onSelected,
+  });
+
+  final List<(T, String)> options;
+  final T selected;
+  final ValueChanged<T> onSelected;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(
+      USpace.screenX,
+      0,
+      USpace.screenX,
+      USpace.s16,
+    ),
+    child: UListSection(
+      children: <Widget>[
+        for (final (T value, String label) option in options)
+          UListRow(
+            label: option.$2,
+            showChevron: false,
+            onTap: () => onSelected(option.$1),
+            trailing: option.$1 == selected
+                ? const Icon(UIcons.check, size: 20, color: UColor.now)
+                : const SizedBox(width: 20),
+          ),
+      ],
+    ),
+  );
+}

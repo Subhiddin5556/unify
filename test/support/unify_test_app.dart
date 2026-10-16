@@ -8,10 +8,15 @@ import 'package:shared_preferences_platform_interface/in_memory_shared_preferenc
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 import 'package:unify/app/providers.dart';
 import 'package:unify/app/theme.dart';
-import 'package:unify/data/demo/demo_repository.dart';
 import 'package:unify/data/repository.dart';
 import 'package:unify/design/typography.dart';
+import 'package:unify/domain/exam_periods.dart';
+import 'package:unify/domain/models.dart';
+import 'package:unify/domain/timetable_data.dart';
 import 'package:unify/l10n/app_localizations.dart';
+
+import 'fake_repository.dart';
+import 'sample_semester.dart';
 
 /// Loads the bundled Inter faces into the test binding.
 ///
@@ -114,8 +119,12 @@ Widget _unifyApp(Widget child, {required double textScale}) =>
 /// lesson, so a running row also carries its "204 → 311" chip.
 final DateTime kFixedNow = DateTime(2026, 10, 5, 10);
 
-/// Wraps [child] in a scope signed in as the demo student, with the clock
+/// Wraps [child] in a scope signed in as the sample student, with the clock
 /// stopped at [now].
+///
+/// The app itself has no sample data and no demo login — the portal is its only
+/// source. A test still needs a believable semester, so one is generated here
+/// from `sample_semester.dart` and handed to a [FakeRepository].
 ///
 /// This builds the `ProviderScope` rather than returning a list of overrides
 /// because `Override` is not exported from flutter_riverpod 3.4.3; inside the
@@ -134,10 +143,26 @@ Widget demoScope({
     overrides: [
       nowProvider.overrideWithValue(() => at),
       repositoryProvider.overrideWithValue(
-        repository ?? DemoRepository(now: () => at, signedIn: signedIn),
+        repository ?? sampleRepository(at, signedIn: signedIn),
       ),
     ],
     child: child,
+  );
+}
+
+/// A repository holding one generated semester, as the portal would have sent
+/// it — including the two changes the diff would have found.
+FakeRepository sampleRepository(DateTime at, {bool signedIn = true}) {
+  final List<DatedLesson> lessons = SampleSemester.lessons(at);
+  return FakeRepository(
+    student: SampleSemester.student,
+    isSignedIn: signedIn,
+    data: TimetableData(
+      semester: SampleSemester.semester(at),
+      dated: lessons,
+      periods: examPeriods(lessons),
+      attendance: summariseAttendance(lessons),
+    ),
   );
 }
 

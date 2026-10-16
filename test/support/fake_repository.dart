@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:unify/data/repository.dart';
 import 'package:unify/domain/models.dart';
 import 'package:unify/domain/schedule_diff.dart';
@@ -38,7 +40,9 @@ class FakeRepository implements UnifyRepository {
   int syncs = 0;
   bool signedOut = false;
   String? lastUsername;
-  bool? lastStaySignedIn;
+
+  /// What a test hands back as the student's photo. Null is the common case.
+  Uint8List? photoBytes;
 
   StudentSnapshot get snapshot => StudentSnapshot(
     student: student,
@@ -54,10 +58,8 @@ class FakeRepository implements UnifyRepository {
   Future<SignInResult> signIn({
     required String username,
     required String password,
-    required bool staySignedIn,
   }) async {
     lastUsername = username;
-    lastStaySignedIn = staySignedIn;
     if (password == 'wrong') {
       return const SignInRejected();
     }
@@ -73,6 +75,9 @@ class FakeRepository implements UnifyRepository {
     syncs++;
     return outcome ?? Synced(snapshot);
   }
+
+  @override
+  Future<Uint8List?> photo() async => photoBytes;
 
   @override
   Future<void> signOut() async {

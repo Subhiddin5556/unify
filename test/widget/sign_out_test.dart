@@ -4,7 +4,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:unify/app/providers.dart';
 import 'package:unify/app/router.dart';
 import 'package:unify/app/theme.dart';
-import 'package:unify/data/demo/demo_repository.dart';
 import 'package:unify/design/components/buttons.dart';
 import 'package:unify/design/typography.dart';
 import 'package:unify/features/auth/sign_in_screen.dart';
@@ -35,7 +34,7 @@ void main() {
         overrides: [
           nowProvider.overrideWithValue(() => kFixedNow),
           repositoryProvider.overrideWithValue(
-            DemoRepository(now: () => kFixedNow, signedIn: signedIn),
+            sampleRepository(kFixedNow, signedIn: signedIn),
           ),
         ],
         child: Consumer(
@@ -92,9 +91,10 @@ void main() {
     await pumpApp(tester);
     expect(find.byType(StudentShell), findsOneWidget);
 
-    await tester.tap(find.text('Settings'));
+    await tester.tap(find.text('Profile'));
     await tester.pumpAndSettle();
 
+    await tester.scrollUntilVisible(find.text('Sign out'), 400);
     await tester.tap(find.text('Sign out'));
     await tester.pumpAndSettle();
 
@@ -118,8 +118,8 @@ void main() {
   ) async {
     await pumpApp(tester, signedIn: false);
 
-    // The demo repository takes any username and any password, so an empty
-    // password is what a rejection looks like here.
+    // Sign in stays disabled until there is something in both fields, which is
+    // the only rejection the screen can show without a portal to ask.
     await tester.enterText(find.byType(EditableText).first, '210145');
     await tester.pump();
 

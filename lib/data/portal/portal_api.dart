@@ -1,7 +1,7 @@
-import '../../domain/models/grades.dart';
+import 'dart:typed_data';
+
 import '../../domain/models/student.dart';
 import 'portal_client.dart';
-import 'portal_grades_parse.dart';
 import 'portal_parse.dart';
 
 /// The three calls Unify makes, and the paths they live at.
@@ -14,7 +14,7 @@ class PortalApi {
 
   final PortalClient _client;
 
-  /// `POST`, with the student's username and password; everything after it
+  /// `POST`, with the student's portal login and password; everything after it
   /// carries the bearer token this returns.
   static const String loginPath = 'login/';
 
@@ -22,14 +22,12 @@ class PortalApi {
   /// Documented in api.md.
   static const String schedulePath = 'schedule/';
 
-  /// `GET` — the marks. A portal that does not publish them answers 404, which
-  /// is treated as "no marks" rather than as a failure.
-  static const String gradesPath = 'grades/';
+  /// `GET` — the student's photo, as JPEG bytes.
+  static const String photoPath = 'photo/';
 
-  /// What the sign-in field is called in the request body. The portal expects
-  /// the student's portal login here, which is the same thing they type on the
-  /// website.
-  static const String usernameField = 'username';
+  /// What the sign-in fields are called in the request body. The student ID is
+  /// the same thing they type on the website.
+  static const String loginField = 'student_id';
   static const String passwordField = 'password';
 
   /// Signs in, and reads whatever the portal says about the student while the
@@ -39,7 +37,7 @@ class PortalApi {
     required String password,
   }) async {
     final Object? json = await _client.post(loginPath, <String, Object?>{
-      usernameField: username,
+      loginField: username,
       passwordField: password,
     });
 
@@ -60,17 +58,15 @@ class PortalApi {
   Future<PortalSchedule> schedule(String token) async =>
       PortalParse.schedule(await _client.get(schedulePath, token: token));
 
-  /// The marks, or an empty list when this portal does not publish them.
-  Future<List<CourseGrades>> grades(String token) async {
+  /// The student's own photo, or null when the portal has none for them.
+  ///
+  /// A missing photo is not a failure — plenty of accounts have none — so a 404
+  /// comes back as null and the screen draws its initials instead.
+  Future<Uint8List?> photo(String token) async {
     try {
-      return PortalGradesParse.parse(
-        await _client.get(gradesPath, token: token),
-      );
+      return await _client.bytes(photoPath, token: token);
     } on PortalBadReply {
-      // 404 and "not what we expected" both land here. Neither is worth
-      // failing a sync over: the timetable is the thing a student opened the
-      // app for, and Marks can be empty.
-      return const <CourseGrades>[];
+      return null;
     }
   }
 }

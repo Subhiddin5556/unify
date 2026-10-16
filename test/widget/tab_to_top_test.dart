@@ -55,7 +55,7 @@ void main() {
     useInMemoryPreferences();
   });
 
-  for (final String tab in <String>['Today', 'Courses', 'Settings']) {
+  for (final String tab in <String>['Today', 'Profile']) {
     testWidgets('$tab returns to the top when its tab is tapped again', (
       WidgetTester tester,
     ) async {

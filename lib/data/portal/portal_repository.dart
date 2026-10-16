@@ -1,9 +1,13 @@
+import 'dart:async';
+import 'dart:typed_data';
+
 import '../../domain/dates.dart';
 import '../../domain/exam_periods.dart';
 import '../../domain/models.dart';
 import '../../domain/schedule_diff.dart';
 import '../../domain/timetable_data.dart';
 import '../cache/timetable_cache.dart';
+import '../photo_cache.dart';
 import '../repository.dart';
 import 'portal_api.dart';
 import 'portal_client.dart';
@@ -21,7 +25,8 @@ class PortalRepository implements UnifyRepository {
   PortalRepository(
     this._api,
     this._credentials,
-    this._cache, {
+    this._cache,
+    this._photos, {
     DateTime Function()? now,
   }) : _now = now ?? DateTime.now;
 
@@ -29,6 +34,7 @@ class PortalRepository implements UnifyRepository {
   final PortalApi _api;
   final PortalCredentials _credentials;
   final TimetableCache _cache;
+  final PhotoCache _photos;
   final DateTime Function() _now;
 
   /// How many changes the "what changed" list keeps. More than a screenful of
@@ -52,19 +58,20 @@ class PortalRepository implements UnifyRepository {
   Future<SignInResult> signIn({
     required String username,
     required String password,
-    required bool staySignedIn,
   }) async {
     try {
       final ({String token, StudentProfile profile}) result = await _api
           .signIn(username: username.trim(), password: password);
+      // The token, and nothing else. The password is not written anywhere.
       await _credentials.write(
-        PortalSession(
-          student: result.profile,
-          token: result.token,
-          password: staySignedIn ? password : null,
-        ),
+        PortalSession(student: result.profile, token: result.token),
       );
       _isOffline = false;
+      // The photo and the semester are two calls to the same server, so neither
+      // waits for the other: the screens ask for the semester the moment the
+      // session changes, and this warms the photo cache alongside it. Not
+      // awaited, because a sign-in must not sit on an image.
+      unawaited(photo());
       return SignedIn(result.profile);
     } on PortalUnauthorized {
       return const SignInRejected();
@@ -100,7 +107,12 @@ class PortalRepository implements UnifyRepository {
     try {
       return Synced(await _fetch(session.student, session.token));
     } on PortalUnauthorized {
-      return _signInAgain(session);
+      // The portal has stopped accepting this token and the app has no password
+      // to get a new one with — by design. The session is cleared and the
+      // student signs in again; the cache is left alone, because they will
+      // almost certainly sign in as themselves.
+      await _credentials.clear();
+      return const SyncSignedOut();
     } on PortalFailure {
       // Unreachable, rate limited, refused outright, or an answer the app
       // could not read. None of them is the student's problem and none of them
@@ -111,56 +123,44 @@ class PortalRepository implements UnifyRepository {
   }
 
   @override
+  Future<Uint8List?> photo() async {
+    final PortalSession? session = await _credentials.read();
+    if (session == null) {
+      return null;
+    }
+    final String username = session.student.username;
+
+    final Uint8List? cached = await _photos.read(username);
+    if (cached != null) {
+      return cached;
+    }
+    try {
+      final Uint8List? fresh = await _api.photo(session.token);
+      if (fresh != null) {
+        await _photos.write(username, fresh);
+      }
+      return fresh;
+    } on PortalFailure {
+      // Offline, or the portal said no. Initials are a perfectly good answer.
+      return null;
+    }
+  }
+
+  @override
   Future<void> signOut() async {
     final PortalSession? session = await _credentials.read();
     if (session != null) {
       await _cache.clear(session.student.username);
+      await _photos.clear(session.student.username);
     }
     await _credentials.clear();
     _lastSyncedAt = null;
     _isOffline = false;
   }
 
-  /// A token the portal has stopped accepting.
-  ///
-  /// Tokens expire mid-semester, which must not read as being thrown out of
-  /// the app. If the student asked to stay signed in, their password is in the
-  /// keystore and the app signs back in without saying anything. If not, or if
-  /// the password no longer works — they changed it on the website — there is
-  /// nothing for it but to ask them again.
-  Future<SyncOutcome> _signInAgain(PortalSession session) async {
-    final String? password = session.password;
-    if (password == null) {
-      await _credentials.clear();
-      return const SyncSignedOut();
-    }
-
-    try {
-      final ({String token, StudentProfile profile}) result = await _api
-          .signIn(username: session.student.username, password: password);
-      await _credentials.updateToken(result.token);
-      return Synced(await _fetch(result.profile, result.token));
-    } on PortalUnauthorized {
-      // The password itself is no longer right. Keep the cache — they will
-      // almost certainly sign in as themselves again — but forget the session.
-      await _credentials.clear();
-      return const SyncSignedOut();
-    } on PortalFailure {
-      _isOffline = true;
-      return const SyncOffline();
-    }
-  }
-
   /// One round trip's worth of portal: the semester, and the marks beside it.
   Future<StudentSnapshot> _fetch(StudentProfile student, String token) async {
-    // Fetched together: they are two calls to the same server and a student
-    // waiting for their timetable should not also wait for their marks.
-    final List<Object> replies = await Future.wait(<Future<Object>>[
-      _api.schedule(token),
-      _api.grades(token),
-    ]);
-    final PortalSchedule schedule = replies[0] as PortalSchedule;
-    final List<CourseGrades> grades = replies[1] as List<CourseGrades>;
+    final PortalSchedule schedule = await _api.schedule(token);
 
     final StudentSnapshot? previous = await _cache.read(student.username);
     final DateTime at = _now();
@@ -183,7 +183,6 @@ class PortalRepository implements UnifyRepository {
         dated: diff.lessons,
         periods: examPeriods(diff.lessons),
         attendance: schedule.attendance,
-        grades: grades,
       ),
       changes: _changesWorthKeeping(previous, diff.changes, at),
     );

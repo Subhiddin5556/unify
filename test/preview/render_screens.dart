@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:unify/features/auth/sign_in_screen.dart';
-import 'package:unify/features/courses/courses_screen.dart';
 import 'package:unify/features/onboarding/notifications_intro_screen.dart';
-import 'package:unify/features/settings/settings_screen.dart';
+import 'package:unify/features/profile/profile_screen.dart';
 import 'package:unify/features/shell/student_shell.dart';
 import 'package:unify/features/today/today_screen.dart';
 import 'package:unify/features/week/week_screen.dart';
@@ -48,14 +47,9 @@ void main() {
     await _shot(tester, 'screen_week');
   });
 
-  testWidgets('courses', (WidgetTester tester) async {
-    await pumpUnifyWithProviders(tester, const CoursesScreen());
-    await _shot(tester, 'screen_courses');
-  });
-
-  testWidgets('settings', (WidgetTester tester) async {
-    await pumpUnifyWithProviders(tester, const SettingsScreen());
-    await _shot(tester, 'screen_settings');
+  testWidgets('profile', (WidgetTester tester) async {
+    await pumpUnifyWithProviders(tester, const ProfileScreen());
+    await _shot(tester, 'screen_profile');
   });
 
   testWidgets('shell', (WidgetTester tester) async {

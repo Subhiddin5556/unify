@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:meta/meta.dart';
 
 import '../domain/models.dart';
@@ -92,13 +94,12 @@ abstract interface class UnifyRepository {
 
   /// Signs in against the portal and remembers the session.
   ///
-  /// [staySignedIn] also keeps the password in the keystore, so the app can
-  /// sign back in by itself when the portal expires a token mid-semester.
-  /// Without it, an expired token means asking the student again.
+  /// Only the token is remembered. The password is never stored, so when the
+  /// portal eventually expires a token the student signs in again rather than
+  /// the app signing in for them.
   Future<SignInResult> signIn({
     required String username,
     required String password,
-    required bool staySignedIn,
   });
 
   /// What is already on this device, without touching the network.
@@ -111,7 +112,12 @@ abstract interface class UnifyRepository {
   /// Fetches the semester again, works out what changed, and caches it.
   Future<SyncOutcome> sync();
 
-  /// Forgets the student: the token, the password and the cached semester.
+  /// The student's own photo, from the cache if it is there and from the portal
+  /// if it is not. Null when they have none, or when it could not be fetched —
+  /// the screen then draws their initials, which is not an error state.
+  Future<Uint8List?> photo();
+
+  /// Forgets the student: the token, the cached semester and the photo.
   Future<void> signOut();
 
   /// When the data last came from the portal, or null if it never has.

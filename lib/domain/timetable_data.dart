@@ -3,7 +3,6 @@ import 'package:meta/meta.dart';
 import 'academic_period.dart';
 import 'models/attendance.dart';
 import 'models/dated_lesson.dart';
-import 'models/grades.dart';
 import 'models/semester.dart';
 
 /// Everything needed to resolve any date for one student.
@@ -18,7 +17,6 @@ final class TimetableData {
     this.periods = const <AcademicPeriod>[],
     this.dated = const <DatedLesson>[],
     this.attendance = const <CourseAttendance>[],
-    this.grades = const <CourseGrades>[],
   });
 
   static const TimetableData empty = TimetableData();
@@ -37,21 +35,16 @@ final class TimetableData {
   /// A semester of attendance, one entry per subject.
   final List<CourseAttendance> attendance;
 
-  /// The marks, one entry per subject.
-  final List<CourseGrades> grades;
-
   TimetableData copyWith({
     Semester? semester,
     List<AcademicPeriod>? periods,
     List<DatedLesson>? dated,
     List<CourseAttendance>? attendance,
-    List<CourseGrades>? grades,
   }) => TimetableData(
     semester: semester ?? this.semester,
     periods: periods ?? this.periods,
     dated: dated ?? this.dated,
     attendance: attendance ?? this.attendance,
-    grades: grades ?? this.grades,
   );
 
   bool get isEmpty => dated.isEmpty;
@@ -64,19 +57,5 @@ final class TimetableData {
       (CourseAttendance a, CourseAttendance b) => a.label.compareTo(b.label),
     );
     return List<CourseAttendance>.unmodifiable(sorted);
-  }
-
-  /// The marks for one subject, matched on its code when there is one and on
-  /// its name when there is not — the two calls spell a subject the same way,
-  /// but only the code is reliably identical.
-  CourseGrades? gradesFor(CourseAttendance subject) {
-    for (final CourseGrades course in grades) {
-      final bool sameCode =
-          subject.courseCode != null && course.courseCode == subject.courseCode;
-      if (sameCode || course.courseName == subject.courseName) {
-        return course;
-      }
-    }
-    return null;
   }
 }

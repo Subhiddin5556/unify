@@ -688,14 +688,6 @@
   "@signInBlocked": {
     "description": "Shown when the portal refuses the app itself, which is not the student’s fault."
   },
-  "signInStaySignedIn": "Stay signed in",
-  "@signInStaySignedIn": {
-    "description": "Toggle on the sign-in screen."
-  },
-  "signInStaySignedInNote": "Signs you back in by itself when the portal ends its session.",
-  "@signInStaySignedInNote": {
-    "description": "Explains the stay signed in toggle."
-  },
   "signInShowPassword": "Show password",
   "@signInShowPassword": {
     "description": "Accessibility label for the reveal button in the password field."
@@ -836,28 +828,6 @@
   "@marksHeading": {
     "description": "Section heading."
   },
-  "marksNone": "No marks yet",
-  "@marksNone": {
-    "description": "Shown for a subject with nothing marked."
-  },
-  "marksOutOf": "{score} of {max}",
-  "@marksOutOf": {
-    "description": "A mark and what it was out of.",
-    "placeholders": {
-      "score": {
-        "type": "String",
-        "example": "38"
-      },
-      "max": {
-        "type": "String",
-        "example": "40"
-      }
-    }
-  },
-  "marksAwaited": "Not marked yet",
-  "@marksAwaited": {
-    "description": "A piece of work that has been set but not marked."
-  },
   "changesTitle": "What changed",
   "@changesTitle": {
     "description": "Heading of the card listing what the last sync changed."
@@ -919,5 +889,97 @@
   "timeTravelExams": "Exam week",
   "@timeTravelExams": {
     "description": "Time travel destination in demo mode."
+  },
+  "marksUnavailable": "Not available yet",
+  "@marksUnavailable": {
+    "description": "Shown where marks would be, because the portal does not publish them."
+  },
+  "marksUnavailableBody": "The portal does not publish marks to the app yet. When it does, they appear here.",
+  "@marksUnavailableBody": {
+    "description": "Explains why the Marks section is empty."
+  },
+  "attendanceOverall": "This semester",
+  "@attendanceOverall": {
+    "description": "Heading of the card summing attendance across every subject."
+  },
+  "attendanceAcross": "{subjects} subjects · {marked} classes marked",
+  "@attendanceAcross": {
+    "description": "Subtitle of the overall attendance card.",
+    "placeholders": {
+      "subjects": {
+        "type": "int",
+        "example": "8"
+      },
+      "marked": {
+        "type": "int",
+        "example": "112"
+      }
+    }
+  },
+  "tabProfile": "Profile",
+  "@tabProfile": {
+      "description": "Bottom tab label."
+  },
+  "profileTitle": "Profile",
+  "@profileTitle": {
+      "description": "Large title on the Profile screen."
+  },
+  "profileCourses": "Enrolled courses",
+  "@profileCourses": {
+      "description": "Profile section listing the subjects a student is taking."
+  },
+  "profileNoCourses": "No subjects yet",
+  "@profileNoCourses": {
+      "description": "Shown in place of the course list before the portal publishes a semester."
+  },
+  "attendanceCounts": "{present} present · {absent} absent · {late} late · {excused} excused",
+  "@attendanceCounts": {
+      "description": "The raw register counts for one subject, as the portal sends them.",
+      "placeholders": {
+          "present": {
+              "type": "int",
+              "example": "17"
+          },
+          "absent": {
+              "type": "int",
+              "example": "1"
+          },
+          "late": {
+              "type": "int",
+              "example": "0"
+          },
+          "excused": {
+              "type": "int",
+              "example": "0"
+          }
+      }
+  },
+  "attendanceUnmarkedOf": "{unmarked} of {total} not marked yet",
+  "@attendanceUnmarkedOf": {
+      "description": "How much of a subject the register has not reached.",
+      "placeholders": {
+          "unmarked": {
+              "type": "int",
+              "example": "79"
+          },
+          "total": {
+              "type": "int",
+              "example": "96"
+          }
+      }
+  },
+  "attendancePortalPercent": "Portal: {percent}% of all {total}",
+  "@attendancePortalPercent": {
+      "description": "The portal’s own percentage, which divides by every lesson of the semester.",
+      "placeholders": {
+          "percent": {
+              "type": "int",
+              "example": "18"
+          },
+          "total": {
+              "type": "int",
+              "example": "96"
+          }
+      }
   }
 }

@@ -10,6 +10,7 @@ import '../../design/components/hero_card.dart';
 import '../../design/components/large_title_scaffold.dart';
 import '../../design/components/period_card.dart';
 import '../../design/components/pressable.dart';
+import '../../design/components/refresh.dart';
 import '../../design/squircle.dart';
 import '../../design/tokens.dart';
 import '../../design/typography.dart';
@@ -22,7 +23,7 @@ import '../shared/changes_card.dart';
 import '../shared/day_empty_state.dart';
 import '../shared/day_timeline.dart';
 import '../shared/offline_note.dart';
-import 'time_travel_sheet.dart';
+import '../shared/resync.dart';
 
 /// What's now, what's next, and what the rest of today looks like.
 class TodayScreen extends ConsumerWidget {
@@ -53,11 +54,11 @@ class TodayScreen extends ConsumerWidget {
           DateFormat('EEEE, d MMMM', locale).format(today),
           tabularFigures: true,
         ),
-        onTitleLongPress: () => showTimeTravelSheet(context, ref),
         trailing: context_.value == null
             ? null
             : _WeekPill(context_.value!, today),
         slivers: <Widget>[
+          URefreshControl(onRefresh: () => resync(ref)),
           switch (context_) {
             AsyncData<StudentContext?>(value: final StudentContext? data) =>
               data == null

@@ -3,9 +3,9 @@
 *Know what's now. Know what's next.*
 
 An Android app that gives every student at the university a timetable that is
-always up to date. A student signs in with the username and password they
-already have for the student portal, and the app shows their own semester:
-every lesson on its own date, their attendance, their marks, and the exams.
+always up to date. A student signs in with the ID and password they already
+have for the student portal, and the app shows their own semester: every lesson
+on its own date, their attendance, and the exams.
 
 | | |
 |---|---|
@@ -22,13 +22,13 @@ One command. It checks the requirements, fixes what it can, and builds:
 ./build.sh
 ```
 
-That produces a release APK that runs on made-up data with no portal at all.
-Demo mode takes any username and any password.
+That produces a release APK that signs in against the real student portal.
+There is no demo mode: the only way in is a student's own portal login, and the
+portal is only reachable from inside Tajikistan.
 
 | | |
 |---|---|
-| `./build.sh` | a release APK, demo mode |
-| `./build.sh portal` | a release APK against the university portal |
+| `./build.sh` | a release APK against the university portal |
 | `./build.sh split` | smaller APKs, one per processor |
 | `./build.sh debug` | a debug APK |
 | `./build.sh run` | run on a connected phone or emulator |
@@ -44,7 +44,7 @@ lib/app/       router, shell, theme
 lib/design/    tokens, typography, components, illustrations, logo painter
 lib/domain/    models, resolveDay, sync diff, exam weeks, reminder planner
 lib/data/      portal client and parsers, repositories (portal + demo), cache
-lib/features/  auth, today, week, courses, search, settings
+lib/features/  auth, today, week, profile, search
 lib/services/  notifications, background, widget bridge
 android/       app + Glance widget (Kotlin)
 brand/         logo, icons, previews

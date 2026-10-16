@@ -1,0 +1,5 @@
+{
+  "comment": "A development login. Copy to env/test-login.json, which is gitignored, and fill in. Nothing reads this file: it is a note to yourself, and the app always signs in through the real portal.",
+  "STUDENT_ID": "PUT-A-REAL-STUDENT-ID-HERE",
+  "PASSWORD": "PUT-THE-PASSWORD-HERE"
+}

@@ -1,17 +1,8 @@
 /// Build-time configuration.
 ///
-/// Demo mode is selected with `--dart-define=UNIFY_DEMO=true`. It swaps every
-/// repository for an in-memory one, so the app runs with no Supabase, no
-/// Firebase and no network at all.
+/// There is no demo mode and no sample data: the university portal is the only
+/// source the app has, and the only way in is a real student's own login.
 abstract final class UnifyConfig {
-  static const bool demo = bool.fromEnvironment('UNIFY_DEMO');
-
-  /// Set from `env/dev.json` via `--dart-define-from-file`.
-  static const String supabaseUrl = String.fromEnvironment('SUPABASE_URL');
-  static const String supabaseAnonKey = String.fromEnvironment(
-    'SUPABASE_ANON_KEY',
-  );
-
   /// The university portal's mobile API.
   ///
   /// The base URL is public — it is the same host students log into in a
@@ -44,7 +35,4 @@ abstract final class UnifyConfig {
 
   static const String version = '1.1.0';
 
-  /// Without these, the app stays offline-only rather than failing to start.
-  static bool get hasSupabase =>
-      supabaseUrl.isNotEmpty && supabaseAnonKey.isNotEmpty;
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import '../data/cache/timetable_cache.dart';
+import '../data/photo_cache.dart';
 import '../data/portal/portal_api.dart';
 import '../data/portal/portal_client.dart';
 import '../data/portal/portal_credentials.dart';
@@ -13,10 +14,14 @@ class UnifyServices {
   const UnifyServices({
     required this.cache,
     required this.credentials,
+    required this.photos,
     this.api,
   });
 
   final TimetableCache cache;
+
+  /// Where the student's photo is kept. In memory in demo mode, which has none.
+  final PhotoCache photos;
 
   /// Where the portal session is kept. In demo mode this is in memory, so
   /// nothing is written to the keystore by an app that is only pretending.
@@ -35,28 +40,16 @@ class UnifyServices {
 Future<UnifyServices> bootstrap() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Demo mode has nothing to be offline from, so its cache stays in memory.
-  final TimetableCache cache = UnifyConfig.demo
-      ? InMemoryTimetableCache()
-      : await HiveTimetableCache.open();
+  final TimetableCache cache = await HiveTimetableCache.open();
 
   // Rolls the seven-day reminder window forward for a student who has not
-  // opened the app in a while. Not in demo mode, where there is nothing to keep
-  // in step and a background task would be a surprise.
-  if (!UnifyConfig.demo) {
-    await startBackgroundSync();
-  }
-
-  if (UnifyConfig.demo || !UnifyConfig.hasPortal) {
-    return UnifyServices(
-      cache: cache,
-      credentials: InMemoryPortalCredentials(),
-    );
-  }
+  // opened the app in a while.
+  await startBackgroundSync();
 
   return UnifyServices(
     cache: cache,
     credentials: KeystorePortalCredentials(),
-    api: PortalApi(PortalClient()),
+    photos: FilePhotoCache(),
+    api: UnifyConfig.hasPortal ? PortalApi(PortalClient()) : null,
   );
 }

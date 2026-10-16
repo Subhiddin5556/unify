@@ -4,43 +4,29 @@ import '../../domain/models.dart';
 
 /// Where the portal session is kept between launches.
 ///
-/// A token and — if the student asked to stay signed in — their password. Both
-/// go in the Android keystore rather than in shared preferences: an app's
+/// The bearer token and the few facts the portal told us about the student —
+/// and **never the password**. A password the app does not keep cannot be read
+/// off a rooted phone, pulled out of a backup or leaked by this code, and the
+/// price is that an expired token sends the student back to the sign-in screen
+/// instead of being refreshed behind them.
+///
+/// It goes in the Android keystore rather than in shared preferences: an app's
 /// preferences are private to the app, but they are plain files that a rooted
-/// phone or an ADB backup can read, and a university password is a password
-/// wherever it is sitting.
+/// phone or an ADB backup can read.
 ///
 /// Nothing here ever leaves the device, and "Sign out" deletes all of it.
 abstract interface class PortalCredentials {
   Future<PortalSession?> read();
   Future<void> write(PortalSession session);
-
-  /// Replaces just the token, after signing back in behind the scenes.
-  Future<void> updateToken(String token);
-
   Future<void> clear();
 }
 
-/// What is stored: who, their bearer token, and optionally the password that
-/// can get a new one.
+/// What is stored: who, and their bearer token.
 class PortalSession {
-  const PortalSession({
-    required this.student,
-    required this.token,
-    this.password,
-  });
+  const PortalSession({required this.student, required this.token});
 
   final StudentProfile student;
   final String token;
-
-  /// Null when the student did not ask to stay signed in. The app then has to
-  /// ask them again when the portal expires the token.
-  final String? password;
-
-  bool get canSignInAgain => password != null;
-
-  PortalSession withToken(String next) =>
-      PortalSession(student: student, token: next, password: password);
 }
 
 class KeystorePortalCredentials implements PortalCredentials {
@@ -50,7 +36,6 @@ class KeystorePortalCredentials implements PortalCredentials {
   final FlutterSecureStorage _storage;
 
   static const String _tokenKey = 'unify.portal.token';
-  static const String _passwordKey = 'unify.portal.password';
   static const String _usernameKey = 'unify.portal.username';
   static const String _nameKey = 'unify.portal.name';
   static const String _groupKey = 'unify.portal.group';
@@ -74,7 +59,6 @@ class KeystorePortalCredentials implements PortalCredentials {
           studentId: await _storage.read(key: _studentIdKey),
         ),
         token: token,
-        password: await _storage.read(key: _passwordKey),
       );
     } on Object {
       // A keystore that cannot be opened — a phone restored from a backup on
@@ -93,18 +77,13 @@ class KeystorePortalCredentials implements PortalCredentials {
     await _write(_groupKey, student.group);
     await _write(_programmeKey, student.programme);
     await _write(_studentIdKey, student.studentId);
-    await _write(_passwordKey, session.password);
   }
-
-  @override
-  Future<void> updateToken(String token) =>
-      _storage.write(key: _tokenKey, value: token);
 
   @override
   Future<void> clear() => _storage.deleteAll();
 
-  /// Writing null leaves the old value behind, which is how a student who
-  /// turned "stay signed in" off would have kept their password stored.
+  /// Writing null leaves the old value behind, so a field the portal has
+  /// stopped sending is deleted rather than kept from last time.
   Future<void> _write(String key, String? value) =>
       value == null ? _storage.delete(key: key) : _storage.write(key: key, value: value);
 }
@@ -120,10 +99,6 @@ class InMemoryPortalCredentials implements PortalCredentials {
 
   @override
   Future<void> write(PortalSession session) async => _session = session;
-
-  @override
-  Future<void> updateToken(String token) async =>
-      _session = _session?.withToken(token);
 
   @override
   Future<void> clear() async => _session = null;

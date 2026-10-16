@@ -879,18 +879,6 @@ abstract class L {
   /// **'Unify can\'t reach the portal right now.'**
   String get signInBlocked;
 
-  /// Toggle on the sign-in screen.
-  ///
-  /// In en, this message translates to:
-  /// **'Stay signed in'**
-  String get signInStaySignedIn;
-
-  /// Explains the stay signed in toggle.
-  ///
-  /// In en, this message translates to:
-  /// **'Signs you back in by itself when the portal ends its session.'**
-  String get signInStaySignedInNote;
-
   /// Accessibility label for the reveal button in the password field.
   ///
   /// In en, this message translates to:
@@ -1059,24 +1047,6 @@ abstract class L {
   /// **'Marks'**
   String get marksHeading;
 
-  /// Shown for a subject with nothing marked.
-  ///
-  /// In en, this message translates to:
-  /// **'No marks yet'**
-  String get marksNone;
-
-  /// A mark and what it was out of.
-  ///
-  /// In en, this message translates to:
-  /// **'{score} of {max}'**
-  String marksOutOf(String score, String max);
-
-  /// A piece of work that has been set but not marked.
-  ///
-  /// In en, this message translates to:
-  /// **'Not marked yet'**
-  String get marksAwaited;
-
   /// Heading of the card listing what the last sync changed.
   ///
   /// In en, this message translates to:
@@ -1142,6 +1112,72 @@ abstract class L {
   /// In en, this message translates to:
   /// **'Exam week'**
   String get timeTravelExams;
+
+  /// Shown where marks would be, because the portal does not publish them.
+  ///
+  /// In en, this message translates to:
+  /// **'Not available yet'**
+  String get marksUnavailable;
+
+  /// Explains why the Marks section is empty.
+  ///
+  /// In en, this message translates to:
+  /// **'The portal does not publish marks to the app yet. When it does, they appear here.'**
+  String get marksUnavailableBody;
+
+  /// Heading of the card summing attendance across every subject.
+  ///
+  /// In en, this message translates to:
+  /// **'This semester'**
+  String get attendanceOverall;
+
+  /// Subtitle of the overall attendance card.
+  ///
+  /// In en, this message translates to:
+  /// **'{subjects} subjects · {marked} classes marked'**
+  String attendanceAcross(int subjects, int marked);
+
+  /// Bottom tab label.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get tabProfile;
+
+  /// Large title on the Profile screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get profileTitle;
+
+  /// Profile section listing the subjects a student is taking.
+  ///
+  /// In en, this message translates to:
+  /// **'Enrolled courses'**
+  String get profileCourses;
+
+  /// Shown in place of the course list before the portal publishes a semester.
+  ///
+  /// In en, this message translates to:
+  /// **'No subjects yet'**
+  String get profileNoCourses;
+
+  /// The raw register counts for one subject, as the portal sends them.
+  ///
+  /// In en, this message translates to:
+  /// **'{present} present · {absent} absent · {late} late · {excused} excused'**
+  String attendanceCounts(int present, int absent, int late, int excused);
+
+  /// How much of a subject the register has not reached.
+  ///
+  /// In en, this message translates to:
+  /// **'{unmarked} of {total} not marked yet'**
+  String attendanceUnmarkedOf(int unmarked, int total);
+
+  /// The portal’s own percentage, which divides by every lesson of the semester.
+  ///
+  /// In en, this message translates to:
+  /// **'Portal: {percent}% of all {total}'**
+  String attendancePortalPercent(int percent, int total);
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

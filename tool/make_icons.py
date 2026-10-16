@@ -36,7 +36,7 @@ ICONS = {
     # Student tabs
     "clock": "today",
     "calendarBlank": "week",
-    "graduationCap": "courses",
+    "userCircle": "profile",
     "gear": "settings",
     # Navigation and chrome
     "caretRight": "chevron",

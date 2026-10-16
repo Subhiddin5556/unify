@@ -1,20 +1,19 @@
-import '../../domain/dates.dart';
-import '../../domain/models.dart';
+import 'package:unify/domain/dates.dart';
+import 'package:unify/domain/models.dart';
 
-/// The demo university, in the shape the portal sends.
+/// A semester in the shape the portal sends, for tests only.
 ///
-/// Everything is generated **relative to the current date**, so Now and Next
-/// are always visible, the semester always contains today, and the exam session
-/// is always a few weeks out — whenever the app is opened, and however long
-/// after this was written.
+/// This used to be `lib/data/demo/` and ship in the app. It does not any more:
+/// the app has one source of data, the portal, and no demo login. What the
+/// tests still need is a believable semester to pump screens with, generated
+/// **relative to the current date** so that Now and Next are always visible
+/// and the exam session is always a few weeks out.
 ///
-/// Readme §4.7: demo data must look real. These are the subjects, codes, rooms
-/// and teachers a real second-year computer science group would have, and the
-/// register is filled in the way a real one is — mostly present, the odd
-/// absence, and the last fortnight not marked yet because teachers are behind.
-abstract final class DemoPortal {
-  /// Demo mode takes any username and any password. There is nothing to
-  /// protect: the data is made up and never leaves the phone.
+/// The subjects, codes, rooms and teachers are the ones a real second-year
+/// computer science group would have, and the register is filled in the way a
+/// real one is — mostly present, the odd absence, and the last fortnight not
+/// marked yet because teachers are behind.
+abstract final class SampleSemester {
   static const StudentProfile student = StudentProfile(
     username: 'demo',
     name: 'Shahzod Karimov',
@@ -80,64 +79,6 @@ abstract final class DemoPortal {
 
   static List<CourseAttendance> attendance(DateTime now) =>
       summariseAttendance(lessons(now));
-
-  /// Marks for the subjects that have had a midterm, and nothing for the rest.
-  /// A screen has to look right half-filled, which is how it will spend most
-  /// of the semester.
-  static List<CourseGrades> grades(DateTime now) {
-    final DateTime midterm = Dates.addDays(Dates.only(now), -12);
-    return List<CourseGrades>.unmodifiable(<CourseGrades>[
-      CourseGrades(
-        courseCode: 'CS 201',
-        courseName: 'Data Structures',
-        score: 38,
-        max: 40,
-        entries: <GradeEntry>[
-          GradeEntry(
-            title: 'Midterm',
-            score: 38,
-            max: 40,
-            weight: 0.4,
-            date: midterm,
-          ),
-        ],
-      ),
-      CourseGrades(
-        courseCode: 'MATH 201',
-        courseName: 'Linear Algebra',
-        score: 31,
-        max: 40,
-        entries: <GradeEntry>[
-          GradeEntry(
-            title: 'Midterm',
-            score: 31,
-            max: 40,
-            weight: 0.4,
-            date: midterm,
-          ),
-        ],
-      ),
-      const CourseGrades(
-        courseCode: 'ENG 201',
-        courseName: 'Academic English',
-        letter: 'A',
-      ),
-      CourseGrades(
-        courseCode: 'CS 205',
-        courseName: 'Operating Systems',
-        entries: <GradeEntry>[
-          GradeEntry(title: 'Lab 1', score: 9, max: 10, date: midterm),
-          GradeEntry(
-            title: 'Lab 2',
-            score: 10,
-            max: 10,
-            date: Dates.addDays(midterm, 7),
-          ),
-          const GradeEntry(title: 'Midterm', max: 40, weight: 0.4),
-        ],
-      ),
-    ]);
-  }
 
   // --- the weekly pattern it is all expanded from --------------------------
 

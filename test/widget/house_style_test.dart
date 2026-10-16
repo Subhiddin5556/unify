@@ -2,9 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:unify/design/tokens.dart';
 import 'package:unify/features/auth/sign_in_screen.dart';
-import 'package:unify/features/courses/courses_screen.dart';
 import 'package:unify/features/onboarding/notifications_intro_screen.dart';
-import 'package:unify/features/settings/settings_screen.dart';
+import 'package:unify/features/profile/profile_screen.dart';
 import 'package:unify/features/today/today_screen.dart';
 import 'package:unify/features/week/week_screen.dart';
 
@@ -44,8 +43,7 @@ void main() {
         ('notifications', const NotificationsIntroScreen(), true),
         ('today', const TodayScreen(), true),
         ('week', const WeekScreen(), true),
-        ('courses', const CoursesScreen(), true),
-        ('settings', const SettingsScreen(), true),
+        ('profile', const ProfileScreen(), true),
       ];
 
   for (final (String name, Widget screen, bool signedIn) in screens) {

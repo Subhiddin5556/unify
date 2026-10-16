@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 
@@ -78,6 +79,13 @@ class PortalClient {
   Future<Object?> get(String path, {String? token}) =>
       _send('GET', path, token: token);
 
+  /// The raw body, for the one call that answers with an image rather than
+  /// JSON. Null when the portal has nothing to send.
+  Future<Uint8List?> bytes(String path, {String? token}) async {
+    final Object? body = await _send('GET', path, token: token, raw: true);
+    return body is Uint8List && body.isNotEmpty ? body : null;
+  }
+
   Future<Object?> post(
     String path,
     Map<String, Object?> body, {
@@ -89,11 +97,12 @@ class PortalClient {
     String path, {
     String? token,
     Map<String, Object?>? body,
+    bool raw = false,
   }) async {
     final Uri url = _base.resolve(path);
     final Map<String, String> headers = <String, String>{
       'X-API-Key': _apiKey,
-      'Accept': 'application/json',
+      'Accept': raw ? 'image/jpeg, image/*' : 'application/json',
       // So the portal team can see which traffic is ours when something looks
       // wrong at their end.
       'User-Agent': 'Unify/${UnifyConfig.version} (Android)',
@@ -118,17 +127,22 @@ class PortalClient {
       throw PortalUnavailable(detail: e.message);
     }
 
-    final Object? decoded = _decode(response);
+    final Object? decoded = raw ? response.bodyBytes : _decode(response);
 
     return switch (response.statusCode) {
       >= 200 && < 300 => decoded,
-      401 => throw PortalUnauthorized(detail: _detail(decoded)),
-      403 => throw PortalKeyRejected(detail: _detail(decoded)),
+      401 => throw PortalUnauthorized(detail: _detail(raw ? null : decoded)),
+      403 => throw PortalKeyRejected(detail: _detail(raw ? null : decoded)),
       // 429 and 5xx are both "ask again later", which is what the cache is for.
-      429 => throw PortalUnavailable(detail: _detail(decoded) ?? 'rate limited'),
+      429 => throw PortalUnavailable(
+        detail: _detail(raw ? null : decoded) ?? 'rate limited',
+      ),
       >= 500 => throw PortalUnavailable(detail: 'HTTP ${response.statusCode}'),
       _ => throw PortalBadReply(
-        detail: 'HTTP ${response.statusCode} ${_detail(decoded) ?? ''}'.trim(),
+        detail:
+            'HTTP ${response.statusCode} '
+                    '${_detail(raw ? null : decoded) ?? ''}'
+                .trim(),
       ),
     };
   }
