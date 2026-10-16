@@ -40,6 +40,18 @@ class UnifyServices {
 Future<UnifyServices> bootstrap() async {
   WidgetsFlutterBinding.ensureInitialized();
 
+  // A debug build fails loudly here rather than showing "Unify can't reach the
+  // portal right now" from the sign-in screen. PORTAL_API_KEY has no default,
+  // so a plain `flutter run` sends an empty X-API-Key header and every call
+  // comes back 403 — which looks exactly like a broken login and is not one.
+  //
+  // Asserts are stripped from a release build, where there is nothing a student
+  // could do about it anyway and the quiet message is the right answer.
+  assert(
+    UnifyConfig.portalApiKey.isNotEmpty,
+    'portalApiKey is empty — launch with ./build.sh run, not plain flutter run',
+  );
+
   final TimetableCache cache = await HiveTimetableCache.open();
 
   // Rolls the seven-day reminder window forward for a student who has not
