@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -59,14 +60,16 @@ void main() {
       expect(sent.headers.containsKey('Authorization'), isFalse);
     });
 
-    test('sends student_id and password, and nothing else', () async {
+    test('sends student_code and password, and nothing else', () async {
       await apiReturning('{"token":"abc"}').signIn(
         username: '210145',
         password: 'hunter2',
       );
 
+      // Not student_id. The portal refuses that outright: "student_code (real)
+      // or student_code_proto (prototype) is required".
       expect(jsonDecode(sent.body), <String, Object?>{
-        'student_id': '210145',
+        'student_code': '210145',
         'password': 'hunter2',
       });
     });
@@ -77,7 +80,10 @@ void main() {
         password: 'hunter2',
       );
 
-      expect((jsonDecode(sent.body) as Map<String, Object?>)['student_id'], '210145');
+      expect(
+        (jsonDecode(sent.body) as Map<String, Object?>)['student_code'],
+        '210145',
+      );
     });
 
     test('a base URL with no trailing slash loses /mobile — so it has one', () {
@@ -113,6 +119,77 @@ void main() {
     });
   });
 
+  group('how many times one tap sends', () {
+    test('a reply is never sent again, whatever it said', () async {
+      // The portal's own log showed eight identical POSTs from one tap. A
+      // reply — 400, 401, anything — is an answer: asking the same wrong
+      // question again only wastes it.
+      for (final int status in <int>[200, 400, 401, 403, 404, 429, 500]) {
+        int calls = 0;
+        final PortalApi api = PortalApi(
+          PortalClient(
+            baseUrl: 'https://portal.dii.tj/api/mobile/',
+            apiKey: 'dii-mobile-2026',
+            httpClient: MockClient((http.Request request) async {
+              calls++;
+              return http.Response('{"token":"abc"}', status);
+            }),
+          ),
+        );
+        try {
+          await api.signIn(username: '210145', password: 'hunter2');
+        } on PortalFailure {
+          // The point of this test is the count, not the outcome.
+        }
+        expect(calls, 1, reason: 'status $status was sent $calls times');
+      }
+    });
+
+    test('a connection that never answered is tried once more, then given up', () async {
+      int calls = 0;
+      final PortalApi api = PortalApi(
+        PortalClient(
+          baseUrl: 'https://portal.dii.tj/api/mobile/',
+          apiKey: 'dii-mobile-2026',
+          httpClient: MockClient((http.Request request) async {
+            calls++;
+            throw const SocketException('Connection refused');
+          }),
+        ),
+      );
+
+      await expectLater(
+        api.signIn(username: '210145', password: 'hunter2'),
+        throwsA(isA<PortalUnavailable>()),
+      );
+      expect(calls, 2, reason: 'two attempts, so one retry — and no more');
+    });
+
+    test('a connection that answers on the second go succeeds', () async {
+      int calls = 0;
+      final PortalApi api = PortalApi(
+        PortalClient(
+          baseUrl: 'https://portal.dii.tj/api/mobile/',
+          apiKey: 'dii-mobile-2026',
+          httpClient: MockClient((http.Request request) async {
+            calls++;
+            if (calls == 1) {
+              throw const SocketException('Network is unreachable');
+            }
+            return http.Response('{"token":"abc"}', 200);
+          }),
+        ),
+      );
+
+      final ({String token, Object profile}) result = await api.signIn(
+        username: '210145',
+        password: 'hunter2',
+      );
+      expect(result.token, 'abc');
+      expect(calls, 2);
+    });
+  });
+
   group('what a failure is told apart as', () {
     test('401 is wrong details', () async {
       await expectLater(
@@ -131,6 +208,19 @@ void main() {
           password: 'hunter2',
         ),
         throwsA(isA<PortalKeyRejected>()),
+      );
+    });
+
+    test('400 with the portal\'s complaint is a bad reply, not a bad password', () async {
+      // This is what a wrong field name looked like: the portal answering
+      // "student_code (real) or student_code_proto (prototype) is required".
+      // A student must not be sent to reset a password over it.
+      await expectLater(
+        apiReturning(
+          '{"error": "student_code (real) or student_code_proto (prototype) is required"}',
+          status: 400,
+        ).signIn(username: '210145', password: 'hunter2'),
+        throwsA(isA<PortalBadReply>()),
       );
     });
 

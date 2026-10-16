@@ -76,6 +76,17 @@ class PortalClient {
   /// exceptional one, so the wait before falling back to the cache is short.
   final Duration timeout;
 
+  /// How many times one call may be *sent*, not how many times it may be
+  /// retried: two attempts, so at most one retry.
+  ///
+  /// Only a connection that never answered is worth sending again — a dropped
+  /// wi-fi handover, a DNS blip. A reply, of any status, is an answer: resending
+  /// after a 400 would ask the same wrong question twice, and resending after a
+  /// 401 would hammer the portal with a password it has already refused.
+  static const int _maxAttempts = 2;
+
+  static const Duration _betweenAttempts = Duration(milliseconds: 400);
+
   /// Decoded JSON — a map for most calls, a list for some. Callers narrow it.
   Future<Object?> get(String path, {String? token}) =>
       _send('GET', path, token: token);
@@ -113,22 +124,7 @@ class PortalClient {
 
     _trace(method, url, headers, body);
 
-    final http.Response response;
-    try {
-      final Future<http.Response> call = switch (method) {
-        'POST' => _http.post(url, headers: headers, body: jsonEncode(body)),
-        _ => _http.get(url, headers: headers),
-      };
-      response = await call.timeout(timeout);
-    } on TimeoutException {
-      throw const PortalUnavailable(detail: 'timed out');
-    } on SocketException catch (e) {
-      throw PortalUnavailable(detail: e.message);
-    } on http.ClientException catch (e) {
-      throw PortalUnavailable(detail: e.message);
-    } on HandshakeException catch (e) {
-      throw PortalUnavailable(detail: e.message);
-    }
+    final http.Response response = await _sendOnce(method, url, headers, body);
 
     _traceReply(response, raw: raw);
 
@@ -150,6 +146,45 @@ class PortalClient {
                 .trim(),
       ),
     };
+  }
+
+  /// Sends it, and sends it again only if nothing answered.
+  Future<http.Response> _sendOnce(
+    String method,
+    Uri url,
+    Map<String, String> headers,
+    Map<String, Object?>? body,
+  ) async {
+    PortalUnavailable? lastFailure;
+
+    for (int attempt = 1; attempt <= _maxAttempts; attempt++) {
+      try {
+        final Future<http.Response> call = switch (method) {
+          'POST' => _http.post(url, headers: headers, body: jsonEncode(body)),
+          _ => _http.get(url, headers: headers),
+        };
+        return await call.timeout(timeout);
+      } on TimeoutException {
+        lastFailure = const PortalUnavailable(detail: 'timed out');
+      } on SocketException catch (e) {
+        lastFailure = PortalUnavailable(detail: e.message);
+      } on http.ClientException catch (e) {
+        lastFailure = PortalUnavailable(detail: e.message);
+      } on HandshakeException catch (e) {
+        lastFailure = PortalUnavailable(detail: e.message);
+      }
+
+      if (attempt < _maxAttempts) {
+        if (kDebugMode) {
+          debugPrint(
+            '[portal] no answer (${lastFailure.detail}) — one more try',
+          );
+        }
+        await Future<void>.delayed(_betweenAttempts);
+      }
+    }
+
+    throw lastFailure!;
   }
 
   /// What went out, and what came back, in a debug build only.

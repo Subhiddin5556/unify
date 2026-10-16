@@ -25,9 +25,12 @@ class PortalApi {
   /// `GET` — the student's photo, as JPEG bytes.
   static const String photoPath = 'photo/';
 
-  /// What the sign-in fields are called in the request body. The student ID is
-  /// the same thing they type on the website.
-  static const String loginField = 'student_id';
+  /// What the sign-in fields are called in the request body.
+  ///
+  /// `student_code`, not `student_id`: the portal rejects the latter outright
+  /// with `student_code (real) or student_code_proto (prototype) is required`.
+  /// `student_code_proto` is the prototype portal; real logins use this one.
+  static const String loginField = 'student_code';
   static const String passwordField = 'password';
 
   /// Signs in, and reads whatever the portal says about the student while the
