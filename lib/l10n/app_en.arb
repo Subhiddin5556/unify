@@ -4,20 +4,12 @@
   "@appName": {
     "description": "The application name. Not translated."
   },
-  "tagline": "Know what's now. Know what's next.",
-  "@tagline": {
-    "description": "Shown under the app name on the About screen."
-  },
   "tabToday": "Today",
   "@tabToday": {
     "description": "Bottom tab label."
   },
   "tabWeek": "Week",
   "@tabWeek": {
-    "description": "Bottom tab label."
-  },
-  "tabSettings": "Settings",
-  "@tabSettings": {
     "description": "Bottom tab label."
   },
   "eyebrowNow": "Now",
@@ -334,44 +326,6 @@
   "@emptyAfterSemesterSub": {
     "description": "Second line after the semester ends."
   },
-  "timeTravelTitle": "Time travel",
-  "@timeTravelTitle": {
-    "description": "Title of the demo-only time travel sheet."
-  },
-  "timeTravelSubtitle": "Demo only. See the app at another moment.",
-  "@timeTravelSubtitle": {
-    "description": "Explains what the time travel sheet does."
-  },
-  "timeTravelNow": "Back to now",
-  "@timeTravelNow": {
-    "description": "Resets the demo clock to real time."
-  },
-  "timeTravelMorning": "Early morning",
-  "@timeTravelMorning": {
-    "description": "Jumps the demo clock before the first class."
-  },
-  "timeTravelDuringClass": "During a class",
-  "@timeTravelDuringClass": {
-    "description": "Jumps the demo clock into a running lesson."
-  },
-  "timeTravelEvening": "Evening",
-  "@timeTravelEvening": {
-    "description": "Jumps the demo clock to after the last class."
-  },
-  "timeTravelWeekend": "Weekend",
-  "@timeTravelWeekend": {
-    "description": "Jumps the demo clock to Saturday."
-  },
-  "timeTravelActive": "Showing {time}",
-  "@timeTravelActive": {
-    "description": "Shown while the demo clock is shifted.",
-    "placeholders": {
-      "time": {
-        "type": "String",
-        "example": "Mon 5 Oct, 08:10"
-      }
-    }
-  },
   "labelTime": "Time",
   "@labelTime": {
     "description": "Row label on the lesson sheet."
@@ -434,21 +388,9 @@
   "@settingsTestFailed": {
     "description": "Shown when the notification service could not start at all."
   },
-  "settingsBatteryHelp": "Notifications not arriving?",
-  "@settingsBatteryHelp": {
-    "description": "Settings row that opens battery help."
-  },
-  "settingsNotificationsFooter": "Reminders are planned from the latest timetable every time the app syncs, so they never mention a cancelled class.",
-  "@settingsNotificationsFooter": {
-    "description": "Explains how reminders stay correct."
-  },
   "settingsAbout": "About",
   "@settingsAbout": {
     "description": "Settings section header."
-  },
-  "settingsDesignGallery": "Design gallery",
-  "@settingsDesignGallery": {
-    "description": "Demo-only settings row."
   },
   "actionCancel": "Cancel",
   "@actionCancel": {
@@ -584,70 +526,6 @@
   "@notifyTestBody": {
     "description": "Body of the test notification."
   },
-  "batteryHelpTitle": "Notifications not arriving?",
-  "@batteryHelpTitle": {
-    "description": "Screen title."
-  },
-  "batteryHelpIntro": "Some phones stop apps running in the background to save power, which also stops reminders. Find your phone below and allow Unify to run.",
-  "@batteryHelpIntro": {
-    "description": "Explains why reminders may not arrive."
-  },
-  "batteryHelpGeneric": "Most phones",
-  "@batteryHelpGeneric": {
-    "description": "Section for the standard Android setting."
-  },
-  "batteryHelpGenericSteps": "Settings → Apps → Unify → Battery → Unrestricted.",
-  "@batteryHelpGenericSteps": {
-    "description": "Steps for stock Android."
-  },
-  "batteryHelpXiaomi": "Xiaomi, Redmi and POCO",
-  "@batteryHelpXiaomi": {
-    "description": "Battery help section."
-  },
-  "batteryHelpXiaomiSteps": "Settings → Apps → Manage apps → Unify. Turn on Autostart, and set Battery saver to No restrictions.",
-  "@batteryHelpXiaomiSteps": {
-    "description": "Battery help steps."
-  },
-  "batteryHelpSamsung": "Samsung",
-  "@batteryHelpSamsung": {
-    "description": "Battery help section."
-  },
-  "batteryHelpSamsungSteps": "Settings → Battery → Background usage limits. Make sure Unify is not in Sleeping apps or Deep sleeping apps.",
-  "@batteryHelpSamsungSteps": {
-    "description": "Battery help steps."
-  },
-  "batteryHelpHuawei": "Huawei and Honor",
-  "@batteryHelpHuawei": {
-    "description": "Battery help section."
-  },
-  "batteryHelpHuaweiSteps": "Settings → Battery → App launch. Switch Unify to Manage manually and turn on all three options.",
-  "@batteryHelpHuaweiSteps": {
-    "description": "Battery help steps."
-  },
-  "batteryHelpOppo": "Oppo, Realme and OnePlus",
-  "@batteryHelpOppo": {
-    "description": "Battery help section."
-  },
-  "batteryHelpOppoSteps": "Settings → Battery → App battery usage → Unify. Turn on Allow background activity and Allow auto launch.",
-  "@batteryHelpOppoSteps": {
-    "description": "Battery help steps."
-  },
-  "batteryHelpVivo": "Vivo and iQOO",
-  "@batteryHelpVivo": {
-    "description": "Battery help section."
-  },
-  "batteryHelpVivoSteps": "Settings → Battery → High background power consumption. Allow Unify, then turn on Autostart for it.",
-  "@batteryHelpVivoSteps": {
-    "description": "Battery help steps."
-  },
-  "batteryHelpExactAlarms": "Allow exact timing",
-  "@batteryHelpExactAlarms": {
-    "description": "Button that opens Android's exact alarm permission screen."
-  },
-  "batteryHelpExactAlarmsNote": "Without this, Android may deliver reminders a few minutes late.",
-  "@batteryHelpExactAlarmsNote": {
-    "description": "Explains the exact alarm permission."
-  },
   "widgetNothingComing": "Nothing coming up",
   "@widgetNothingComing": {
     "description": "Shown on the home screen widget when there are no classes today or tomorrow."
@@ -696,18 +574,6 @@
   "@signInHidePassword": {
     "description": "Accessibility label for the reveal button once the password is visible."
   },
-  "settingsAccount": "Account",
-  "@settingsAccount": {
-    "description": "Settings section title."
-  },
-  "settingsSignedInAs": "Signed in as",
-  "@settingsSignedInAs": {
-    "description": "Row label above the portal username."
-  },
-  "settingsGroup": "Group",
-  "@settingsGroup": {
-    "description": "Row label for the student group the portal reports."
-  },
   "settingsSignOut": "Sign out",
   "@settingsSignOut": {
     "description": "Destructive row in Settings."
@@ -720,17 +586,9 @@
   "@settingsSignOutBody": {
     "description": "Body of the sign-out confirmation sheet."
   },
-  "tabCourses": "Courses",
-  "@tabCourses": {
-    "description": "Bottom tab label."
-  },
   "lessonAdded": "Added",
   "@lessonAdded": {
     "description": "Chip on a lesson that was not on the timetable at the last sync."
-  },
-  "lessonSharedGroups": "With other groups",
-  "@lessonSharedGroups": {
-    "description": "Chip on a lesson several groups attend together."
   },
   "statusPresent": "Present",
   "@statusPresent": {
@@ -756,76 +614,8 @@
   "@lessonRegister": {
     "description": "Section heading on the lesson sheet, above what the register says."
   },
-  "coursesTitle": "Courses",
-  "@coursesTitle": {
-    "description": "Large title on the Courses screen."
-  },
-  "coursesEmptyTitle": "No subjects yet",
-  "@coursesEmptyTitle": {
-    "description": "Empty state on the Courses screen."
-  },
-  "coursesEmptyBody": "When the portal publishes your semester, your subjects appear here.",
-  "@coursesEmptyBody": {
-    "description": "Empty state body on the Courses screen."
-  },
   "attendanceHeading": "Attendance",
   "@attendanceHeading": {
-    "description": "Section heading."
-  },
-  "attendanceAttended": "{percent}% attended",
-  "@attendanceAttended": {
-    "description": "The share of marked classes a student was at.",
-    "placeholders": {
-      "percent": {
-        "type": "int",
-        "example": "96"
-      }
-    }
-  },
-  "attendanceOf": "{attended} of {expected} classes",
-  "@attendanceOf": {
-    "description": "How many of the marked classes were attended.",
-    "placeholders": {
-      "attended": {
-        "type": "int",
-        "example": "17"
-      },
-      "expected": {
-        "type": "int",
-        "example": "18"
-      }
-    }
-  },
-  "attendanceMissed": "{count, plural, =1{1 missed} other{{count} missed}}",
-  "@attendanceMissed": {
-    "description": "How many classes of a subject were missed.",
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "example": "2"
-      }
-    }
-  },
-  "attendanceUnmarked": "{count, plural, =1{1 not marked yet} other{{count} not marked yet}}",
-  "@attendanceUnmarked": {
-    "description": "How many of a subject’s classes have no register entry yet.",
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "example": "27"
-      }
-    }
-  },
-  "attendanceNothingYet": "Nothing marked yet",
-  "@attendanceNothingYet": {
-    "description": "Shown for a subject whose register is empty."
-  },
-  "attendanceTooEarly": "Too early to mean much",
-  "@attendanceTooEarly": {
-    "description": "Shown when a percentage is built on only a few marked classes."
-  },
-  "marksHeading": "Marks",
-  "@marksHeading": {
     "description": "Section heading."
   },
   "changesTitle": "What changed",
@@ -854,24 +644,6 @@
   "@changeAdded": {
     "description": "What happened to a lesson that appeared."
   },
-  "settingsProgramme": "Programme",
-  "@settingsProgramme": {
-    "description": "Row label for the faculty or speciality the portal reports."
-  },
-  "settingsStudentNumber": "Student number",
-  "@settingsStudentNumber": {
-    "description": "Row label for the student number the portal reports."
-  },
-  "weekNumberPill": "Week {number}",
-  "@weekNumberPill": {
-    "description": "Chip on Today saying which week of the semester it is.",
-    "placeholders": {
-      "number": {
-        "type": "int",
-        "example": "6"
-      }
-    }
-  },
   "examCount": "{count, plural, =1{1 exam} other{{count} exams}}",
   "@examCount": {
     "description": "How many exams fall in an exam session.",
@@ -886,35 +658,9 @@
   "@periodKindTeaching": {
     "description": "What kind of week it is."
   },
-  "timeTravelExams": "Exam week",
-  "@timeTravelExams": {
-    "description": "Time travel destination in demo mode."
-  },
   "marksUnavailable": "Not available yet",
   "@marksUnavailable": {
     "description": "Shown where marks would be, because the portal does not publish them."
-  },
-  "marksUnavailableBody": "The portal does not publish marks to the app yet. When it does, they appear here.",
-  "@marksUnavailableBody": {
-    "description": "Explains why the Marks section is empty."
-  },
-  "attendanceOverall": "This semester",
-  "@attendanceOverall": {
-    "description": "Heading of the card summing attendance across every subject."
-  },
-  "attendanceAcross": "{subjects} subjects · {marked} classes marked",
-  "@attendanceAcross": {
-    "description": "Subtitle of the overall attendance card.",
-    "placeholders": {
-      "subjects": {
-        "type": "int",
-        "example": "8"
-      },
-      "marked": {
-        "type": "int",
-        "example": "112"
-      }
-    }
   },
   "tabProfile": "Profile",
   "@tabProfile": {
@@ -923,104 +669,6 @@
   "profileTitle": "Profile",
   "@profileTitle": {
     "description": "Large title on the Profile screen."
-  },
-  "profileCourses": "Enrolled courses",
-  "@profileCourses": {
-    "description": "Profile section listing the subjects a student is taking."
-  },
-  "profileNoCourses": "No subjects yet",
-  "@profileNoCourses": {
-    "description": "Shown in place of the course list before the portal publishes a semester."
-  },
-  "attendanceCounts": "{present} present · {absent} absent · {late} late · {excused} excused",
-  "@attendanceCounts": {
-    "description": "The raw register counts for one subject, as the portal sends them.",
-    "placeholders": {
-      "present": {
-        "type": "int",
-        "example": "17"
-      },
-      "absent": {
-        "type": "int",
-        "example": "1"
-      },
-      "late": {
-        "type": "int",
-        "example": "0"
-      },
-      "excused": {
-        "type": "int",
-        "example": "0"
-      }
-    }
-  },
-  "attendanceUnmarkedOf": "{unmarked} of {total} not marked yet",
-  "@attendanceUnmarkedOf": {
-    "description": "How much of a subject the register has not reached.",
-    "placeholders": {
-      "unmarked": {
-        "type": "int",
-        "example": "79"
-      },
-      "total": {
-        "type": "int",
-        "example": "96"
-      }
-    }
-  },
-  "attendancePortalPercent": "Portal: {percent}% of all {total}",
-  "@attendancePortalPercent": {
-    "description": "The portal’s own percentage, which divides by every lesson of the semester.",
-    "placeholders": {
-      "percent": {
-        "type": "int",
-        "example": "18"
-      },
-      "total": {
-        "type": "int",
-        "example": "96"
-      }
-    }
-  },
-  "profileYear": "Year {year}",
-  "@profileYear": {
-    "description": "Which year of their programme a student is in.",
-    "placeholders": {
-      "year": {
-        "type": "String",
-        "example": "2"
-      }
-    }
-  },
-  "attendanceOverall2": "Overall attendance",
-  "@attendanceOverall2": {
-    "description": "Label above the one attendance figure on Profile."
-  },
-  "attendanceLowTitle": "Your attendance is getting low",
-  "@attendanceLowTitle": {
-    "description": "Warning banner on Profile, below 75%."
-  },
-  "attendanceCriticalTitle": "Attendance critically low",
-  "@attendanceCriticalTitle": {
-    "description": "Warning banner on Profile, below 60%."
-  },
-  "attendanceCriticalBody": "You risk being barred from exams. Talk to your dean’s office.",
-  "@attendanceCriticalBody": {
-    "description": "Body of the critical attendance banner."
-  },
-  "attendanceOfExpected": "{attended} of {expected} classes attended",
-  "@attendanceOfExpected": {
-    "description": "The counts the overall percentage is worked out from.",
-    "placeholders": {
-      "attended": {
-        "type": "int",
-        "example": "112"
-      },
-      "expected": {
-        "type": "int",
-        "example": "153"
-      }
-    }
   },
   "tabUpdates2": "Updates",
   "@tabUpdates2": {
@@ -1078,10 +726,6 @@
   "@absenceHoursTitle": {
     "description": "Row label on the attendance card, when the portal reports hours."
   },
-  "absenceLessonsTitle": "Classes missed this semester",
-  "@absenceLessonsTitle": {
-    "description": "Row label on the attendance card, counting lessons rather than hours."
-  },
   "absenceOutOf": "{used} / {limit}",
   "@absenceOutOf": {
     "description": "Absences used against the limit. The used figure may exceed it.",
@@ -1089,44 +733,6 @@
       "used": {
         "type": "String",
         "example": "30"
-      },
-      "limit": {
-        "type": "int",
-        "example": "36"
-      }
-    }
-  },
-  "absenceOfExpected": "{missed} of {expected}",
-  "@absenceOfExpected": {
-    "description": "Classes missed out of the classes marked so far.",
-    "placeholders": {
-      "missed": {
-        "type": "int",
-        "example": "6"
-      },
-      "expected": {
-        "type": "int",
-        "example": "23"
-      }
-    }
-  },
-  "absenceApproaching": "Warning: you are approaching the critical threshold of {limit} absence hours.",
-  "@absenceApproaching": {
-    "description": "Shown on the attendance card at 75% of the limit.",
-    "placeholders": {
-      "limit": {
-        "type": "int",
-        "example": "36"
-      }
-    }
-  },
-  "absenceAtLimit": "You are at {used} of {limit} absence hours. Past the limit you can be barred from exams.",
-  "@absenceAtLimit": {
-    "description": "Shown on the attendance card at 90% of the limit.",
-    "placeholders": {
-      "used": {
-        "type": "int",
-        "example": "34"
       },
       "limit": {
         "type": "int",

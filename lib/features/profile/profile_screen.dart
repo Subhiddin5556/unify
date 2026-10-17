@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/providers.dart';
+import '../../design/accent.dart';
 import '../../design/components/avatar.dart';
 import '../../design/components/chips.dart';
 import '../../design/components/large_title_scaffold.dart';
@@ -136,18 +137,20 @@ class _Identity extends ConsumerWidget {
           const SizedBox(height: USpace.s16),
           Text(
             student.displayName,
-            style: UText.title2,
+            style: UText.title1,
             textAlign: TextAlign.center,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
           ),
           const SizedBox(height: USpace.s4),
-          // The code they sign in with, in tabular figures so it reads as an
-          // identifier rather than as a word.
+          // The code they sign in with, in the accent colour and in tabular
+          // figures, so it reads as an identifier rather than as a word. The
+          // reference design puts it in pink; amber is this app's accent and
+          // the nearest thing it has to one.
           Text(
             student.username,
             style: UText.subheadline
-                .copyWith(color: UColor.textSecondary)
+                .copyWith(color: UAccent.color, fontWeight: FontWeight.w600)
                 .tabular,
           ),
           // Only when the portal says so. A badge that is always there says

@@ -13,16 +13,10 @@ class LEn extends L {
   String get appName => 'Unify';
 
   @override
-  String get tagline => 'Know what\'s now. Know what\'s next.';
-
-  @override
   String get tabToday => 'Today';
 
   @override
   String get tabWeek => 'Week';
-
-  @override
-  String get tabSettings => 'Settings';
 
   @override
   String get eyebrowNow => 'Now';
@@ -233,32 +227,6 @@ class LEn extends L {
   String get emptyAfterSemesterSub => 'Nothing more is scheduled.';
 
   @override
-  String get timeTravelTitle => 'Time travel';
-
-  @override
-  String get timeTravelSubtitle => 'Demo only. See the app at another moment.';
-
-  @override
-  String get timeTravelNow => 'Back to now';
-
-  @override
-  String get timeTravelMorning => 'Early morning';
-
-  @override
-  String get timeTravelDuringClass => 'During a class';
-
-  @override
-  String get timeTravelEvening => 'Evening';
-
-  @override
-  String get timeTravelWeekend => 'Weekend';
-
-  @override
-  String timeTravelActive(String time) {
-    return 'Showing $time';
-  }
-
-  @override
   String get labelTime => 'Time';
 
   @override
@@ -305,17 +273,7 @@ class LEn extends L {
       'Couldn\'t send it. Reopen Unify and try again.';
 
   @override
-  String get settingsBatteryHelp => 'Notifications not arriving?';
-
-  @override
-  String get settingsNotificationsFooter =>
-      'Reminders are planned from the latest timetable every time the app syncs, so they never mention a cancelled class.';
-
-  @override
   String get settingsAbout => 'About';
-
-  @override
-  String get settingsDesignGallery => 'Design gallery';
 
   @override
   String get actionCancel => 'Cancel';
@@ -401,62 +359,6 @@ class LEn extends L {
   String get notifyTestBody => 'This is what a reminder looks like.';
 
   @override
-  String get batteryHelpTitle => 'Notifications not arriving?';
-
-  @override
-  String get batteryHelpIntro =>
-      'Some phones stop apps running in the background to save power, which also stops reminders. Find your phone below and allow Unify to run.';
-
-  @override
-  String get batteryHelpGeneric => 'Most phones';
-
-  @override
-  String get batteryHelpGenericSteps =>
-      'Settings → Apps → Unify → Battery → Unrestricted.';
-
-  @override
-  String get batteryHelpXiaomi => 'Xiaomi, Redmi and POCO';
-
-  @override
-  String get batteryHelpXiaomiSteps =>
-      'Settings → Apps → Manage apps → Unify. Turn on Autostart, and set Battery saver to No restrictions.';
-
-  @override
-  String get batteryHelpSamsung => 'Samsung';
-
-  @override
-  String get batteryHelpSamsungSteps =>
-      'Settings → Battery → Background usage limits. Make sure Unify is not in Sleeping apps or Deep sleeping apps.';
-
-  @override
-  String get batteryHelpHuawei => 'Huawei and Honor';
-
-  @override
-  String get batteryHelpHuaweiSteps =>
-      'Settings → Battery → App launch. Switch Unify to Manage manually and turn on all three options.';
-
-  @override
-  String get batteryHelpOppo => 'Oppo, Realme and OnePlus';
-
-  @override
-  String get batteryHelpOppoSteps =>
-      'Settings → Battery → App battery usage → Unify. Turn on Allow background activity and Allow auto launch.';
-
-  @override
-  String get batteryHelpVivo => 'Vivo and iQOO';
-
-  @override
-  String get batteryHelpVivoSteps =>
-      'Settings → Battery → High background power consumption. Allow Unify, then turn on Autostart for it.';
-
-  @override
-  String get batteryHelpExactAlarms => 'Allow exact timing';
-
-  @override
-  String get batteryHelpExactAlarmsNote =>
-      'Without this, Android may deliver reminders a few minutes late.';
-
-  @override
   String get widgetNothingComing => 'Nothing coming up';
 
   @override
@@ -495,15 +397,6 @@ class LEn extends L {
   String get signInHidePassword => 'Hide password';
 
   @override
-  String get settingsAccount => 'Account';
-
-  @override
-  String get settingsSignedInAs => 'Signed in as';
-
-  @override
-  String get settingsGroup => 'Group';
-
-  @override
   String get settingsSignOut => 'Sign out';
 
   @override
@@ -514,13 +407,7 @@ class LEn extends L {
       'Your timetable and marks are removed from this phone. Signing in again brings them back.';
 
   @override
-  String get tabCourses => 'Courses';
-
-  @override
   String get lessonAdded => 'Added';
-
-  @override
-  String get lessonSharedGroups => 'With other groups';
 
   @override
   String get statusPresent => 'Present';
@@ -541,58 +428,7 @@ class LEn extends L {
   String get lessonRegister => 'Register';
 
   @override
-  String get coursesTitle => 'Courses';
-
-  @override
-  String get coursesEmptyTitle => 'No subjects yet';
-
-  @override
-  String get coursesEmptyBody =>
-      'When the portal publishes your semester, your subjects appear here.';
-
-  @override
   String get attendanceHeading => 'Attendance';
-
-  @override
-  String attendanceAttended(int percent) {
-    return '$percent% attended';
-  }
-
-  @override
-  String attendanceOf(int attended, int expected) {
-    return '$attended of $expected classes';
-  }
-
-  @override
-  String attendanceMissed(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count missed',
-      one: '1 missed',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String attendanceUnmarked(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count not marked yet',
-      one: '1 not marked yet',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get attendanceNothingYet => 'Nothing marked yet';
-
-  @override
-  String get attendanceTooEarly => 'Too early to mean much';
-
-  @override
-  String get marksHeading => 'Marks';
 
   @override
   String get changesTitle => 'What changed';
@@ -612,17 +448,6 @@ class LEn extends L {
   String get changeAdded => 'Added to your timetable';
 
   @override
-  String get settingsProgramme => 'Programme';
-
-  @override
-  String get settingsStudentNumber => 'Student number';
-
-  @override
-  String weekNumberPill(int number) {
-    return 'Week $number';
-  }
-
-  @override
   String examCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -637,72 +462,13 @@ class LEn extends L {
   String get periodKindTeaching => 'Teaching';
 
   @override
-  String get timeTravelExams => 'Exam week';
-
-  @override
   String get marksUnavailable => 'Not available yet';
-
-  @override
-  String get marksUnavailableBody =>
-      'The portal does not publish marks to the app yet. When it does, they appear here.';
-
-  @override
-  String get attendanceOverall => 'This semester';
-
-  @override
-  String attendanceAcross(int subjects, int marked) {
-    return '$subjects subjects · $marked classes marked';
-  }
 
   @override
   String get tabProfile => 'Profile';
 
   @override
   String get profileTitle => 'Profile';
-
-  @override
-  String get profileCourses => 'Enrolled courses';
-
-  @override
-  String get profileNoCourses => 'No subjects yet';
-
-  @override
-  String attendanceCounts(int present, int absent, int late, int excused) {
-    return '$present present · $absent absent · $late late · $excused excused';
-  }
-
-  @override
-  String attendanceUnmarkedOf(int unmarked, int total) {
-    return '$unmarked of $total not marked yet';
-  }
-
-  @override
-  String attendancePortalPercent(int percent, int total) {
-    return 'Portal: $percent% of all $total';
-  }
-
-  @override
-  String profileYear(String year) {
-    return 'Year $year';
-  }
-
-  @override
-  String get attendanceOverall2 => 'Overall attendance';
-
-  @override
-  String get attendanceLowTitle => 'Your attendance is getting low';
-
-  @override
-  String get attendanceCriticalTitle => 'Attendance critically low';
-
-  @override
-  String get attendanceCriticalBody =>
-      'You risk being barred from exams. Talk to your dean’s office.';
-
-  @override
-  String attendanceOfExpected(int attended, int expected) {
-    return '$attended of $expected classes attended';
-  }
 
   @override
   String get tabUpdates2 => 'Updates';
@@ -744,26 +510,8 @@ class LEn extends L {
   String get absenceHoursTitle => 'Absence hours this semester';
 
   @override
-  String get absenceLessonsTitle => 'Classes missed this semester';
-
-  @override
   String absenceOutOf(String used, int limit) {
     return '$used / $limit';
-  }
-
-  @override
-  String absenceOfExpected(int missed, int expected) {
-    return '$missed of $expected';
-  }
-
-  @override
-  String absenceApproaching(int limit) {
-    return 'Warning: you are approaching the critical threshold of $limit absence hours.';
-  }
-
-  @override
-  String absenceAtLimit(int used, int limit) {
-    return 'You are at $used of $limit absence hours. Past the limit you can be barred from exams.';
   }
 
   @override

@@ -40,8 +40,7 @@ class NotificationSettings extends ConsumerWidget {
       children: <Widget>[
         UListSection(
           header: l10n.settingsNotifications,
-          footer: l10n.settingsNotificationsFooter,
-          children: <Widget>[
+              children: <Widget>[
             UListRow(
               label: l10n.settingsDailySummary,
               trailing: UToggle(
@@ -103,11 +102,12 @@ class NotificationSettings extends ConsumerWidget {
         const SizedBox(height: USpace.s32),
         UListSection(
           header: l10n.settingsAbout,
-          footer: l10n.tagline,
           children: <Widget>[
-            UListRow(
+            const UListRow(
               label: 'Unify',
-              value: UnifyConfig.versionLabel,
+              // The version alone. The build stamp beside it answered "which
+              // build is this" during development and is noise to a student.
+              value: 'v${UnifyConfig.version}',
               showChevron: false,
             ),
           ],

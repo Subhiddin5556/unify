@@ -56,7 +56,7 @@ class TodayScreen extends ConsumerWidget {
         ),
         trailing: context_.value == null
             ? null
-            : _WeekPill(context_.value!, today),
+            : const SizedBox.shrink(),
         slivers: <Widget>[
           URefreshControl(onRefresh: () => resync(ref)),
           switch (context_) {
@@ -77,34 +77,6 @@ class TodayScreen extends ConsumerWidget {
           },
         ],
       ),
-    );
-  }
-}
-
-/// "Week 6" — which week of the semester today is in.
-///
-/// It used to read "Week 6 · Even", because a fortnightly lesson had to be
-/// placed by parity and a student had to know which kind of week they were in.
-/// The portal dates every lesson itself, so parity is no longer a thing anyone
-/// needs to know — but the week number still is, because the whole university
-/// talks in them.
-class _WeekPill extends StatelessWidget {
-  const _WeekPill(this.data, this.today);
-
-  final StudentContext data;
-  final DateTime today;
-
-  @override
-  Widget build(BuildContext context) {
-    final ResolvedDay day = resolveDay(date: today, data: data.data);
-    if (day.weekNumber == null) {
-      return const SizedBox.shrink();
-    }
-    final L l10n = L.of(context);
-    return UChip(
-      label: l10n.weekNumberPill(day.weekNumber!),
-      tone: UChipTone.neutral,
-      tabularFigures: true,
     );
   }
 }

@@ -138,8 +138,11 @@ void main() {
     // nobody is penalised on.
     expect(find.text('Absences this semester'), findsOneWidget);
     expect(find.text('1 / 36'), findsOneWidget);
-    // The rate is still there, as a footnote rather than the headline.
-    expect(find.text('96%'), findsOneWidget);
+    // One number and only one. A percentage beside it is a second way of
+    // saying the same thing, and the two invite comparison rather than
+    // answering the question.
+    expect(find.text('Overall attendance'), findsNothing);
+    expect(find.text('96%'), findsNothing);
     expect(find.text('18%'), findsNothing);
   });
 
@@ -423,8 +426,8 @@ void main() {
 
     // Three absences is nowhere near the limit, whatever the rate says: the
     // card warns on what a student is penalised for, not on a percentage.
-    expect(find.text('70%'), findsOneWidget);
     expect(find.text('3 / 36'), findsOneWidget);
+    expect(find.text('Watch your attendance'), findsNothing);
   });
 
   testWidgets('nor does a very low one, with few absences behind it', (
@@ -445,11 +448,11 @@ void main() {
       ),
     );
 
-    expect(find.text('50%'), findsOneWidget);
     expect(find.text('5 / 36'), findsOneWidget);
+    expect(find.textContaining('barred from exams'), findsNothing);
   });
 
-  testWidgets('a subject with nothing marked has no percentage at all', (
+  testWidgets('a semester with nothing marked has nothing missed', (
     WidgetTester tester,
   ) async {
     await _pump(
@@ -468,7 +471,6 @@ void main() {
 
     // A 0% would be a lie about a student who has missed nothing, and a
     // warning banner over it would be worse.
-    expect(find.text('Nothing marked yet'), findsOneWidget);
     expect(find.text('0 / 36'), findsOneWidget);
     expect(find.text('0%'), findsNothing);
     expect(find.textContaining('risk being barred'), findsNothing);

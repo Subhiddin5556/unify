@@ -61,7 +61,6 @@ class _AgainstLimit extends StatelessWidget {
     required this.limit,
     required this.l10n,
     required this.title,
-    this.footnote,
   });
 
   /// May exceed [limit]: someone over it needs to see by how much.
@@ -69,7 +68,6 @@ class _AgainstLimit extends StatelessWidget {
   final int limit;
   final L l10n;
   final String title;
-  final Widget? footnote;
 
   @override
   Widget build(BuildContext context) {
@@ -103,10 +101,6 @@ class _AgainstLimit extends StatelessWidget {
         ),
         const SizedBox(height: USpace.s12),
         UAbsenceBar(used: used, limit: limit, tone: tone),
-        if (footnote != null) ...<Widget>[
-          const SizedBox(height: USpace.s12),
-          footnote!,
-        ],
         if (standing.needsSaying) ...<Widget>[
           const SizedBox(height: USpace.s12),
           UCardWarning(
@@ -139,33 +133,13 @@ class _AgainstMarked extends StatelessWidget {
   final L l10n;
 
   @override
-  Widget build(BuildContext context) {
-    final CourseAttendance all = overallAttendance(subjects);
-    final int? percent = all.percent;
-
-    return _AgainstLimit(
-      used: all.absences,
-      limit: limit,
-      title: l10n.absencesTitle,
-      l10n: l10n,
-      // The rate is still worth a line — it is the number the registry's own
-      // percentage is trying to be — but it is no longer the headline.
-      footnote: Row(
-        children: <Widget>[
-          Expanded(
-            child: Text(
-              l10n.attendanceOverall2,
-              style: UText.footnote.copyWith(color: UColor.textTertiary),
-            ),
-          ),
-          Text(
-            percent == null ? l10n.attendanceNothingYet : '$percent%',
-            style: UText.footnote
-                .copyWith(color: UColor.textSecondary)
-                .tabular,
-          ),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => _AgainstLimit(
+    // One number, and only one: a percentage beside it was a second way of
+    // saying the same thing, and the two invite comparison rather than
+    // answering the question.
+    used: overallAttendance(subjects).absences,
+    limit: limit,
+    title: l10n.absencesTitle,
+    l10n: l10n,
+  );
 }

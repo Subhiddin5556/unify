@@ -99,12 +99,6 @@ abstract class L {
   /// **'Unify'**
   String get appName;
 
-  /// Shown under the app name on the About screen.
-  ///
-  /// In en, this message translates to:
-  /// **'Know what\'s now. Know what\'s next.'**
-  String get tagline;
-
   /// Bottom tab label.
   ///
   /// In en, this message translates to:
@@ -116,12 +110,6 @@ abstract class L {
   /// In en, this message translates to:
   /// **'Week'**
   String get tabWeek;
-
-  /// Bottom tab label.
-  ///
-  /// In en, this message translates to:
-  /// **'Settings'**
-  String get tabSettings;
 
   /// Eyebrow over the class happening right now. Shown uppercase.
   ///
@@ -447,54 +435,6 @@ abstract class L {
   /// **'Nothing more is scheduled.'**
   String get emptyAfterSemesterSub;
 
-  /// Title of the demo-only time travel sheet.
-  ///
-  /// In en, this message translates to:
-  /// **'Time travel'**
-  String get timeTravelTitle;
-
-  /// Explains what the time travel sheet does.
-  ///
-  /// In en, this message translates to:
-  /// **'Demo only. See the app at another moment.'**
-  String get timeTravelSubtitle;
-
-  /// Resets the demo clock to real time.
-  ///
-  /// In en, this message translates to:
-  /// **'Back to now'**
-  String get timeTravelNow;
-
-  /// Jumps the demo clock before the first class.
-  ///
-  /// In en, this message translates to:
-  /// **'Early morning'**
-  String get timeTravelMorning;
-
-  /// Jumps the demo clock into a running lesson.
-  ///
-  /// In en, this message translates to:
-  /// **'During a class'**
-  String get timeTravelDuringClass;
-
-  /// Jumps the demo clock to after the last class.
-  ///
-  /// In en, this message translates to:
-  /// **'Evening'**
-  String get timeTravelEvening;
-
-  /// Jumps the demo clock to Saturday.
-  ///
-  /// In en, this message translates to:
-  /// **'Weekend'**
-  String get timeTravelWeekend;
-
-  /// Shown while the demo clock is shifted.
-  ///
-  /// In en, this message translates to:
-  /// **'Showing {time}'**
-  String timeTravelActive(String time);
-
   /// Row label on the lesson sheet.
   ///
   /// In en, this message translates to:
@@ -579,29 +519,11 @@ abstract class L {
   /// **'Couldn\'t send it. Reopen Unify and try again.'**
   String get settingsTestFailed;
 
-  /// Settings row that opens battery help.
-  ///
-  /// In en, this message translates to:
-  /// **'Notifications not arriving?'**
-  String get settingsBatteryHelp;
-
-  /// Explains how reminders stay correct.
-  ///
-  /// In en, this message translates to:
-  /// **'Reminders are planned from the latest timetable every time the app syncs, so they never mention a cancelled class.'**
-  String get settingsNotificationsFooter;
-
   /// Settings section header.
   ///
   /// In en, this message translates to:
   /// **'About'**
   String get settingsAbout;
-
-  /// Demo-only settings row.
-  ///
-  /// In en, this message translates to:
-  /// **'Design gallery'**
-  String get settingsDesignGallery;
 
   /// Dismisses a confirmation.
   ///
@@ -723,102 +645,6 @@ abstract class L {
   /// **'This is what a reminder looks like.'**
   String get notifyTestBody;
 
-  /// Screen title.
-  ///
-  /// In en, this message translates to:
-  /// **'Notifications not arriving?'**
-  String get batteryHelpTitle;
-
-  /// Explains why reminders may not arrive.
-  ///
-  /// In en, this message translates to:
-  /// **'Some phones stop apps running in the background to save power, which also stops reminders. Find your phone below and allow Unify to run.'**
-  String get batteryHelpIntro;
-
-  /// Section for the standard Android setting.
-  ///
-  /// In en, this message translates to:
-  /// **'Most phones'**
-  String get batteryHelpGeneric;
-
-  /// Steps for stock Android.
-  ///
-  /// In en, this message translates to:
-  /// **'Settings → Apps → Unify → Battery → Unrestricted.'**
-  String get batteryHelpGenericSteps;
-
-  /// Battery help section.
-  ///
-  /// In en, this message translates to:
-  /// **'Xiaomi, Redmi and POCO'**
-  String get batteryHelpXiaomi;
-
-  /// Battery help steps.
-  ///
-  /// In en, this message translates to:
-  /// **'Settings → Apps → Manage apps → Unify. Turn on Autostart, and set Battery saver to No restrictions.'**
-  String get batteryHelpXiaomiSteps;
-
-  /// Battery help section.
-  ///
-  /// In en, this message translates to:
-  /// **'Samsung'**
-  String get batteryHelpSamsung;
-
-  /// Battery help steps.
-  ///
-  /// In en, this message translates to:
-  /// **'Settings → Battery → Background usage limits. Make sure Unify is not in Sleeping apps or Deep sleeping apps.'**
-  String get batteryHelpSamsungSteps;
-
-  /// Battery help section.
-  ///
-  /// In en, this message translates to:
-  /// **'Huawei and Honor'**
-  String get batteryHelpHuawei;
-
-  /// Battery help steps.
-  ///
-  /// In en, this message translates to:
-  /// **'Settings → Battery → App launch. Switch Unify to Manage manually and turn on all three options.'**
-  String get batteryHelpHuaweiSteps;
-
-  /// Battery help section.
-  ///
-  /// In en, this message translates to:
-  /// **'Oppo, Realme and OnePlus'**
-  String get batteryHelpOppo;
-
-  /// Battery help steps.
-  ///
-  /// In en, this message translates to:
-  /// **'Settings → Battery → App battery usage → Unify. Turn on Allow background activity and Allow auto launch.'**
-  String get batteryHelpOppoSteps;
-
-  /// Battery help section.
-  ///
-  /// In en, this message translates to:
-  /// **'Vivo and iQOO'**
-  String get batteryHelpVivo;
-
-  /// Battery help steps.
-  ///
-  /// In en, this message translates to:
-  /// **'Settings → Battery → High background power consumption. Allow Unify, then turn on Autostart for it.'**
-  String get batteryHelpVivoSteps;
-
-  /// Button that opens Android's exact alarm permission screen.
-  ///
-  /// In en, this message translates to:
-  /// **'Allow exact timing'**
-  String get batteryHelpExactAlarms;
-
-  /// Explains the exact alarm permission.
-  ///
-  /// In en, this message translates to:
-  /// **'Without this, Android may deliver reminders a few minutes late.'**
-  String get batteryHelpExactAlarmsNote;
-
   /// Shown on the home screen widget when there are no classes today or tomorrow.
   ///
   /// In en, this message translates to:
@@ -891,24 +717,6 @@ abstract class L {
   /// **'Hide password'**
   String get signInHidePassword;
 
-  /// Settings section title.
-  ///
-  /// In en, this message translates to:
-  /// **'Account'**
-  String get settingsAccount;
-
-  /// Row label above the portal username.
-  ///
-  /// In en, this message translates to:
-  /// **'Signed in as'**
-  String get settingsSignedInAs;
-
-  /// Row label for the student group the portal reports.
-  ///
-  /// In en, this message translates to:
-  /// **'Group'**
-  String get settingsGroup;
-
   /// Destructive row in Settings.
   ///
   /// In en, this message translates to:
@@ -927,23 +735,11 @@ abstract class L {
   /// **'Your timetable and marks are removed from this phone. Signing in again brings them back.'**
   String get settingsSignOutBody;
 
-  /// Bottom tab label.
-  ///
-  /// In en, this message translates to:
-  /// **'Courses'**
-  String get tabCourses;
-
   /// Chip on a lesson that was not on the timetable at the last sync.
   ///
   /// In en, this message translates to:
   /// **'Added'**
   String get lessonAdded;
-
-  /// Chip on a lesson several groups attend together.
-  ///
-  /// In en, this message translates to:
-  /// **'With other groups'**
-  String get lessonSharedGroups;
 
   /// Attendance state.
   ///
@@ -981,71 +777,11 @@ abstract class L {
   /// **'Register'**
   String get lessonRegister;
 
-  /// Large title on the Courses screen.
-  ///
-  /// In en, this message translates to:
-  /// **'Courses'**
-  String get coursesTitle;
-
-  /// Empty state on the Courses screen.
-  ///
-  /// In en, this message translates to:
-  /// **'No subjects yet'**
-  String get coursesEmptyTitle;
-
-  /// Empty state body on the Courses screen.
-  ///
-  /// In en, this message translates to:
-  /// **'When the portal publishes your semester, your subjects appear here.'**
-  String get coursesEmptyBody;
-
   /// Section heading.
   ///
   /// In en, this message translates to:
   /// **'Attendance'**
   String get attendanceHeading;
-
-  /// The share of marked classes a student was at.
-  ///
-  /// In en, this message translates to:
-  /// **'{percent}% attended'**
-  String attendanceAttended(int percent);
-
-  /// How many of the marked classes were attended.
-  ///
-  /// In en, this message translates to:
-  /// **'{attended} of {expected} classes'**
-  String attendanceOf(int attended, int expected);
-
-  /// How many classes of a subject were missed.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 missed} other{{count} missed}}'**
-  String attendanceMissed(int count);
-
-  /// How many of a subject’s classes have no register entry yet.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 not marked yet} other{{count} not marked yet}}'**
-  String attendanceUnmarked(int count);
-
-  /// Shown for a subject whose register is empty.
-  ///
-  /// In en, this message translates to:
-  /// **'Nothing marked yet'**
-  String get attendanceNothingYet;
-
-  /// Shown when a percentage is built on only a few marked classes.
-  ///
-  /// In en, this message translates to:
-  /// **'Too early to mean much'**
-  String get attendanceTooEarly;
-
-  /// Section heading.
-  ///
-  /// In en, this message translates to:
-  /// **'Marks'**
-  String get marksHeading;
 
   /// Heading of the card listing what the last sync changed.
   ///
@@ -1077,24 +813,6 @@ abstract class L {
   /// **'Added to your timetable'**
   String get changeAdded;
 
-  /// Row label for the faculty or speciality the portal reports.
-  ///
-  /// In en, this message translates to:
-  /// **'Programme'**
-  String get settingsProgramme;
-
-  /// Row label for the student number the portal reports.
-  ///
-  /// In en, this message translates to:
-  /// **'Student number'**
-  String get settingsStudentNumber;
-
-  /// Chip on Today saying which week of the semester it is.
-  ///
-  /// In en, this message translates to:
-  /// **'Week {number}'**
-  String weekNumberPill(int number);
-
   /// How many exams fall in an exam session.
   ///
   /// In en, this message translates to:
@@ -1107,35 +825,11 @@ abstract class L {
   /// **'Teaching'**
   String get periodKindTeaching;
 
-  /// Time travel destination in demo mode.
-  ///
-  /// In en, this message translates to:
-  /// **'Exam week'**
-  String get timeTravelExams;
-
   /// Shown where marks would be, because the portal does not publish them.
   ///
   /// In en, this message translates to:
   /// **'Not available yet'**
   String get marksUnavailable;
-
-  /// Explains why the Marks section is empty.
-  ///
-  /// In en, this message translates to:
-  /// **'The portal does not publish marks to the app yet. When it does, they appear here.'**
-  String get marksUnavailableBody;
-
-  /// Heading of the card summing attendance across every subject.
-  ///
-  /// In en, this message translates to:
-  /// **'This semester'**
-  String get attendanceOverall;
-
-  /// Subtitle of the overall attendance card.
-  ///
-  /// In en, this message translates to:
-  /// **'{subjects} subjects · {marked} classes marked'**
-  String attendanceAcross(int subjects, int marked);
 
   /// Bottom tab label.
   ///
@@ -1148,72 +842,6 @@ abstract class L {
   /// In en, this message translates to:
   /// **'Profile'**
   String get profileTitle;
-
-  /// Profile section listing the subjects a student is taking.
-  ///
-  /// In en, this message translates to:
-  /// **'Enrolled courses'**
-  String get profileCourses;
-
-  /// Shown in place of the course list before the portal publishes a semester.
-  ///
-  /// In en, this message translates to:
-  /// **'No subjects yet'**
-  String get profileNoCourses;
-
-  /// The raw register counts for one subject, as the portal sends them.
-  ///
-  /// In en, this message translates to:
-  /// **'{present} present · {absent} absent · {late} late · {excused} excused'**
-  String attendanceCounts(int present, int absent, int late, int excused);
-
-  /// How much of a subject the register has not reached.
-  ///
-  /// In en, this message translates to:
-  /// **'{unmarked} of {total} not marked yet'**
-  String attendanceUnmarkedOf(int unmarked, int total);
-
-  /// The portal’s own percentage, which divides by every lesson of the semester.
-  ///
-  /// In en, this message translates to:
-  /// **'Portal: {percent}% of all {total}'**
-  String attendancePortalPercent(int percent, int total);
-
-  /// Which year of their programme a student is in.
-  ///
-  /// In en, this message translates to:
-  /// **'Year {year}'**
-  String profileYear(String year);
-
-  /// Label above the one attendance figure on Profile.
-  ///
-  /// In en, this message translates to:
-  /// **'Overall attendance'**
-  String get attendanceOverall2;
-
-  /// Warning banner on Profile, below 75%.
-  ///
-  /// In en, this message translates to:
-  /// **'Your attendance is getting low'**
-  String get attendanceLowTitle;
-
-  /// Warning banner on Profile, below 60%.
-  ///
-  /// In en, this message translates to:
-  /// **'Attendance critically low'**
-  String get attendanceCriticalTitle;
-
-  /// Body of the critical attendance banner.
-  ///
-  /// In en, this message translates to:
-  /// **'You risk being barred from exams. Talk to your dean’s office.'**
-  String get attendanceCriticalBody;
-
-  /// The counts the overall percentage is worked out from.
-  ///
-  /// In en, this message translates to:
-  /// **'{attended} of {expected} classes attended'**
-  String attendanceOfExpected(int attended, int expected);
 
   /// Bottom tab label.
   ///
@@ -1281,35 +909,11 @@ abstract class L {
   /// **'Absence hours this semester'**
   String get absenceHoursTitle;
 
-  /// Row label on the attendance card, counting lessons rather than hours.
-  ///
-  /// In en, this message translates to:
-  /// **'Classes missed this semester'**
-  String get absenceLessonsTitle;
-
   /// Absences used against the limit. The used figure may exceed it.
   ///
   /// In en, this message translates to:
   /// **'{used} / {limit}'**
   String absenceOutOf(String used, int limit);
-
-  /// Classes missed out of the classes marked so far.
-  ///
-  /// In en, this message translates to:
-  /// **'{missed} of {expected}'**
-  String absenceOfExpected(int missed, int expected);
-
-  /// Shown on the attendance card at 75% of the limit.
-  ///
-  /// In en, this message translates to:
-  /// **'Warning: you are approaching the critical threshold of {limit} absence hours.'**
-  String absenceApproaching(int limit);
-
-  /// Shown on the attendance card at 90% of the limit.
-  ///
-  /// In en, this message translates to:
-  /// **'You are at {used} of {limit} absence hours. Past the limit you can be barred from exams.'**
-  String absenceAtLimit(int used, int limit);
 
   /// Card heading on Profile.
   ///
