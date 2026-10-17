@@ -779,6 +779,36 @@ no keystore at all — which is what "the app stays runnable" actually asked for
 `./build.sh` checks for the file up front rather than letting Gradle find out
 two minutes in.
 
+**The application ID is `com.application.unify`.** Changed from
+`com.unify.app`, and changed now because now was the only time it could be:
+Google Play keys a listing to its application ID permanently, so the window for
+this closes the moment the first bundle is uploaded. The Gradle `namespace`
+moved with it, the Kotlin sources moved from `com/unify/app/` to
+`com/application/unify/`, and `versionCode` went to `1.1.0+2`. Nothing in the
+manifest had to change: it names `.MainActivity` and `.widget.UnifyWidgetReceiver`
+relative to the namespace, and no Kotlin file imports `R` or `BuildConfig`.
+`unify_readme.md` still says `com.unify.app` and is left alone — it is the
+original spec, it may never be edited, and it already called the ID a
+placeholder.
+
+To anyone holding an earlier build this is not an update but a second app:
+Android identifies an installed app by its application ID. A test device with
+the old build on it keeps it, signs in separately, and keeps its own keystore
+entries and cache, because those are per-app too. Uninstall the old one.
+
+**The home screen widget was never refreshing, and the rename is how it
+surfaced.** `WidgetBridge.androidReceiver` was the bare string
+`UnifyWidgetReceiver`, with a comment saying it must match the manifest. It did
+match the manifest — but `home_widget` does not read the manifest. It resolves
+the name as `"<applicationId>.<name>"` and calls `Class.forName` on the result,
+which looked for `com.unify.app.UnifyWidgetReceiver` while the receiver lives in
+the `widget` subpackage. That throws `ClassNotFoundException`, the plugin turns
+it into a `PlatformException`, and `publish` swallows it along with every other
+reason a widget update can fail — so the home screen only ever redrew on
+Android's own update period, never after a sync. The name is now
+`widget.UnifyWidgetReceiver`, still relative to the application ID rather than
+fully qualified, so that changing the ID again cannot reintroduce this.
+
 **The launcher icon and splash are navy and gold.** The icon is now a gold
 `#C9A14A` serif U on navy `#0A2540`, supplied as artwork rather than drawn, and
 the splash matches it. This is a deliberate exception to the design system and

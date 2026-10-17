@@ -17,8 +17,16 @@ class WidgetBridge {
   /// The key the Kotlin side reads.
   static const String dataKey = 'unify_widget';
 
-  /// Must match the receiver's class name in the manifest.
-  static const String androidReceiver = 'UnifyWidgetReceiver';
+  /// The receiver, named relative to the application id.
+  ///
+  /// `home_widget` resolves this as `"<applicationId>.$androidReceiver"` and
+  /// then `Class.forName`s it, so the `widget.` in front is not decoration: the
+  /// receiver sits in a subpackage, and a bare `UnifyWidgetReceiver` resolves to
+  /// a class that does not exist. That throws, `publish` swallows it the way it
+  /// swallows everything, and the home screen quietly stops keeping up with the
+  /// timetable. Relative rather than fully qualified so that changing the
+  /// application id cannot break it again.
+  static const String androidReceiver = 'widget.UnifyWidgetReceiver';
 
   /// Publishes [data] and asks Android to redraw.
   ///
@@ -41,7 +49,7 @@ class WidgetBridge {
           'empty': data.emptyMessage ?? '',
         }),
       );
-      await HomeWidget.updateWidget(name: androidReceiver);
+      await HomeWidget.updateWidget(androidName: androidReceiver);
     } on Object {
       // No widget, no home screen access, or an older Android. Nothing here is
       // worth failing a sync over.

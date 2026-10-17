@@ -1,4 +1,4 @@
-package com.unify.app.widget
+package com.application.unify.widget
 
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetReceiver

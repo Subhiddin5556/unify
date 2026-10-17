@@ -1,4 +1,4 @@
-package com.unify.app.widget
+package com.application.unify.widget
 
 import android.content.Context
 import androidx.compose.runtime.Composable
@@ -76,7 +76,7 @@ private fun WidgetBody(context: Context, data: UnifyWidgetData) {
             .cornerRadius(22.dp)
             .padding(14.dp)
             // Readme §6.4: tapping it opens Today.
-            .clickable(actionStartActivity<com.unify.app.MainActivity>(context)),
+            .clickable(actionStartActivity<com.application.unify.MainActivity>(context)),
         verticalAlignment = Alignment.Top,
     ) {
         if (data.entries.isEmpty()) {

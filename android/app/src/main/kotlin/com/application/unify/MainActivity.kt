@@ -1,4 +1,4 @@
-package com.unify.app
+package com.application.unify
 
 import io.flutter.embedding.android.FlutterActivity
 

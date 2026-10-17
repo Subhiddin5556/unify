@@ -1,4 +1,4 @@
-package com.unify.app.widget
+package com.application.unify.widget
 
 import android.content.Context
 import es.antonborri.home_widget.HomeWidgetPlugin

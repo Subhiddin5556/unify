@@ -36,7 +36,7 @@ if (hasReleaseKey) {
 }
 
 android {
-    namespace = "com.unify.app"
+    namespace = "com.application.unify"
     // Pinned, not inherited. These used to read flutter.compileSdkVersion and
     // friends, which move when Flutter is upgraded — a target level is a
     // release decision and a Play requirement, not something to find out about
@@ -56,8 +56,10 @@ android {
     }
 
     defaultConfig {
-        // Placeholder: the owner may change this before publishing to Google Play.
-        applicationId = "com.unify.app"
+        // Permanent once the first bundle is uploaded: Play keys the listing to
+        // this string and will not take a replacement. Changed from com.unify.app
+        // before any upload, which is the only moment it can be changed at all.
+        applicationId = "com.application.unify"
         // Android 7.0. Below this there is no java.time to desugar back to and
         // Flutter itself does not support the device.
         minSdk = 24

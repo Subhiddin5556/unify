@@ -326,8 +326,10 @@ listing can do.
    it. An AAB cannot be installed with `adb` — use `./build.sh` for something
    to put on a phone.
 
-4. **The application ID.** It is `com.unify.app`. Change it before the first
-   upload or never: Play keys the listing to it permanently.
+4. **The application ID.** It is `com.application.unify`, changed from
+   `com.unify.app` before any upload — which was the only moment it could be
+   changed at all, because Play keys the listing to it permanently. It is fixed
+   now.
 
 5. **Store listing**: a short and full description, at least two screenshots, a
    512×512 icon, and a feature graphic. `assets/branding/app_icon.png` is the
