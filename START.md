@@ -330,8 +330,9 @@ listing can do.
    upload or never: Play keys the listing to it permanently.
 
 5. **Store listing**: a short and full description, at least two screenshots, a
-   512×512 icon (`brand/play-store-icon-512.png` is ready), and a feature
-   graphic.
+   512×512 icon, and a feature graphic. `assets/branding/app_icon.png` is the
+   icon that ships on the launcher and is already exactly 512×512, so it can go
+   straight in.
 
 6. **A privacy policy.** Play requires the page to exist even when there is
    almost nothing to say, and here there is almost nothing to say: Unify has no
