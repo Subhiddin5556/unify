@@ -233,12 +233,26 @@ needs_portal() {
   fi
 }
 
-# A release build with no keystore is signed with the debug key. Gradle says so
-# too, but it says it in the middle of a few hundred lines of its own output.
-warn_if_unsigned() {
+# A release has to be signed with the upload key, and Gradle stops if it cannot
+# be. It says why, but it says it a few hundred lines into its own output and
+# two minutes from now, so say it here instead.
+needs_release_key() {
   if [[ ! -f android/key.properties ]]; then
-    warn 'android/key.properties is missing — this will be signed with the debug key'
-    note 'installable, but Google Play will refuse it. See android/key.properties.example.'
+    die "a release has to be signed with the upload key, and android/key.properties doesn't exist.
+
+  Make the keystore once, and back it up off this machine — replacing it
+  is a two-day request to Google Play that only the account owner can make:
+      keytool -genkeypair -v -keystore ~/keystores/unify-upload.jks \\
+          -storetype PKCS12 -keyalg RSA -keysize 2048 \\
+          -validity 10000 -alias upload
+
+  Then point key.properties at it:
+      cp android/key.properties.example android/key.properties
+
+  Both files are gitignored, so they are on this machine and nowhere else.
+
+  For something to put on a phone right now, ./build.sh debug needs none
+  of this."
   fi
 }
 
@@ -358,7 +372,7 @@ case "$MODE" in
 
   portal)
     needs_portal
-    warn_if_unsigned
+    needs_release_key
     step "Building a release APK against the portal"
     flutter build apk --release --dart-define-from-file="$ENV_FILE" "$STAMP_DEFINE"
     built
@@ -366,7 +380,7 @@ case "$MODE" in
 
   bundle)
     needs_portal
-    warn_if_unsigned
+    needs_release_key
     step 'Building an AAB for Google Play'
     # `|| true` on purpose: flutter exits 1 when it cannot run apkanalyzer to
     # confirm the native libraries were stripped, which is a missing SDK tool
@@ -379,7 +393,7 @@ case "$MODE" in
 
   split)
     needs_portal
-    warn_if_unsigned
+    needs_release_key
     step 'Building one release APK per processor'
     note 'app-arm64-v8a-release.apk is the one almost every phone wants'
     flutter build apk --release --split-per-abi --dart-define-from-file="$ENV_FILE" "$STAMP_DEFINE"

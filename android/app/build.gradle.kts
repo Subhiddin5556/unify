@@ -17,10 +17,11 @@ plugins {
 // Release signing, read from android/key.properties — which is gitignored, and
 // never in the repository. android/key.properties.example says what goes in it.
 //
-// When the file is absent the release build falls back to the debug key, so
-// `./build.sh` still works on a machine that has no keystore. That build is
-// perfectly installable and completely unpublishable: Play rejects a debug
-// signature. The warning below is the only notice you get, so read it.
+// Without that file there is no release signing config, and the release build
+// stops rather than producing something. It used to fall back to the debug key
+// so a machine with no keystore could still build a release, which was a
+// mistake: a debug-signed bundle looks exactly like a real one right up until
+// Play rejects the upload, and that is far too late to find out.
 val keystorePropertiesFile = rootProject.file("key.properties")
 val keystoreProperties = Properties()
 val hasReleaseKey = keystorePropertiesFile.exists()
@@ -28,8 +29,8 @@ if (hasReleaseKey) {
     keystorePropertiesFile.inputStream().use { keystoreProperties.load(it) }
 } else {
     logger.lifecycle(
-        "Unify: android/key.properties not found — a release build will be " +
-            "signed with the debug key and Google Play will refuse it. " +
+        "Unify: android/key.properties not found — debug builds are fine, " +
+            "but a release has nothing to sign with and will stop. " +
             "See android/key.properties.example.",
     )
 }
@@ -91,16 +92,36 @@ android {
 
     buildTypes {
         release {
-            signingConfig =
-                if (hasReleaseKey) {
-                    signingConfigs.getByName("release")
-                } else {
-                    signingConfigs.getByName("debug")
-                }
+            // The upload key, or nothing — findByName, because the config above
+            // only exists when the keystore does. The guard below handles the
+            // nothing.
+            signingConfig = signingConfigs.findByName("release")
             // R8 and resource shrinking are not set here: Flutter's Gradle
             // plugin switches both on for release and adds proguard-rules.pro
             // next to this file. Setting them again would only make it look
             // like they are this file's decision.
+        }
+    }
+}
+
+// An unsigned release does not announce itself: it builds, it is named like any
+// other, and Play turns it away. So stop when a release is actually asked for.
+//
+// Once the task graph is known, rather than inside the release task: both work,
+// but a task would fail at the end of a two-minute build having already
+// compiled everything, and this fails in seconds. Debug builds, `flutter test`
+// and the tooling's own Gradle passes never put a release task in the graph, so
+// none of them are affected.
+if (!hasReleaseKey) {
+    gradle.taskGraph.whenReady {
+        val wantsRelease =
+            allTasks.any { it.name == "bundleRelease" || it.name == "assembleRelease" }
+        if (wantsRelease) {
+            throw GradleException(
+                "Unify: android/key.properties is missing, so there is no upload " +
+                    "key to sign this release with. See " +
+                    "android/key.properties.example. `./build.sh debug` needs none.",
+            )
         }
     }
 }

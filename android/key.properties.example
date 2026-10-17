@@ -1,17 +1,25 @@
 # Copy to android/key.properties and fill in. That file is gitignored, and so is
-# the keystore itself — neither ever goes near the repository.
+# the keystore itself — neither ever goes near the repository. Keep the keystore
+# outside the working tree as well, so that `git clean` and a fresh checkout
+# cannot take it with them.
 #
-# Make the keystore once, and keep it somewhere you will still have it in four
-# years: the same key has to sign every future update, and Google Play will not
-# accept a replacement. Losing it means publishing a new app under a new
-# listing, with none of the installs.
+# Make the keystore once and back it up somewhere other than this machine. It
+# signs every upload, and replacing it is a request to Google Play that only the
+# account owner can make and that takes about two days to take effect. It is not
+# fatal — new apps use Play App Signing, so Google holds the key that actually
+# signs what phones install, and this is only the key that gets it to them.
 #
-#   keytool -genkey -v -keystore ~/unify-upload.jks \
-#       -keyalg RSA -keysize 2048 -validity 10000 -alias upload
+#   keytool -genkeypair -v -keystore ~/keystores/unify-upload.jks \
+#       -storetype PKCS12 -keyalg RSA -keysize 2048 \
+#       -validity 10000 -alias upload
+#
+# Without this file a release build stops. It does not fall back to the debug
+# key: that produced something that looked like a real release until Play
+# rejected it. `./build.sh debug` needs no keystore.
 #
 # storeFile is absolute, or relative to the android/ folder.
 
-storeFile=/home/you/unify-upload.jks
+storeFile=/home/you/keystores/unify-upload.jks
 storePassword=the-keystore-password
 keyAlias=upload
 keyPassword=the-key-password

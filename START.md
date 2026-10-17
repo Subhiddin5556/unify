@@ -274,19 +274,46 @@ listing can do.
 
 1. **A Google Play developer account** — a one-off fee.
 
-2. **An upload key.** Make it once, and keep it somewhere you will still have
-   it in four years: the same key signs every future update, and Play will not
-   accept a replacement.
+2. **An upload key — this one already exists on this machine.** It is at
+   `~/keystores/unify-upload.jks`, with `android/key.properties` pointing at it
+   and holding its password. Both are gitignored and readable only by you.
+
+   **Back both up somewhere other than this computer**, today — they are on
+   this machine and nowhere else. A copy of the `.jks` file plus its password in
+   a password manager is enough; the password is the `storePassword` line in
+   `android/key.properties`.
+
+   Losing it is recoverable but slow. Every new app on Play uses Play App
+   Signing, which means Google holds the key that actually signs what phones
+   install, and this one only gets your build to Google. If it goes missing you
+   make a new one and use **Play Console → Play Store protection → Manage Play
+   app signing → Request upload key reset**, which only the account owner can
+   do and which takes roughly two days. Nobody loses their installs, you just
+   cannot ship anything that week.
+
+   On a different machine, or if it is ever lost before the first upload:
 
    ```bash
-   keytool -genkey -v -keystore ~/unify-upload.jks \
-       -keyalg RSA -keysize 2048 -validity 10000 -alias upload
+   keytool -genkeypair -v -keystore ~/keystores/unify-upload.jks \
+       -storetype PKCS12 -keyalg RSA -keysize 2048 \
+       -validity 10000 -alias upload
    cp android/key.properties.example android/key.properties
    ```
 
-   Then fill in the four values. Both the keystore and `key.properties` are
-   gitignored. Until that file exists, a release build is signed with the debug
-   key — `./build.sh` warns about it, and Play refuses it.
+   Then fill in the four values. Without `key.properties` a release build
+   stops — it does not quietly fall back to the debug key, because a
+   debug-signed bundle looks exactly like a real one until Play rejects it.
+   `./build.sh debug` needs none of this.
+
+   To check what a built bundle was signed with:
+
+   ```bash
+   jarsigner -verify -verbose:summary -certs \
+       build/app/outputs/bundle/release/app-release.aab | head -20
+   ```
+
+   It should say `jar verified` and name `CN=Unify`. `CN=Android Debug` means
+   the debug key, and Play will refuse it.
 
 3. **An app bundle**, which is the format Play takes:
 

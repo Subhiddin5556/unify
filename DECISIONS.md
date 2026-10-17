@@ -389,10 +389,6 @@ project and a fixed repository.
 tested there and on a 360×640 phone. Layouts flex rather than clamping
 `textScaler`, so larger settings still work, but they are not asserted.
 
-**Release signing.** Release builds are still signed with the debug key, which
-Google Play will not accept. START.md §8 covers what the owner needs to do; it
-needs a keystore only they can create.
-
 **The security model has now been verified against a live database.** On
 3 Oct 2026, against the real project over HTTP, with two throwaway courses and
 an anonymous device: a wrong code returned the generic `rejected`; a code typed
@@ -765,13 +761,33 @@ link to. A design system is only worth anything if it survives a plan that asks
 nicely. The cleanup, the code-quality pass and the release configuration in that
 plan were all worth doing, and were done.
 
-**Release signing reads `android/key.properties`, and falls back to the debug
-key when it is absent.** A missing keystore cannot be allowed to break
-`./build.sh` for everyone who only wants to put the app on a phone — the working
-agreement is that the app stays runnable. But a debug-signed release is
-unpublishable and looks identical to a real one, so both Gradle and `./build.sh`
-say so out loud, and `android/key.properties.example` explains what to make and
-why losing it cannot be undone.
+**Release signing reads `android/key.properties`, and a release without it
+stops.** This first fell back to the debug key, so that a machine with no
+keystore could still build a release and the app stayed runnable for anyone who
+only wanted it on a phone. That was the wrong trade. A debug-signed bundle is
+byte-for-byte as plausible as a real one — same name, same place, builds
+without complaint — and the first thing that disagrees is Play, rejecting the
+upload. So the fallback is gone: `signingConfigs` only has a `release` config
+when the keystore is there, `buildTypes.release` takes it with `findByName`, and
+a `bundleRelease` or `assembleRelease` with nothing to sign with fails as soon
+as the task graph is known — seconds in, rather than at the end of a build that
+had already compiled everything. Debug builds, `flutter test` and the
+tooling's own Gradle passes are untouched, and `./build.sh debug` still needs
+no keystore at all — which is what "the app stays runnable" actually asked for.
+`./build.sh` checks for the file up front rather than letting Gradle find out
+two minutes in.
+
+**The upload keystore lives outside the repository.** It is at
+`~/keystores/unify-upload.jks` — RSA 2048, alias `upload`, valid to March 2054,
+`CN=Unify, OU=Upload key, O=Unify`, SHA-256 fingerprint beginning `03:E1:15:3E`.
+Gitignored twice over, but a path outside the working tree cannot be committed
+by accident, survives `git clean -xfd`, and is not deleted with the checkout.
+`android/key.properties` holds its absolute path and password; both files are
+mode 600 and exist on one machine, so the keystore is the one thing here that
+has to be backed up somewhere else. Losing it is recoverable and slow rather
+than fatal: new apps are enrolled in Play App Signing, so Google holds the key
+that signs what phones install and this is only the upload key, which the
+account owner can reset from the Play Console in about two days.
 
 **`minSdk`, `targetSdk` and `compileSdk` are pinned, not inherited.** They read
 `flutter.minSdkVersion` and friends, which move when Flutter is upgraded. A
