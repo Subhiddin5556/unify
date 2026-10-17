@@ -1145,5 +1145,55 @@
   "gradesGpaUnavailable": "The portal does not publish grades or GPA to the app yet. When it does, they appear here.",
   "@gradesGpaUnavailable": {
       "description": "Explains the empty Grades and GPA card."
+  },
+  "gpaCurrent": "Current semester",
+  "@gpaCurrent": {
+      "description": "Label under a GPA figure."
+  },
+  "gpaCumulative": "Cumulative",
+  "@gpaCumulative": {
+      "description": "Label under a GPA figure."
+  },
+  "gpaOutOf": "out of {scale}",
+  "@gpaOutOf": {
+      "description": "The scale a GPA is measured on.",
+      "placeholders": {
+          "scale": {
+              "type": "String",
+              "example": "4.0"
+          }
+      }
+  },
+  "gradesNoneYet": "Nothing marked yet",
+  "@gradesNoneYet": {
+      "description": "Shown on the Grades card when the portal has marks but none for this student."
+  },
+  "gradesWeightShare": "{percent}% of the subject",
+  "@gradesWeightShare": {
+      "description": "How much of a subject one mark is worth.",
+      "placeholders": {
+          "percent": {
+              "type": "int",
+              "example": "40"
+          }
+      }
+  },
+  "gradesOutOf": "{score} of {max}",
+  "@gradesOutOf": {
+      "description": "A mark and what it was out of.",
+      "placeholders": {
+          "score": {
+              "type": "String",
+              "example": "36"
+          },
+          "max": {
+              "type": "String",
+              "example": "40"
+          }
+      }
+  },
+  "gradesAwaited": "Not marked yet",
+  "@gradesAwaited": {
+      "description": "A piece of work that has been set but not marked."
   }
 }

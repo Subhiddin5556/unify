@@ -1328,6 +1328,48 @@ abstract class L {
   /// In en, this message translates to:
   /// **'The portal does not publish grades or GPA to the app yet. When it does, they appear here.'**
   String get gradesGpaUnavailable;
+
+  /// Label under a GPA figure.
+  ///
+  /// In en, this message translates to:
+  /// **'Current semester'**
+  String get gpaCurrent;
+
+  /// Label under a GPA figure.
+  ///
+  /// In en, this message translates to:
+  /// **'Cumulative'**
+  String get gpaCumulative;
+
+  /// The scale a GPA is measured on.
+  ///
+  /// In en, this message translates to:
+  /// **'out of {scale}'**
+  String gpaOutOf(String scale);
+
+  /// Shown on the Grades card when the portal has marks but none for this student.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing marked yet'**
+  String get gradesNoneYet;
+
+  /// How much of a subject one mark is worth.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% of the subject'**
+  String gradesWeightShare(int percent);
+
+  /// A mark and what it was out of.
+  ///
+  /// In en, this message translates to:
+  /// **'{score} of {max}'**
+  String gradesOutOf(String score, String max);
+
+  /// A piece of work that has been set but not marked.
+  ///
+  /// In en, this message translates to:
+  /// **'Not marked yet'**
+  String get gradesAwaited;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

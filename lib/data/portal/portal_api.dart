@@ -1,8 +1,10 @@
 import 'dart:typed_data';
 
 import '../../domain/models/announcement.dart';
+import '../../domain/models/grades.dart';
 import '../../domain/models/student.dart';
 import 'portal_client.dart';
+import 'portal_grades_parse.dart';
 import 'portal_parse.dart';
 import 'portal_updates_parse.dart';
 
@@ -26,6 +28,14 @@ class PortalApi {
 
   /// `GET` — the student's photo, as JPEG bytes.
   static const String photoPath = 'photo/';
+
+  /// `GET` — the marks, and the GPA with them.
+  ///
+  /// **The portal does not have this call yet.** A 404 is read as "the portal
+  /// does not publish marks", which the Grades card says plainly rather than
+  /// showing an empty list of someone's results. See
+  /// `portal_grades_parse.dart` for the shape being asked for.
+  static const String gradesPath = 'grades/';
 
   /// `GET` — what the university has published for students to read.
   ///
@@ -73,6 +83,18 @@ class PortalApi {
 
   Future<PortalSchedule> schedule(String token) async =>
       PortalParse.schedule(await _client.get(schedulePath, token: token));
+
+  /// The marks and the GPA, or [Grades.unavailable] when the portal has no
+  /// such call.
+  Future<Grades> grades(String token) async {
+    try {
+      return PortalGradesParse.parse(
+        await _client.get(gradesPath, token: token),
+      );
+    } on PortalBadReply {
+      return Grades.unavailable;
+    }
+  }
 
   /// What the university has published, or [Announcements.unavailable] when
   /// the portal has no such call.

@@ -163,6 +163,17 @@ StudentContext _contextOf(StudentSnapshot snapshot, {required bool isOffline}) =
       syncedAt: snapshot.syncedAt,
     );
 
+/// The marks and the GPA. Re-read on a pull-to-refresh.
+final FutureProvider<Grades> gradesProvider = FutureProvider<Grades>((
+  Ref ref,
+) async {
+  final Session session = await ref.watch(sessionProvider.future);
+  if (!session.isSignedIn) {
+    return Grades.unavailable;
+  }
+  return ref.watch(repositoryProvider).grades();
+});
+
 /// What the university has published. Re-read on a pull-to-refresh.
 final FutureProvider<Announcements> announcementsProvider =
     FutureProvider<Announcements>((Ref ref) async {

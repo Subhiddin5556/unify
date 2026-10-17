@@ -775,4 +775,31 @@ class LEn extends L {
   @override
   String get gradesGpaUnavailable =>
       'The portal does not publish grades or GPA to the app yet. When it does, they appear here.';
+
+  @override
+  String get gpaCurrent => 'Current semester';
+
+  @override
+  String get gpaCumulative => 'Cumulative';
+
+  @override
+  String gpaOutOf(String scale) {
+    return 'out of $scale';
+  }
+
+  @override
+  String get gradesNoneYet => 'Nothing marked yet';
+
+  @override
+  String gradesWeightShare(int percent) {
+    return '$percent% of the subject';
+  }
+
+  @override
+  String gradesOutOf(String score, String max) {
+    return '$score of $max';
+  }
+
+  @override
+  String get gradesAwaited => 'Not marked yet';
 }

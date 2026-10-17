@@ -723,3 +723,29 @@ than painting every row.
 
 **"Why are notifications not coming?" is gone**, with the battery-help screen
 behind it, as asked.
+
+## Grades and GPA, built ahead of the endpoint
+
+The speculative grades parser deleted earlier in this file is back, and the
+difference is worth stating because it looks like a reversal. The deleted one
+guessed: it accepted three shapes nobody had agreed to, against a path nobody
+had confirmed. This one is written to a contract the app *published* —
+PORTAL-REQUEST.md §4, sent to DII IT — and its test file is that request in
+executable form. The same pattern as the Updates tab: build to the agreed
+shape, 404 means "not available yet", and confirming the real endpoint is
+reading a test rather than writing a parser.
+
+GPA shows both figures when the portal sends both, with the scale beside each,
+because "3.72" out of 4 and out of 5 are different pieces of news.
+
+**Grades are coloured only where colour earns itself.** The request was green at
+80 and above, amber between 60 and 79, red below. Amber means *now* everywhere
+in this app and green belongs to the subject palette, so a three-colour scale
+would both repaint the vocabulary and turn a list of subjects into a scoreboard.
+A failing mark gets `danger`; everything else is ordinary text. Same rule as the
+register marks on a lesson row, and a one-line change per state if the full
+scale is wanted after seeing it on a phone.
+
+A subject expands to its breakdown only when the portal sent one — a row that
+invites a tap and then does nothing is worse than a row that does not invite
+one.

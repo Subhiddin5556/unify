@@ -218,9 +218,14 @@ computed anywhere, send it in the same reply:
 Both figures are optional — the card shows whichever arrives, and both side by
 side if there are two.
 
-**So this one is a question first:** what does the portal already have? If
-marks exist in a table somewhere, send us a sample reply in any shape and we
-will read it.
+**The app side is finished and waiting.** The cards are built, the parser is
+written to the shape below, and `test/domain/portal_grades_parse_test.dart`
+asserts it — so the day this endpoint answers, marks and GPA appear with no
+further work on our side. Until then both cards say "Not available yet".
+
+**It is still a question first:** what does the portal already have? If marks
+exist in a table somewhere, send us a sample reply in any shape and we will
+read it rather than ask you to reshape it.
 
 If it is easier for you to be given a shape, this is one that fits the screen:
 

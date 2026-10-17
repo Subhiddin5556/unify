@@ -123,6 +123,22 @@ class PortalRepository implements UnifyRepository {
   }
 
   @override
+  Future<Grades> grades() async {
+    final PortalSession? session = await _credentials.read();
+    if (session == null) {
+      return Grades.unavailable;
+    }
+    try {
+      return await _api.grades(session.token);
+    } on PortalFailure {
+      // Offline, or the portal said no. Not cached: there is no endpoint to
+      // cache from yet, and persisting a shape nobody has sent is work to
+      // undo. A pull refreshes it.
+      return const Grades();
+    }
+  }
+
+  @override
   Future<Announcements> announcements() async {
     final PortalSession? session = await _credentials.read();
     if (session == null) {

@@ -1,4 +1,6 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:unify/design/tokens.dart';
 import 'package:unify/domain/models.dart';
 import 'package:unify/domain/timetable_data.dart';
 import 'package:unify/features/profile/profile_screen.dart';
@@ -181,6 +183,112 @@ void main() {
     // different fact. See PORTAL-REQUEST.md.
     expect(find.text('Grades · GPA'), findsOneWidget);
     expect(find.text('Not available yet'), findsOneWidget);
+  });
+
+  group('once the portal publishes marks', () {
+    const Grades marks = Grades(
+      gpa: Gpa(current: 3.72, cumulative: 3.65, scale: 4),
+      courses: <CourseGrades>[
+        CourseGrades(
+          courseCode: 'SS 201',
+          courseName: 'Culturology',
+          score: 78,
+          max: 100,
+          letter: 'B+',
+          entries: <GradeEntry>[
+            GradeEntry(title: 'Midterm', score: 36, max: 40, weight: 0.4),
+            GradeEntry(title: 'Final', max: 60, weight: 0.6),
+          ],
+        ),
+        CourseGrades(
+          courseCode: 'CHEM 201',
+          courseName: 'Organic Chemistry',
+          score: 48,
+          max: 100,
+        ),
+      ],
+    );
+
+    Future<void> pumpWithMarks(WidgetTester tester) async {
+      await pumpUnifyWithProviders(
+        tester,
+        const ProfileScreen(),
+        repository: FakeRepository(data: _data())..marks = marks,
+      );
+      await tester.pump(const Duration(milliseconds: 400));
+    }
+
+    testWidgets('both GPA figures show, with the scale beside them', (
+      WidgetTester tester,
+    ) async {
+      await pumpWithMarks(tester);
+
+      expect(find.text('3.72'), findsOneWidget);
+      expect(find.text('3.65'), findsOneWidget);
+      expect(find.text('Current semester'), findsOneWidget);
+      expect(find.text('Cumulative'), findsOneWidget);
+      // "3.72" out of 4 and out of 5 are different pieces of news.
+      expect(find.text('out of 4'), findsNWidgets(2));
+    });
+
+    testWidgets('one row per subject, with its own figure', (
+      WidgetTester tester,
+    ) async {
+      await pumpWithMarks(tester);
+
+      expect(find.text('Culturology'), findsOneWidget);
+      expect(find.text('SS 201'), findsOneWidget);
+      expect(find.text('78 of 100 · B+'), findsOneWidget);
+      expect(find.text('48 of 100'), findsOneWidget);
+    });
+
+    testWidgets('a failing subject is the one coloured red', (
+      WidgetTester tester,
+    ) async {
+      await pumpWithMarks(tester);
+
+      // Green at 80 and amber in the middle would repaint the app's
+      // vocabulary — amber means *now* — and turn a list of subjects into a
+      // scoreboard. Only the fact worth acting on gets a colour.
+      final Text failing = tester.widget<Text>(find.text('48 of 100'));
+      expect(failing.style?.color, UColor.danger);
+
+      final Text passing = tester.widget<Text>(find.text('78 of 100 · B+'));
+      expect(passing.style?.color, UColor.textPrimary);
+    });
+
+    testWidgets('tapping a subject opens its breakdown, and closes it', (
+      WidgetTester tester,
+    ) async {
+      await pumpWithMarks(tester);
+
+      expect(find.text('Midterm'), findsNothing);
+
+      await tester.tap(find.text('Culturology'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Midterm'), findsOneWidget);
+      expect(find.text('36 of 40'), findsOneWidget);
+      expect(find.text('40% of the subject'), findsOneWidget);
+      // Work that has been set but not marked is shown, not hidden.
+      expect(find.text('Final'), findsOneWidget);
+      expect(find.text('Not marked yet'), findsOneWidget);
+
+      await tester.tap(find.text('Culturology'));
+      await tester.pumpAndSettle();
+      expect(find.text('Midterm'), findsNothing);
+    });
+
+    testWidgets('a subject with no breakdown does not pretend to expand', (
+      WidgetTester tester,
+    ) async {
+      await pumpWithMarks(tester);
+
+      await tester.tap(find.text('Organic Chemistry'));
+      await tester.pumpAndSettle();
+      // Nothing to open, and nothing opened.
+      expect(find.text('Midterm'), findsNothing);
+    });
   });
 
   testWidgets('the notifications help button is gone', (

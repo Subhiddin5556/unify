@@ -112,6 +112,13 @@ abstract interface class UnifyRepository {
   /// Fetches the semester again, works out what changed, and caches it.
   Future<SyncOutcome> sync();
 
+  /// The marks and the GPA.
+  ///
+  /// [Grades.unavailable] when the portal has no such call, which is where
+  /// things stand — the card says so rather than showing an empty list of
+  /// someone's results.
+  Future<Grades> grades();
+
   /// What the university has published for students to read.
   ///
   /// [Announcements.unavailable] when the portal has no such call, which is

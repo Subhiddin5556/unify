@@ -16,6 +16,7 @@ import '../../l10n/app_localizations.dart';
 import '../shared/offline_note.dart';
 import '../shared/resync.dart';
 import 'attendance_card.dart';
+import 'grades_cards.dart';
 import 'notification_settings.dart';
 import 'profile_cards.dart';
 
@@ -40,6 +41,7 @@ class ProfileScreen extends ConsumerWidget {
     final L l10n = L.of(context);
     final StudentProfile? student = ref.watch(sessionProvider).value?.student;
     final StudentContext? data = ref.watch(studentContextProvider).value;
+    final Grades grades = ref.watch(gradesProvider).value ?? const Grades();
 
     return ColoredBox(
       color: UColor.bg,
@@ -69,17 +71,32 @@ class ProfileScreen extends ConsumerWidget {
                   AttendanceCard(data: data.data, l10n: l10n),
                   const SizedBox(height: USpace.s16),
                 ],
-                // GPA and the per-subject grades come from the same place the
-                // portal does not have yet, so they are one honest note rather
-                // than two empty boxes.
-                UProfileCard(
-                  icon: UIcons.grades,
-                  title: '${l10n.gradesCardTitle} · ${l10n.gpaTitle}',
-                  child: UNotAvailableYet(
-                    body: l10n.gradesGpaUnavailable,
-                    l10n: l10n,
+                // Two cards once there is something to put in them, and one
+                // honest note until then: both wait on the endpoint the portal
+                // does not have, and two empty boxes stacked up is worse than
+                // one sentence saying why.
+                if (!grades.gpa.isEmpty) ...<Widget>[
+                  GpaCard(gpa: grades.gpa, l10n: l10n),
+                  const SizedBox(height: USpace.s16),
+                ],
+                if (grades.courses.isNotEmpty)
+                  GradesCard(grades: grades.courses, l10n: l10n)
+                else if (grades.gpa.isEmpty)
+                  UProfileCard(
+                    icon: UIcons.grades,
+                    title: '${l10n.gradesCardTitle} · ${l10n.gpaTitle}',
+                    child: grades.available
+                        ? Text(
+                            l10n.gradesNoneYet,
+                            style: UText.body.copyWith(
+                              color: UColor.textSecondary,
+                            ),
+                          )
+                        : UNotAvailableYet(
+                            body: l10n.gradesGpaUnavailable,
+                            l10n: l10n,
+                          ),
                   ),
-                ),
                 const SizedBox(height: USpace.s32),
                 const NotificationSettings(),
                 const SizedBox(height: USpace.s32),

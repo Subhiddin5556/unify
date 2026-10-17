@@ -47,6 +47,9 @@ class FakeRepository implements UnifyRepository {
   /// What the portal has published. Unavailable is today's reality.
   Announcements posts = Announcements.unavailable;
 
+  /// The marks. Unavailable is today's reality here too.
+  Grades marks = Grades.unavailable;
+
   StudentSnapshot get snapshot => StudentSnapshot(
     student: student,
     data: data,
@@ -81,6 +84,9 @@ class FakeRepository implements UnifyRepository {
 
   @override
   Future<Announcements> announcements() async => posts;
+
+  @override
+  Future<Grades> grades() async => marks;
 
   @override
   Future<Uint8List?> photo() async => photoBytes;
