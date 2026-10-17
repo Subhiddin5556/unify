@@ -74,7 +74,7 @@ class FilePhotoCache implements PhotoCache {
   }
 }
 
-/// Demo mode and tests.
+/// Keeps the photo in memory. Tests only.
 class InMemoryPhotoCache implements PhotoCache {
   final Map<String, Uint8List> _entries = <String, Uint8List>{};
 

@@ -7,8 +7,8 @@ import '../tokens.dart';
 /// A switch.
 ///
 /// Readme §4.7 forbids the Material `Switch`; `CupertinoSwitch` themed to our
-/// colours is the sanctioned alternative. On means the accent colour — amber for
-/// students, blue for admin — and off is a plain raised surface.
+/// colours is the sanctioned alternative. On means amber, and off is a plain
+/// raised surface.
 class UToggle extends StatelessWidget {
   const UToggle({super.key, required this.value, this.onChanged});
 

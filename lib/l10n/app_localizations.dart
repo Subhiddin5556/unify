@@ -847,7 +847,7 @@ abstract class L {
   ///
   /// In en, this message translates to:
   /// **'Updates'**
-  String get tabUpdates2;
+  String get tabUpdates;
 
   /// Large title on the Updates screen.
   ///

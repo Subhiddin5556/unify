@@ -161,7 +161,7 @@ abstract final class UText {
     color: UColor.textPrimary,
   );
 
-  /// NOW, NEXT, TOMORROW, ADMIN — and the date on Today.
+  /// NOW, NEXT, TOMORROW, WHAT CHANGED — and the date on Today.
   ///
   /// These are the **only uppercase text in the app**. Callers uppercase the
   /// string themselves; this is just the style.

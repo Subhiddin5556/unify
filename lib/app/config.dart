@@ -17,11 +17,6 @@ abstract final class UnifyConfig {
 
   static const String portalApiKey = String.fromEnvironment('PORTAL_API_KEY');
 
-  /// Without the key the portal refuses every call, so the app says so once at
-  /// the sign-in screen rather than failing a request at a time.
-  static bool get hasPortal =>
-      portalBaseUrl.isNotEmpty && portalApiKey.isNotEmpty;
-
   /// When this APK was built, stamped in by `build.sh`.
   ///
   /// Shown in Settings → About next to the version. Two builds of 1.1.0 are
@@ -34,5 +29,4 @@ abstract final class UnifyConfig {
       buildStamp.isEmpty ? version : '$version · $buildStamp';
 
   static const String version = '1.1.0';
-
 }

@@ -151,7 +151,7 @@ class _StudentShellState extends ConsumerState<StudentShell> {
                   activeIcon: UIconsFill.week,
                 ),
                 UTabItem(
-                  label: l10n.tabUpdates2,
+                  label: l10n.tabUpdates,
                   icon: UIcons.updates,
                   activeIcon: UIconsFill.updates,
                 ),

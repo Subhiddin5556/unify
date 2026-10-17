@@ -5,8 +5,7 @@ import 'models/dated_lesson.dart';
 ///
 /// The portal sends its own summary and it is preferred wherever it exists —
 /// it can see things the app was not given. This is for the subjects it leaves
-/// out, and for demo mode, where the register and the summary have to agree
-/// because they are generated from the same lessons.
+/// out, counted from the register the app does have.
 List<CourseAttendance> summariseAttendance(List<DatedLesson> lessons) {
   final Map<String, List<DatedLesson>> bySubject = <String, List<DatedLesson>>{};
   for (final DatedLesson lesson in lessons) {

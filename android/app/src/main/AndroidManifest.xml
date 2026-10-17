@@ -12,7 +12,7 @@
     <!-- Scheduled reminders are lost on reboot unless they are re-planned. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
 
-    <!-- Importing a timetable and syncing a Google Sheet. -->
+    <!-- Signing in to the portal, and syncing the semester behind the cache. -->
     <uses-permission android:name="android.permission.INTERNET"/>
     <application
         android:label="Unify"

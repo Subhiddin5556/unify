@@ -20,7 +20,6 @@ class ULargeTitleScaffold extends StatelessWidget {
     this.eyebrow,
     this.trailing,
     this.background,
-    this.onTitleLongPress,
   });
 
   final String title;
@@ -35,9 +34,6 @@ class ULargeTitleScaffold extends StatelessWidget {
 
   /// Painted behind the header. The ambient glow on Today.
   final Widget? background;
-
-  /// Demo mode hangs time travel off the Today title.
-  final VoidCallback? onTitleLongPress;
 
   static const double barHeight = 44;
   static const double _largeTitleBlock = 52;
@@ -59,7 +55,6 @@ class ULargeTitleScaffold extends StatelessWidget {
                 eyebrow: eyebrow,
                 trailing: trailing,
                 topInset: topInset,
-                onTitleLongPress: onTitleLongPress,
                 reduceMotion: reduceMotion(context),
               ),
             ),
@@ -80,7 +75,6 @@ class _LargeTitleDelegate extends SliverPersistentHeaderDelegate {
     required this.eyebrow,
     required this.trailing,
     required this.topInset,
-    required this.onTitleLongPress,
     required this.reduceMotion,
   });
 
@@ -88,7 +82,6 @@ class _LargeTitleDelegate extends SliverPersistentHeaderDelegate {
   final Widget? eyebrow;
   final Widget? trailing;
   final double topInset;
-  final VoidCallback? onTitleLongPress;
   final bool reduceMotion;
 
   @override
@@ -149,14 +142,11 @@ class _LargeTitleDelegate extends SliverPersistentHeaderDelegate {
               eyebrow!,
               const SizedBox(height: USpace.s4),
             ],
-            GestureDetector(
-              onLongPress: onTitleLongPress,
-              child: Text(
-                title,
-                style: UText.largeTitle,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
+            Text(
+              title,
+              style: UText.largeTitle,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
             const SizedBox(height: USpace.s8),
           ],

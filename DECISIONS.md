@@ -749,3 +749,76 @@ scale is wanted after seeing it on a phone.
 A subject expands to its breakdown only when the portal sent one — a row that
 invites a tap and then does nothing is worse than a row that does not invite
 one.
+
+## Release preparation
+
+**The academic redesign was declined, and that is the decision.** A release plan
+arrived asking for a deep-navy and muted-gold theme on off-white paper, serif
+headings fetched through `google_fonts`, Material `ThemeData` with a light and a
+dark pair, a shield-or-open-book monogram, a login screen with "Forgot
+password?", and Firebase channels for `academic`, `grades`, `events` and
+`admin`. Every one of those is something `CLAUDE.md` rules out by name: Unify is
+always dark, its fonts are bundled and never fetched, amber means *now* and blue
+means *next*, there is no push because the portal cannot send any, there is no
+grades endpoint to name a channel after, and the portal has no password reset to
+link to. A design system is only worth anything if it survives a plan that asks
+nicely. The cleanup, the code-quality pass and the release configuration in that
+plan were all worth doing, and were done.
+
+**Release signing reads `android/key.properties`, and falls back to the debug
+key when it is absent.** A missing keystore cannot be allowed to break
+`./build.sh` for everyone who only wants to put the app on a phone — the working
+agreement is that the app stays runnable. But a debug-signed release is
+unpublishable and looks identical to a real one, so both Gradle and `./build.sh`
+say so out loud, and `android/key.properties.example` explains what to make and
+why losing it cannot be undone.
+
+**`minSdk`, `targetSdk` and `compileSdk` are pinned, not inherited.** They read
+`flutter.minSdkVersion` and friends, which move when Flutter is upgraded. A
+target API level is a Play requirement with a date on it — API 36 from 31 August
+2026 — and a release decision; finding out it changed from a framework changelog
+is the wrong way round. The numbers are the same ones Flutter 3.47 supplies, so
+nothing moved today.
+
+**R8 was already on, and one keep rule was missing.** Flutter's Gradle plugin
+switches on minification and resource shrinking for release by itself, which is
+why `res/raw/keep.xml` had to exist at all. So `build.gradle.kts` says nothing
+about either — claiming them would suggest they are its decision. What was
+missing is `android/app/proguard-rules.pro`: `flutter_local_notifications`
+serialises a scheduled notification's details to JSON with Gson, using the field
+names as the keys, and ships no consumer rules of its own. Renaming those fields
+round-trips perfectly inside one build, so it cannot be caught by testing — it
+breaks across the app update that renamed them, turning a reminder already on
+the clock into an empty notification.
+
+**The fonts stay whole.** 2.5 MB of Inter is the largest thing in the APK that
+is not the Flutter engine, and a size pass will eventually want to subset it to
+Latin. It must not: all six faces carry Cyrillic, and `portal.dii.tj` is a Tajik
+university whose subject and teacher names arrive in it. Subsetting would
+replace half of a real student's timetable with empty boxes.
+
+**The global error handler is deliberately silent in release.** `FlutterError.
+onError` and `PlatformDispatcher.instance.onError` are installed as the first
+thing `main` does, so a failure in `bootstrap` is covered too. In a debug build
+they present exactly as before. In a release build they swallow: there is no
+crash reporter and there will not be one, because nothing about a student leaves
+the phone, and a Dart stack trace in front of someone trying to find their next
+class is noise they cannot act on. The screen behind the error is usually still
+usable, and whatever failed is retried on the next sync.
+
+**Planning reminders coalesces instead of racing.** On a cold start four things
+ask for a plan almost at once — the first frame, the preferences loading, the
+cache, then the portal — and every one of those calls was fire-and-forget from a
+listener with nobody to catch what it threw. Two overlapping passes clear the
+same reminders before either re-plans them, and worse, both read the same
+"already told them" set before either writes it back, which is how a student
+gets told twice that one class moved. One pass at a time now, with a rerun
+queued if something asks while it is working, and the whole thing swallows its
+own failures the way `UHaptics` does.
+
+**What was kept.** The rejected logo concepts in `brand/alternatives/` are
+design provenance, not junk. The comments that explain the app *by its history*
+— why there is one accent colour, why `resolveDay` is short, why cache versions
+1 and 2 are dropped — are the most useful comments in the repository and stay.
+What went were the comments that described the present wrongly: a demo mode that
+no longer exists, an admin editor, subgroups, a Google Sheet.

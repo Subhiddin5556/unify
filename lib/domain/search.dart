@@ -39,8 +39,7 @@ const int kSearchLookaheadDays = 28;
 ///
 /// This is deliberately thin: it resolves each day in the window with
 /// [resolveDay] — the one resolver — and searches what comes back, rather than
-/// matching the weekly grid and working out dates itself. So odd/even weeks,
-/// subgroups, holidays, semester bounds, cancellations, room changes and
+/// matching dates itself. So semester bounds, cancellations, room changes and
 /// one-off extra classes are all already applied, and search can never disagree
 /// with what the day screens show.
 ///

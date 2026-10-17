@@ -3,10 +3,10 @@
 # flash a different colour.
 #
 # NOTE: flutter_native_splash is deliberately NOT a dependency of this project.
-# It pulls in `archive` 4.x through `image`, while the `excel` package the
-# timetable importer needs pins `archive` 3.x — the two cannot coexist, and a
-# shipped feature beats a one-shot generator. Everything it produces is
-# committed, so nothing is lost.
+# It is a one-shot generator that runs on the artwork and never at runtime, and
+# everything it produces is committed — so carrying it, and the `image` and
+# `archive` trees it pulls in, would buy the app nothing it does not already
+# have. Add it for the minute it takes to regenerate, then take it out again.
 #
 # To regenerate after changing the artwork:
 #     python3 tool/make_splash_images.py

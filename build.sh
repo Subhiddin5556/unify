@@ -4,6 +4,7 @@
 #
 #   ./build.sh            a release APK against the university portal
 #   ./build.sh portal     a release APK against the university portal
+#   ./build.sh bundle     an AAB, which is what Google Play takes
 #   ./build.sh split      three smaller APKs, one per processor
 #   ./build.sh debug      a debug APK
 #   ./build.sh run        run on a connected phone or emulator
@@ -180,6 +181,25 @@ else
   note 'open Android Studio once and let it finish setting up, if this fails'
 fi
 
+# --- 4b. cmdline-tools, for `bundle` only ------------------------------------
+#
+# After building an AAB, `flutter build appbundle` checks that the Android
+# plugin really did strip the native libraries, and it runs `apkanalyzer` to
+# look. That lives in the SDK's cmdline-tools, which Android Studio does not
+# install by default. Without it the check cannot run, and it fails closed:
+# flutter exits 1 and says stripping failed, on a bundle that is stripped and
+# perfectly fine. Nothing else in the build wants it.
+
+if [[ -n "${ANDROID_HOME:-}" ]] &&
+   compgen -G "$ANDROID_HOME/cmdline-tools/*/bin/apkanalyzer" >/dev/null; then
+  ok 'cmdline-tools'
+elif [[ "$MODE" == 'bundle' ]]; then
+  warn "no cmdline-tools, so flutter can't verify the bundle it just built"
+  note 'this script checks the bundle itself instead, so the build still works'
+  note 'to silence flutter: sdkmanager "cmdline-tools;latest"'
+  note 'or Android Studio -> SDK Manager -> SDK Tools -> Android SDK Command-line Tools'
+fi
+
 export FLUTTER_SUPPRESS_ANALYTICS=true
 
 # Stamped into the app and shown in Settings -> About, so a phone can say which
@@ -213,6 +233,15 @@ needs_portal() {
   fi
 }
 
+# A release build with no keystore is signed with the debug key. Gradle says so
+# too, but it says it in the middle of a few hundred lines of its own output.
+warn_if_unsigned() {
+  if [[ ! -f android/key.properties ]]; then
+    warn 'android/key.properties is missing — this will be signed with the debug key'
+    note 'installable, but Google Play will refuse it. See android/key.properties.example.'
+  fi
+}
+
 # Resources Dart names only as a string are invisible to the release shrinker,
 # which removes them without failing the build. That is how the notification
 # icon disappeared from every release APK while debug builds were fine, and how
@@ -240,6 +269,49 @@ check_kept_resources() {
   Add them to android/app/src/main/res/raw/keep.xml."
   fi
   ok 'shrinker kept the resources Dart names'
+}
+
+# Did the Android plugin strip the native libraries? The symbols belong in
+# BUNDLE-METADATA, where Play keeps them for crash reports and leaves them out
+# of what a phone downloads. Unstripped .so files would roughly double it.
+#
+# Returns 0 stripped, 1 not stripped, 2 no tool to look with.
+aab_is_stripped() {
+  local listing
+  if command -v bsdtar >/dev/null 2>&1; then
+    listing=$(bsdtar -tf "$1" 2>/dev/null) || return 2
+  elif command -v unzip >/dev/null 2>&1; then
+    listing=$(unzip -Z1 "$1" 2>/dev/null) || return 2
+  else
+    return 2
+  fi
+  grep -qE 'debugsymbols/.*/libflutter\.so\.(sym|dbg)' <<<"$listing"
+}
+
+built_bundle() {
+  check_kept_resources
+
+  local aab='build/app/outputs/bundle/release/app-release.aab'
+  [[ -f "$aab" ]] || die "No bundle was written. The build output above says why."
+
+  local stripped=0
+  aab_is_stripped "$aab" || stripped=$?
+  case "$stripped" in
+    0) ok 'native libraries stripped, symbols kept in BUNDLE-METADATA' ;;
+    1) die "The native libraries in the bundle are not stripped.
+
+  Install the NDK that Flutter asks for (flutter doctor says which), then
+  build again. Uploading it as it is would roughly double every download." ;;
+    2) warn 'could not look inside the bundle to check it was stripped' ;;
+  esac
+
+  step 'Done'
+  printf '  %s✓%s %s %s(%s)%s\n' "$GREEN" "$RESET" "$aab" \
+    "$DIM" "$(du -h "$aab" | cut -f1)" "$RESET"
+  echo
+  note 'upload this file to the Play Console'
+  note 'an AAB cannot be installed with adb — use ./build.sh for an APK'
+  echo
 }
 
 built() {
@@ -286,13 +358,28 @@ case "$MODE" in
 
   portal)
     needs_portal
+    warn_if_unsigned
     step "Building a release APK against the portal"
     flutter build apk --release --dart-define-from-file="$ENV_FILE" "$STAMP_DEFINE"
     built
     ;;
 
+  bundle)
+    needs_portal
+    warn_if_unsigned
+    step 'Building an AAB for Google Play'
+    # `|| true` on purpose: flutter exits 1 when it cannot run apkanalyzer to
+    # confirm the native libraries were stripped, which is a missing SDK tool
+    # and not a bad bundle. built_bundle checks the bundle itself, and dies if
+    # there is really something wrong with it.
+    flutter build appbundle --release \
+      --dart-define-from-file="$ENV_FILE" "$STAMP_DEFINE" || true
+    built_bundle
+    ;;
+
   split)
     needs_portal
+    warn_if_unsigned
     step 'Building one release APK per processor'
     note 'app-arm64-v8a-release.apk is the one almost every phone wants'
     flutter build apk --release --split-per-abi --dart-define-from-file="$ENV_FILE" "$STAMP_DEFINE"
@@ -305,6 +392,7 @@ case "$MODE" in
   Try one of:
       ./build.sh            a release APK against the university portal
       ./build.sh portal     the same thing, named
+      ./build.sh bundle     an AAB, which is what Google Play takes
       ./build.sh split      smaller APKs, one per processor
       ./build.sh debug      a debug APK
       ./build.sh run        run on a connected phone or emulator

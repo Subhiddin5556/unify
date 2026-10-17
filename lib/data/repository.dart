@@ -85,9 +85,9 @@ final class SyncSignedOut extends SyncOutcome {
 
 /// Everything the app reads.
 ///
-/// There are two implementations — the portal and the demo — and the app only
-/// ever talks to this interface, so demo mode is not a special case anywhere
-/// above `lib/data/`.
+/// There is one implementation, the portal, and the app only ever talks to this
+/// interface — so a test can hand the screens a semester it made up without
+/// anything above `lib/data/` knowing the difference.
 abstract interface class UnifyRepository {
   /// Who is signed in on this device, from storage. Null when nobody is.
   Future<StudentProfile?> signedIn();

@@ -10,8 +10,7 @@ import 'pressable.dart';
 ///
 /// Readme §4.2: **at most one filled button per screen**, and its label is
 /// always black. It fills the width at 56 tall, with the label in headline
-/// weight. Colour comes from the [UAccent] in scope — amber for students, blue
-/// for admin.
+/// weight. Colour comes from [UAccent], which is amber.
 class UPrimaryButton extends StatelessWidget {
   const UPrimaryButton({
     super.key,

@@ -10,7 +10,7 @@ abstract final class UColor {
   /// What is happening now, or today.
   static const Color now = Color(0xFFFFB547);
 
-  /// What is coming next. Also every primary action in admin mode.
+  /// What is coming next.
   static const Color next = Color(0xFF5CB8FF);
 
   /// True black — perfect on the OLED panels most phones ship with.

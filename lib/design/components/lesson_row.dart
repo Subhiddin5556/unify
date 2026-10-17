@@ -9,12 +9,12 @@ import 'attendance_mark.dart';
 import 'chips.dart';
 import 'pressable.dart';
 
-/// One lesson in a day. The same row appears on Today, on Week and in the admin
-/// editor, so a student is never shown two different versions of the same thing.
+/// One lesson in a day. The same row appears on Today, on Week and in Search,
+/// so a student is never shown two different versions of the same thing.
 ///
 /// Layout: a tabular time column, the subject's 3px colour bar, then the subject
 /// and its details. Past lessons fade to 40%; cancelled ones are struck through
-/// and keep the admin's note.
+/// and keep whatever note came with them.
 class ULessonRow extends StatelessWidget {
   const ULessonRow({
     super.key,

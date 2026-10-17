@@ -670,8 +670,8 @@
   "@profileTitle": {
     "description": "Large title on the Profile screen."
   },
-  "tabUpdates2": "Updates",
-  "@tabUpdates2": {
+  "tabUpdates": "Updates",
+  "@tabUpdates": {
     "description": "Bottom tab label."
   },
   "updatesTitle": "Updates",

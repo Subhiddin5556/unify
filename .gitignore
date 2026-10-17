@@ -10,12 +10,10 @@ coverage/
 *.lock.bak
 /pubspec_overrides.yaml
 
-# Secrets — never commit these
+# Secrets — never commit these.
+# env/dev.json held the Supabase keys. There is no Supabase any more, but a
+# machine that worked on that version still has the file, so it stays ignored.
 env/dev.json
-env/prod.json
-supabase/functions/.env
-supabase/.temp/
-android/app/google-services.json
 android/key.properties
 *.jks
 *.keystore

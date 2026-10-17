@@ -10,7 +10,7 @@ on its own date, their attendance, and the exams.
 | | |
 |---|---|
 | **The spec** | [`unify_readme.md`](unify_readme.md) — the full product and design spec. The source of truth. |
-| **Setting it up** | [`START.md`](START.md) — from zero to the demo in a few minutes. |
+| **Setting it up** | [`START.md`](START.md) — from zero to a running app in a few minutes. |
 | **Working on it** | [`CLAUDE.md`](CLAUDE.md) — the rules every change must follow. |
 | **Why things are the way they are** | [`DECISIONS.md`](DECISIONS.md) |
 | **What the portal still needs to add** | [`PORTAL-REQUEST.md`](PORTAL-REQUEST.md) — forward it to DII IT |
@@ -30,6 +30,7 @@ portal is only reachable from inside Tajikistan.
 | | |
 |---|---|
 | `./build.sh` | a release APK against the university portal |
+| `./build.sh bundle` | an AAB, which is what Google Play takes |
 | `./build.sh split` | smaller APKs, one per processor |
 | `./build.sh debug` | a debug APK |
 | `./build.sh run` | run on a connected phone or emulator |
@@ -44,7 +45,7 @@ It never needs sudo. Anything it cannot fix itself, it explains.
 lib/app/       router, shell, theme
 lib/design/    tokens, typography, components, illustrations, logo painter
 lib/domain/    models, resolveDay, sync diff, exam weeks, reminder planner
-lib/data/      portal client and parsers, repositories (portal + demo), cache
+lib/data/      portal client and parsers, the repository, keystore, caches
 lib/features/  auth, today, week, profile, search
 lib/services/  notifications, background, widget bridge
 android/       app + Glance widget (Kotlin)

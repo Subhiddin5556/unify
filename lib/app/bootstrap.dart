@@ -15,24 +15,21 @@ class UnifyServices {
     required this.cache,
     required this.credentials,
     required this.photos,
-    this.api,
+    required this.api,
   });
 
   final TimetableCache cache;
 
-  /// Where the student's photo is kept. In memory in demo mode, which has none.
+  /// Where the student's photo is kept, between launches.
   final PhotoCache photos;
 
-  /// Where the portal session is kept. In demo mode this is in memory, so
-  /// nothing is written to the keystore by an app that is only pretending.
+  /// Where the portal session is kept: the Android keystore, and nothing else.
   final PortalCredentials credentials;
 
-  /// Null in demo mode, and null when no portal key is configured — in which
-  /// case the app still runs, on demo data. Readme §9: Unify must work fully
-  /// without a backend.
-  final PortalApi? api;
-
-  bool get hasPortal => api != null;
+  /// The portal. Built even when no API key was passed in — every call then
+  /// fails the way an unreachable portal does, which is what the sign-in
+  /// screen already knows how to say.
+  final PortalApi api;
 }
 
 /// Starts everything the app needs, and never throws because the portal is
@@ -62,6 +59,6 @@ Future<UnifyServices> bootstrap() async {
     cache: cache,
     credentials: KeystorePortalCredentials(),
     photos: FilePhotoCache(),
-    api: UnifyConfig.hasPortal ? PortalApi(PortalClient()) : null,
+    api: PortalApi(PortalClient()),
   );
 }

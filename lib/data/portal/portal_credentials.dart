@@ -101,7 +101,7 @@ class KeystorePortalCredentials implements PortalCredentials {
       value == null ? _storage.delete(key: key) : _storage.write(key: key, value: value);
 }
 
-/// Keeps the session in memory only. Demo mode and tests.
+/// Keeps the session in memory only, so a test never writes to the keystore.
 class InMemoryPortalCredentials implements PortalCredentials {
   InMemoryPortalCredentials([this._session]);
 

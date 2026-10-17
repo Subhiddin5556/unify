@@ -247,7 +247,7 @@ On a real phone, inside Tajikistan, with `env/portal.json` filled in:
 ### An APK to send to friends
 
 ```bash
-flutter build apk --release --dart-define-from-file=env/dev.json
+./build.sh
 ```
 
 The file lands at `build/app/outputs/flutter-apk/app-release.apk`, about 60 MB.
@@ -258,7 +258,7 @@ Most of that size is one copy of the Flutter engine per processor type. For a
 much smaller file, build one per processor:
 
 ```bash
-flutter build apk --release --split-per-abi --dart-define-from-file=env/dev.json
+./build.sh split
 ```
 
 That produces three APKs of roughly 20 MB each. `app-arm64-v8a-release.apk` is
@@ -269,27 +269,67 @@ to be on a network that can reach `portal.dii.tj`.
 
 ### Before Google Play
 
-Unify is ready to build, but publishing needs a few things only you can do:
+The build is ready. What is left is the handful of things only the owner of the
+listing can do.
 
 1. **A Google Play developer account** — a one-off fee.
-2. **An upload key.** Create one, put it in `android/key.properties` (already
-   gitignored), and reference it from `android/app/build.gradle.kts`. Right now
-   release builds are signed with the debug key, which Play will not accept.
-3. **An app bundle** rather than an APK:
+
+2. **An upload key.** Make it once, and keep it somewhere you will still have
+   it in four years: the same key signs every future update, and Play will not
+   accept a replacement.
 
    ```bash
-   flutter build appbundle --release --dart-define-from-file=env/dev.json
+   keytool -genkey -v -keystore ~/unify-upload.jks \
+       -keyalg RSA -keysize 2048 -validity 10000 -alias upload
+   cp android/key.properties.example android/key.properties
    ```
 
-4. **Store listing**: a short and full description, at least two screenshots, a
+   Then fill in the four values. Both the keystore and `key.properties` are
+   gitignored. Until that file exists, a release build is signed with the debug
+   key — `./build.sh` warns about it, and Play refuses it.
+
+3. **An app bundle**, which is the format Play takes:
+
+   ```bash
+   ./build.sh bundle
+   ```
+
+   It lands at `build/app/outputs/bundle/release/app-release.aab`, and it is
+   smaller than the APK because Play builds each phone its own download from
+   it. An AAB cannot be installed with `adb` — use `./build.sh` for something
+   to put on a phone.
+
+4. **The application ID.** It is `com.unify.app`. Change it before the first
+   upload or never: Play keys the listing to it permanently.
+
+5. **Store listing**: a short and full description, at least two screenshots, a
    512×512 icon (`brand/play-store-icon-512.png` is ready), and a feature
    graphic.
-5. **A privacy policy.** Unify collects no names, emails or phone numbers, which
-   makes this short — but Play requires the page to exist.
-6. **Data safety form**: declare that no personal data is collected. The only
-   thing stored about a device is which course it joined.
 
----
+6. **A privacy policy.** Play requires the page to exist even when there is
+   almost nothing to say, and here there is almost nothing to say: Unify has no
+   account of its own and no server of its own. What it keeps, it keeps on the
+   phone.
+
+7. **Data safety form.** Answer it from what the app actually does:
+
+   - It collects nothing and sends nothing anywhere. The only network calls go
+     to the university's own portal, with the student's own credentials.
+   - Stored on the device: the portal's bearer token, in the Android keystore;
+     the student's own password, also in the keystore, and only if they asked
+     to stay signed in; their cached semester and photo, in app storage.
+   - "Sign out" deletes all of it.
+   - Nothing is shared with third parties, and there is no analytics,
+     advertising or crash-reporting SDK in the app.
+
+8. **Exact alarms.** The app declares `USE_EXACT_ALARM`, which Play restricts
+   to apps whose core function is an alarm clock or a calendar. A timetable
+   with "ten minutes before Physics" is the calendar case, and that is what to
+   say if the review asks. It is declared because from Android 14 a target of
+   API 34 or higher is not granted `SCHEDULE_EXACT_ALARM` by default, which
+   would quietly turn every reminder inexact. If the declaration is ever
+   refused, drop `USE_EXACT_ALARM` and the app falls back to inexact alarms on
+   its own — late rather than never.
 
 ## 8. Troubleshooting
 
@@ -335,10 +375,19 @@ flutter config --jdk-dir "<path to Android Studio>/jbr"
 ## 10. Everyday commands
 
 ```bash
-flutter run --dart-define-from-file=env/portal.json    # run it
-flutter test                                           # run the tests
-flutter analyze                                        # check the code
-flutter build apk --release --dart-define-from-file=env/portal.json
+./build.sh run        # run it on a connected phone
+./build.sh test       # analyze, then run the tests
+./build.sh            # a release APK
+./build.sh bundle     # an AAB for Google Play
+```
+
+`./build.sh` finds Flutter, Java and the Android SDK itself and explains
+anything it cannot fix, so it is worth preferring over the raw commands:
+
+```bash
+flutter run --dart-define-from-file=env/portal.json
+flutter test
+flutter analyze
 ```
 
 Rendering every screen to images, without a phone or emulator:

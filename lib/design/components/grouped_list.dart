@@ -5,7 +5,7 @@ import '../tokens.dart';
 import '../typography.dart';
 import 'pressable.dart';
 
-/// An iOS-style grouped inset section, used throughout Settings and admin's More.
+/// An iOS-style grouped inset section, used on Profile and in Settings.
 ///
 /// Rows are separated by hairlines inset to the text, never by borders around
 /// everything.

@@ -34,6 +34,15 @@ class _ReminderSyncState extends ConsumerState<ReminderSync>
     with WidgetsBindingObserver {
   bool _initialised = false;
 
+  /// One pass at a time. On a cold start four things ask for a plan almost at
+  /// once — the first frame, the preferences loading, the cache, then the
+  /// portal — and two passes that overlap both clear the same reminders before
+  /// either has re-planned them, and both read the same "already told them"
+  /// set before either has written it back. The second is the worse one: it is
+  /// how a student gets told twice that the same class moved.
+  bool _planning = false;
+  bool _planAgain = false;
+
   @override
   void initState() {
     super.initState();
@@ -76,7 +85,31 @@ class _ReminderSyncState extends ConsumerState<ReminderSync>
     await ref.read(notificationServiceProvider).initialise(l10n);
   }
 
+  /// Coalesces overlapping passes, and never throws.
+  ///
+  /// Every caller is a listener or a frame callback, so there is nobody to
+  /// catch what this throws and nothing useful to do with it: a reminder that
+  /// could not be planned is worth less than an error in front of the student,
+  /// and the next sync will try again. Same instinct as [UHaptics].
   Future<void> _reschedule() async {
+    if (_planning) {
+      _planAgain = true;
+      return;
+    }
+    _planning = true;
+    try {
+      do {
+        _planAgain = false;
+        await _plan();
+      } while (_planAgain && mounted);
+    } on Object catch (_) {
+      // Deliberately quiet. See above.
+    } finally {
+      _planning = false;
+    }
+  }
+
+  Future<void> _plan() async {
     await _ensureInitialised();
     if (!mounted) {
       return;

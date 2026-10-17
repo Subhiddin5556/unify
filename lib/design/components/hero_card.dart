@@ -43,7 +43,7 @@ class UHeroCard extends StatelessWidget {
 
   final UHeroState state;
 
-  /// Where "now" comes from. Demo mode passes a time-travelled clock.
+  /// Where "now" comes from. A test passes a clock that does not move.
   final NowFn now;
 
   @override

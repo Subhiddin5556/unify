@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -6,6 +7,8 @@ import 'app/bootstrap.dart';
 import 'app/providers.dart';
 
 Future<void> main() async {
+  _catchEverything();
+
   final UnifyServices services = await bootstrap();
 
   runApp(
@@ -23,4 +26,32 @@ Future<void> main() async {
       child: const UnifyApp(),
     ),
   );
+}
+
+/// The last line: anything that escapes a build, a callback or a stray Future.
+///
+/// There is no crash reporter and there will not be one — nothing about a
+/// student leaves the phone — so there is nowhere for these to go. In a debug
+/// build they print exactly as they always did. In a release build they are
+/// swallowed: a Dart stack trace is not something a student can act on, the
+/// screen behind it usually still works, and whatever failed will be tried
+/// again on the next sync.
+void _catchEverything() {
+  FlutterError.onError = (FlutterErrorDetails details) {
+    if (kDebugMode) {
+      FlutterError.presentError(details);
+    }
+  };
+
+  // Errors from outside the Flutter framework — a platform channel, or a Future
+  // nobody awaited. Returning true says this one is handled, which stops the
+  // engine printing it a second time.
+  PlatformDispatcher.instance.onError = (Object error, StackTrace stack) {
+    if (kDebugMode) {
+      FlutterError.presentError(
+        FlutterErrorDetails(exception: error, stack: stack),
+      );
+    }
+    return true;
+  };
 }

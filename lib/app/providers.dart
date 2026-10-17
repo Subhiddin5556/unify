@@ -5,8 +5,6 @@ import 'package:meta/meta.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/notification_preferences.dart';
-import '../data/portal/portal_api.dart';
-import '../data/portal/portal_client.dart';
 import '../data/portal/portal_repository.dart';
 import '../data/repository.dart';
 import '../data/session.dart';
@@ -39,7 +37,7 @@ final Provider<UnifyRepository> repositoryProvider = Provider<UnifyRepository>((
 ) {
   final UnifyServices services = ref.watch(servicesProvider);
   return PortalRepository(
-    services.api ?? PortalApi(PortalClient()),
+    services.api,
     services.credentials,
     services.cache,
     services.photos,

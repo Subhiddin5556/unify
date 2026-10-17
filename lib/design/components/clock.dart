@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 
-/// Where "now" comes from. Demo mode swaps this for time travel.
+/// Where "now" comes from. A test swaps this for a clock that does not move.
 typedef NowFn = DateTime Function();
 
 /// Rebuilds [builder] on a tick, and nothing else.

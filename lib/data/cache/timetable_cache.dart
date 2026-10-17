@@ -96,8 +96,8 @@ class HiveTimetableCache implements TimetableCache {
   Future<void> clear(String username) => _box.delete(username);
 }
 
-/// Keeps the cache in memory. Used by tests and by demo mode, which has nothing
-/// to be offline from.
+/// Keeps the cache in memory. Tests only — a real device has a Hive box, and
+/// "offline" means nothing without one.
 class InMemoryTimetableCache implements TimetableCache {
   final Map<String, StudentSnapshot> _entries = <String, StudentSnapshot>{};
 

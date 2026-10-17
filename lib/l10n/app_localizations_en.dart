@@ -471,7 +471,7 @@ class LEn extends L {
   String get profileTitle => 'Profile';
 
   @override
-  String get tabUpdates2 => 'Updates';
+  String get tabUpdates => 'Updates';
 
   @override
   String get updatesTitle => 'Updates';

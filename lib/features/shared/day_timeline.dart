@@ -24,7 +24,7 @@ class UDayTimeline extends StatelessWidget {
 
   final ResolvedDay day;
 
-  /// Where "now" comes from — the demo clock in demo mode.
+  /// Where "now" comes from.
   final NowFn now;
 
   final ValueChanged<ResolvedLesson>? onTapLesson;

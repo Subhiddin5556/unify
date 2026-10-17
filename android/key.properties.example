@@ -1,0 +1,17 @@
+# Copy to android/key.properties and fill in. That file is gitignored, and so is
+# the keystore itself — neither ever goes near the repository.
+#
+# Make the keystore once, and keep it somewhere you will still have it in four
+# years: the same key has to sign every future update, and Google Play will not
+# accept a replacement. Losing it means publishing a new app under a new
+# listing, with none of the installs.
+#
+#   keytool -genkey -v -keystore ~/unify-upload.jks \
+#       -keyalg RSA -keysize 2048 -validity 10000 -alias upload
+#
+# storeFile is absolute, or relative to the android/ folder.
+
+storeFile=/home/you/unify-upload.jks
+storePassword=the-keystore-password
+keyAlias=upload
+keyPassword=the-key-password

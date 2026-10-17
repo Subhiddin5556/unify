@@ -85,7 +85,7 @@ class UChip extends StatelessWidget {
   }
 }
 
-/// NOW, NEXT, TOMORROW, ADMIN — and the date on Today.
+/// NOW, NEXT, TOMORROW, WHAT CHANGED — and the date on Today.
 ///
 /// Eyebrows are the **only uppercase text in the app**, which is exactly why
 /// they read as a label rather than as shouting. This widget does the
@@ -95,7 +95,7 @@ class UEyebrow extends StatelessWidget {
 
   final String label;
 
-  /// Defaults to secondary text. Pass amber for NOW, blue for NEXT and ADMIN.
+  /// Defaults to secondary text. Pass amber for NOW and blue for NEXT.
   final Color? color;
 
   /// Turn on for the date eyebrow on Today.
