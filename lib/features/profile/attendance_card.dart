@@ -10,12 +10,19 @@ import 'profile_cards.dart';
 
 /// How much of the semester has been missed, against what is allowed.
 ///
-/// The portal's own web profile counts this in *hours* against a stated limit —
-/// "30 / 36" — and that is what this card shows the moment the API sends those
-/// two numbers. It does not yet: `attendance_summary` counts lessons and names
-/// no limit. So until then the same card counts classes missed out of classes
-/// marked, which is the true version of the same fact, and says nothing about
-/// a limit it has not been told.
+/// **Absences, not attendance.** The number that matters is the one a student
+/// is penalised on: how much they have missed out of the 36 they are allowed,
+/// not how much they have turned up to. It runs green while there is room,
+/// amber past half, red past three quarters — because "12" means nothing
+/// without knowing which of those it is — and it keeps counting past the limit
+/// rather than stopping at it: 38 / 36 is the number someone in that position
+/// needs to see.
+///
+/// The portal's own web profile counts this in *hours*, and sends neither the
+/// hours nor the limit. So the count is absences in lessons, against the
+/// university's stated limit, until `absence_hours` and `absence_limit` arrive
+/// on the schedule reply — at which point the same card shows them with no
+/// further change.
 class AttendanceCard extends StatelessWidget {
   const AttendanceCard({super.key, required this.data, required this.l10n});
 
@@ -25,35 +32,53 @@ class AttendanceCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final int? hours = data.absenceHours;
-    final int? limit = data.absenceLimit;
+    final int limit = data.absenceLimit ?? kDefaultAbsenceLimit;
 
     return UProfileCard(
       icon: UIcons.attendance,
       title: l10n.attendanceHeading,
-      child: hours != null && limit != null && limit > 0
-          ? _AgainstLimit(used: hours, limit: limit, l10n: l10n)
-          : _AgainstMarked(subjects: data.subjects, l10n: l10n),
+      child: hours != null
+          // What the portal counts, once it sends it.
+          ? _AgainstLimit(
+              used: hours.toDouble(),
+              limit: limit,
+              title: l10n.absenceHoursTitle,
+              l10n: l10n,
+            )
+          : _AgainstMarked(
+              subjects: data.subjects,
+              limit: limit,
+              l10n: l10n,
+            ),
     );
   }
 }
 
-/// Hours used against the limit — the portal's own framing, once it sends it.
+/// Absences against the limit.
 class _AgainstLimit extends StatelessWidget {
   const _AgainstLimit({
     required this.used,
     required this.limit,
     required this.l10n,
+    required this.title,
+    this.footnote,
   });
 
-  final int used;
+  /// May exceed [limit]: someone over it needs to see by how much.
+  final double used;
   final int limit;
   final L l10n;
+  final String title;
+  final Widget? footnote;
 
   @override
   Widget build(BuildContext context) {
-    final double share = used / limit;
-    final bool critical = share >= 0.9;
-    final bool approaching = share >= 0.75;
+    final AbsenceStanding standing = AbsenceStanding.of(used, limit);
+    final Color tone = switch (standing) {
+      AbsenceStanding.safe => UColor.safe,
+      AbsenceStanding.warning => UColor.now,
+      AbsenceStanding.critical => UColor.danger,
+    };
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -63,7 +88,7 @@ class _AgainstLimit extends StatelessWidget {
           children: <Widget>[
             Expanded(
               child: Text(
-                l10n.absenceHoursTitle,
+                title,
                 style: UText.subheadline.copyWith(
                   color: UColor.textSecondary,
                 ),
@@ -71,24 +96,24 @@ class _AgainstLimit extends StatelessWidget {
             ),
             const SizedBox(width: USpace.s12),
             Text(
-              l10n.absenceOutOf(used, limit),
-              style: UText.title2
-                  .copyWith(
-                    color: approaching ? UColor.danger : UColor.textPrimary,
-                  )
-                  .tabular,
+              l10n.absenceOutOf(formatAbsences(used), limit),
+              style: UText.title2.copyWith(color: tone).tabular,
             ),
           ],
         ),
         const SizedBox(height: USpace.s12),
-        UAbsenceBar(used: used, limit: limit),
-        if (approaching) ...<Widget>[
+        UAbsenceBar(used: used, limit: limit, tone: tone),
+        if (footnote != null) ...<Widget>[
+          const SizedBox(height: USpace.s12),
+          footnote!,
+        ],
+        if (standing.needsSaying) ...<Widget>[
           const SizedBox(height: USpace.s12),
           UCardWarning(
-            critical: critical,
-            text: critical
-                ? l10n.absenceAtLimit(used, limit)
-                : l10n.absenceApproaching(limit),
+            critical: standing == AbsenceStanding.critical,
+            text: standing == AbsenceStanding.critical
+                ? l10n.absenceBarred
+                : l10n.absenceWatch,
           ),
         ],
       ],
@@ -96,76 +121,51 @@ class _AgainstLimit extends StatelessWidget {
   }
 }
 
-/// Classes missed out of classes marked — what the app can say truthfully
-/// today, in the same shape.
+/// 12, and 12.5 only when a late arrival is worth half an absence.
+String formatAbsences(double value) => value == value.roundToDouble()
+    ? value.round().toString()
+    : value.toStringAsFixed(1);
+
+/// Absences counted from the register, until the portal sends its own figure.
 class _AgainstMarked extends StatelessWidget {
-  const _AgainstMarked({required this.subjects, required this.l10n});
+  const _AgainstMarked({
+    required this.subjects,
+    required this.limit,
+    required this.l10n,
+  });
 
   final List<CourseAttendance> subjects;
+  final int limit;
   final L l10n;
 
   @override
   Widget build(BuildContext context) {
     final CourseAttendance all = overallAttendance(subjects);
     final int? percent = all.percent;
-    final bool warn = all.standing.needsSaying;
-    final bool critical = all.standing == AttendanceStanding.critical;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: <Widget>[
-            Expanded(
-              child: Text(
-                l10n.absenceLessonsTitle,
-                style: UText.subheadline.copyWith(
-                  color: UColor.textSecondary,
-                ),
-              ),
+    return _AgainstLimit(
+      used: all.absences,
+      limit: limit,
+      title: l10n.absencesTitle,
+      l10n: l10n,
+      // The rate is still worth a line — it is the number the registry's own
+      // percentage is trying to be — but it is no longer the headline.
+      footnote: Row(
+        children: <Widget>[
+          Expanded(
+            child: Text(
+              l10n.attendanceOverall2,
+              style: UText.footnote.copyWith(color: UColor.textTertiary),
             ),
-            const SizedBox(width: USpace.s12),
-            Text(
-              all.expected == 0
-                  ? '—'
-                  : l10n.absenceOfExpected(all.absent, all.expected),
-              style: UText.title2
-                  .copyWith(color: warn ? UColor.danger : UColor.textPrimary)
-                  .tabular,
-            ),
-          ],
-        ),
-        const SizedBox(height: USpace.s12),
-        // Missed against marked, so the bar fills the way the hours one will.
-        UAbsenceBar(used: all.absent, limit: all.expected),
-        const SizedBox(height: USpace.s12),
-        Row(
-          children: <Widget>[
-            Expanded(
-              child: Text(
-                l10n.attendanceOverall2,
-                style: UText.footnote.copyWith(color: UColor.textTertiary),
-              ),
-            ),
-            Text(
-              percent == null ? l10n.attendanceNothingYet : '$percent%',
-              style: UText.footnote
-                  .copyWith(color: UColor.textSecondary)
-                  .tabular,
-            ),
-          ],
-        ),
-        if (warn) ...<Widget>[
-          const SizedBox(height: USpace.s12),
-          UCardWarning(
-            critical: critical,
-            text: critical
-                ? l10n.attendanceCriticalBody
-                : l10n.attendanceLowTitle,
+          ),
+          Text(
+            percent == null ? l10n.attendanceNothingYet : '$percent%',
+            style: UText.footnote
+                .copyWith(color: UColor.textSecondary)
+                .tabular,
           ),
         ],
-      ],
+      ),
     );
   }
 }

@@ -747,7 +747,7 @@ class LEn extends L {
   String get absenceLessonsTitle => 'Classes missed this semester';
 
   @override
-  String absenceOutOf(int used, int limit) {
+  String absenceOutOf(String used, int limit) {
     return '$used / $limit';
   }
 
@@ -802,4 +802,14 @@ class LEn extends L {
 
   @override
   String get gradesAwaited => 'Not marked yet';
+
+  @override
+  String get absencesTitle => 'Absences this semester';
+
+  @override
+  String get absenceWatch => 'Watch your attendance';
+
+  @override
+  String get absenceBarred =>
+      'Critical: you are at risk of being barred from exams.';
 }

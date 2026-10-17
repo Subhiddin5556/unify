@@ -6,6 +6,50 @@ const int kAttendanceLow = 75;
 /// Below this, it says they risk being barred from exams.
 const int kAttendanceCritical = 60;
 
+/// Absence hours a student may accumulate before they can be barred from
+/// exams.
+///
+/// The university's own figure, given by the owner; the portal does not
+/// publish it. Whatever `absence_limit` the portal eventually sends wins over
+/// this — see `TimetableData.absenceLimit`.
+const int kDefaultAbsenceLimit = 36;
+
+/// What a late arrival costs against the limit.
+///
+/// A whole absence, which is consistent with the attendance rate the owner
+/// specified — `present ÷ (present + absent + late)` already treats late as a
+/// miss. **Worth confirming with the portal team**: if the registry counts a
+/// late arrival as half an absence, this is the one place to change it.
+const double kLateWeight = 1;
+
+/// How close a student is to the absence limit.
+///
+/// The zones are shares of the limit rather than fixed counts, so a different
+/// limit still divides sensibly: under half is safe, half to three quarters is
+/// worth watching, three quarters and up is critical. Against the usual limit
+/// of 36 that is 0–17, 18–26 and 27 upwards.
+enum AbsenceStanding {
+  safe,
+  warning,
+  critical;
+
+  static AbsenceStanding of(double absences, int limit) {
+    if (limit <= 0) {
+      return AbsenceStanding.safe;
+    }
+    final double share = absences / limit;
+    if (share >= 0.75) {
+      return AbsenceStanding.critical;
+    }
+    if (share >= 0.5) {
+      return AbsenceStanding.warning;
+    }
+    return AbsenceStanding.safe;
+  }
+
+  bool get needsSaying => this != AbsenceStanding.safe;
+}
+
 /// How a semester is going, as far as the register is concerned.
 enum AttendanceStanding {
   /// Nothing marked yet. A percentage would be invented, so nothing is said.
@@ -144,6 +188,10 @@ final class CourseAttendance {
   /// 0–1, or null when nothing is marked yet and a percentage would be a
   /// number invented out of no data.
   double? get rate => expected == 0 ? null : attended / expected;
+
+  /// Absences counted against the limit: every absence, plus whatever a late
+  /// arrival costs.
+  double get absences => absent + late * kLateWeight;
 
   /// What the banner on Profile says, if anything.
   AttendanceStanding get standing {

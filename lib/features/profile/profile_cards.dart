@@ -58,19 +58,27 @@ class UProfileCard extends StatelessWidget {
 
 /// How much of the allowance is gone.
 ///
-/// Red once it matters, and grey while it does not: a bar that is red from the
-/// first absence teaches a student to ignore it. `danger` is the app's colour
-/// for a bad fact, and being barred from exams is the baddest fact it knows.
+/// Green, amber, red — the zones of [AbsenceStanding], handed in by the card so
+/// the bar and the figure above it always say the same thing.
 class UAbsenceBar extends StatelessWidget {
-  const UAbsenceBar({super.key, required this.used, required this.limit});
+  const UAbsenceBar({
+    super.key,
+    required this.used,
+    required this.limit,
+    required this.tone,
+  });
 
-  final int used;
+  /// May exceed [limit] — the bar fills and stops, the number does not.
+  final double used;
   final int limit;
+
+  /// Green, amber or red, decided by the card so the figure above and the bar
+  /// below can never disagree.
+  final Color tone;
 
   @override
   Widget build(BuildContext context) {
     final double share = limit <= 0 ? 0 : (used / limit).clamp(0.0, 1.0);
-    final bool pressing = share >= 0.75;
 
     return ClipRSuperellipse(
       borderRadius: BorderRadius.circular(4),
@@ -81,9 +89,7 @@ class UAbsenceBar extends StatelessWidget {
             if (share > 0)
               Expanded(
                 flex: (share * 1000).round(),
-                child: ColoredBox(
-                  color: pressing ? UColor.danger : UColor.textSecondary,
-                ),
+                child: ColoredBox(color: tone),
               ),
             if (share < 1)
               Expanded(

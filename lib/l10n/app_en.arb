@@ -918,282 +918,294 @@
   },
   "tabProfile": "Profile",
   "@tabProfile": {
-      "description": "Bottom tab label."
+    "description": "Bottom tab label."
   },
   "profileTitle": "Profile",
   "@profileTitle": {
-      "description": "Large title on the Profile screen."
+    "description": "Large title on the Profile screen."
   },
   "profileCourses": "Enrolled courses",
   "@profileCourses": {
-      "description": "Profile section listing the subjects a student is taking."
+    "description": "Profile section listing the subjects a student is taking."
   },
   "profileNoCourses": "No subjects yet",
   "@profileNoCourses": {
-      "description": "Shown in place of the course list before the portal publishes a semester."
+    "description": "Shown in place of the course list before the portal publishes a semester."
   },
   "attendanceCounts": "{present} present · {absent} absent · {late} late · {excused} excused",
   "@attendanceCounts": {
-      "description": "The raw register counts for one subject, as the portal sends them.",
-      "placeholders": {
-          "present": {
-              "type": "int",
-              "example": "17"
-          },
-          "absent": {
-              "type": "int",
-              "example": "1"
-          },
-          "late": {
-              "type": "int",
-              "example": "0"
-          },
-          "excused": {
-              "type": "int",
-              "example": "0"
-          }
+    "description": "The raw register counts for one subject, as the portal sends them.",
+    "placeholders": {
+      "present": {
+        "type": "int",
+        "example": "17"
+      },
+      "absent": {
+        "type": "int",
+        "example": "1"
+      },
+      "late": {
+        "type": "int",
+        "example": "0"
+      },
+      "excused": {
+        "type": "int",
+        "example": "0"
       }
+    }
   },
   "attendanceUnmarkedOf": "{unmarked} of {total} not marked yet",
   "@attendanceUnmarkedOf": {
-      "description": "How much of a subject the register has not reached.",
-      "placeholders": {
-          "unmarked": {
-              "type": "int",
-              "example": "79"
-          },
-          "total": {
-              "type": "int",
-              "example": "96"
-          }
+    "description": "How much of a subject the register has not reached.",
+    "placeholders": {
+      "unmarked": {
+        "type": "int",
+        "example": "79"
+      },
+      "total": {
+        "type": "int",
+        "example": "96"
       }
+    }
   },
   "attendancePortalPercent": "Portal: {percent}% of all {total}",
   "@attendancePortalPercent": {
-      "description": "The portal’s own percentage, which divides by every lesson of the semester.",
-      "placeholders": {
-          "percent": {
-              "type": "int",
-              "example": "18"
-          },
-          "total": {
-              "type": "int",
-              "example": "96"
-          }
+    "description": "The portal’s own percentage, which divides by every lesson of the semester.",
+    "placeholders": {
+      "percent": {
+        "type": "int",
+        "example": "18"
+      },
+      "total": {
+        "type": "int",
+        "example": "96"
       }
+    }
   },
   "profileYear": "Year {year}",
   "@profileYear": {
-      "description": "Which year of their programme a student is in.",
-      "placeholders": {
-          "year": {
-              "type": "String",
-              "example": "2"
-          }
+    "description": "Which year of their programme a student is in.",
+    "placeholders": {
+      "year": {
+        "type": "String",
+        "example": "2"
       }
+    }
   },
   "attendanceOverall2": "Overall attendance",
   "@attendanceOverall2": {
-      "description": "Label above the one attendance figure on Profile."
+    "description": "Label above the one attendance figure on Profile."
   },
   "attendanceLowTitle": "Your attendance is getting low",
   "@attendanceLowTitle": {
-      "description": "Warning banner on Profile, below 75%."
+    "description": "Warning banner on Profile, below 75%."
   },
   "attendanceCriticalTitle": "Attendance critically low",
   "@attendanceCriticalTitle": {
-      "description": "Warning banner on Profile, below 60%."
+    "description": "Warning banner on Profile, below 60%."
   },
   "attendanceCriticalBody": "You risk being barred from exams. Talk to your dean’s office.",
   "@attendanceCriticalBody": {
-      "description": "Body of the critical attendance banner."
+    "description": "Body of the critical attendance banner."
   },
   "attendanceOfExpected": "{attended} of {expected} classes attended",
   "@attendanceOfExpected": {
-      "description": "The counts the overall percentage is worked out from.",
-      "placeholders": {
-          "attended": {
-              "type": "int",
-              "example": "112"
-          },
-          "expected": {
-              "type": "int",
-              "example": "153"
-          }
+    "description": "The counts the overall percentage is worked out from.",
+    "placeholders": {
+      "attended": {
+        "type": "int",
+        "example": "112"
+      },
+      "expected": {
+        "type": "int",
+        "example": "153"
       }
+    }
   },
   "tabUpdates2": "Updates",
   "@tabUpdates2": {
-      "description": "Bottom tab label."
+    "description": "Bottom tab label."
   },
   "updatesTitle": "Updates",
   "@updatesTitle": {
-      "description": "Large title on the Updates screen."
+    "description": "Large title on the Updates screen."
   },
   "updatesEmptyTitle": "Nothing new",
   "@updatesEmptyTitle": {
-      "description": "Empty state when the university has published nothing."
+    "description": "Empty state when the university has published nothing."
   },
   "updatesEmptyBody": "Announcements from the university appear here.",
   "@updatesEmptyBody": {
-      "description": "Empty state body on the Updates screen."
+    "description": "Empty state body on the Updates screen."
   },
   "updatesUnavailableTitle": "Not available yet",
   "@updatesUnavailableTitle": {
-      "description": "Shown when the portal has no announcements endpoint."
+    "description": "Shown when the portal has no announcements endpoint."
   },
   "updatesUnavailableBody": "The portal does not publish announcements to the app yet. When it does, they appear here.",
   "@updatesUnavailableBody": {
-      "description": "Explains why the Updates screen is empty."
+    "description": "Explains why the Updates screen is empty."
   },
   "updatesLinkFailed": "That link wouldn't open.",
   "@updatesLinkFailed": {
-      "description": "Shown when the phone has nothing to open a URL with."
+    "description": "Shown when the phone has nothing to open a URL with."
   },
   "profileActive": "Active",
   "@profileActive": {
-      "description": "Badge under the student’s name when the portal says their enrolment is active."
+    "description": "Badge under the student’s name when the portal says their enrolment is active."
   },
   "profileSpeciality": "Speciality: {value}",
   "@profileSpeciality": {
-      "description": "The student’s speciality, code and name together.",
-      "placeholders": {
-          "value": {
-              "type": "String",
-              "example": "310304-BENF Computer science"
-          }
+    "description": "The student’s speciality, code and name together.",
+    "placeholders": {
+      "value": {
+        "type": "String",
+        "example": "310304-BENF Computer science"
       }
+    }
   },
   "profileCourse": "Course: {value}",
   "@profileCourse": {
-      "description": "Which year of their speciality the student is in.",
-      "placeholders": {
-          "value": {
-              "type": "String",
-              "example": "2"
-          }
+    "description": "Which year of their speciality the student is in.",
+    "placeholders": {
+      "value": {
+        "type": "String",
+        "example": "2"
       }
+    }
   },
   "absenceHoursTitle": "Absence hours this semester",
   "@absenceHoursTitle": {
-      "description": "Row label on the attendance card, when the portal reports hours."
+    "description": "Row label on the attendance card, when the portal reports hours."
   },
   "absenceLessonsTitle": "Classes missed this semester",
   "@absenceLessonsTitle": {
-      "description": "Row label on the attendance card, counting lessons rather than hours."
+    "description": "Row label on the attendance card, counting lessons rather than hours."
   },
   "absenceOutOf": "{used} / {limit}",
   "@absenceOutOf": {
-      "description": "Absences used against the limit.",
-      "placeholders": {
-          "used": {
-              "type": "int",
-              "example": "30"
-          },
-          "limit": {
-              "type": "int",
-              "example": "36"
-          }
+    "description": "Absences used against the limit. The used figure may exceed it.",
+    "placeholders": {
+      "used": {
+        "type": "String",
+        "example": "30"
+      },
+      "limit": {
+        "type": "int",
+        "example": "36"
       }
+    }
   },
   "absenceOfExpected": "{missed} of {expected}",
   "@absenceOfExpected": {
-      "description": "Classes missed out of the classes marked so far.",
-      "placeholders": {
-          "missed": {
-              "type": "int",
-              "example": "6"
-          },
-          "expected": {
-              "type": "int",
-              "example": "23"
-          }
+    "description": "Classes missed out of the classes marked so far.",
+    "placeholders": {
+      "missed": {
+        "type": "int",
+        "example": "6"
+      },
+      "expected": {
+        "type": "int",
+        "example": "23"
       }
+    }
   },
   "absenceApproaching": "Warning: you are approaching the critical threshold of {limit} absence hours.",
   "@absenceApproaching": {
-      "description": "Shown on the attendance card at 75% of the limit.",
-      "placeholders": {
-          "limit": {
-              "type": "int",
-              "example": "36"
-          }
+    "description": "Shown on the attendance card at 75% of the limit.",
+    "placeholders": {
+      "limit": {
+        "type": "int",
+        "example": "36"
       }
+    }
   },
   "absenceAtLimit": "You are at {used} of {limit} absence hours. Past the limit you can be barred from exams.",
   "@absenceAtLimit": {
-      "description": "Shown on the attendance card at 90% of the limit.",
-      "placeholders": {
-          "used": {
-              "type": "int",
-              "example": "34"
-          },
-          "limit": {
-              "type": "int",
-              "example": "36"
-          }
+    "description": "Shown on the attendance card at 90% of the limit.",
+    "placeholders": {
+      "used": {
+        "type": "int",
+        "example": "34"
+      },
+      "limit": {
+        "type": "int",
+        "example": "36"
       }
+    }
   },
   "gpaTitle": "GPA",
   "@gpaTitle": {
-      "description": "Card heading on Profile."
+    "description": "Card heading on Profile."
   },
   "gradesCardTitle": "Grades",
   "@gradesCardTitle": {
-      "description": "Card heading on Profile."
+    "description": "Card heading on Profile."
   },
   "gradesGpaUnavailable": "The portal does not publish grades or GPA to the app yet. When it does, they appear here.",
   "@gradesGpaUnavailable": {
-      "description": "Explains the empty Grades and GPA card."
+    "description": "Explains the empty Grades and GPA card."
   },
   "gpaCurrent": "Current semester",
   "@gpaCurrent": {
-      "description": "Label under a GPA figure."
+    "description": "Label under a GPA figure."
   },
   "gpaCumulative": "Cumulative",
   "@gpaCumulative": {
-      "description": "Label under a GPA figure."
+    "description": "Label under a GPA figure."
   },
   "gpaOutOf": "out of {scale}",
   "@gpaOutOf": {
-      "description": "The scale a GPA is measured on.",
-      "placeholders": {
-          "scale": {
-              "type": "String",
-              "example": "4.0"
-          }
+    "description": "The scale a GPA is measured on.",
+    "placeholders": {
+      "scale": {
+        "type": "String",
+        "example": "4.0"
       }
+    }
   },
   "gradesNoneYet": "Nothing marked yet",
   "@gradesNoneYet": {
-      "description": "Shown on the Grades card when the portal has marks but none for this student."
+    "description": "Shown on the Grades card when the portal has marks but none for this student."
   },
   "gradesWeightShare": "{percent}% of the subject",
   "@gradesWeightShare": {
-      "description": "How much of a subject one mark is worth.",
-      "placeholders": {
-          "percent": {
-              "type": "int",
-              "example": "40"
-          }
+    "description": "How much of a subject one mark is worth.",
+    "placeholders": {
+      "percent": {
+        "type": "int",
+        "example": "40"
       }
+    }
   },
   "gradesOutOf": "{score} of {max}",
   "@gradesOutOf": {
-      "description": "A mark and what it was out of.",
-      "placeholders": {
-          "score": {
-              "type": "String",
-              "example": "36"
-          },
-          "max": {
-              "type": "String",
-              "example": "40"
-          }
+    "description": "A mark and what it was out of.",
+    "placeholders": {
+      "score": {
+        "type": "String",
+        "example": "36"
+      },
+      "max": {
+        "type": "String",
+        "example": "40"
       }
+    }
   },
   "gradesAwaited": "Not marked yet",
   "@gradesAwaited": {
-      "description": "A piece of work that has been set but not marked."
+    "description": "A piece of work that has been set but not marked."
+  },
+  "absencesTitle": "Absences this semester",
+  "@absencesTitle": {
+    "description": "Row label on the attendance card: how much has been missed."
+  },
+  "absenceWatch": "Watch your attendance",
+  "@absenceWatch": {
+    "description": "Banner shown when absences pass half the limit."
+  },
+  "absenceBarred": "Critical: you are at risk of being barred from exams.",
+  "@absenceBarred": {
+    "description": "Banner shown when absences pass three quarters of the limit."
   }
 }

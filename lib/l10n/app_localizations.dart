@@ -1287,11 +1287,11 @@ abstract class L {
   /// **'Classes missed this semester'**
   String get absenceLessonsTitle;
 
-  /// Absences used against the limit.
+  /// Absences used against the limit. The used figure may exceed it.
   ///
   /// In en, this message translates to:
   /// **'{used} / {limit}'**
-  String absenceOutOf(int used, int limit);
+  String absenceOutOf(String used, int limit);
 
   /// Classes missed out of the classes marked so far.
   ///
@@ -1370,6 +1370,24 @@ abstract class L {
   /// In en, this message translates to:
   /// **'Not marked yet'**
   String get gradesAwaited;
+
+  /// Row label on the attendance card: how much has been missed.
+  ///
+  /// In en, this message translates to:
+  /// **'Absences this semester'**
+  String get absencesTitle;
+
+  /// Banner shown when absences pass half the limit.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch your attendance'**
+  String get absenceWatch;
+
+  /// Banner shown when absences pass three quarters of the limit.
+  ///
+  /// In en, this message translates to:
+  /// **'Critical: you are at risk of being barred from exams.'**
+  String get absenceBarred;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

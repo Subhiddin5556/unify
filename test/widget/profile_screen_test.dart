@@ -45,6 +45,21 @@ TimetableData _data({List<CourseAttendance>? attendance}) => TimetableData(
       ],
 );
 
+/// A semester with a known number of absences in it, for the zone tests.
+TimetableData _withAbsences({required int absent, int late = 0}) => TimetableData(
+  semester: _data().semester,
+  attendance: <CourseAttendance>[
+    CourseAttendance(
+      courseCode: 'BIO 108',
+      courseName: 'Fundamentals of Biotechnology',
+      present: 40,
+      absent: absent,
+      late: late,
+      total: 96,
+    ),
+  ],
+);
+
 Future<void> _pump(WidgetTester tester, {TimetableData? data}) async {
   await pumpUnifyWithProviders(
     tester,
@@ -114,21 +129,99 @@ void main() {
     expect(find.text('Active'), findsNothing);
   });
 
-  testWidgets('absences are counted against the classes actually marked', (
+  testWidgets('the headline is what was missed, against the limit', (
     WidgetTester tester,
   ) async {
     await _pump(tester);
 
-    // One absence out of the 23 lessons someone has decided about. The portal
-    // reports this subject at 10% present, because it divides by all 48
-    // lessons of the semester including the 42 nobody has marked.
-    expect(find.text('Classes missed this semester'), findsOneWidget);
-    expect(find.text('1 of 23'), findsOneWidget);
+    // One absence of the 36 allowed — not "22 attended", which is the number
+    // nobody is penalised on.
+    expect(find.text('Absences this semester'), findsOneWidget);
+    expect(find.text('1 / 36'), findsOneWidget);
+    // The rate is still there, as a footnote rather than the headline.
     expect(find.text('96%'), findsOneWidget);
     expect(find.text('18%'), findsNothing);
-    // Per-subject percentages are gone: eight cards of numbers is a wall.
-    expect(find.text('100%'), findsNothing);
-    expect(find.text('83%'), findsNothing);
+  });
+
+  testWidgets('green while there is room, and no banner with it', (
+    WidgetTester tester,
+  ) async {
+    await _pump(tester);
+
+    expect(
+      tester.widget<Text>(find.text('1 / 36')).style?.color,
+      UColor.safe,
+    );
+    expect(find.text('Watch your attendance'), findsNothing);
+    expect(find.textContaining('barred from exams'), findsNothing);
+  });
+
+  testWidgets('amber past half the limit, with a word about it', (
+    WidgetTester tester,
+  ) async {
+    // 18 of 36 is exactly half: the first absence in the warning zone.
+    await _pump(tester, data: _withAbsences(absent: 18));
+
+    expect(find.text('18 / 36'), findsOneWidget);
+    expect(
+      tester.widget<Text>(find.text('18 / 36')).style?.color,
+      UColor.now,
+    );
+    expect(find.text('Watch your attendance'), findsOneWidget);
+  });
+
+  testWidgets('red past three quarters', (WidgetTester tester) async {
+    // 27 of 36 is exactly three quarters.
+    await _pump(tester, data: _withAbsences(absent: 27));
+
+    expect(
+      tester.widget<Text>(find.text('27 / 36')).style?.color,
+      UColor.danger,
+    );
+    expect(
+      find.text('Critical: you are at risk of being barred from exams.'),
+      findsOneWidget,
+    );
+    expect(find.text('Watch your attendance'), findsNothing);
+  });
+
+  testWidgets('17 is still green, and 26 is still amber', (
+    WidgetTester tester,
+  ) async {
+    // The zones the owner specified against a limit of 36: 0–17, 18–26, 27+.
+    await _pump(tester, data: _withAbsences(absent: 17));
+    expect(
+      tester.widget<Text>(find.text('17 / 36')).style?.color,
+      UColor.safe,
+    );
+
+    await _pump(tester, data: _withAbsences(absent: 26));
+    expect(
+      tester.widget<Text>(find.text('26 / 36')).style?.color,
+      UColor.now,
+    );
+  });
+
+  testWidgets('over the limit it keeps counting, and stays red', (
+    WidgetTester tester,
+  ) async {
+    // Someone at 38 needs to see 38, not a bar that stopped at 36.
+    await _pump(tester, data: _withAbsences(absent: 38));
+
+    expect(find.text('38 / 36'), findsOneWidget);
+    expect(
+      tester.widget<Text>(find.text('38 / 36')).style?.color,
+      UColor.danger,
+    );
+  });
+
+  testWidgets('a late arrival counts as an absence', (
+    WidgetTester tester,
+  ) async {
+    // Consistent with the rate the owner specified, which already treats late
+    // as a miss. One constant — kLateWeight — if the registry halves it.
+    await _pump(tester, data: _withAbsences(absent: 10, late: 2));
+    expect(find.text('12 / 36'), findsOneWidget);
   });
 
   testWidgets('hours against a stated limit, the moment the portal sends them', (
@@ -148,8 +241,9 @@ void main() {
 
     expect(find.text('Absence hours this semester'), findsOneWidget);
     expect(find.text('30 / 36'), findsOneWidget);
+    // 30 of 36 is past three quarters.
     expect(
-      find.textContaining('approaching the critical threshold of 36'),
+      find.text('Critical: you are at risk of being barred from exams.'),
       findsOneWidget,
     );
   });
@@ -169,8 +263,8 @@ void main() {
 
     expect(find.text('34 / 36'), findsOneWidget);
     expect(
-      find.textContaining('can be barred from exams'),
-      findsOneWidget,
+      tester.widget<Text>(find.text('34 / 36')).style?.color,
+      UColor.danger,
     );
   });
 
@@ -309,7 +403,7 @@ void main() {
     expect(find.text('Attendance critically low'), findsNothing);
   });
 
-  testWidgets('below 75% it says attendance is getting low', (
+  testWidgets('a low rate alone does not raise the absence banner', (
     WidgetTester tester,
   ) async {
     await _pump(
@@ -327,12 +421,13 @@ void main() {
       ),
     );
 
+    // Three absences is nowhere near the limit, whatever the rate says: the
+    // card warns on what a student is penalised for, not on a percentage.
     expect(find.text('70%'), findsOneWidget);
-    expect(find.text('3 of 10'), findsOneWidget);
-    expect(find.text('Your attendance is getting low'), findsOneWidget);
+    expect(find.text('3 / 36'), findsOneWidget);
   });
 
-  testWidgets('below 60% it says they risk being barred from exams', (
+  testWidgets('nor does a very low one, with few absences behind it', (
     WidgetTester tester,
   ) async {
     await _pump(
@@ -351,11 +446,7 @@ void main() {
     );
 
     expect(find.text('50%'), findsOneWidget);
-    expect(find.text('5 of 10'), findsOneWidget);
-    expect(
-      find.textContaining('risk being barred from exams'),
-      findsOneWidget,
-    );
+    expect(find.text('5 / 36'), findsOneWidget);
   });
 
   testWidgets('a subject with nothing marked has no percentage at all', (
@@ -378,6 +469,7 @@ void main() {
     // A 0% would be a lie about a student who has missed nothing, and a
     // warning banner over it would be worse.
     expect(find.text('Nothing marked yet'), findsOneWidget);
+    expect(find.text('0 / 36'), findsOneWidget);
     expect(find.text('0%'), findsNothing);
     expect(find.textContaining('risk being barred'), findsNothing);
   });
@@ -390,7 +482,7 @@ void main() {
     // The student is still themselves with no semester published: photo, name,
     // and nothing pretending to be data.
     expect(find.text('Shahzod Karimov'), findsOneWidget);
-    expect(find.text('—'), findsOneWidget);
+    expect(find.text('0 / 36'), findsOneWidget);
     expect(find.textContaining('risk being barred'), findsNothing);
   });
 
