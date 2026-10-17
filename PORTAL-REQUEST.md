@@ -122,31 +122,38 @@ everyone is fine to start with.
 
 ---
 
-## 2. A major and a year on the student — two fields
+## 2. The student's own details — five fields
 
-**What it is for.** The Profile tab shows the student's photo, name, major and
-year. The first two work. The other two lines are simply absent, because
-nothing in any reply contains them.
+**What it is for.** The Profile tab is built to match the portal's own web
+profile page: photo, name, student code, an "Active" badge, speciality and
+course. The photo, the name and the code work. The rest is simply absent,
+because nothing in any reply contains it.
 
 **Where to put them.** Either on the login reply, beside whatever it already
 returns, or on a new `GET /api/mobile/profile/` — the app does not mind which,
-and reads both.
+and reads both the same way.
 
 ```json
 {
   "token": "...",
-  "full_name": "Shahzod Karimov",
+  "full_name": "Sharipov Abubakr",
   "group": "CS-2A",
-  "major": "Computer Science",
-  "year": 2
+  "speciality_code": "310304-BENF",
+  "major": "Computer science",
+  "year": 2,
+  "is_active": true
 }
 ```
 
-The app accepts the major under any of `major`, `programme`, `program`,
-`speciality`, `specialty`, `faculty`, `department`, `direction` — whichever
-name your schema already uses — and the year under `year`, `study_year`,
-`course`, `course_number` or `grade`, as a number or a string. It renders as
-"Year 2".
+| Field | Shows as | Also accepted under |
+|---|---|---|
+| `major` | `Speciality: 310304-BENF Computer science` | `programme`, `program`, `speciality`, `specialty`, `faculty`, `department`, `direction` |
+| `speciality_code` | the code, in tabular figures beside the name | `specialty_code`, `programme_code`, `major_code`, `code` |
+| `year` | `Course: 2` | `study_year`, `course`, `course_number`, `grade` — number or string |
+| `is_active` | an "Active" badge, shown only when true | `active` |
+
+Every one is optional, and the line simply does not appear without it — the app
+shows no placeholder and invents nothing.
 
 ```python
 # wherever the login response is built
@@ -154,19 +161,62 @@ return Response({
     "token": token.key,
     "full_name": student.full_name,
     "group": student.group.name,
-    "major": student.speciality.name,   # ← add
-    "year": student.year,               # ← add
+    "speciality_code": student.speciality.code,  # ← add
+    "major": student.speciality.name,            # ← add
+    "year": student.year,                        # ← add
+    "is_active": student.is_active,              # ← add
 })
 ```
 
 ---
 
-## 3. Marks — `GET /api/mobile/grades/`
+## 3. Absence hours and the limit — two numbers on `schedule/`
+
+**What it is for.** The portal's web profile shows "Absence hours this
+semester: 30 / 36" with a bar and a warning as it fills. The app has the card
+built, but `attendance_summary` counts *lessons*, not hours, and nothing states
+the limit — so today the card counts classes missed out of classes marked,
+which is true but is not the number the dean's office uses.
+
+**Where to put them.** On the existing schedule reply, at the top level beside
+`date_range` — no new endpoint needed:
+
+```json
+{
+  "date_range": {"first": "2026-09-01", "last": "2026-12-25"},
+  "absence_hours": 30,
+  "absence_limit": 36,
+  "entries": [...],
+  "attendance_summary": [...]
+}
+```
+
+Also accepted: `absences_hours` / `missed_hours`, and `absence_hours_limit` /
+`max_absence_hours`. Both are read as whole numbers.
+
+With them, the card switches to the portal's own framing automatically — "30 /
+36", a bar, a yellow warning at 75% of the limit and a red one at 90%. If the
+limit varies by student or by speciality, send that student's own limit.
+
+## 4. Marks and GPA — `GET /api/mobile/grades/`
 
 **What it is for.** Profile has a Marks section that currently says "Not
 available yet". The app deliberately has no parser for this, because guessing
 the shape and showing students numbers that might be wrong is worse than
 showing nothing.
+
+Profile also has a GPA card, which is empty for the same reason. If GPA is
+computed anywhere, send it in the same reply:
+
+```json
+{
+  "gpa": {"current": 3.72, "cumulative": 3.65, "scale": 4.0},
+  "courses": [ ... ]
+}
+```
+
+Both figures are optional — the card shows whichever arrives, and both side by
+side if there are two.
 
 **So this one is a question first:** what does the portal already have? If
 marks exist in a table somewhere, send us a sample reply in any shape and we

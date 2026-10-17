@@ -169,19 +169,25 @@ the lessons someone actually took a decision about — see `CourseAttendance`.
 
 **Today · Week · Updates · Profile.**
 
-- **Profile** is read-only and deliberately short: the photo large at the top, the
-  name, the major and the year *when the portal sends them*, one overall attendance
-  figure, a warning banner below 75%, the notification switches, the way out. No
-  per-subject lists — eight cards of percentages is a wall nobody reads.
+- **Profile** is read-only, in four cards matching the portal's own web profile:
+  identity (photo, name, student code, Active badge, speciality, course), attendance
+  (absence hours against the limit when the portal sends them, classes missed against
+  classes marked until it does, with a bar and a warning at 75% and 90%), then grades
+  and GPA — which have no endpoint and say so. No per-subject lists.
 - **Updates** reads `GET updates/`, which **does not exist yet**: a 404 makes it say
   "Not available yet" rather than showing an empty list that reads as silence.
 - Three things wait on the portal: announcements, a major and year, and marks. Each
   shows an honest state and **none of them may be invented**. `api.md` has the shapes.
 
 Three design rules are broken on purpose, and only these three: the attendance
-warning banner uses amber and `danger`; the profile photo has a hairline ring where
-a shadow was asked for (§4.4 allows no shadows); the register marks on a lesson row
-carry meaning by glyph with colour only on `absent`. `DECISIONS.md` says why.
+warning banner and the absence bar use amber and `danger`; the profile photo has a
+hairline ring where a shadow was asked for (§4.4 allows no shadows); the register
+marks on a lesson row carry meaning by glyph with colour only on `absent`.
+`DECISIONS.md` says why.
+
+**Profile's reference design is the portal's light-theme web page.** Match its
+layout, order and content; never its materials — Unify is always dark, has no
+shadows, and keeps amber and blue meaning now and next.
 
 ## Working agreement
 

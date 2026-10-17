@@ -726,4 +726,53 @@ class LEn extends L {
 
   @override
   String get updatesLinkFailed => 'That link wouldn\'t open.';
+
+  @override
+  String get profileActive => 'Active';
+
+  @override
+  String profileSpeciality(String value) {
+    return 'Speciality: $value';
+  }
+
+  @override
+  String profileCourse(String value) {
+    return 'Course: $value';
+  }
+
+  @override
+  String get absenceHoursTitle => 'Absence hours this semester';
+
+  @override
+  String get absenceLessonsTitle => 'Classes missed this semester';
+
+  @override
+  String absenceOutOf(int used, int limit) {
+    return '$used / $limit';
+  }
+
+  @override
+  String absenceOfExpected(int missed, int expected) {
+    return '$missed of $expected';
+  }
+
+  @override
+  String absenceApproaching(int limit) {
+    return 'Warning: you are approaching the critical threshold of $limit absence hours.';
+  }
+
+  @override
+  String absenceAtLimit(int used, int limit) {
+    return 'You are at $used of $limit absence hours. Past the limit you can be barred from exams.';
+  }
+
+  @override
+  String get gpaTitle => 'GPA';
+
+  @override
+  String get gradesCardTitle => 'Grades';
+
+  @override
+  String get gradesGpaUnavailable =>
+      'The portal does not publish grades or GPA to the app yet. When it does, they appear here.';
 }

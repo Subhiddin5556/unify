@@ -97,6 +97,21 @@ abstract final class UIcons {
     fontFamily: 'Phosphor',
     matchTextDirection: true,
   );
+  static const IconData attendance = IconData(
+    0xe198,
+    fontFamily: 'Phosphor',
+    matchTextDirection: true,
+  );
+  static const IconData gpa = IconData(
+    0xe62c,
+    fontFamily: 'Phosphor',
+    matchTextDirection: true,
+  );
+  static const IconData grades = IconData(
+    0xe0e6,
+    fontFamily: 'Phosphor',
+    matchTextDirection: true,
+  );
   static const IconData place = IconData(
     0xe316,
     fontFamily: 'Phosphor',
@@ -229,6 +244,21 @@ abstract final class UIconsFill {
   );
   static const IconData excused = IconData(
     0xe32a,
+    fontFamily: 'PhosphorFill',
+    matchTextDirection: true,
+  );
+  static const IconData attendance = IconData(
+    0xe198,
+    fontFamily: 'PhosphorFill',
+    matchTextDirection: true,
+  );
+  static const IconData gpa = IconData(
+    0xe62c,
+    fontFamily: 'PhosphorFill',
+    matchTextDirection: true,
+  );
+  static const IconData grades = IconData(
+    0xe0e6,
     fontFamily: 'PhosphorFill',
     matchTextDirection: true,
   );

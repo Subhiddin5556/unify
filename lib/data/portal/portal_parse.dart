@@ -50,6 +50,18 @@ abstract final class PortalParse {
       // Different from a call that failed: there is nothing to show, and
       // nothing is wrong.
       noData: Json.boolean(json['no_data']) || lessons.isEmpty,
+      // Not sent today. The portal counts lessons, not hours, and states no
+      // limit — so Profile counts absences in lessons until these arrive.
+      absenceHours: _count(json, <String>[
+        'absence_hours',
+        'absences_hours',
+        'missed_hours',
+      ]),
+      absenceLimit: _count(json, <String>[
+        'absence_limit',
+        'absence_hours_limit',
+        'max_absence_hours',
+      ]),
     );
   }
 
@@ -113,6 +125,16 @@ abstract final class PortalParse {
         'department',
         'direction',
       ]),
+      specialityCode: Json.first(source, <String>[
+        'speciality_code',
+        'specialty_code',
+        'programme_code',
+        'major_code',
+        'code',
+      ]),
+      isActive: source.containsKey('is_active') || source.containsKey('active')
+          ? Json.boolean(source['is_active'] ?? source['active'])
+          : null,
       // Not sent by the portal today. Read anyway, under every name it might
       // arrive under, so adding it upstream needs no change here.
       year: Json.first(source, <String>[
@@ -162,6 +184,21 @@ abstract final class PortalParse {
       return LessonType.lecture;
     }
     return LessonType.other;
+  }
+
+  /// An integer the portal may not have sent at all, as opposed to one it sent
+  /// as zero — which is why this is not [Json.integer].
+  static int? _count(Map<String, Object?> json, List<String> keys) {
+    for (final String key in keys) {
+      final Object? raw = json[key];
+      if (raw is num) {
+        return raw.round();
+      }
+      if (raw is String && int.tryParse(raw.trim()) != null) {
+        return int.parse(raw.trim());
+      }
+    }
+    return null;
   }
 
   // --- one lesson ----------------------------------------------------------
@@ -321,6 +358,8 @@ final class PortalSchedule {
     this.lessons = const <DatedLesson>[],
     this.attendance = const <CourseAttendance>[],
     this.noData = false,
+    this.absenceHours,
+    this.absenceLimit,
   });
 
   final Semester? semester;
@@ -329,4 +368,8 @@ final class PortalSchedule {
 
   /// The portal has nothing for this student yet. Not an error.
   final bool noData;
+
+  /// Absence hours used, and the limit. Both null until the portal sends them.
+  final int? absenceHours;
+  final int? absenceLimit;
 }

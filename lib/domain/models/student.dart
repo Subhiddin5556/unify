@@ -13,6 +13,8 @@ final class StudentProfile {
     this.name,
     this.group,
     this.programme,
+    this.specialityCode,
+    this.isActive,
     this.year,
     this.studentId,
   });
@@ -29,6 +31,16 @@ final class StudentProfile {
   /// Faculty, speciality or programme, when the portal says.
   final String? programme;
 
+  /// The speciality's own code — `310304-BENF` on the portal's web profile.
+  /// Shown beside [programme], in tabular figures, as a code rather than as
+  /// prose.
+  final String? specialityCode;
+
+  /// Whether the enrolment is active. Null when the portal does not say, and
+  /// then nothing is shown: a badge that is always there says nothing, and one
+  /// that is sometimes absent because the field is missing would be worse.
+  final bool? isActive;
+
   /// Which year of it they are in — "2", or "2nd" — exactly as sent. The
   /// portal does not currently send one; the field is here so that the day it
   /// does, nothing above the data layer changes.
@@ -41,6 +53,12 @@ final class StudentProfile {
   String get displayName {
     final String trimmed = (name ?? '').trim();
     return trimmed.isEmpty ? username : trimmed;
+  }
+
+  /// "310304-BENF Computer science", with whichever half the portal sent.
+  String? get speciality {
+    final List<String> parts = <String>[?specialityCode, ?programme];
+    return parts.isEmpty ? null : parts.join(' ');
   }
 
   /// The one line under the name: group first, because that is what a student
@@ -62,12 +80,22 @@ final class StudentProfile {
       other.name == name &&
       other.group == group &&
       other.programme == programme &&
+      other.specialityCode == specialityCode &&
+      other.isActive == isActive &&
       other.year == year &&
       other.studentId == studentId;
 
   @override
-  int get hashCode =>
-      Object.hash(username, name, group, programme, year, studentId);
+  int get hashCode => Object.hashAll(<Object?>[
+    username,
+    name,
+    group,
+    programme,
+    specialityCode,
+    isActive,
+    year,
+    studentId,
+  ]);
 
   @override
   String toString() => 'StudentProfile($username, ${group ?? 'no group'})';

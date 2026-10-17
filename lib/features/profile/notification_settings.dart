@@ -15,7 +15,6 @@ import '../../design/typography.dart';
 import '../../domain/models.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services/notifications/notification_service.dart';
-import 'battery_help_screen.dart';
 
 /// What the student has asked to be told, and when — plus the build they are
 /// running.
@@ -98,14 +97,6 @@ class NotificationSettings extends ConsumerWidget {
                   isError: result != TestNotification.sent,
                 );
               },
-            ),
-            UListRow(
-              label: l10n.settingsBatteryHelp,
-              onTap: () => Navigator.of(context).push<void>(
-                PageRouteBuilder<void>(
-                  pageBuilder: (_, _, _) => const BatteryHelpScreen(),
-                ),
-              ),
             ),
           ],
         ),

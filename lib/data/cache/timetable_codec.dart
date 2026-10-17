@@ -34,6 +34,8 @@ abstract final class TimetableCodec {
         'attendance': snapshot.data.attendance
             .map(_attendance)
             .toList(growable: false),
+        'absence_hours': snapshot.data.absenceHours,
+        'absence_limit': snapshot.data.absenceLimit,
         'changes': snapshot.changes.map(_change).toList(growable: false),
       };
 
@@ -67,6 +69,12 @@ abstract final class TimetableCodec {
           for (final Object? row in _rows(json['attendance']))
             _readAttendance(row),
         ]),
+        absenceHours: json['absence_hours'] is num
+            ? (json['absence_hours']! as num).round()
+            : null,
+        absenceLimit: json['absence_limit'] is num
+            ? (json['absence_limit']! as num).round()
+            : null,
       ),
       changes: List<ScheduleChange>.unmodifiable(<ScheduleChange>[
         for (final Object? row in _rows(json['changes']))
@@ -82,6 +90,8 @@ abstract final class TimetableCodec {
     'name': s.name,
     'group': s.group,
     'programme': s.programme,
+    'speciality_code': s.specialityCode,
+    'is_active': s.isActive,
     'year': s.year,
     'student_id': s.studentId,
   };
@@ -152,6 +162,8 @@ abstract final class TimetableCodec {
         name: _text(json['name']),
         group: _text(json['group']),
         programme: _text(json['programme']),
+        specialityCode: _text(json['speciality_code']),
+        isActive: json['is_active'] is bool ? json['is_active']! as bool : null,
         year: _text(json['year']),
         studentId: _text(json['student_id']),
       );

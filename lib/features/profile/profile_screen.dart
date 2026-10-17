@@ -5,26 +5,31 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/providers.dart';
 import '../../design/components/avatar.dart';
+import '../../design/components/chips.dart';
 import '../../design/components/large_title_scaffold.dart';
 import '../../design/components/refresh.dart';
+import '../../design/icons.dart';
 import '../../design/tokens.dart';
 import '../../design/typography.dart';
 import '../../domain/models.dart';
 import '../../l10n/app_localizations.dart';
 import '../shared/offline_note.dart';
 import '../shared/resync.dart';
-import 'attendance_summary_card.dart';
+import 'attendance_card.dart';
 import 'notification_settings.dart';
+import 'profile_cards.dart';
 
-/// Who the student is, and the one number that says how the semester is going.
+/// Who the student is, and how the semester is going.
 ///
-/// Read-only throughout: everything here is the portal's, and nothing in Unify
-/// can change any of it. The photo, the name, the major and the year come from
-/// the sign-in reply; the attendance from `/schedule/`.
+/// Four cards, in the order the portal's own web profile puts them: identity,
+/// attendance, GPA, grades. Read-only throughout — everything here is the
+/// portal's, and nothing in Unify can change any of it, so there is no edit
+/// button anywhere on the screen.
 ///
-/// It held two lists before — every subject, and a card of percentages per
-/// subject. Both are gone. Eight cards of numbers is a wall nobody reads, and
-/// the question a student has is singular: am I all right.
+/// Two of the four have nowhere to get their data from yet and say so in as
+/// many words. An empty card is indistinguishable from a student with no
+/// marks, and those are not the same thing — see PORTAL-REQUEST.md for what is
+/// being asked for.
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key, this.onSignedOut});
 
@@ -35,8 +40,6 @@ class ProfileScreen extends ConsumerWidget {
     final L l10n = L.of(context);
     final StudentProfile? student = ref.watch(sessionProvider).value?.student;
     final StudentContext? data = ref.watch(studentContextProvider).value;
-    final List<CourseAttendance> subjects =
-        data?.data.subjects ?? const <CourseAttendance>[];
 
     return ColoredBox(
       color: UColor.bg,
@@ -59,13 +62,25 @@ class ProfileScreen extends ConsumerWidget {
                     now: ref.watch(nowProvider)(),
                   ),
                 if (student != null) ...<Widget>[
-                  _Header(student: student, l10n: l10n),
-                  const SizedBox(height: USpace.s32),
+                  _Identity(student: student, l10n: l10n),
+                  const SizedBox(height: USpace.s16),
                 ],
-                if (subjects.isNotEmpty) ...<Widget>[
-                  AttendanceSummaryCard(subjects: subjects, l10n: l10n),
-                  const SizedBox(height: USpace.s32),
+                if (data != null) ...<Widget>[
+                  AttendanceCard(data: data.data, l10n: l10n),
+                  const SizedBox(height: USpace.s16),
                 ],
+                // GPA and the per-subject grades come from the same place the
+                // portal does not have yet, so they are one honest note rather
+                // than two empty boxes.
+                UProfileCard(
+                  icon: UIcons.grades,
+                  title: '${l10n.gradesCardTitle} · ${l10n.gpaTitle}',
+                  child: UNotAvailableYet(
+                    body: l10n.gradesGpaUnavailable,
+                    l10n: l10n,
+                  ),
+                ),
+                const SizedBox(height: USpace.s32),
                 const NotificationSettings(),
                 const SizedBox(height: USpace.s32),
                 // The way out must not depend on the thing that is stuck: a
@@ -81,10 +96,9 @@ class ProfileScreen extends ConsumerWidget {
   }
 }
 
-/// The hero: photo, name, major, year. Display only — there is no edit button
-/// because there is nothing here Unify is allowed to change.
-class _Header extends ConsumerWidget {
-  const _Header({required this.student, required this.l10n});
+/// The photo, the name, the student code, and what they are studying.
+class _Identity extends ConsumerWidget {
+  const _Identity({required this.student, required this.l10n});
 
   final StudentProfile student;
   final L l10n;
@@ -93,49 +107,63 @@ class _Header extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final Uint8List? photo = ref.watch(studentPhotoProvider).value;
 
-    return Column(
-      children: <Widget>[
-        UAvatar(
-          name: student.displayName,
-          photo: photo,
-          size: 128,
-          ring: true,
-        ),
-        const SizedBox(height: USpace.s20),
-        Text(
-          student.displayName,
-          style: UText.title1,
-          textAlign: TextAlign.center,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-        ),
-        // Each line only when the portal actually sent it. A "Major: —" row
-        // would be the app admitting it does not know, in the place a student
-        // looks to see themselves.
-        if (student.programme case final String major) ...<Widget>[
-          const SizedBox(height: USpace.s8),
-          Text(
-            major,
-            style: UText.subheadline.copyWith(color: UColor.textSecondary),
-            textAlign: TextAlign.center,
+    return UProfileCard(
+      child: Column(
+        children: <Widget>[
+          UAvatar(
+            name: student.displayName,
+            photo: photo,
+            size: 120,
+            ring: true,
           ),
+          const SizedBox(height: USpace.s16),
+          Text(
+            student.displayName,
+            style: UText.title2,
+            textAlign: TextAlign.center,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          ),
+          const SizedBox(height: USpace.s4),
+          // The code they sign in with, in tabular figures so it reads as an
+          // identifier rather than as a word.
+          Text(
+            student.username,
+            style: UText.subheadline
+                .copyWith(color: UColor.textSecondary)
+                .tabular,
+          ),
+          // Only when the portal says so. A badge that is always there says
+          // nothing at all.
+          if (student.isActive ?? false) ...<Widget>[
+            const SizedBox(height: USpace.s12),
+            UChip(label: l10n.profileActive, tone: UChipTone.neutral),
+          ],
+          if (student.speciality case final String speciality) ...<Widget>[
+            const SizedBox(height: USpace.s16),
+            Text(
+              l10n.profileSpeciality(speciality),
+              style: UText.subheadline.copyWith(color: UColor.textSecondary),
+              textAlign: TextAlign.center,
+            ),
+          ],
+          if (student.year case final String year) ...<Widget>[
+            const SizedBox(height: 2),
+            Text(
+              l10n.profileCourse(year),
+              style: UText.subheadline.copyWith(color: UColor.textSecondary),
+              textAlign: TextAlign.center,
+            ),
+          ] else if (student.group case final String group) ...<Widget>[
+            const SizedBox(height: 2),
+            Text(
+              group,
+              style: UText.subheadline.copyWith(color: UColor.textSecondary),
+              textAlign: TextAlign.center,
+            ),
+          ],
         ],
-        if (student.year case final String year) ...<Widget>[
-          const SizedBox(height: 2),
-          Text(
-            l10n.profileYear(year),
-            style: UText.subheadline.copyWith(color: UColor.textTertiary),
-            textAlign: TextAlign.center,
-          ),
-        ] else if (student.group case final String group) ...<Widget>[
-          const SizedBox(height: 2),
-          Text(
-            group,
-            style: UText.subheadline.copyWith(color: UColor.textTertiary),
-            textAlign: TextAlign.center,
-          ),
-        ],
-      ],
+      ),
     );
   }
 }

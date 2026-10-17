@@ -688,3 +688,38 @@ change) and already scrolled a tab back to the top when its own tab was tapped
 again. What is new is the icon: it lifts to 1.12 and settles on a critically
 damped spring, finished in under a third of a second, and does not move at all
 when the system asks for reduced animations.
+
+## Profile rebuilt to the portal's own profile page
+
+The reference handed over was a screenshot of the portal's web profile: white
+cards, soft shadows, a pink student code, a green "Active" pill, a red absence
+bar. The layout is right and is now the app's; the materials are not and were
+not copied. Unify is always dark and has no shadows anywhere, and the rest of
+the app was explicitly to stay as it is — a white screen inside a black app
+would read as a bug, not as a design. So: same four cards, same order, same
+rows, same big `30 / 36`, same bar, same warning, in this app's surfaces.
+
+**The attendance card is built for a number the portal does not send.** The
+reference counts absence *hours* against a stated limit. `attendance_summary`
+counts lessons and names no limit, so the card counts classes missed against
+classes marked, and switches to hours the moment `absence_hours` and
+`absence_limit` appear on the schedule reply — same card, same bar, same
+thresholds at 75% and 90%. Nothing is converted or estimated: a lesson is not
+silently called an hour.
+
+**GPA and grades are one card, not two.** Both come from the endpoint that does
+not exist, and two empty boxes stacked on each other is worse than one honest
+note. They split into the two cards the reference shows the moment there is
+something to put in them.
+
+**The student code is not pink, and "Active" is not green.** The code is
+tabular figures in secondary text — it reads as an identifier without
+introducing a colour that means nothing elsewhere in the app. The badge is a
+neutral chip, and only appears when the portal actually says `is_active`: a
+badge everyone has says nothing. Grades were asked for in green/yellow/red by
+performance; when that card has data it will follow the same rule as the
+register marks — `danger` for a failing grade and nothing for the rest — rather
+than painting every row.
+
+**"Why are notifications not coming?" is gone**, with the battery-help screen
+behind it, as asked.

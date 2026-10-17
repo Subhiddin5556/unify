@@ -17,6 +17,8 @@ final class TimetableData {
     this.periods = const <AcademicPeriod>[],
     this.dated = const <DatedLesson>[],
     this.attendance = const <CourseAttendance>[],
+    this.absenceHours,
+    this.absenceLimit,
   });
 
   static const TimetableData empty = TimetableData();
@@ -35,16 +37,29 @@ final class TimetableData {
   /// A semester of attendance, one entry per subject.
   final List<CourseAttendance> attendance;
 
+  /// Absence hours used this semester, and the limit past which a student is
+  /// barred from exams.
+  ///
+  /// Both null today: `attendance_summary` counts lessons, not hours, and
+  /// nothing in the portal's replies states the limit. Profile falls back to
+  /// counting absences in lessons until they arrive — see PORTAL-REQUEST.md.
+  final int? absenceHours;
+  final int? absenceLimit;
+
   TimetableData copyWith({
     Semester? semester,
     List<AcademicPeriod>? periods,
     List<DatedLesson>? dated,
     List<CourseAttendance>? attendance,
+    int? absenceHours,
+    int? absenceLimit,
   }) => TimetableData(
     semester: semester ?? this.semester,
     periods: periods ?? this.periods,
     dated: dated ?? this.dated,
     attendance: attendance ?? this.attendance,
+    absenceHours: absenceHours ?? this.absenceHours,
+    absenceLimit: absenceLimit ?? this.absenceLimit,
   );
 
   bool get isEmpty => dated.isEmpty;

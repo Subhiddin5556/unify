@@ -58,7 +58,7 @@ void main() {
     useInMemoryPreferences();
   });
 
-  testWidgets('the student is named, with their group', (
+  testWidgets('the student is named, with the code they signed in with', (
     WidgetTester tester,
   ) async {
     await _pump(tester);
@@ -66,24 +66,130 @@ void main() {
     // Nothing here is editable, and nothing is invented: it is what the portal
     // said about them at sign-in.
     expect(find.text('Shahzod Karimov'), findsOneWidget);
+    expect(find.text('210145'), findsOneWidget);
     expect(find.text('CS-2A'), findsOneWidget);
   });
 
-  testWidgets('one figure for the semester, over the marked lessons only', (
+  testWidgets('speciality, course and Active show only when sent', (
+    WidgetTester tester,
+  ) async {
+    await pumpUnifyWithProviders(
+      tester,
+      const ProfileScreen(),
+      repository: FakeRepository(
+        data: _data(),
+        student: const StudentProfile(
+          username: '250311027',
+          name: 'Sharipov Abubakr',
+          programme: 'Computer science',
+          specialityCode: '310304-BENF',
+          year: '2',
+          isActive: true,
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 400));
+
+    expect(find.text('Sharipov Abubakr'), findsOneWidget);
+    expect(find.text('250311027'), findsOneWidget);
+    expect(find.text('Active'), findsOneWidget);
+    expect(
+      find.text('Speciality: 310304-BENF Computer science'),
+      findsOneWidget,
+    );
+    expect(find.text('Course: 2'), findsOneWidget);
+  });
+
+  testWidgets('and none of those lines appear when it does not', (
     WidgetTester tester,
   ) async {
     await _pump(tester);
 
-    // 22 present of 23 expected across both subjects. The portal's own
-    // percentages are 18 and 10, because they divide by every lesson of the
-    // semester including the 121 nobody has marked.
+    // A "Speciality: —" row would be the app admitting it does not know, in
+    // the one place a student looks to see themselves.
+    expect(find.textContaining('Speciality:'), findsNothing);
+    expect(find.textContaining('Course:'), findsNothing);
+    expect(find.text('Active'), findsNothing);
+  });
+
+  testWidgets('absences are counted against the classes actually marked', (
+    WidgetTester tester,
+  ) async {
+    await _pump(tester);
+
+    // One absence out of the 23 lessons someone has decided about. The portal
+    // reports this subject at 10% present, because it divides by all 48
+    // lessons of the semester including the 42 nobody has marked.
+    expect(find.text('Classes missed this semester'), findsOneWidget);
+    expect(find.text('1 of 23'), findsOneWidget);
     expect(find.text('96%'), findsOneWidget);
-    expect(find.text('Overall attendance'), findsOneWidget);
-    expect(find.text('22 of 23 classes attended'), findsOneWidget);
     expect(find.text('18%'), findsNothing);
     // Per-subject percentages are gone: eight cards of numbers is a wall.
     expect(find.text('100%'), findsNothing);
     expect(find.text('83%'), findsNothing);
+  });
+
+  testWidgets('hours against a stated limit, the moment the portal sends them', (
+    WidgetTester tester,
+  ) async {
+    // What the portal's own web profile shows. Nothing sends these yet, so
+    // this is the card proving it is ready for them.
+    await _pump(
+      tester,
+      data: TimetableData(
+        semester: _data().semester,
+        attendance: _data().attendance,
+        absenceHours: 30,
+        absenceLimit: 36,
+      ),
+    );
+
+    expect(find.text('Absence hours this semester'), findsOneWidget);
+    expect(find.text('30 / 36'), findsOneWidget);
+    expect(
+      find.textContaining('approaching the critical threshold of 36'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('at 90% of the limit it stops hedging', (
+    WidgetTester tester,
+  ) async {
+    await _pump(
+      tester,
+      data: TimetableData(
+        semester: _data().semester,
+        attendance: _data().attendance,
+        absenceHours: 34,
+        absenceLimit: 36,
+      ),
+    );
+
+    expect(find.text('34 / 36'), findsOneWidget);
+    expect(
+      find.textContaining('can be barred from exams'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('grades and GPA say they are not available', (
+    WidgetTester tester,
+  ) async {
+    await _pump(tester);
+
+    // Not blank: an empty card reads as a student with no marks, which is a
+    // different fact. See PORTAL-REQUEST.md.
+    expect(find.text('Grades · GPA'), findsOneWidget);
+    expect(find.text('Not available yet'), findsOneWidget);
+  });
+
+  testWidgets('the notifications help button is gone', (
+    WidgetTester tester,
+  ) async {
+    await _pump(tester);
+
+    await tester.scrollUntilVisible(find.text('Sign out'), 400);
+    expect(find.textContaining('notifications not coming'), findsNothing);
   });
 
   testWidgets('a healthy semester gets no banner at all', (
@@ -114,8 +220,8 @@ void main() {
     );
 
     expect(find.text('70%'), findsOneWidget);
+    expect(find.text('3 of 10'), findsOneWidget);
     expect(find.text('Your attendance is getting low'), findsOneWidget);
-    expect(find.text('Attendance critically low'), findsNothing);
   });
 
   testWidgets('below 60% it says they risk being barred from exams', (
@@ -137,7 +243,7 @@ void main() {
     );
 
     expect(find.text('50%'), findsOneWidget);
-    expect(find.text('Attendance critically low'), findsOneWidget);
+    expect(find.text('5 of 10'), findsOneWidget);
     expect(
       find.textContaining('risk being barred from exams'),
       findsOneWidget,
@@ -163,9 +269,9 @@ void main() {
 
     // A 0% would be a lie about a student who has missed nothing, and a
     // warning banner over it would be worse.
-    expect(find.text('—'), findsOneWidget);
+    expect(find.text('Nothing marked yet'), findsOneWidget);
     expect(find.text('0%'), findsNothing);
-    expect(find.text('Attendance critically low'), findsNothing);
+    expect(find.textContaining('risk being barred'), findsNothing);
   });
 
   testWidgets('a student with no semester yet still has a profile', (
@@ -176,8 +282,8 @@ void main() {
     // The student is still themselves with no semester published: photo, name,
     // and nothing pretending to be data.
     expect(find.text('Shahzod Karimov'), findsOneWidget);
-    expect(find.text('Overall attendance'), findsNothing);
-    expect(find.text('Attendance critically low'), findsNothing);
+    expect(find.text('—'), findsOneWidget);
+    expect(find.textContaining('risk being barred'), findsNothing);
   });
 
   testWidgets('there is a way out, at the bottom', (

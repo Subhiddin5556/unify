@@ -1049,5 +1049,101 @@
   "updatesLinkFailed": "That link wouldn't open.",
   "@updatesLinkFailed": {
       "description": "Shown when the phone has nothing to open a URL with."
+  },
+  "profileActive": "Active",
+  "@profileActive": {
+      "description": "Badge under the student’s name when the portal says their enrolment is active."
+  },
+  "profileSpeciality": "Speciality: {value}",
+  "@profileSpeciality": {
+      "description": "The student’s speciality, code and name together.",
+      "placeholders": {
+          "value": {
+              "type": "String",
+              "example": "310304-BENF Computer science"
+          }
+      }
+  },
+  "profileCourse": "Course: {value}",
+  "@profileCourse": {
+      "description": "Which year of their speciality the student is in.",
+      "placeholders": {
+          "value": {
+              "type": "String",
+              "example": "2"
+          }
+      }
+  },
+  "absenceHoursTitle": "Absence hours this semester",
+  "@absenceHoursTitle": {
+      "description": "Row label on the attendance card, when the portal reports hours."
+  },
+  "absenceLessonsTitle": "Classes missed this semester",
+  "@absenceLessonsTitle": {
+      "description": "Row label on the attendance card, counting lessons rather than hours."
+  },
+  "absenceOutOf": "{used} / {limit}",
+  "@absenceOutOf": {
+      "description": "Absences used against the limit.",
+      "placeholders": {
+          "used": {
+              "type": "int",
+              "example": "30"
+          },
+          "limit": {
+              "type": "int",
+              "example": "36"
+          }
+      }
+  },
+  "absenceOfExpected": "{missed} of {expected}",
+  "@absenceOfExpected": {
+      "description": "Classes missed out of the classes marked so far.",
+      "placeholders": {
+          "missed": {
+              "type": "int",
+              "example": "6"
+          },
+          "expected": {
+              "type": "int",
+              "example": "23"
+          }
+      }
+  },
+  "absenceApproaching": "Warning: you are approaching the critical threshold of {limit} absence hours.",
+  "@absenceApproaching": {
+      "description": "Shown on the attendance card at 75% of the limit.",
+      "placeholders": {
+          "limit": {
+              "type": "int",
+              "example": "36"
+          }
+      }
+  },
+  "absenceAtLimit": "You are at {used} of {limit} absence hours. Past the limit you can be barred from exams.",
+  "@absenceAtLimit": {
+      "description": "Shown on the attendance card at 90% of the limit.",
+      "placeholders": {
+          "used": {
+              "type": "int",
+              "example": "34"
+          },
+          "limit": {
+              "type": "int",
+              "example": "36"
+          }
+      }
+  },
+  "gpaTitle": "GPA",
+  "@gpaTitle": {
+      "description": "Card heading on Profile."
+  },
+  "gradesCardTitle": "Grades",
+  "@gradesCardTitle": {
+      "description": "Card heading on Profile."
+  },
+  "gradesGpaUnavailable": "The portal does not publish grades or GPA to the app yet. When it does, they appear here.",
+  "@gradesGpaUnavailable": {
+      "description": "Explains the empty Grades and GPA card."
   }
 }

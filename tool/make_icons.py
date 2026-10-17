@@ -54,6 +54,10 @@ ICONS = {
     "x": "close",
     "clockAfternoon": "late",
     "minus": "excused",
+    # Profile cards
+    "clipboardText": "attendance",
+    "graduationCap": "gpa",
+    "bookOpen": "grades",
     # Lesson details
     "mapPin": "place",
     "user": "teacher",

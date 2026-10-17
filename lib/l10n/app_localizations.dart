@@ -1256,6 +1256,78 @@ abstract class L {
   /// In en, this message translates to:
   /// **'That link wouldn\'t open.'**
   String get updatesLinkFailed;
+
+  /// Badge under the student’s name when the portal says their enrolment is active.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get profileActive;
+
+  /// The student’s speciality, code and name together.
+  ///
+  /// In en, this message translates to:
+  /// **'Speciality: {value}'**
+  String profileSpeciality(String value);
+
+  /// Which year of their speciality the student is in.
+  ///
+  /// In en, this message translates to:
+  /// **'Course: {value}'**
+  String profileCourse(String value);
+
+  /// Row label on the attendance card, when the portal reports hours.
+  ///
+  /// In en, this message translates to:
+  /// **'Absence hours this semester'**
+  String get absenceHoursTitle;
+
+  /// Row label on the attendance card, counting lessons rather than hours.
+  ///
+  /// In en, this message translates to:
+  /// **'Classes missed this semester'**
+  String get absenceLessonsTitle;
+
+  /// Absences used against the limit.
+  ///
+  /// In en, this message translates to:
+  /// **'{used} / {limit}'**
+  String absenceOutOf(int used, int limit);
+
+  /// Classes missed out of the classes marked so far.
+  ///
+  /// In en, this message translates to:
+  /// **'{missed} of {expected}'**
+  String absenceOfExpected(int missed, int expected);
+
+  /// Shown on the attendance card at 75% of the limit.
+  ///
+  /// In en, this message translates to:
+  /// **'Warning: you are approaching the critical threshold of {limit} absence hours.'**
+  String absenceApproaching(int limit);
+
+  /// Shown on the attendance card at 90% of the limit.
+  ///
+  /// In en, this message translates to:
+  /// **'You are at {used} of {limit} absence hours. Past the limit you can be barred from exams.'**
+  String absenceAtLimit(int used, int limit);
+
+  /// Card heading on Profile.
+  ///
+  /// In en, this message translates to:
+  /// **'GPA'**
+  String get gpaTitle;
+
+  /// Card heading on Profile.
+  ///
+  /// In en, this message translates to:
+  /// **'Grades'**
+  String get gradesCardTitle;
+
+  /// Explains the empty Grades and GPA card.
+  ///
+  /// In en, this message translates to:
+  /// **'The portal does not publish grades or GPA to the app yet. When it does, they appear here.'**
+  String get gradesGpaUnavailable;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

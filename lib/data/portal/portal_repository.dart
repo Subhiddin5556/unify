@@ -199,6 +199,8 @@ class PortalRepository implements UnifyRepository {
         dated: diff.lessons,
         periods: examPeriods(diff.lessons),
         attendance: schedule.attendance,
+        absenceHours: schedule.absenceHours,
+        absenceLimit: schedule.absenceLimit,
       ),
       changes: _changesWorthKeeping(previous, diff.changes, at),
     );
