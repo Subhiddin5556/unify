@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- True black, so the mark reads the same way it does in the app. -->
+    <color name="ic_launcher_background">#000000</color>
+</resources>

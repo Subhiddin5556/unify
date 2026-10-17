@@ -179,14 +179,11 @@ the lessons someone actually took a decision about — see `CourseAttendance`.
 - Three things wait on the portal: announcements, a major and year, and marks. Each
   shows an honest state and **none of them may be invented**. `api.md` has the shapes.
 
-Four design rules are broken on purpose, and only these four: the attendance
+Three design rules are broken on purpose, and only these three: the attendance
 warning banner and the absence bar use amber and `danger`; the profile photo has a
 hairline ring where a shadow was asked for (§4.4 allows no shadows); the register
-marks on a lesson row carry meaning by glyph with colour only on `absent`; and the
-launcher icon and splash are navy `#0A2540` with a gold `#C9A14A` U, which is
-neither the black background nor the amber-and-blue mark the rest of the app is
-built on. The splash is the only navy surface — the window behind it is black, and
-everything Flutter draws is black. `DECISIONS.md` says why.
+marks on a lesson row carry meaning by glyph with colour only on `absent`.
+`DECISIONS.md` says why.
 
 **Profile's reference design is the portal's light-theme web page.** Match its
 layout, order and content; never its materials — Unify is always dark, has no

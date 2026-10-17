@@ -1,9 +1,6 @@
-# The splash screen. Navy, the gold U centred, no text.
-#
-# The navy is a deliberate exception to "always dark, bg #000000" — see
-# DECISIONS.md. The window behind the splash stays true black so the handoff
-# into the app is navy -> black once, at the splash's own fade, rather than
-# flashing a third colour; tool/force_dark_splash.py is what pins that.
+# The splash screen. Black, the mark centred, no text — the welcome screen's own
+# animation takes over the moment Flutter is up, so the splash only has to not
+# flash a different colour.
 #
 # NOTE: flutter_native_splash is deliberately NOT a dependency of this project.
 # It is a one-shot generator that runs on the artwork and never at runtime, and
@@ -12,22 +9,20 @@
 # have. Add it for the minute it takes to regenerate, then take it out again.
 #
 # To regenerate after changing the artwork:
-#     python3 tool/make_branding_images.py
+#     python3 tool/make_splash_images.py
 #     flutter pub add --dev flutter_native_splash
 #     dart run flutter_native_splash:create
 #     python3 tool/force_dark_splash.py
 #     flutter pub remove flutter_native_splash
 flutter_native_splash:
-  color: "#0A2540"
-  image: assets/branding/splash_mark.png
+  color: "#000000"
+  image: assets/splash/mark.png
   android: true
   ios: false
   web: false
 
   android_12:
     # Android 12+ draws the icon itself, on a 1152px canvas with a 768px visible
-    # circle. splash_mark_android12.png is sized to touch that circle exactly.
-    # The master artwork cannot be used here: it is a full-bleed square, so the
-    # circle would cut its corners off and bite into the U with them.
-    color: "#0A2540"
-    image: assets/branding/splash_mark_android12.png
+    # circle. mark_android12.png is sized to touch that circle exactly.
+    color: "#000000"
+    image: assets/splash/mark_android12.png

@@ -63,11 +63,9 @@ of the visible area and is clipped by nothing. The same reasoning sizes the Andr
 splash against its 768px circle.
 
 **Icons and splash artwork are generated, not exported.** `tool/make_android_icons.py`
-built every launcher layer and splash bitmap from the one path in `brand/app-icon.svg`,
-which is also the path `UnifyMarkPainter` draws, so the artwork could not drift between
-the icon, the splash and the app. That held until the launcher icon and splash were
-changed to the navy-and-gold U; see "The launcher icon and splash are navy and gold"
-below for what moved and what stayed. The status bar icon is still derived here.
+and `tool/make_splash_images.py` build every launcher layer and splash bitmap from the
+one path in `brand/app-icon.svg`, which is also the path `UnifyMarkPainter` draws. The
+artwork cannot drift between the icon, the splash and the app.
 
 ## Phase 1 — design system
 
@@ -808,60 +806,6 @@ reason a widget update can fail — so the home screen only ever redrew on
 Android's own update period, never after a sync. The name is now
 `widget.UnifyWidgetReceiver`, still relative to the application ID rather than
 fully qualified, so that changing the ID again cannot reintroduce this.
-
-**The launcher icon and splash are navy and gold.** The icon is now a gold
-`#C9A14A` serif U on navy `#0A2540`, supplied as artwork rather than drawn, and
-the splash matches it. This is a deliberate exception to the design system and
-was taken with the conflict on the table: `CLAUDE.md` says always dark on
-`#000000`, and says amber means *now* and blue means *next*, and the mark it
-replaces was the one sanctioned place those two share a gradient. Nothing inside
-the app moved — every Flutter surface is still black, `UnifyMarkPainter` still
-draws the amber-and-blue U on the welcome screen, and the status bar icon is
-still the old silhouette, which Android masks to a shape anyway. So the navy
-lives in exactly two places a phone ever shows it: the launcher and the splash.
-
-**The splash is navy but the window behind it is black.** There is one colour
-change on the way in whichever way this is arranged, because the app is black
-and the splash is not. Putting it at the splash's own fade — navy splash, black
-window, black first frame — spends it while something is already animating,
-rather than landing it on a window that is just sitting there.
-`tool/force_dark_splash.py` is what pins that window black, and is now a guard
-rather than a fix: flutter_native_splash 2.4 writes `Theme.Black.NoTitleBar`
-and `@android:color/black` by itself, and the script reports "already dark".
-
-**The launcher icon is raster; everything else stayed vector.** The supplied
-artwork is a PNG with no vector source, so the icon cannot be derived from the
-same path as `UnifyMarkPainter` the way the old one was, and
-`tool/make_android_icons.py` has been narrowed to the status bar icon it still
-owns. Leaving its launcher half in place would have been a trap: one run and the
-icon would have quietly gone back to amber and blue.
-`tool/make_branding_images.py` derives what the generators need from the master
-PNG — the glyph lifted off the navy by projecting each pixel onto the
-navy-to-gold axis, which keeps the antialiased edge that a colour-key threshold
-would have left jagged.
-
-**The glyph is padded once, not twice.** `flutter_launcher_icons` does not hand
-the foreground to Android untouched: it wraps it in `<inset android:inset="16%">`.
-Pre-padding the glyph into the 66dp safe zone *as well* shrank it to about two
-thirds of the intended size — an icon that looks timid rather than wrong, which
-is the kind of thing that ships. `tool/make_branding_images.py` therefore sizes
-the glyph so it lands on the safe circle *after* that inset, and says so where
-the constant is.
-
-**The generators are still not dependencies.** `flutter_launcher_icons` and
-`flutter_native_splash` are added for the minute it takes to regenerate and then
-removed again, as before, so their `image` and `archive` trees stay out of the
-app that ships. Their configuration lives in `flutter_launcher_icons.yaml` and
-`flutter_native_splash.yaml` rather than in `pubspec.yaml`, precisely because the
-packages do not: a `flutter_launcher_icons:` key in `pubspec.yaml` reads as a
-dependency somebody deleted by mistake. The master PNG is not registered under
-`flutter.assets` either — nothing loads it at runtime, and bundling it would put
-14 KB in every download to be read by nobody.
-
-**`assets/splash/` and `tool/make_splash_images.py` are gone.** They generated
-the old black splash bitmaps and nothing referenced them once
-`flutter_native_splash.yaml` pointed at the new artwork. Two splash pipelines
-where one is dead is how the wrong one gets regenerated.
 
 **The upload keystore lives outside the repository.** It is at
 `~/keystores/unify-upload.jks` — RSA 2048, alias `upload`, valid to March 2054,
