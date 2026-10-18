@@ -14,7 +14,7 @@ one large way and the readme has not been edited to match:
 ## Identity
 
 App name **Unify**, tagline *Know what's now. Know what's next.*
-Version `1.1.0+3`, application ID `com.application.unify`.
+Version `1.1.0+4`, application ID `com.application.unify`.
 Android first, Flutter, so iOS stays possible. English UI, but **every user-facing string
 goes through gen-l10n ARB files** — no hardcoded strings in widgets. The generated
 `lib/l10n/app_localizations*.dart` are committed and must stay byte-identical to what
