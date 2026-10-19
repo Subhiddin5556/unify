@@ -29,7 +29,7 @@ void main() {
   ///
   /// Counting what went out is half the point: a renewal that fires four times
   /// on one launch would look perfectly correct from the screen and show up in
-  /// the portal's log as the burst api.md asks this side never to send again.
+  /// the portal's log as the burst README §6 asks this side never to send again.
   ({
     PortalRepository repository,
     InMemoryPortalCredentials store,
@@ -207,7 +207,7 @@ void main() {
     expect(
       calls['login'],
       1,
-      reason: 'four separate logins from one launch is the burst api.md forbids',
+      reason: 'four separate logins from one launch is the burst README §6 forbids',
     );
   });
 

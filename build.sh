@@ -228,7 +228,7 @@ needs_portal() {
   Create it:
       cp env/portal.example.json env/portal.json
 
-  then paste in the portal's API key. START.md section 4 says where it
+  then paste in the portal's API key. README §2 says where it
   comes from. The file is gitignored, so it stays on this machine."
   fi
 }

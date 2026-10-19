@@ -48,7 +48,7 @@ abstract final class UColor {
   /// past which they can be barred from exams. A three-zone scale earns its
   /// colours there in a way it does not on a list of marks or a week of
   /// lessons, because the number means nothing without knowing which zone it
-  /// is in. Nothing else may use it. See DECISIONS.md.
+  /// is in. Nothing else may use it. See README §10.
   static const Color safe = Color(0xFF7DDBA3);
 
   /// Text sitting on a filled amber or blue button.

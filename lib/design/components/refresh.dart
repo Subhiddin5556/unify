@@ -10,7 +10,7 @@ import '../tokens.dart';
 /// Pull down to sync.
 ///
 /// `CupertinoSliverRefreshControl` rather than Material's `RefreshIndicator`,
-/// which readme §4.7 rules out along with the rest of stock Material — and
+/// which README §5.7 rules out along with the rest of stock Material — and
 /// which would draw a circular blue spinner in the middle of a black screen.
 /// This one is a quiet activity indicator in the space the pull opens up.
 ///

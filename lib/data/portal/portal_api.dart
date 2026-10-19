@@ -26,7 +26,7 @@ class PortalApi {
   static const String loginPath = 'login/';
 
   /// `GET` — the whole semester, with the register attached to every lesson.
-  /// Documented in api.md.
+  /// Documented in README §6.
   static const String schedulePath = 'schedule/';
 
   /// `GET` — the student's photo, as JPEG bytes.

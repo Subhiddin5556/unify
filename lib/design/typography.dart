@@ -31,7 +31,7 @@ double _displayTracking(double size) => trackingFor(size) / 2;
 const List<FontFeature> _tabular = <FontFeature>[FontFeature.tabularFigures()];
 
 /// The type scale. Sizes and line heights are written as `lineHeight / size`
-/// so they read the same here as in readme §4.3.
+/// so they read the same here as in README §5.3.
 ///
 /// Every style sets `inherit: false`, so it is complete on its own and merges
 /// with nothing. That matters here: Unify's screens deliberately have no

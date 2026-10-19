@@ -11,7 +11,7 @@ import '../../app/config.dart';
 /// Why a call to the portal did not produce data.
 ///
 /// Four cases, because the app says something different about each and nothing
-/// else about any of them: readme §4.6 forbids showing a student a raw error.
+/// else about any of them: README §5.6 forbids showing a student a raw error.
 /// The [detail] the server sent is kept for the log and never for the screen.
 sealed class PortalFailure implements Exception {
   const PortalFailure({this.detail});

@@ -17,11 +17,14 @@ import 'package:unify/data/portal/portal_client.dart';
 void main() {
   late http.Request sent;
 
+  // A made-up key on purpose. What these tests prove is that the header is
+  // built and sent at all, which any value demonstrates — and the real key
+  // belongs in env/portal.json and nowhere a commit can reach.
   PortalApi apiReturning(
     String body, {
     int status = 200,
     String base = 'https://portal.dii.tj/api/mobile/',
-    String key = 'dii-mobile-2026',
+    String key = 'test-api-key',
   }) => PortalApi(
     PortalClient(
       baseUrl: base,
@@ -54,7 +57,7 @@ void main() {
         password: 'hunter2',
       );
 
-      expect(sent.headers['X-API-Key'], 'dii-mobile-2026');
+      expect(sent.headers['X-API-Key'], 'test-api-key');
       expect(sent.headers['Content-Type'], contains('application/json'));
       // Not signed in yet, so there is nothing to bear.
       expect(sent.headers.containsKey('Authorization'), isFalse);
@@ -108,7 +111,7 @@ void main() {
       expect(sent.method, 'GET');
       expect(sent.url.toString(), 'https://portal.dii.tj/api/mobile/schedule/');
       expect(sent.headers['Authorization'], 'Bearer TOKEN123');
-      expect(sent.headers['X-API-Key'], 'dii-mobile-2026');
+      expect(sent.headers['X-API-Key'], 'test-api-key');
     });
 
     test('the photo asks for an image', () async {
@@ -129,7 +132,7 @@ void main() {
         final PortalApi api = PortalApi(
           PortalClient(
             baseUrl: 'https://portal.dii.tj/api/mobile/',
-            apiKey: 'dii-mobile-2026',
+            apiKey: 'test-api-key',
             httpClient: MockClient((http.Request request) async {
               calls++;
               return http.Response('{"token":"abc"}', status);
@@ -150,7 +153,7 @@ void main() {
       final PortalApi api = PortalApi(
         PortalClient(
           baseUrl: 'https://portal.dii.tj/api/mobile/',
-          apiKey: 'dii-mobile-2026',
+          apiKey: 'test-api-key',
           httpClient: MockClient((http.Request request) async {
             calls++;
             throw const SocketException('Connection refused');
@@ -170,7 +173,7 @@ void main() {
       final PortalApi api = PortalApi(
         PortalClient(
           baseUrl: 'https://portal.dii.tj/api/mobile/',
-          apiKey: 'dii-mobile-2026',
+          apiKey: 'test-api-key',
           httpClient: MockClient((http.Request request) async {
             calls++;
             if (calls == 1) {

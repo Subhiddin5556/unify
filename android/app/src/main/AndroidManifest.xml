@@ -1,6 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Android 13+ asks before any notification is shown. Unify shows its own
-         explainer first (readme section 9), so this prompt is never a surprise. -->
+    <!-- Android 13+ asks before any notification is shown. Unify raises that
+         prompt at the end of signing in and nowhere else, so it arrives while
+         the student is still choosing to be here. README §4. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
 
     <!-- A reminder for "10 minutes before Physics" has to land at that minute.

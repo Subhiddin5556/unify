@@ -277,7 +277,7 @@ void main() {
     await _pump(tester);
 
     // Not blank: an empty card reads as a student with no marks, which is a
-    // different fact. See PORTAL-REQUEST.md.
+    // different fact. See README §7.
     expect(find.text('Grades · GPA'), findsOneWidget);
     expect(find.text('Not available yet'), findsOneWidget);
   });

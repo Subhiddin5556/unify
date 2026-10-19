@@ -80,7 +80,7 @@ void main() {
       expect(
         decoration.boxShadow ?? const <BoxShadow>[],
         isEmpty,
-        reason: 'readme §4.4: no drop shadows anywhere',
+        reason: 'README §5.4: no drop shadows anywhere',
       );
     }
   });

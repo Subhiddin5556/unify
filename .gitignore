@@ -50,8 +50,9 @@ test/preview/out/
 # LibreOffice lock files, if a doc is opened from the repo
 .~lock.*#
 
-# Credentials for the university portal — api.md has held a real student's
-# login, and test-login.json is there to hold one on purpose.
+# Credentials for the university portal. api.md is gone — its contents are in
+# README §6, minus the key — but the rule stays as a tripwire: that filename
+# has held a real student's login before. test-login.json holds one on purpose.
 api.md
 env/portal.json
 env/test-login.json

@@ -152,7 +152,7 @@ class _UTextFieldState extends State<UTextField> {
     );
   }
 
-  /// 48dp of touch target inside a 56dp field, as readme §4.3 requires.
+  /// 48dp of touch target inside a 56dp field, as README §5.3 requires.
   Widget _reveal(Color accent) => Semantics(
     button: true,
     label: _hidden ? widget.revealLabel : widget.hideLabel,

@@ -55,7 +55,7 @@ class UnifyWidget : GlanceAppWidget() {
 }
 
 // The app's own colours. Widgets cannot use bundled fonts, but they can use
-// bundled colours, and these are the ones readme §4.2 defines.
+// bundled colours, and these are the ones README §5.2 defines.
 private val Background = Color(0xFF000000)
 private val Surface = Color(0xFF1C1C1E)
 private val Now = Color(0xFFFFB547)
