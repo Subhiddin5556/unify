@@ -77,11 +77,9 @@ void main() {
     await tester.pump();
     await tester.pumpAndSettle();
 
-    // The notifications explainer comes next, as it always did; skipping it
-    // lands on Today.
-    await tester.tap(find.text('Not now'));
-    await tester.pumpAndSettle();
-
+    // Straight to the timetable. There used to be a notifications explainer
+    // in between, with a "Not now" to get past; Android's own prompt now
+    // happens inside signing in and nothing stands between the two screens.
     expect(find.byType(StudentShell), findsOneWidget);
   });
 

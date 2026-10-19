@@ -41,6 +41,9 @@ class FakeRepository implements UnifyRepository {
   bool signedOut = false;
   String? lastUsername;
 
+  /// Whether the last sign-in asked to be remembered.
+  bool? lastStaySignedIn;
+
   /// What a test hands back as the student's photo. Null is the common case.
   Uint8List? photoBytes;
 
@@ -64,8 +67,10 @@ class FakeRepository implements UnifyRepository {
   Future<SignInResult> signIn({
     required String username,
     required String password,
+    required bool staySignedIn,
   }) async {
     lastUsername = username;
+    lastStaySignedIn = staySignedIn;
     if (password == 'wrong') {
       return const SignInRejected();
     }

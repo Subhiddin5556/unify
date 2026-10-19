@@ -14,7 +14,7 @@ one large way and the readme has not been edited to match:
 ## Identity
 
 App name **Unify**, tagline *Know what's now. Know what's next.*
-Version `1.1.0+4`, application ID `com.application.unify`.
+Version `1.2.0+5`, application ID `com.application.unify`.
 Android first, Flutter, so iOS stays possible. English UI, but **every user-facing string
 goes through gen-l10n ARB files** — no hardcoded strings in widgets. The generated
 `lib/l10n/app_localizations*.dart` are committed and must stay byte-identical to what
@@ -29,14 +29,24 @@ goes through gen-l10n ARB files** — no hardcoded strings in widgets. The gener
   already placed on a date. No groups, no subgroups, no week parity to resolve — if you
   find yourself rebuilding a weekly grid, stop.
 - **Unify has no account of its own.** The only identity is the portal's, and the only
-  things kept are the bearer token and the few facts the portal told us about the
-  student, in the Android keystore — never in shared preferences, never off the device.
+  things kept are the bearer token, the few facts the portal told us about the student
+  and — behind "Stay signed in" — their portal password, all in the Android keystore:
+  never in shared preferences, never off the device.
 - **No demo mode, no sample data, no bypass.** The portal is the only source the app
   has and a real student's own login is the only way in. The sample semester the tests
   pump screens with lives in `test/support/`, never in `lib/`.
-- **The password is never stored.** The bearer token goes in the Android keystore and
-  nothing else does, so an expired token sends the student back to sign-in rather than
-  being refreshed behind them. Never log a token or a password.
+- **Nothing about a student leaves the phone.** The token, the password behind "Stay
+  signed in" and the cached semester live in the Android keystore and in Hive, and
+  `android:allowBackup="false"` plus `res/xml/data_extraction_rules.xml` keep all of it
+  out of Google's backup and out of a phone-to-phone transfer. Never log a token or a
+  password. There is no crash reporter and there will not be one.
+- **A student types their login once.** The portal expires bearer tokens on its own
+  schedule and has no refresh call, so the password is kept beside the token — only
+  while "Stay signed in" is on — and `PortalRepository._authorised` replaces a dead
+  token by signing in again, once, behind every call that carries one. Being asked to
+  sign in again means the *password* was refused, not the token. The sign-in fields are
+  also an `AutofillGroup`, so the phone's own password manager offers to save the login
+  and fills it in on a fresh install.
 
 ## Design system (readme §4 is the authority)
 
@@ -157,8 +167,10 @@ file to change.
   have none, and the avatar draws their initials.
 - **There is no grades call.** Do not invent one.
 - Every call carries `X-API-Key`; everything after sign-in also carries the bearer
-  token. A 401 anywhere clears the session and sends the student to sign-in — there is
-  no stored password to refresh with.
+  token. A 401 on a token is answered by signing in again with the kept password and
+  retrying the call once — `PortalRepository._authorised`, which coalesces, so four
+  calls with one dead token send one login and not four. Only a 401 on *that* login,
+  or no kept password at all, clears the session and sends the student to sign-in.
 
 **The portal's own percentages are not used.** `present_pct` divides by every lesson
 of the semester, including the ones that have not happened, so a student who has
@@ -167,7 +179,11 @@ the lessons someone actually took a decision about — see `CourseAttendance`.
 
 ## Screens
 
-**Today · Week · Updates · Profile.**
+**Today · Week · Updates · Profile.** Plus the way in, and nothing between them:
+signing in lands on Today, and Android's notification prompt is raised at the end of
+signing in (`NotificationService.askToNotify`). There is no onboarding screen and no
+explainer — one was removed because it asked the same question twice. Exact alarms are
+never prompted for: `USE_EXACT_ALARM` is in the manifest and granted on install.
 
 - **Profile** is read-only, in four cards matching the portal's own web profile:
   identity (photo, name, student code, Active badge, speciality, course), attendance

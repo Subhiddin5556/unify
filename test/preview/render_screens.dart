@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:unify/features/auth/sign_in_screen.dart';
-import 'package:unify/features/onboarding/notifications_intro_screen.dart';
 import 'package:unify/features/profile/profile_screen.dart';
 import 'package:unify/features/shell/student_shell.dart';
 import 'package:unify/features/today/today_screen.dart';
@@ -30,11 +29,6 @@ void main() {
       signedIn: false,
     );
     await _shot(tester, 'screen_sign_in');
-  });
-
-  testWidgets('notifications intro', (WidgetTester tester) async {
-    await pumpUnifyWithProviders(tester, const NotificationsIntroScreen());
-    await _shot(tester, 'screen_notifications');
   });
 
   testWidgets('today', (WidgetTester tester) async {

@@ -562,6 +562,10 @@ better call: a password the app does not hold cannot leak from it. The switch
 is gone, only the bearer token is kept, and a 401 from any call clears the
 session and sends them back to sign-in.
 
+> **Reversed on 19 October**, after a student lived with it. The portal expires
+> tokens often enough that this meant retyping a password every few days. See
+> "Staying signed in" at the end of this file.
+
 **The login call is `POST login/` with `{student_id, password}`.** Confirmed by
 the owner — api.md documents only the schedule call, and the app had been built
 against a guess. The token field is still read tolerantly, because which one it
@@ -868,3 +872,68 @@ design provenance, not junk. The comments that explain the app *by its history*
 1 and 2 are dropped — are the most useful comments in the repository and stay.
 What went were the comments that described the present wrongly: a demo mode that
 no longer exists, an admin editor, subgroups, a Google Sheet.
+
+## Staying signed in (19 Oct 2026)
+
+One sentence of feedback started this: *"it's not stable by means of every time you've
+to login again."* It was not a bug in the sense of a mistake — it was a decision,
+working exactly as written, costing far more than it was worth.
+
+**The password is kept again, behind a switch.** The portal expires bearer tokens on
+its own schedule and has no refresh call. An app holding nothing but a token therefore
+has exactly one move when one dies: ask the student to type their login again. "The
+password is never stored" (the Real auth only section above) made that the only move,
+and the result was a student retyping a portal password every few days, which is both
+the worst kind of friction and a good way to teach someone to type a password into
+anything that asks. So the switch is back, defaulted on, labelled "Stay signed in", and
+the password goes beside the token in the Android keystore.
+
+The privacy argument that removed it still stands on its own terms — a password the app
+does not hold cannot leak from it — and three things answer it:
+
+- Nothing is held that the phone's own password manager would not hold anyway, and
+  that is now explicitly encouraged (below).
+- The keystore file, the wrapped key and the Hive cache are excluded from Android's
+  cloud backup *and* from phone-to-phone transfer, by `android:allowBackup="false"`
+  plus `res/xml/data_extraction_rules.xml`. That also closes a real way to be locked
+  out: the encrypted file would travel while the hardware key that decrypts it stayed
+  behind, leaving a restored phone with a session blob nothing can read.
+- Turning the switch off gives exactly the old behaviour, and signing out still deletes
+  the token, the password, the photo and the cached semester.
+
+**One renewal, shared, behind every call.** `PortalRepository._authorised` wraps every
+call that carries a token: on a 401 it signs in again with the kept password and
+retries the call once. Giving up after one retry is deliberate — a password the portal
+has just refused is not worth sending a third time. The in-flight renewal is shared
+through a single `Future`, because a cold start asks for the semester, the marks, the
+announcements and the photo almost together, and four separate logins from one launch
+is precisely the burst of identical requests `api.md` asks this side never to send
+again. `test/domain/stay_signed_in_test.dart` asserts the count, not just the outcome.
+
+Only `sync` may end a session. The marks, the announcements and the photo each have an
+honest empty state, and none of them is grounds for signing anybody out — so
+`_authorised` lets `PortalUnauthorized` out and those three swallow it.
+
+**The phone is asked to remember the login too.** The sign-in fields are an
+`AutofillGroup` with `AutofillHints.username` and `AutofillHints.password`, and
+`TextInput.finishAutofillContext()` is called on success — only on success, so a
+mistyped password is never what gets offered for saving, and the group cancels rather
+than commits on dispose so an abandoned half-typed form is not either. This is the part
+that survives a reinstall, a new phone or the switch being off: the credential store
+the student already uses is a better place for a password than Unify is, and it costs
+the app nothing to use it.
+
+**The notifications explainer is gone.** It sat between signing in and the timetable
+and asked, in Unify's own words, the question Android was about to ask in its own —
+with a "Not now" to get past and a mocked-up notification to look at. Readme §9 asked
+for it, and on a phone it read as a toll gate. `NotificationService.askToNotify` now
+raises Android's prompt at the end of signing in, once, and only when the answer is not
+already yes. One screen fewer, one route fewer, and "has seen the explainer" is no
+longer a third state the router has to carry.
+
+It also stopped asking for exact alarms. The old screen called
+`requestExactAlarmsPermission()`, which opens a full system settings page — acceptable
+after someone has just tapped "Turn on notifications", indefensible as part of arriving.
+It was never needed: `USE_EXACT_ALARM` is declared in the manifest and granted on
+install, and `apply()` still checks `canScheduleExactly()` and falls back to inexact
+alarms, so a device that disagrees gets reminders a few minutes late rather than none.

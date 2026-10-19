@@ -4,15 +4,22 @@ import '../../domain/models.dart';
 
 /// Where the portal session is kept between launches.
 ///
-/// The bearer token and the few facts the portal told us about the student —
-/// and **never the password**. A password the app does not keep cannot be read
-/// off a rooted phone, pulled out of a backup or leaked by this code, and the
-/// price is that an expired token sends the student back to the sign-in screen
-/// instead of being refreshed behind them.
+/// The bearer token, the few facts the portal told us about the student, and —
+/// only while they leave "Stay signed in" on — the password that can get a
+/// fresh token when the portal expires the one we have.
+///
+/// Keeping the password was reversed once and is now back, because the thing
+/// it protected against never happened and the thing it caused did: the portal
+/// expires tokens on its own schedule and has no refresh call, so an app with
+/// nothing but a token sends the student back to the sign-in screen every few
+/// days. That is what "the app isn't stable" meant.
 ///
 /// It goes in the Android keystore rather than in shared preferences: an app's
 /// preferences are private to the app, but they are plain files that a rooted
-/// phone or an ADB backup can read.
+/// phone or an ADB backup can read. The keystore's own file is excluded from
+/// Android's backup and device-transfer in `android/app/src/main/res/xml/`, so
+/// the password cannot leave this phone even in a Google backup — and a
+/// restored phone gets a clean sign-in rather than a blob it has no key for.
 ///
 /// Nothing here ever leaves the device, and "Sign out" deletes all of it.
 abstract interface class PortalCredentials {
@@ -21,12 +28,30 @@ abstract interface class PortalCredentials {
   Future<void> clear();
 }
 
-/// What is stored: who, and their bearer token.
+/// What is stored: who, their bearer token, and the password behind it if they
+/// asked to stay signed in.
 class PortalSession {
-  const PortalSession({required this.student, required this.token});
+  const PortalSession({
+    required this.student,
+    required this.token,
+    this.password,
+  });
 
   final StudentProfile student;
   final String token;
+
+  /// Null when the student turned "Stay signed in" off. The app can then only
+  /// use the token it has, and asks them again once the portal expires it.
+  final String? password;
+
+  /// Whether a dead token can be replaced without asking anyone.
+  bool get canRenew => password != null;
+
+  /// The same session with a fresh token, keeping the password.
+  PortalSession renewed({
+    required StudentProfile student,
+    required String token,
+  }) => PortalSession(student: student, token: token, password: password);
 }
 
 class KeystorePortalCredentials implements PortalCredentials {
@@ -36,6 +61,7 @@ class KeystorePortalCredentials implements PortalCredentials {
   final FlutterSecureStorage _storage;
 
   static const String _tokenKey = 'unify.portal.token';
+  static const String _passwordKey = 'unify.portal.password';
   static const String _usernameKey = 'unify.portal.username';
   static const String _nameKey = 'unify.portal.name';
   static const String _groupKey = 'unify.portal.group';
@@ -69,6 +95,7 @@ class KeystorePortalCredentials implements PortalCredentials {
           studentId: await _storage.read(key: _studentIdKey),
         ),
         token: token,
+        password: await _storage.read(key: _passwordKey),
       );
     } on Object {
       // A keystore that cannot be opened — a phone restored from a backup on
@@ -83,6 +110,7 @@ class KeystorePortalCredentials implements PortalCredentials {
     final StudentProfile student = session.student;
     await _storage.write(key: _tokenKey, value: session.token);
     await _storage.write(key: _usernameKey, value: student.username);
+    await _write(_passwordKey, session.password);
     await _write(_nameKey, student.name);
     await _write(_groupKey, student.group);
     await _write(_programmeKey, student.programme);
@@ -96,9 +124,12 @@ class KeystorePortalCredentials implements PortalCredentials {
   Future<void> clear() => _storage.deleteAll();
 
   /// Writing null leaves the old value behind, so a field the portal has
-  /// stopped sending is deleted rather than kept from last time.
-  Future<void> _write(String key, String? value) =>
-      value == null ? _storage.delete(key: key) : _storage.write(key: key, value: value);
+  /// stopped sending is deleted rather than kept from last time — and turning
+  /// "Stay signed in" off on the next sign-in deletes the password rather than
+  /// leaving the old one in the keystore.
+  Future<void> _write(String key, String? value) => value == null
+      ? _storage.delete(key: key)
+      : _storage.write(key: key, value: value);
 }
 
 /// Keeps the session in memory only, so a test never writes to the keystore.
@@ -107,11 +138,19 @@ class InMemoryPortalCredentials implements PortalCredentials {
 
   PortalSession? _session;
 
+  /// How many times a session has been written. A renewal that forgets to
+  /// store its new token looks identical from the outside until the next
+  /// launch, so the tests count the writes.
+  int writes = 0;
+
   @override
   Future<PortalSession?> read() async => _session;
 
   @override
-  Future<void> write(PortalSession session) async => _session = session;
+  Future<void> write(PortalSession session) async {
+    writes++;
+    _session = session;
+  }
 
   @override
   Future<void> clear() async => _session = null;

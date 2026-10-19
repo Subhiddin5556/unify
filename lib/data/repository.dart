@@ -78,7 +78,12 @@ final class SyncOffline extends SyncOutcome {
 }
 
 /// The portal no longer accepts this device, and signing in again is the only
-/// way forward — a password changed, or a session revoked.
+/// way forward.
+///
+/// Not an expired token on its own: a student who stayed signed in has their
+/// token renewed from the kept password without ever seeing this. This is the
+/// portal refusing the password itself — changed at the portal, or an account
+/// revoked — which nothing on the phone can fix.
 final class SyncSignedOut extends SyncOutcome {
   const SyncSignedOut();
 }
@@ -94,12 +99,14 @@ abstract interface class UnifyRepository {
 
   /// Signs in against the portal and remembers the session.
   ///
-  /// Only the token is remembered. The password is never stored, so when the
-  /// portal eventually expires a token the student signs in again rather than
-  /// the app signing in for them.
+  /// With [staySignedIn] on, the password is kept beside the token in the
+  /// Android keystore so that a token the portal has expired can be replaced
+  /// without the student finding out. With it off, only the token is kept and
+  /// an expired one sends them back here.
   Future<SignInResult> signIn({
     required String username,
     required String password,
+    required bool staySignedIn,
   });
 
   /// What is already on this device, without touching the network.
@@ -131,7 +138,8 @@ abstract interface class UnifyRepository {
   /// the screen then draws their initials, which is not an error state.
   Future<Uint8List?> photo();
 
-  /// Forgets the student: the token, the cached semester and the photo.
+  /// Forgets the student: the token, the password, the cached semester and the
+  /// photo.
   Future<void> signOut();
 
   /// When the data last came from the portal, or null if it never has.

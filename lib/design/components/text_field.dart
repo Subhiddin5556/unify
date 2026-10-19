@@ -34,6 +34,7 @@ class UTextField extends StatefulWidget {
     this.revealLabel,
     this.hideLabel,
     this.textInputAction,
+    this.autofillHints,
   });
 
   final TextEditingController controller;
@@ -72,6 +73,12 @@ class UTextField extends StatefulWidget {
   final String? hideLabel;
 
   final TextInputAction? textInputAction;
+
+  /// What the phone's own password manager should make of this field, from
+  /// [AutofillHints]. Set on both fields of a sign-in form and wrapped in an
+  /// `AutofillGroup`, this is what lets the phone save the login once and fill
+  /// it in afterwards — so the app never has to be the thing that remembers.
+  final List<String>? autofillHints;
 
   @override
   State<UTextField> createState() => _UTextFieldState();
@@ -126,6 +133,7 @@ class _UTextFieldState extends State<UTextField> {
             onChanged: widget.onChanged,
             onSubmitted: widget.onSubmitted,
             inputFormatters: widget.inputFormatters,
+            autofillHints: widget.autofillHints,
             style: style.copyWith(
               color: widget.enabled ? UColor.textPrimary : UColor.textTertiary,
             ),

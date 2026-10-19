@@ -339,42 +339,6 @@ abstract class L {
   /// **'Tomorrow at {time} · {subject}'**
   String tomorrowFirstAt(String time, String subject);
 
-  /// Heading on the notifications explainer, shown before the Android permission prompt.
-  ///
-  /// In en, this message translates to:
-  /// **'Know before it happens'**
-  String get notificationsIntroTitle;
-
-  /// Body of the notifications explainer.
-  ///
-  /// In en, this message translates to:
-  /// **'Unify sends a summary of tomorrow each evening, and a reminder shortly before each class. If something changes, you hear about it straight away.'**
-  String get notificationsIntroBody;
-
-  /// Title in the small preview of an evening summary notification.
-  ///
-  /// In en, this message translates to:
-  /// **'Tomorrow: 4 classes'**
-  String get notificationsIntroPreviewTitle;
-
-  /// Body in the small preview of an evening summary notification.
-  ///
-  /// In en, this message translates to:
-  /// **'First at 08:00 · Linear Algebra, Room 204'**
-  String get notificationsIntroPreviewBody;
-
-  /// Primary button on the explainer.
-  ///
-  /// In en, this message translates to:
-  /// **'Turn on notifications'**
-  String get notificationsTurnOn;
-
-  /// Dismiss button on the explainer.
-  ///
-  /// In en, this message translates to:
-  /// **'Not now'**
-  String get notificationsNotNow;
-
   /// The Tomorrow card on Today.
   ///
   /// In en, this message translates to:
@@ -716,6 +680,12 @@ abstract class L {
   /// In en, this message translates to:
   /// **'Hide password'**
   String get signInHidePassword;
+
+  /// Switch on the sign-in screen. On, the app keeps the password so it can get a fresh token when the portal expires the old one.
+  ///
+  /// In en, this message translates to:
+  /// **'Stay signed in'**
+  String get signInStaySignedIn;
 
   /// Destructive row in Settings.
   ///

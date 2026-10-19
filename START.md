@@ -120,6 +120,10 @@ a sample semester that lives in `test/support/` — in the tests, not in the app
 Sign in with a real student ID and password from the university portal, and the
 app shows that student's own semester:
 
+- signing in once: the phone's own password manager offers to save the login,
+  and "Stay signed in" lets the app replace an expired portal token by itself,
+  so it stops sending you back to the sign-in screen every few days;
+
 - Today's Now/Next card with its progress ring and countdown, the day timeline
   with breaks and the "now" line, and the Tomorrow card;
 - Week, with the Mon–Sat strip and swiping between days — swipe the strip
@@ -191,8 +195,11 @@ cp env/test-login.example.json env/test-login.json
 
 Nothing in the app reads that file — it is a note to yourself. There is no
 bypass and no hardcoded account anywhere in the source: every sign-in goes to
-the portal, and the only thing kept afterwards is the bearer token, in the
-Android keystore. The password is never stored.
+the portal. What is kept afterwards goes in the Android keystore and nowhere
+else: the bearer token, and — only while "Stay signed in" is on — the password,
+which is what lets the app get a fresh token when the portal expires the old
+one instead of asking the student to type it again. Neither is in the backup
+Android takes of the phone, and "Sign out" deletes both.
 
 > The portal is only reachable from inside Tajikistan. From anywhere else every
 > request times out and the app shows "No connection" — that is the network,
@@ -217,8 +224,17 @@ On a real phone, inside Tajikistan, with `env/portal.json` filled in:
 **Signing in**
 - [ ] A wrong password says so, and stays on the screen.
 - [ ] The eye reveals the password, and hides it again.
-- [ ] A real student ID and password reach Today.
+- [ ] A real student ID and password reach Today — with Android's notification
+      prompt on the way, and no screen of Unify's own in front of it.
+- [ ] The phone offers to save the login once the portal has accepted it, and
+      fills both fields in on a later visit.
+- [ ] A wrong password is *not* offered for saving.
 - [ ] Force-quit and reopen: it goes straight to Today, no sign-in.
+- [ ] Leave it a week with "Stay signed in" on and open it again: still Today.
+      This is the one that used to fail — the portal expires the token and the
+      app now signs in again behind the scenes.
+- [ ] With "Stay signed in" off, the same wait ends at the sign-in screen.
+      That is correct: there is nothing kept to renew with.
 - [ ] Turn off wi-fi and mobile data, reopen: the timetable is still there,
       with "Offline · updated …" above it.
 
@@ -239,6 +255,8 @@ On a real phone, inside Tajikistan, with `env/portal.json` filled in:
 - [ ] Sign out returns to the sign-in screen, and the next launch asks again.
 
 **Notifications**
+- [ ] Android asks once, at the end of the first sign-in, and does not ask
+      again on a phone that has already said yes.
 - [ ] "Send a test notification" arrives.
 - [ ] With an evening summary on, one arrives at the chosen time.
 

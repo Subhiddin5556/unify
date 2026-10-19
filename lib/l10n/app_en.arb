@@ -248,30 +248,6 @@
       }
     }
   },
-  "notificationsIntroTitle": "Know before it happens",
-  "@notificationsIntroTitle": {
-    "description": "Heading on the notifications explainer, shown before the Android permission prompt."
-  },
-  "notificationsIntroBody": "Unify sends a summary of tomorrow each evening, and a reminder shortly before each class. If something changes, you hear about it straight away.",
-  "@notificationsIntroBody": {
-    "description": "Body of the notifications explainer."
-  },
-  "notificationsIntroPreviewTitle": "Tomorrow: 4 classes",
-  "@notificationsIntroPreviewTitle": {
-    "description": "Title in the small preview of an evening summary notification."
-  },
-  "notificationsIntroPreviewBody": "First at 08:00 · Linear Algebra, Room 204",
-  "@notificationsIntroPreviewBody": {
-    "description": "Body in the small preview of an evening summary notification."
-  },
-  "notificationsTurnOn": "Turn on notifications",
-  "@notificationsTurnOn": {
-    "description": "Primary button on the explainer."
-  },
-  "notificationsNotNow": "Not now",
-  "@notificationsNotNow": {
-    "description": "Dismiss button on the explainer."
-  },
   "tomorrowSummary": "{count, plural, =1{1 class · {time} · {subject}} other{{count} classes · first at {time} · {subject}}}",
   "@tomorrowSummary": {
     "description": "The Tomorrow card on Today.",
@@ -573,6 +549,10 @@
   "signInHidePassword": "Hide password",
   "@signInHidePassword": {
     "description": "Accessibility label for the reveal button once the password is visible."
+  },
+  "signInStaySignedIn": "Stay signed in",
+  "@signInStaySignedIn": {
+    "description": "Switch on the sign-in screen. On, the app keeps the password so it can get a fresh token when the portal expires the old one."
   },
   "settingsSignOut": "Sign out",
   "@settingsSignOut": {

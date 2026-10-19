@@ -168,26 +168,6 @@ class LEn extends L {
   }
 
   @override
-  String get notificationsIntroTitle => 'Know before it happens';
-
-  @override
-  String get notificationsIntroBody =>
-      'Unify sends a summary of tomorrow each evening, and a reminder shortly before each class. If something changes, you hear about it straight away.';
-
-  @override
-  String get notificationsIntroPreviewTitle => 'Tomorrow: 4 classes';
-
-  @override
-  String get notificationsIntroPreviewBody =>
-      'First at 08:00 · Linear Algebra, Room 204';
-
-  @override
-  String get notificationsTurnOn => 'Turn on notifications';
-
-  @override
-  String get notificationsNotNow => 'Not now';
-
-  @override
   String tomorrowSummary(int count, String time, String subject) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -395,6 +375,9 @@ class LEn extends L {
 
   @override
   String get signInHidePassword => 'Hide password';
+
+  @override
+  String get signInStaySignedIn => 'Stay signed in';
 
   @override
   String get settingsSignOut => 'Sign out';

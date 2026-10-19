@@ -56,13 +56,22 @@ class SessionNotifier extends AsyncNotifier<Session> {
   }
 
   /// Checks the typed details against the portal.
+  ///
+  /// [staySignedIn] decides whether the password is kept beside the token, so
+  /// that the app can replace an expired token by itself instead of sending
+  /// the student back to the sign-in screen.
   Future<SignInResult> signIn({
     required String username,
     required String password,
+    required bool staySignedIn,
   }) async {
     final SignInResult result = await ref
         .read(repositoryProvider)
-        .signIn(username: username, password: password);
+        .signIn(
+          username: username,
+          password: password,
+          staySignedIn: staySignedIn,
+        );
     if (result case SignedIn(student: final StudentProfile student)) {
       state = AsyncData<Session>(Session(student: student));
     }

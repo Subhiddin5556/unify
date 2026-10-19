@@ -136,10 +136,6 @@ class NotificationService {
   }
 
   /// Asks for the Android 13+ notification permission.
-  ///
-  /// Readme §9 requires the app's own explainer to come first; by the time this
-  /// runs the student has already said yes to Unify, and this is only Android
-  /// asking the same thing in its own words.
   Future<bool> requestPermission() async {
     final AndroidFlutterLocalNotificationsPlugin? android = _plugin
         .resolvePlatformSpecificImplementation<
@@ -158,16 +154,31 @@ class NotificationService {
     return await android?.areNotificationsEnabled() ?? false;
   }
 
-  /// Asks for permission to schedule to the minute.
+  /// Asks Android for the notification permission, at the one moment it makes
+  /// sense to: a student has just signed in and is looking at the app.
   ///
-  /// Readme §9: if it is refused, fall back to inexact alarms rather than
-  /// nagging. A reminder a few minutes late is far better than none.
-  Future<bool> requestExactAlarms() async {
-    final AndroidFlutterLocalNotificationsPlugin? android = _plugin
-        .resolvePlatformSpecificImplementation<
-          AndroidFlutterLocalNotificationsPlugin
-        >();
-    return await android?.requestExactAlarmsPermission() ?? false;
+  /// This replaced an explainer screen of Unify's own, which stood between
+  /// signing in and the timetable and asked the same question twice — once in
+  /// Unify's words and once in Android's. One screen fewer to get through, and
+  /// the permission is asked for where the decision is already being made.
+  ///
+  /// Nothing is asked when the answer is already yes, so signing in again on a
+  /// phone that has said yes shows no dialog. Android itself stops showing the
+  /// prompt after two refusals, which is why there is no second ask here: from
+  /// then on the switches in Profile and its test row are the way back.
+  ///
+  /// Nothing to do with exact alarms. `USE_EXACT_ALARM` is declared in the
+  /// manifest and granted on install, so asking for it separately would only
+  /// have thrown a student into a system settings page on their way in.
+  Future<bool> askToNotify(L l10n) async {
+    await initialise(l10n);
+    if (!_ready) {
+      return false;
+    }
+    if (await hasPermission()) {
+      return true;
+    }
+    return requestPermission();
   }
 
   Future<bool> canScheduleExactly() async {

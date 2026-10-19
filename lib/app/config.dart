@@ -19,14 +19,14 @@ abstract final class UnifyConfig {
 
   /// When this APK was built, stamped in by `build.sh`.
   ///
-  /// Shown in Settings → About next to the version. Two builds of 1.1.0 are
-  /// otherwise indistinguishable on a phone, which made "I installed it and
-  /// the fix isn't there" impossible to answer without guessing.
+  /// Shown in Settings → About next to the version. Two builds of one version
+  /// are otherwise indistinguishable on a phone, which made "I installed it
+  /// and the fix isn't there" impossible to answer without guessing.
   static const String buildStamp = String.fromEnvironment('UNIFY_BUILD');
 
-  /// "1.1.0" on its own, or "1.1.0 · 4 Oct 17:26" when stamped.
+  /// "1.2.0" on its own, or "1.2.0 · 4 Oct 17:26" when stamped.
   static String get versionLabel =>
       buildStamp.isEmpty ? version : '$version · $buildStamp';
 
-  static const String version = '1.1.0';
+  static const String version = '1.2.0';
 }

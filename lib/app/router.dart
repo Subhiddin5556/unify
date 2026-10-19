@@ -4,14 +4,12 @@ import 'package:go_router/go_router.dart';
 
 import '../data/session.dart';
 import '../features/auth/sign_in_screen.dart';
-import '../features/onboarding/notifications_intro_screen.dart';
 import '../features/shell/student_shell.dart';
 import 'providers.dart';
 
 abstract final class Routes {
   static const String home = '/';
   static const String signIn = '/sign-in';
-  static const String notifications = '/sign-in/notifications';
 }
 
 /// Rebuilds the router when the session changes — on a fresh launch, when a
@@ -32,10 +30,10 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
   return GoRouter(
     initialLocation: Routes.home,
     refreshListenable: refresh,
-    // The notifications explainer navigates explicitly, because "has seen the
-    // explainer" is a step in a flow, not a fact about the session. The
-    // redirect only guards the one thing the session does know: whether anyone
-    // is signed in.
+    // Two screens and one question: is anybody signed in. There used to be a
+    // notifications explainer between them, which made "has seen the
+    // explainer" a third state the router had to carry; Android's own prompt
+    // at the end of signing in does the same job and leaves nothing to track.
     redirect: (BuildContext context, GoRouterState state) {
       final AsyncValue<Session> session = ref.read(sessionProvider);
       if (session.isLoading) {
@@ -65,19 +63,8 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
       ),
       GoRoute(
         path: Routes.signIn,
-        builder: (BuildContext context, GoRouterState state) => SignInScreen(
-          onSignedIn: () => context.go(Routes.notifications),
-        ),
-        routes: <RouteBase>[
-          GoRoute(
-            path: 'notifications',
-            builder: (BuildContext context, GoRouterState state) =>
-                NotificationsIntroScreen(
-                  onAllow: () => context.go(Routes.home),
-                  onSkip: () => context.go(Routes.home),
-                ),
-          ),
-        ],
+        builder: (BuildContext context, GoRouterState state) =>
+            SignInScreen(onSignedIn: () => context.go(Routes.home)),
       ),
     ],
   );
