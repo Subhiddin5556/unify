@@ -112,14 +112,9 @@ class WeekScreenState extends ConsumerState<WeekScreen> {
     }
   }
 
-  /// Apple Calendar's pattern: a magnifier in the bar, and picking a result
-  /// takes you to the day it is on, in context, rather than to a detail page.
-  Future<void> _openSearch() async {
-    final DateTime? picked = await openTimetableSearch(context);
-    if (picked != null && mounted) {
-      showDate(picked);
-    }
-  }
+  /// A magnifier in the bar. A result opens that lesson's own sheet, over the
+  /// results, so Week is still on the day it was on when search closes.
+  Future<void> _openSearch() => openTimetableSearch(context);
 
   void _select(DateTime date) {
     setState(() => _selected = date);

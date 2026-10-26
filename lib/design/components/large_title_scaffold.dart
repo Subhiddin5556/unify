@@ -19,6 +19,7 @@ class ULargeTitleScaffold extends StatelessWidget {
     required this.slivers,
     this.eyebrow,
     this.trailing,
+    this.leading,
     this.background,
   });
 
@@ -29,6 +30,11 @@ class ULargeTitleScaffold extends StatelessWidget {
 
   /// A single action, at the top right.
   final Widget? trailing;
+
+  /// A single action at the top left, which in practice means the way back off
+  /// a pushed screen. Unlike [trailing] it stays put as the title collapses —
+  /// a back arrow that fades out with the large title is a trap.
+  final Widget? leading;
 
   final List<Widget> slivers;
 
@@ -54,6 +60,7 @@ class ULargeTitleScaffold extends StatelessWidget {
                 title: title,
                 eyebrow: eyebrow,
                 trailing: trailing,
+                leading: leading,
                 topInset: topInset,
                 reduceMotion: reduceMotion(context),
               ),
@@ -74,6 +81,7 @@ class _LargeTitleDelegate extends SliverPersistentHeaderDelegate {
     required this.title,
     required this.eyebrow,
     required this.trailing,
+    required this.leading,
     required this.topInset,
     required this.reduceMotion,
   });
@@ -81,6 +89,7 @@ class _LargeTitleDelegate extends SliverPersistentHeaderDelegate {
   final String title;
   final Widget? eyebrow;
   final Widget? trailing;
+  final Widget? leading;
   final double topInset;
   final bool reduceMotion;
 
@@ -118,6 +127,17 @@ class _LargeTitleDelegate extends SliverPersistentHeaderDelegate {
               ),
             ),
           ),
+          if (leading != null)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Padding(
+                // Less than the screen margin: the icon inside carries its own
+                // padding out to a 48dp target, and the glyph should line up
+                // with the title under it rather than the box around it.
+                padding: const EdgeInsets.only(left: USpace.s8),
+                child: leading,
+              ),
+            ),
           if (trailing != null)
             Align(
               alignment: Alignment.centerRight,
@@ -205,5 +225,6 @@ class _LargeTitleDelegate extends SliverPersistentHeaderDelegate {
       old.topInset != topInset ||
       old.eyebrow != eyebrow ||
       old.trailing != trailing ||
+      old.leading != leading ||
       old.reduceMotion != reduceMotion;
 }

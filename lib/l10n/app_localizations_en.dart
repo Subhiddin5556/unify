@@ -210,6 +210,9 @@ class LEn extends L {
   String get labelTime => 'Time';
 
   @override
+  String get labelDate => 'Date';
+
+  @override
   String get labelRoom => 'Room';
 
   @override
@@ -536,6 +539,38 @@ class LEn extends L {
 
   @override
   String get absencesTitle => 'Absences this semester';
+
+  @override
+  String get absencesScreenTitle => 'Absences';
+
+  @override
+  String absencesSubjectCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lessons',
+      one: '1 lesson',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get absencesNone => 'Nothing missed.';
+
+  @override
+  String get absencesNoneSub =>
+      'Every lesson a teacher has marked, you were at.';
+
+  @override
+  String absencesUndated(int total, int dated) {
+    return 'The portal counts $total this semester. $dated of them are on lessons it has dated; the rest are not in the timetable it sends.';
+  }
+
+  @override
+  String get back => 'Back';
+
+  @override
+  String get absencesOpen => 'Which lessons';
 
   @override
   String get absenceWatch => 'Watch your attendance';

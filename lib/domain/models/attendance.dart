@@ -16,11 +16,17 @@ const int kDefaultAbsenceLimit = 36;
 
 /// What a late arrival costs against the limit.
 ///
-/// A whole absence, which is consistent with the attendance rate the owner
-/// specified — `present ÷ (present + absent + late)` already treats late as a
-/// miss. **Worth confirming with the portal team**: if the registry counts a
-/// late arrival as half an absence, this is the one place to change it.
-const double kLateWeight = 1;
+/// **Nothing**, which is the portal's own arithmetic. This was a whole absence
+/// until a student held the app and the portal's web profile side by side and
+/// the app said two more than the registry did. `attendance_summary` keeps
+/// `late` in its own column, apart from `absent`, so counting the two together
+/// was the app inventing a stricter rule than the university's and then
+/// warning a student about it.
+///
+/// Left as a constant rather than deleted because it is the one place to
+/// change if the registry ever says a late arrival is half an absence, or a
+/// whole one.
+const double kLateWeight = 0;
 
 /// How close a student is to the absence limit.
 ///
@@ -152,6 +158,7 @@ final class CourseAttendance {
     this.excused = 0,
     this.notMarked = 0,
     this.total = 0,
+    this.fromPortal = true,
   });
 
   /// `SS 201`, or null when the portal gave only a name.
@@ -167,6 +174,16 @@ final class CourseAttendance {
   /// Every lesson of the semester, marked or not.
   final int total;
 
+  /// Whether this row is the portal's own, from `attendance_summary`, rather
+  /// than one the app counted off the timetable for a subject the portal left
+  /// out.
+  ///
+  /// Both belong on a list of subjects — a subject missing from the summary is
+  /// still a subject somebody is enrolled in. Only the portal's own rows are
+  /// added up into the figure on Profile, because that figure exists to agree
+  /// with the one the dean's office is looking at.
+  final bool fromPortal;
+
   /// Lessons with a decision recorded against them.
   int get marked => present + absent + late + excused;
 
@@ -177,13 +194,10 @@ final class CourseAttendance {
 
   /// Lessons they were counted at.
   ///
-  /// Present only: a late arrival sits in [expected] but not here, so it
-  /// counts against the rate. That is the university's convention as the owner
-  /// stated it, and it is the safe direction for a number a warning hangs off
-  /// — being told 78% when the registry says 73% is worse than the reverse.
-  /// **Worth confirming with the portal team**, because if DII counts late as
-  /// attended this is one `+ late` away from agreeing with them.
-  int get attended => present;
+  /// Late included: they were in the room. The portal keeps `late` in its own
+  /// column rather than folding it into `absent`, and a rate that disagrees
+  /// with the registry is worse than no rate — see [kLateWeight].
+  int get attended => present + late;
 
   /// 0–1, or null when nothing is marked yet and a percentage would be a
   /// number invented out of no data.
@@ -229,7 +243,8 @@ final class CourseAttendance {
       other.late == late &&
       other.excused == excused &&
       other.notMarked == notMarked &&
-      other.total == total;
+      other.total == total &&
+      other.fromPortal == fromPortal;
 
   @override
   int get hashCode => Object.hash(
@@ -241,6 +256,7 @@ final class CourseAttendance {
     excused,
     notMarked,
     total,
+    fromPortal,
   );
 
   @override

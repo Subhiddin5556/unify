@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/notification_preferences.dart';
+import '../data/sync_policy.dart';
 import '../domain/models.dart';
 import '../domain/schedule_diff.dart';
 import '../l10n/app_localizations.dart';
@@ -67,10 +68,27 @@ class _ReminderSyncState extends ConsumerState<ReminderSync>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    // Coming back to the app is a sync: the portal may have moved a class
-    // while it was away, or the day may simply have moved on.
-    if (state == AppLifecycleState.resumed) {
+    if (state != AppLifecycleState.resumed) {
+      return;
+    }
+    // Coming back to the app may mean the day has moved on, so the reminders
+    // and the widget are always re-planned — that is local work and costs
+    // nothing.
+    //
+    // Whether it also means asking the portal again is a different question.
+    // It used to be answered "always", which is how a student switching
+    // between a chat and the timetable through one lecture sent the portal the
+    // same semester a dozen times. Now the cached copy has to have gone stale
+    // first; a pull-to-refresh is there for the student who wants it sooner.
+    final DateTime? synced = ref.read(repositoryProvider).lastSyncedAt;
+    final bool stale =
+        synced == null ||
+        ref.read(nowProvider)().difference(synced).abs() >=
+            SyncPolicy.freshFor;
+    if (stale) {
       ref.invalidate(studentContextProvider);
+    } else {
+      _reschedule();
     }
   }
 

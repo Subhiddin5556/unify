@@ -1,5 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
-  <!-- Solid white mark, for the Android 13+ themed (monochrome) icon layer. -->
-  <path d="M327 320 V505 A185 185 0 0 0 697 505 V320"
-        fill="none" stroke="#FFFFFF" stroke-width="150" stroke-linecap="round"/>
+  <!-- Solid white mark, for the Android 13+ themed (monochrome) icon layer and the
+       status bar, both of which keep the shape and throw the colour away. -->
+  <path d="M332 270 V530 A180 180 0 0 0 692 530 V270"
+        fill="none" stroke="#FFFFFF" stroke-width="112" stroke-linecap="butt" stroke-linejoin="round"/>
 </svg>

@@ -7,7 +7,7 @@ import '../../domain/models/attendance.dart';
 import '../../domain/models/dated_lesson.dart';
 import '../../domain/models/enums.dart';
 import '../../domain/models/semester.dart';
-import '../../domain/models/student.dart';
+
 import 'portal_json.dart';
 
 /// The portal's replies, turned into the app's own shapes.
@@ -92,65 +92,6 @@ abstract final class PortalParse {
       }
     }
     return null;
-  }
-
-  /// Who signed in. [username] is what they typed, and stands in whenever the
-  /// portal says nothing about them at all.
-  static StudentProfile profile(Object? json, {required String username}) {
-    final Map<String, Object?> source = _profileObject(json);
-    return StudentProfile(
-      username:
-          Json.first(source, <String>['username', 'login', 'student_code']) ??
-          username,
-      name: Json.first(source, <String>[
-        'full_name',
-        'name',
-        'student_name',
-        'fio',
-        'display_name',
-      ]),
-      group: Json.first(source, <String>[
-        'group',
-        'group_name',
-        'student_group',
-        'class',
-      ]),
-      programme: Json.first(source, <String>[
-        'major',
-        'programme',
-        'program',
-        'speciality',
-        'specialty',
-        'faculty',
-        'department',
-        'direction',
-      ]),
-      specialityCode: Json.first(source, <String>[
-        'speciality_code',
-        'specialty_code',
-        'programme_code',
-        'major_code',
-        'code',
-      ]),
-      isActive: source.containsKey('is_active') || source.containsKey('active')
-          ? Json.boolean(source['is_active'] ?? source['active'])
-          : null,
-      // Not sent by the portal today. Read anyway, under every name it might
-      // arrive under, so adding it upstream needs no change here.
-      year: Json.first(source, <String>[
-        'year',
-        'study_year',
-        'course',
-        'course_number',
-        'grade',
-      ]),
-      studentId: Json.first(source, <String>[
-        'student_id',
-        'student_number',
-        'record_book',
-        'id',
-      ]),
-    );
   }
 
   /// The portal's `lesson_type_code`, in the app's vocabulary.
@@ -270,6 +211,10 @@ abstract final class PortalParse {
       excused: Json.integer(row['excused']),
       notMarked: Json.integer(row['not_marked']),
       total: Json.integer(row['total']),
+      // `fromPortal` defaults to true, which is what every row parsed here is:
+      // the portal's own, and what Profile's figure is summed from. The rows
+      // counted off the timetable say so for themselves — see
+      // `summariseAttendance`.
     );
   }
 
@@ -280,16 +225,18 @@ abstract final class PortalParse {
   static List<CourseAttendance> _withDerivedSubjects(
     List<CourseAttendance> summary,
     List<DatedLesson> lessons,
-  ) {
-    final Set<String> known = summary
-        .map((CourseAttendance c) => c.label)
-        .toSet();
-    return <CourseAttendance>[
-      ...summary,
-      for (final CourseAttendance derived in summariseAttendance(lessons))
-        if (!known.contains(derived.label)) derived,
-    ];
-  }
+  ) => <CourseAttendance>[
+    ...summary,
+    for (final CourseAttendance derived in summariseAttendance(lessons))
+      // Matched on the code, or on the name when either side has none — see
+      // [sameSubject]. Comparing the printed label instead counted a subject
+      // twice whenever the two replies spelled it differently, and every
+      // absence in it with it.
+      if (!summary.any(
+        (CourseAttendance known) => sameSubject(known, derived),
+      ))
+        derived,
+  ];
 
   // --- the semester itself -------------------------------------------------
 
@@ -326,17 +273,6 @@ abstract final class PortalParse {
   }
 
   // --- small shared pieces -------------------------------------------------
-
-  static Map<String, Object?> _profileObject(Object? json) {
-    final Map<String, Object?> source = Json.map(json);
-    for (final String key in <String>['student', 'profile', 'user', 'data']) {
-      final Object? nested = source[key];
-      if (nested is Map<String, Object?>) {
-        return nested;
-      }
-    }
-    return source;
-  }
 
   static String _vocabulary(String? code, String? label) =>
       '${code ?? ''} ${label ?? ''}'.toLowerCase();

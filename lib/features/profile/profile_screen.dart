@@ -40,8 +40,13 @@ class ProfileScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final L l10n = L.of(context);
-    final StudentProfile? student = ref.watch(sessionProvider).value?.student;
     final StudentContext? data = ref.watch(studentContextProvider).value;
+    // The synced copy first: `GET profile/` fills in the real name and
+    // speciality a moment after a sign-in that only knew a student code, and
+    // this is what puts them on screen then rather than on the next launch.
+    // The session is what there is before the first sync finishes.
+    final StudentProfile? student =
+        data?.student ?? ref.watch(sessionProvider).value?.student;
     final Grades grades = ref.watch(gradesProvider).value ?? const Grades();
 
     return ColoredBox(

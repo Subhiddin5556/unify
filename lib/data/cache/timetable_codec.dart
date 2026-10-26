@@ -26,6 +26,9 @@ abstract final class TimetableCodec {
       <String, Object?>{
         'version': version,
         'synced_at': snapshot.syncedAt.toIso8601String(),
+        // Absent from a cache written before `GET profile/` existed, which
+        // reads as "never asked" and costs one extra call on the next sync.
+        'details_at': snapshot.detailsAt?.toIso8601String(),
         'student': _student(snapshot.student),
         'semester': snapshot.data.semester == null
             ? null
@@ -59,6 +62,7 @@ abstract final class TimetableCodec {
     return StudentSnapshot(
       student: _readStudent(student),
       syncedAt: syncedAt,
+      detailsAt: DateTime.tryParse(json['details_at']?.toString() ?? ''),
       data: TimetableData(
         semester: semester is Map<String, Object?>
             ? _readSemester(semester)
@@ -127,6 +131,7 @@ abstract final class TimetableCodec {
       <String, Object?>{
         'code': a.courseCode,
         'name': a.courseName,
+        'from_portal': a.fromPortal,
         'present': a.present,
         'absent': a.absent,
         'late': a.late,
@@ -219,6 +224,10 @@ abstract final class TimetableCodec {
       excused: _int(json['excused']),
       notMarked: _int(json['not_marked']),
       total: _int(json['total']),
+      // Absent from a cache written before the two were told apart. Read as
+      // the portal's own, which is what every row in such a cache was treated
+      // as; the next sync writes the truth.
+      fromPortal: json['from_portal'] != false,
     );
   }
 

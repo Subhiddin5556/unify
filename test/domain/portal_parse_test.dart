@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:unify/data/portal/portal_details_parse.dart';
 import 'package:unify/data/portal/portal_parse.dart';
 import 'package:unify/domain/models.dart';
 
@@ -119,6 +120,137 @@ void main() {
       expect(of('BIO 108').isMostlyUnmarked, isTrue);
       expect(of('SS 201').isMostlyUnmarked, isFalse);
     });
+
+    test('the figure on Profile is the one the portal shows', () {
+      // The bug as reported: "it counts two more than the real portal". Both
+      // ways that could happen are in this one reply — two late marks, and a
+      // subject the portal's summary leaves out that has an absence of its
+      // own — and the answer still has to be the portal's eleven.
+      final PortalSchedule parsed = PortalParse.schedule(<String, Object?>{
+        'entries': <Object?>[
+          <String, Object?>{
+            'date': '2026-09-01',
+            'start_time': '08:30',
+            'course': 'PE 101 — Physical Education',
+            'attendance': <String, Object?>{'status': 'absent'},
+          },
+        ],
+        'attendance_summary': <Object?>[
+          <String, Object?>{
+            'course_name': 'SS 201 — Culturology',
+            'present': 30,
+            'absent': 7,
+            'late': 2,
+            'total': 48,
+          },
+          <String, Object?>{
+            'course_name': 'CHEM 201 — Organic Chemistry',
+            'present': 30,
+            'absent': 4,
+            'late': 0,
+            'total': 48,
+          },
+        ],
+      });
+
+      final CourseAttendance overall = overallAttendance(parsed.attendance);
+      expect(overall.absent, 11);
+      expect(
+        overall.absences,
+        11,
+        reason: 'not 13: two late marks and one absence the portal cannot see',
+      );
+      expect(
+        parsed.attendance,
+        hasLength(3),
+        reason: 'and PE 101 is still a subject on the list',
+      );
+    });
+
+    test('a subject the two replies spell differently is counted once', () {
+      // The bug this is here for: `attendance_summary` named the subject
+      // without its code and `entries` named it with one, so the portal's own
+      // figures were kept *and* the same lessons were counted again beside
+      // them. Every absence in that subject showed up twice on Profile.
+      final PortalSchedule parsed = PortalParse.schedule(<String, Object?>{
+        'entries': <Object?>[
+          <String, Object?>{
+            'date': '2026-09-01',
+            'start_time': '08:30',
+            'end_time': '09:20',
+            'course': 'PE 101 — Physical Education',
+            'attendance': <String, Object?>{'status': 'absent'},
+          },
+          <String, Object?>{
+            'date': '2026-09-03',
+            'start_time': '08:30',
+            'end_time': '09:20',
+            'course': 'CS-107 — Programming',
+            'attendance': <String, Object?>{'status': 'absent'},
+          },
+        ],
+        'attendance_summary': <Object?>[
+          // No code at all on one, and a different dash on the other.
+          <String, Object?>{
+            'course_name': 'Physical Education',
+            'present': 10,
+            'absent': 1,
+            'total': 24,
+          },
+          <String, Object?>{
+            'course_name': 'CS 107 — Programming',
+            'present': 8,
+            'absent': 1,
+            'total': 24,
+          },
+        ],
+      });
+
+      expect(parsed.attendance, hasLength(2));
+      expect(
+        overallAttendance(parsed.attendance).absent,
+        2,
+        reason: 'one absence each, counted once each',
+      );
+    });
+
+    test('a subject genuinely absent from the summary is still counted', () {
+      // The other half of the same decision: matching must not be so loose
+      // that a subject the portal left out disappears from the screen.
+      final PortalSchedule parsed = PortalParse.schedule(<String, Object?>{
+        'entries': <Object?>[
+          <String, Object?>{
+            'date': '2026-09-01',
+            'start_time': '08:30',
+            'end_time': '09:20',
+            'course': 'BIO 203 — Genetics',
+            'attendance': <String, Object?>{'status': 'absent'},
+          },
+        ],
+        'attendance_summary': <Object?>[
+          <String, Object?>{
+            'course_name': 'CHEM 201 — Organic Chemistry',
+            'present': 5,
+            'absent': 0,
+            'total': 24,
+          },
+        ],
+      });
+
+      expect(parsed.attendance, hasLength(2));
+      expect(
+        parsed.attendance.where((CourseAttendance c) => !c.fromPortal),
+        hasLength(1),
+        reason: 'BIO 203 is on the timetable, so it is on the list',
+      );
+      expect(
+        overallAttendance(parsed.attendance).absent,
+        0,
+        reason:
+            'but the figure on Profile is the portal\'s own, and the portal '
+            'does not know about that absence either',
+      );
+    });
   });
 
   group('a student with nothing published', () {
@@ -222,7 +354,7 @@ void main() {
     });
 
     test('reads the student, and falls back to what they typed', () {
-      final StudentProfile named = PortalParse.profile(<String, Object?>{
+      final StudentProfile named = PortalDetailsParse.student(<String, Object?>{
         'full_name': 'Azam Barotov',
         'group': 'CS-2A',
         'faculty': 'Computer Science',
@@ -232,7 +364,7 @@ void main() {
       expect(named.programme, 'Computer Science');
       expect(named.affiliation, 'CS-2A');
 
-      final StudentProfile bare = PortalParse.profile(
+      final StudentProfile bare = PortalDetailsParse.student(
         <String, Object?>{'token': 'abc'},
         username: '210145',
       );
@@ -241,12 +373,105 @@ void main() {
     });
 
     test('reads a student nested under the shape an API usually wraps it in', () {
-      final StudentProfile nested = PortalParse.profile(<String, Object?>{
+      final StudentProfile nested = PortalDetailsParse.student(<String, Object?>{
         'token': 'abc',
         'student': <String, Object?>{'full_name': 'Azam Barotov', 'group': 'CS-2A'},
       }, username: '210145');
       expect(nested.name, 'Azam Barotov');
       expect(nested.group, 'CS-2A');
+    });
+  });
+
+  group('the profile call', () {
+    test('a name sent in parts is assembled surname first', () {
+      // Which is how the portal writes a name everywhere else: the teacher on
+      // a lesson is "Safarbekov Osim", not "Osim Safarbekov".
+      final PortalDetails details = PortalDetailsParse.parse(<String, Object?>{
+        'first_name': 'Abubakr',
+        'last_name': 'Sharipov',
+        'patronymic': 'Davlatovich',
+      }, username: '210145');
+      expect(details.student.displayName, 'Sharipov Abubakr Davlatovich');
+    });
+
+    test('a whole name wins over parts', () {
+      final PortalDetails details = PortalDetailsParse.parse(<String, Object?>{
+        'full_name': 'Sharipov Abubakr',
+        'first_name': 'Abubakr',
+      }, username: '210145');
+      expect(details.student.displayName, 'Sharipov Abubakr');
+    });
+
+    test('a bare name is the whole name when nothing sits beside it', () {
+      final PortalDetails details = PortalDetailsParse.parse(
+        <String, Object?>{'name': 'Azam Barotov'},
+        username: '210145',
+      );
+      expect(details.student.displayName, 'Azam Barotov');
+    });
+
+    test('a bare name is a given name when a surname sits beside it', () {
+      final PortalDetails details = PortalDetailsParse.parse(
+        <String, Object?>{'name': 'Azam', 'surname': 'Barotov'},
+        username: '210145',
+      );
+      expect(details.student.displayName, 'Barotov Azam');
+    });
+
+    test('the student code they typed stands in when nothing is sent', () {
+      final PortalDetails details = PortalDetailsParse.parse(
+        <String, Object?>{'is_active': true},
+        username: '210145',
+      );
+      expect(details.student.displayName, '210145');
+      expect(details.student.isActive, isTrue);
+      expect(details.absenceHours, isNull);
+    });
+
+    test('absence hours under any of the names they might arrive under', () {
+      for (final MapEntry<String, Object?> field
+          in <String, Object?>{
+            'absence_hours': 30,
+            'missed_hours': 30,
+            'propuski': 30,
+            // Sent as a string, which a Django serialiser does for a decimal.
+            'absence_hours_total': '30',
+          }.entries) {
+        final PortalDetails details = PortalDetailsParse.parse(
+          <String, Object?>{field.key: field.value},
+          username: '210145',
+        );
+        expect(details.absenceHours, 30, reason: 'under ${field.key}');
+      }
+    });
+
+    test('hours and a limit nested in an attendance object', () {
+      final PortalDetails details = PortalDetailsParse.parse(<String, Object?>{
+        'attendance': <String, Object?>{'hours': 30, 'limit': 36},
+      }, username: '210145');
+      expect(details.absenceHours, 30);
+      expect(details.absenceLimit, 36);
+    });
+
+    test('a number that is not an absence is left alone', () {
+      // The reply will have other numbers in it, and reading one of them as
+      // "hours missed" would put a wrong figure under a warning banner.
+      final PortalDetails details = PortalDetailsParse.parse(<String, Object?>{
+        'year': 2,
+        'course': 2,
+        'credits': 30,
+        'gpa': 3.4,
+      }, username: '210145');
+      expect(details.absenceHours, isNull);
+      expect(details.absenceLimit, isNull);
+    });
+
+    test('zero hours is an answer, and not a missing field', () {
+      final PortalDetails details = PortalDetailsParse.parse(
+        <String, Object?>{'absence_hours': 0, 'absence_limit': 36},
+        username: '210145',
+      );
+      expect(details.absenceHours, 0);
     });
   });
 }

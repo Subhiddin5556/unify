@@ -306,6 +306,10 @@
   "@labelTime": {
     "description": "Row label on the lesson sheet."
   },
+  "labelDate": "Date",
+  "@labelDate": {
+    "description": "Row label on the lesson sheet, before the day the lesson is on."
+  },
   "labelRoom": "Room",
   "@labelRoom": {
     "description": "Row label on the lesson sheet."
@@ -785,6 +789,47 @@
   "absencesTitle": "Absences this semester",
   "@absencesTitle": {
     "description": "Row label on the attendance card: how much has been missed."
+  },
+  "absencesScreenTitle": "Absences",
+  "@absencesScreenTitle": {
+    "description": "Title of the screen listing every lesson a student was marked absent from."
+  },
+  "absencesSubjectCount": "{count, plural, =1{1 lesson} other{{count} lessons}}",
+  "@absencesSubjectCount": {
+    "description": "How many lessons were missed in one subject, beside the subject's name.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "absencesNone": "Nothing missed.",
+  "@absencesNone": {
+    "description": "Shown on the Absences screen when the register has no absences against this student."
+  },
+  "absencesNoneSub": "Every lesson a teacher has marked, you were at.",
+  "@absencesNoneSub": {
+    "description": "Second line under absencesNone."
+  },
+  "absencesUndated": "The portal counts {total} this semester. {dated} of them are on lessons it has dated; the rest are not in the timetable it sends.",
+  "@absencesUndated": {
+    "description": "Footnote on the Absences screen when the portal's own total is higher than the number of dated lessons the app can list.",
+    "placeholders": {
+      "total": {
+        "type": "int"
+      },
+      "dated": {
+        "type": "int"
+      }
+    }
+  },
+  "back": "Back",
+  "@back": {
+    "description": "Accessibility label for the back button at the top of a pushed screen."
+  },
+  "absencesOpen": "Which lessons",
+  "@absencesOpen": {
+    "description": "The tappable row at the foot of the attendance card, which opens the Absences screen."
   },
   "absenceWatch": "Watch your attendance",
   "@absenceWatch": {

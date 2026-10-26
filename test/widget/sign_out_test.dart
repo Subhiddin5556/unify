@@ -93,6 +93,10 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.scrollUntilVisible(find.text('Sign out'), 400);
+    // And all the way into view: Profile grew a row, and a target that is in
+    // the tree but under the tab bar takes a tap that lands nowhere.
+    await tester.ensureVisible(find.text('Sign out'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Sign out'));
     await tester.pumpAndSettle();
 

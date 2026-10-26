@@ -16,4 +16,4 @@
   survived every check that was not a real installed APK.
 -->
 <resources xmlns:tools="http://schemas.android.com/tools"
-    tools:keep="@drawable/ic_notification" />
+    tools:keep="@drawable/ic_notification,@drawable/ic_notification_large" />

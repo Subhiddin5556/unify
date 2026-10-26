@@ -13,19 +13,25 @@ Re-run after changing the artwork:
 
     python3 tool/make_splash_images.py
 """
-import math
 import pathlib
 import subprocess
+import sys
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import mark  # noqa: E402  - the shared geometry, beside this file
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "assets/splash"
-MARK = ROOT / "brand/logo-mark.svg"
+RES = ROOT / "android/app/src/main/res"
 
-# Master artwork geometry, shared with tool/make_android_icons.py.
-MARK_BOX = 520.0
-ORIGIN = (252.0, 245.0)
-STROKE = 150.0
-MAX_RADIUS = math.hypot(512.0 - 327.0, 505.0 - 320.0) + STROKE / 2.0
+# What Android actually shows. `flutter_native_splash` wrote these once and is
+# no longer a dependency of this project, so they are generated here instead —
+# which is the only reason the splash and the launcher icon can be relied on to
+# be the same mark. They were not, once: the source bitmap was regenerated and
+# these were left behind, and a phone kept showing the old logo at launch.
+#
+# One entry per density, as the multiple of mdpi that Android scales by.
+DENSITIES = {"mdpi": 1.0, "hdpi": 1.5, "xhdpi": 2.0, "xxhdpi": 3.0, "xxxhdpi": 4.0}
 
 # Android 12+ splash: 1152px canvas, 768px visible circle.
 A12_CANVAS = 1152
@@ -37,26 +43,20 @@ LEGACY_PX = 512
 
 def wrapper_svg(canvas: int, mark_px: float) -> str:
     """An SVG that places the mark, at `mark_px` across, centred on `canvas`."""
-    scale = mark_px / MARK_BOX
+    scale = mark_px / mark.MARK_BOX
     offset = (canvas - mark_px) / 2.0
-    # Place the mark box's top-left corner at `offset`, then draw in master units.
+    # Place the mark box's top-left corner at `offset`, then draw in master
+    # units. The white mark on nothing, standing in the same light the sign-in
+    # screen draws around it: launch, sign in and the app itself are then one
+    # continuous thing rather than a black-and-white logo in front of a
+    # coloured app.
     return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{canvas}" height="{canvas}"
      viewBox="0 0 {canvas} {canvas}">
-  <defs>
-    <linearGradient id="light" x1="252" y1="0" x2="772" y2="0"
-        gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#FFB547"/>
-      <stop offset="0.3" stop-color="#FFB547"/>
-      <stop offset="0.5" stop-color="#FFFFFF"/>
-      <stop offset="0.7" stop-color="#5CB8FF"/>
-      <stop offset="1" stop-color="#5CB8FF"/>
-    </linearGradient>
-  </defs>
   <g transform="translate({offset},{offset}) scale({scale}) \
-translate({-ORIGIN[0]},{-ORIGIN[1]})">
-    <path d="M327 320 V505 A185 185 0 0 0 697 505 V320"
-          fill="none" stroke="url(#light)" stroke-width="{STROKE}"
-          stroke-linecap="round"/>
+translate({-mark.ORIGIN[0]},{-mark.ORIGIN[1]})">
+    <path d="{mark.PATH}"
+          fill="none" stroke="{mark.MARK_COLOUR}" stroke-width="{mark.STROKE:g}"
+          stroke-linecap="butt" stroke-linejoin="round"/>
   </g>
 </svg>
 """
@@ -76,14 +76,44 @@ def render(name: str, canvas: int, mark_px: float) -> None:
     print(f"  {png.relative_to(ROOT)}  ({canvas}px canvas, mark {mark_px:.0f}px)")
 
 
+def render_to(path: pathlib.Path, canvas: int, mark_px: float) -> None:
+    """The same artwork, written straight into the Android resources."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    svg = path.with_suffix(".svg")
+    svg.write_text(wrapper_svg(canvas, mark_px))
+    subprocess.run(
+        ["rsvg-convert", "-w", str(canvas), "-h", str(canvas),
+         str(svg), "-o", str(path)],
+        check=True,
+    )
+    svg.unlink()
+    print(f"  {path.relative_to(ROOT)}  ({canvas}px)")
+
+
 def main() -> None:
-    assert MARK.exists(), f"missing {MARK}"
     print("splash artwork:")
     render("mark", LEGACY_PX, LEGACY_PX)
 
     # Scale so the mark's farthest point lands exactly on the visible circle.
-    a12_mark = (A12_CIRCLE / 2.0) / MAX_RADIUS * MARK_BOX
+    a12_mark = (A12_CIRCLE / 2.0) / mark.MAX_RADIUS * mark.MARK_BOX
     render("mark_android12", A12_CANVAS, a12_mark)
+
+    # The same two, at every density, where Android looks for them. Rendered
+    # from the vector at each size rather than shrunk from the big one.
+    print("android resources:")
+    for name, density in DENSITIES.items():
+        factor = density / 4.0
+        render_to(
+            RES / f"drawable-{name}/splash.png",
+            round(LEGACY_PX * factor),
+            LEGACY_PX * factor,
+        )
+        for folder in (f"drawable-{name}", f"drawable-night-{name}"):
+            render_to(
+                RES / folder / "android12splash.png",
+                round(A12_CANVAS * factor),
+                a12_mark * factor,
+            )
 
 
 if __name__ == "__main__":

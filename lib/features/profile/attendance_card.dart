@@ -1,11 +1,13 @@
 import 'package:flutter/widgets.dart';
 
+import '../../design/components/pressable.dart';
 import '../../design/icons.dart';
 import '../../design/tokens.dart';
 import '../../design/typography.dart';
 import '../../domain/models.dart';
 import '../../domain/timetable_data.dart';
 import '../../l10n/app_localizations.dart';
+import 'absences_screen.dart';
 import 'profile_cards.dart';
 
 /// How much of the semester has been missed, against what is allowed.
@@ -37,19 +39,24 @@ class AttendanceCard extends StatelessWidget {
     return UProfileCard(
       icon: UIcons.attendance,
       title: l10n.attendanceHeading,
-      child: hours != null
-          // What the portal counts, once it sends it.
-          ? _AgainstLimit(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          if (hours != null)
+            // What the portal counts, once it sends it.
+            _AgainstLimit(
               used: hours.toDouble(),
               limit: limit,
               title: l10n.absenceHoursTitle,
               l10n: l10n,
             )
-          : _AgainstMarked(
-              subjects: data.subjects,
-              limit: limit,
-              l10n: l10n,
-            ),
+          else
+            _AgainstMarked(subjects: data.subjects, limit: limit, l10n: l10n),
+          // The number is only ever half the question. The other half is
+          // *which ones*, and the register has it on every lesson already.
+          _WhichLessons(l10n: l10n),
+        ],
+      ),
     );
   }
 }
@@ -113,6 +120,42 @@ class _AgainstLimit extends StatelessWidget {
       ],
     );
   }
+}
+
+/// The way into the list of missed lessons.
+///
+/// A row rather than a button, and at the foot of the card rather than on the
+/// figure itself: the figure is a fact to read, and a number that depresses
+/// under a finger reads as a control. Tapping anywhere along the row opens the
+/// list, which is the whole card's worth of touch target.
+class _WhichLessons extends StatelessWidget {
+  const _WhichLessons({required this.l10n});
+
+  final L l10n;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: USpace.s16),
+    child: UPressable(
+      onTap: () => openAbsences(context),
+      haptic: UPressHaptic.selection,
+      semanticLabel: l10n.absencesOpen,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: USpace.s8),
+        child: Row(
+          children: <Widget>[
+            Expanded(
+              child: Text(
+                l10n.absencesOpen,
+                style: UText.body.copyWith(color: UColor.next),
+              ),
+            ),
+            const Icon(UIcons.chevron, size: 18, color: UColor.next),
+          ],
+        ),
+      ),
+    ),
+  );
 }
 
 /// 12, and 12.5 only when a late arrival is worth half an absence.

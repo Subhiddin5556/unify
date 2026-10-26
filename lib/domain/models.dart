@@ -5,6 +5,7 @@
 /// planner.
 library;
 
+export 'absences.dart';
 export 'attendance_summary.dart';
 export 'course_label.dart';
 export 'local_time.dart';

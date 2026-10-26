@@ -55,9 +55,9 @@ class _SlowRepository extends FakeRepository {
   final Completer<void> network = Completer<void>();
 
   @override
-  Future<SyncOutcome> sync() async {
+  Future<SyncOutcome> sync({bool force = false}) async {
     await network.future;
-    return super.sync();
+    return super.sync(force: force);
   }
 }
 

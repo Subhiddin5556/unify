@@ -7,11 +7,12 @@ import 'package:unify/features/week/week_screen.dart';
 
 import '../support/unify_test_app.dart';
 
-/// Search, from the magnifier in Week through to landing on the day.
+/// Search, from the magnifier in Week through to the lesson it finds.
 ///
 /// The point of the feature is the round trip: type a subject, see when it
-/// next is, tap it, and be looking at that day. A search that finds things but
-/// leaves you to swipe to them would not be worth the screen.
+/// next is, tap it, and read the whole of it — the room, who teaches it, and
+/// what the register says — without having to navigate to the day first. The
+/// day is still one tap further on, from the sheet.
 void main() {
   setUpAll(() async {
     await loadUnifyFonts();
@@ -96,7 +97,7 @@ void main() {
     });
   }
 
-  testWidgets('tapping a result closes search and lands on that day', (
+  testWidgets('tapping a result opens the lesson, in full', (
     WidgetTester tester,
   ) async {
     await openSearch(tester);
@@ -107,13 +108,43 @@ void main() {
     await tester.tap(find.text('Data Structures').first);
     await tester.pumpAndSettle();
 
+    // The things a result row cannot fit, which are the reason for tapping it.
+    expect(
+      find.text('Prof. Adrian Holt'),
+      findsOneWidget,
+      reason: 'the sheet is what a tap is for: who teaches it, and where',
+    );
+    expect(find.text('Teacher'), findsOneWidget);
     expect(
       find.byType(SearchScreen),
-      findsNothing,
-      reason: 'picking a result has to dismiss search',
+      findsOneWidget,
+      reason: 'and the results are still behind it, to carry on searching',
     );
-    expect(find.byType(WeekScreen), findsOneWidget);
-    // Back on Week, looking at the day the lesson is on.
-    expect(find.text('Data Structures'), findsWidgets);
+  });
+
+  testWidgets('and closing it leaves the search where it was', (
+    WidgetTester tester,
+  ) async {
+    await openSearch(tester);
+
+    await tester.enterText(find.byType(UTextField), 'data');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Data Structures').first);
+    await tester.pumpAndSettle();
+
+    // Dismiss the sheet by tapping the scrim above it.
+    await tester.tapAt(const Offset(200, 40));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.byType(SearchScreen),
+      findsOneWidget,
+      reason: 'reading one result must not end the search',
+    );
+    expect(
+      find.text('Prof. Adrian Holt'),
+      findsNothing,
+      reason: 'and the sheet is gone',
+    );
   });
 }

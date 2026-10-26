@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:meta/meta.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../data/missing_endpoints.dart';
 import '../data/notification_preferences.dart';
 import '../data/portal/portal_repository.dart';
 import '../data/repository.dart';
@@ -28,6 +29,13 @@ final Provider<UnifyServices> servicesProvider = Provider<UnifyServices>(
   ),
 );
 
+/// Which portal calls have answered "no such thing", so the app stops asking
+/// for them on every launch. See [MissingEndpoints].
+final Provider<MissingEndpoints> missingEndpointsProvider =
+    Provider<MissingEndpoints>(
+      (Ref ref) => StoredMissingEndpoints(SharedPreferencesAsync()),
+    );
+
 /// Where data comes from: the university portal, and nothing else.
 ///
 /// A build with no API key still has a repository — every call simply fails the
@@ -42,6 +50,7 @@ final Provider<UnifyRepository> repositoryProvider = Provider<UnifyRepository>((
     services.cache,
     services.photos,
     now: ref.watch(nowProvider),
+    missing: ref.watch(missingEndpointsProvider),
   );
 });
 

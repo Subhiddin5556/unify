@@ -88,12 +88,12 @@ void main() {
       expect(at(59, 41).standing.needsSaying, isTrue);
     });
 
-    test('late counts against the rate, not for it', () {
-      // The owner's formula: present / (present + absent + late). A late
-      // arrival sits in the denominator only. Worth confirming with the
-      // portal team — if DII counts late as attended this is one `+ late`
-      // from agreeing with the registry — but it is the safe direction for a
-      // number a warning banner hangs off.
+    test('a late arrival is attendance, and costs nothing', () {
+      // Settled by holding the app next to the portal's own web profile: the
+      // app said two absences more than the registry did, and the student had
+      // two late marks. `attendance_summary` keeps `late` in its own column,
+      // apart from `absent`, so folding the two together was the app being
+      // stricter than the university.
       const CourseAttendance late = CourseAttendance(
         courseCode: 'CS 201',
         courseName: 'Data Structures',
@@ -102,8 +102,23 @@ void main() {
         total: 10,
       );
       expect(late.expected, 10);
-      expect(late.attended, 8);
-      expect(late.percent, 80);
+      expect(late.attended, 10);
+      expect(late.percent, 100);
+      expect(late.absences, 0, reason: 'they were in the room');
+    });
+
+    test('two late marks are the two absences that should not be there', () {
+      // The reported bug, as a number: eleven absences on the portal, thirteen
+      // in the app.
+      const CourseAttendance semester = CourseAttendance(
+        courseCode: null,
+        courseName: 'Everything',
+        present: 60,
+        absent: 11,
+        late: 2,
+        total: 96,
+      );
+      expect(semester.absences, 11);
     });
 
     test('an excused absence is in neither half', () {
@@ -176,6 +191,35 @@ void main() {
       expect(summary.single.notMarked, 1);
       expect(summary.single.total, 4);
       expect(summary.single.percent, 67);
+    });
+
+    test('the same subject, spelled two ways, is the same subject', () {
+      CourseAttendance row(String? code, String name) =>
+          CourseAttendance(courseCode: code, courseName: name);
+
+      // The code decides it when both sides have one.
+      expect(
+        sameSubject(row('CS 107', 'Programming'), row('CS-107', 'Programming')),
+        isTrue,
+      );
+      expect(
+        sameSubject(row('CS107', 'Programming I'), row('CS 107', 'Prog')),
+        isTrue,
+      );
+      // The name decides it when either side has none.
+      expect(
+        sameSubject(row(null, 'Physical Education'), row('PE 101', 'Physical education')),
+        isTrue,
+      );
+      // And two different subjects stay two subjects.
+      expect(
+        sameSubject(row('CS 107', 'Programming'), row('CS 108', 'Programming')),
+        isFalse,
+      );
+      expect(
+        sameSubject(row(null, 'Genetics'), row(null, 'Culturology')),
+        isFalse,
+      );
     });
 
     test('a dropped lesson is not held against anyone', () {

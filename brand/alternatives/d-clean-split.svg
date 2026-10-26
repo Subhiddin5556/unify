@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- Alternative D - "The clean split".
+       The same narrow U, with the left arm solid amber and the right solid blue meeting
+       dead centre at the bottom of the bowl. No blend, so nothing reads as glare - but
+       on a black tile it is still a black icon, invisible on a dark wallpaper. -->
+  <defs>
+  <radialGradient id="bg" cx="512" cy="0" r="760" gradientUnits="userSpaceOnUse">
+  <stop offset="0" stop-color="#17171B"/>
+  <stop offset="1" stop-color="#000000"/>
+  </radialGradient>
+  <linearGradient id="light" x1="276" y1="0" x2="748" y2="0" gradientUnits="userSpaceOnUse">
+  <stop offset="0" stop-color="#FFB547"/>
+  <stop offset="0.499" stop-color="#FFB547"/>
+  <stop offset="0.501" stop-color="#5CB8FF"/>
+  <stop offset="1" stop-color="#5CB8FF"/>
+  </linearGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <path d="M332 270 V530 A180 180 0 0 0 692 530 V270" fill="none" stroke="url(#light)" stroke-width="112" stroke-linecap="butt" stroke-linejoin="round"/>
+  </svg>

@@ -46,6 +46,7 @@ final class StudentSnapshot {
     required this.student,
     required this.data,
     required this.syncedAt,
+    this.detailsAt,
     this.changes = const <ScheduleChange>[],
   });
 
@@ -54,6 +55,13 @@ final class StudentSnapshot {
 
   /// When this came from the portal.
   final DateTime syncedAt;
+
+  /// When `GET profile/` was last asked — the student's name, speciality and
+  /// absence hours. Null when it never has been.
+  ///
+  /// Kept beside the semester because it decides whether the next sync is one
+  /// request or two: a name does not change between lessons. See `SyncPolicy`.
+  final DateTime? detailsAt;
 
   /// What the sync that produced it changed, newest first on screen. Kept with
   /// the snapshot so "what changed" survives a relaunch.
@@ -117,7 +125,12 @@ abstract interface class UnifyRepository {
   Future<StudentSnapshot?> cached();
 
   /// Fetches the semester again, works out what changed, and caches it.
-  Future<SyncOutcome> sync();
+  ///
+  /// [force] is a student asking for it by hand — a pull-to-refresh. Without
+  /// it the call is a floor rather than a promise: opening the app does not
+  /// touch the portal when what is on the phone is still fresh. See
+  /// `SyncPolicy` for every number involved.
+  Future<SyncOutcome> sync({bool force});
 
   /// The marks and the GPA.
   ///

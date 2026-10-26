@@ -52,6 +52,10 @@ class PortalSession {
     required StudentProfile student,
     required String token,
   }) => PortalSession(student: student, token: token, password: password);
+
+  /// The same session, with what the portal has since said about the student.
+  PortalSession withStudent(StudentProfile student) =>
+      PortalSession(student: student, token: token, password: password);
 }
 
 class KeystorePortalCredentials implements PortalCredentials {

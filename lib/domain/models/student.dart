@@ -48,6 +48,27 @@ final class StudentProfile {
 
   final String? studentId;
 
+  /// This profile with whatever [fresher] actually says, and nothing lost.
+  ///
+  /// Two replies mention the student — signing in, and `GET profile/` — and
+  /// neither is complete. Merging rather than replacing is what stops the
+  /// thinner of the two wiping out a name the other one gave: a field the
+  /// fresher reply does not mention keeps the value it had.
+  ///
+  /// [username] is never taken from the other side. It is what the cache and
+  /// the photo file are keyed on, and the portal spelling a student code
+  /// slightly differently must not orphan a semester already on the phone.
+  StudentProfile mergedWith(StudentProfile fresher) => StudentProfile(
+    username: username,
+    name: fresher.name ?? name,
+    group: fresher.group ?? group,
+    programme: fresher.programme ?? programme,
+    specialityCode: fresher.specialityCode ?? specialityCode,
+    isActive: fresher.isActive ?? isActive,
+    year: fresher.year ?? year,
+    studentId: fresher.studentId ?? studentId,
+  );
+
   /// Their name if the portal gave one, otherwise the username — a screen
   /// should never have to decide this for itself.
   String get displayName {

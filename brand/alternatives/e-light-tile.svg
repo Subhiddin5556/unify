@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- Alternative E - "Cut out of the light".
+       The tile carries both colours and the letter is the shape they are cut around. The
+       most visible of the four on a home screen, and the one that breaks the all-black
+       rule the rest of the app keeps. -->
+  <defs>
+  <linearGradient id="light" x1="80" y1="80" x2="944" y2="944" gradientUnits="userSpaceOnUse">
+  <stop offset="0" stop-color="#FFB547"/>
+  <stop offset="0.42" stop-color="#FFD08A"/>
+  <stop offset="0.58" stop-color="#9CD3FF"/>
+  <stop offset="1" stop-color="#5CB8FF"/>
+  </linearGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#light)"/>
+  <path d="M332 270 V530 A180 180 0 0 0 692 530 V270" fill="none" stroke="#000000" stroke-width="112" stroke-linecap="butt" stroke-linejoin="round"/>
+  </svg>

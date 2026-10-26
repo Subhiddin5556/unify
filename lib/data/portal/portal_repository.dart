@@ -7,11 +7,14 @@ import '../../domain/models.dart';
 import '../../domain/schedule_diff.dart';
 import '../../domain/timetable_data.dart';
 import '../cache/timetable_cache.dart';
+import '../missing_endpoints.dart';
 import '../photo_cache.dart';
 import '../repository.dart';
+import '../sync_policy.dart';
 import 'portal_api.dart';
 import 'portal_client.dart';
 import 'portal_credentials.dart';
+import 'portal_details_parse.dart';
 import 'portal_parse.dart';
 
 /// Everything the app reads, read from the university portal.
@@ -33,7 +36,9 @@ class PortalRepository implements UnifyRepository {
     this._cache,
     this._photos, {
     DateTime Function()? now,
-  }) : _now = now ?? DateTime.now;
+    MissingEndpoints? missing,
+  }) : _now = now ?? DateTime.now,
+       _missing = missing ?? InMemoryMissingEndpoints();
 
   final PortalApi _api;
   final PortalCredentials _credentials;
@@ -41,12 +46,39 @@ class PortalRepository implements UnifyRepository {
   final PhotoCache _photos;
   final DateTime Function() _now;
 
+  /// Which calls the portal has answered 404 to, so they are not asked for
+  /// twice on every launch. See [MissingEndpoints].
+  final MissingEndpoints _missing;
+
   /// How many changes the "what changed" list keeps. More than a screenful of
   /// them is a timetable being rebuilt, not news.
   static const int _maxChanges = 30;
 
   DateTime? _lastSyncedAt;
   bool _isOffline = false;
+
+  /// The sync in flight, if there is one.
+  ///
+  /// A resume and a pull landing together, or two screens mounting at once,
+  /// are one request and one answer. Without this they were two of each, and
+  /// the second one's diff compared the fresh timetable against itself.
+  Future<SyncOutcome>? _syncing;
+
+  /// Whether the sync in flight is a pull-to-refresh rather than an ordinary
+  /// one, which decides whether another pull can join it or has to wait.
+  bool _forcing = false;
+
+  /// The photo fetch in flight. Signing in starts one, and the Profile screen
+  /// asks for the same photo a frame later.
+  Future<Uint8List?>? _fetchingPhoto;
+
+  /// Nothing goes out before this, and how long the next wait is.
+  ///
+  /// Set when the portal could not answer: a portal having a bad afternoon
+  /// must not be held under by every phone that noticed. Cleared by the first
+  /// reply that works. See [SyncPolicy].
+  DateTime? _quietUntil;
+  Duration? _backoff;
 
   /// The one renewal in flight, if there is one.
   ///
@@ -118,18 +150,71 @@ class PortalRepository implements UnifyRepository {
   }
 
   @override
-  Future<SyncOutcome> sync() async {
+  Future<SyncOutcome> sync({bool force = false}) {
+    final Future<SyncOutcome>? live = _syncing;
+    if (live == null) {
+      return _begin(force: force);
+    }
+    if (!force || _forcing) {
+      // Already asking, and asking at least as hard as this caller wants.
+      // Everybody waiting gets the same answer rather than their own copy of
+      // the same request.
+      return live;
+    }
+    // A pull-to-refresh landing on top of an ordinary sync, which may be a
+    // moment away from deciding it has nothing to do. It waits for that one
+    // and then asks properly: a student who pulls must never be answered by a
+    // request that was never sent.
+    return live.then((SyncOutcome _) => _begin(force: true));
+  }
+
+  Future<SyncOutcome> _begin({required bool force}) {
+    _forcing = force;
+    final Future<SyncOutcome> run = _fetchSemester(force: force);
+    _syncing = run;
+    unawaited(
+      run.whenComplete(() {
+        // Only if nothing has started since: a queued pull replaces this.
+        if (identical(_syncing, run)) {
+          _syncing = null;
+          _forcing = false;
+        }
+      }),
+    );
+    return run;
+  }
+
+  Future<SyncOutcome> _fetchSemester({required bool force}) async {
     final PortalSession? session = await _credentials.read();
     if (session == null) {
       return const SyncSignedOut();
     }
 
+    final DateTime at = _now();
+    if (_tooSoon(at, force: force)) {
+      // Nothing goes out. What is on the phone is either still current or the
+      // last thing the portal managed to say, and both are better than a
+      // request that would answer with what is already here.
+      final StudentSnapshot? warm = await _cache.read(
+        session.student.username,
+      );
+      if (warm != null) {
+        return _isOffline ? const SyncOffline() : Synced(warm);
+      }
+      if (_isOffline) {
+        // A first sign-in against a portal that is down. There is nothing to
+        // show and nothing to be gained by asking again this minute — the
+        // backoff is the whole point, and it must not be skipped just because
+        // this phone has no semester yet.
+        return const SyncOffline();
+      }
+      // Nothing cached, and nothing has failed: whatever made this look too
+      // soon, there is genuinely nothing here, so ask.
+    }
+
     try {
       return Synced(
-        await _authorised(
-          session,
-          (PortalSession live) => _fetch(live.student, live.token),
-        ),
+        await _authorised(session, (PortalSession live) => _fetch(live)),
       );
     } on PortalUnauthorized {
       // Either there was no password to renew with, or the portal refused it.
@@ -138,13 +223,47 @@ class PortalRepository implements UnifyRepository {
       // themselves.
       await _credentials.clear();
       return const SyncSignedOut();
-    } on PortalFailure {
+    } on PortalFailure catch (failure) {
       // Unreachable, rate limited, refused outright, or an answer the app
       // could not read. None of them is the student's problem and none of them
       // is a reason to throw away a perfectly good cached semester.
       _isOffline = true;
+      _quieten(at, failure);
       return const SyncOffline();
     }
+  }
+
+  /// Whether this sync would be asking the portal for what it just said.
+  ///
+  /// Resuming the app is not news: a student who switches to a chat and back
+  /// four times in a lecture used to send four whole semesters down the wire.
+  /// A pull-to-refresh is news — somebody is standing there asking — so it
+  /// clears every gate but the few seconds that separate one pull from the
+  /// next, and reaches a portal that is in its backoff window too.
+  bool _tooSoon(DateTime at, {required bool force}) {
+    final DateTime? last = _lastSyncedAt;
+    final Duration floor = force ? SyncPolicy.pullFloor : SyncPolicy.freshFor;
+    // Absolute, so a phone whose clock jumped backwards syncs rather than
+    // going quiet until the clock catches up.
+    if (last != null && at.difference(last).abs() < floor) {
+      return true;
+    }
+    if (force) {
+      return false;
+    }
+    final DateTime? quiet = _quietUntil;
+    return quiet != null && at.isBefore(quiet);
+  }
+
+  /// Leaves the portal alone for a while after it could not answer.
+  void _quieten(DateTime at, PortalFailure failure) {
+    final Duration? asked = failure is PortalUnavailable
+        ? failure.retryAfter
+        : null;
+    // The portal's own `Retry-After` beats any interval this app could pick.
+    final Duration wait = asked ?? SyncPolicy.backoffAfter(_backoff);
+    _backoff = wait;
+    _quietUntil = at.add(wait);
   }
 
   @override
@@ -153,11 +272,24 @@ class PortalRepository implements UnifyRepository {
     if (session == null) {
       return Grades.unavailable;
     }
+    if (!await _missing.worthAsking(PortalApi.gradesPath, _now())) {
+      // It answered 404 within the last day. The card says "Not available
+      // yet" either way, so asking again changes nothing but the portal's
+      // request count.
+      return Grades.unavailable;
+    }
     try {
-      return await _authorised(
+      final Grades fresh = await _authorised(
         session,
         (PortalSession live) => _api.grades(live.token),
       );
+      await _missing.forget(PortalApi.gradesPath);
+      return fresh;
+    } on PortalMissing {
+      // The portal does not publish marks. Remembered, so the next launch
+      // does not ask again.
+      await _missing.remember(PortalApi.gradesPath, _now());
+      return Grades.unavailable;
     } on PortalFailure {
       // Offline, or the portal said no. Not cached: there is no endpoint to
       // cache from yet, and persisting a shape nobody has sent is work to
@@ -172,11 +304,19 @@ class PortalRepository implements UnifyRepository {
     if (session == null) {
       return Announcements.unavailable;
     }
+    if (!await _missing.worthAsking(PortalApi.updatesPath, _now())) {
+      return Announcements.unavailable;
+    }
     try {
-      return await _authorised(
+      final Announcements fresh = await _authorised(
         session,
         (PortalSession live) => _api.updates(live.token),
       );
+      await _missing.forget(PortalApi.updatesPath);
+      return fresh;
+    } on PortalMissing {
+      await _missing.remember(PortalApi.updatesPath, _now());
+      return Announcements.unavailable;
     } on PortalFailure {
       // Offline, or the portal said no. Not cached: there is no endpoint to
       // cache from yet, and guessing at a shape to persist would be work to
@@ -186,7 +326,19 @@ class PortalRepository implements UnifyRepository {
   }
 
   @override
-  Future<Uint8List?> photo() async {
+  Future<Uint8List?> photo() {
+    final Future<Uint8List?>? live = _fetchingPhoto;
+    if (live != null) {
+      // Signing in warms the photo, and Profile asks for it a frame later.
+      // One fetch, two callers.
+      return live;
+    }
+    return _fetchingPhoto = _fetchPhoto().whenComplete(
+      () => _fetchingPhoto = null,
+    );
+  }
+
+  Future<Uint8List?> _fetchPhoto() async {
     final PortalSession? session = await _credentials.read();
     if (session == null) {
       return null;
@@ -197,6 +349,14 @@ class PortalRepository implements UnifyRepository {
     if (cached != null) {
       return cached;
     }
+    // An account with no photograph 404s every single time, and the file cache
+    // has nothing to remember — so without this, every launch sent one request
+    // to be told again that there is no picture. Keyed by student, because
+    // whether there is a photo is a fact about them and not about the portal.
+    final String key = '${PortalApi.photoPath}$username';
+    if (!await _missing.worthAsking(key, _now())) {
+      return null;
+    }
     try {
       final Uint8List? fresh = await _authorised(
         session,
@@ -204,6 +364,11 @@ class PortalRepository implements UnifyRepository {
       );
       if (fresh != null) {
         await _photos.write(username, fresh);
+        await _missing.forget(key);
+      } else {
+        // A 404: this account has no photograph. An ordinary state, and the
+        // avatar draws their initials.
+        await _missing.remember(key, _now());
       }
       return fresh;
     } on PortalFailure {
@@ -215,10 +380,16 @@ class PortalRepository implements UnifyRepository {
   @override
   Future<void> signOut() async {
     _renewing = null;
+    _syncing = null;
+    _forcing = false;
+    _fetchingPhoto = null;
+    _quietUntil = null;
+    _backoff = null;
     final PortalSession? session = await _credentials.read();
     if (session != null) {
       await _cache.clear(session.student.username);
       await _photos.clear(session.student.username);
+      await _missing.forget('${PortalApi.photoPath}${session.student.username}');
     }
     await _credentials.clear();
     _lastSyncedAt = null;
@@ -274,21 +445,45 @@ class PortalRepository implements UnifyRepository {
       password: password,
     );
     // The profile comes back with the token, so a student whose group or
-    // speciality changed mid-semester is corrected by the renewal too.
+    // speciality changed mid-semester is corrected by the renewal too —
+    // merged, not replaced, because the login reply is the thinner of the two
+    // and must not wipe out what `GET profile/` has already said.
     final PortalSession fresh = dead.renewed(
-      student: result.profile,
+      student: dead.student.mergedWith(result.profile),
       token: result.token,
     );
     await _credentials.write(fresh);
     return fresh;
   }
 
-  /// One round trip's worth of portal: the semester, and the marks beside it.
-  Future<StudentSnapshot> _fetch(StudentProfile student, String token) async {
-    final PortalSchedule schedule = await _api.schedule(token);
+  /// One sync's worth of portal: the semester, and the student's own details
+  /// when they are due.
+  ///
+  /// `GET profile/` is where the real name, the speciality and — the number
+  /// the dean's office actually uses — the absence hours come from. None of
+  /// those changes minute to minute, so it is asked for once every
+  /// [SyncPolicy.detailsFreshFor] rather than beside every schedule: the
+  /// common sync stays exactly one request.
+  Future<StudentSnapshot> _fetch(PortalSession session) async {
+    final StudentProfile student = session.student;
+    final PortalSchedule schedule = await _api.schedule(session.token);
 
     final StudentSnapshot? previous = await _cache.read(student.username);
     final DateTime at = _now();
+
+    final DateTime? detailsAt = previous?.detailsAt;
+    final bool detailsDue =
+        detailsAt == null ||
+        at.difference(detailsAt).abs() >= SyncPolicy.detailsFreshFor;
+    final PortalDetails? details = detailsDue ? await _details(session) : null;
+    final StudentProfile known = details == null
+        ? student
+        : student.mergedWith(details.student);
+    if (details != null && known != student) {
+      // The portal knows their name; this phone now does too, for the next
+      // launch as well as this one.
+      await _credentials.write(session.withStudent(known));
+    }
 
     // What changed since the last sync. The portal only ever describes how
     // things are now, so this is the only place the app can learn that a class
@@ -301,15 +496,29 @@ class PortalRepository implements UnifyRepository {
         );
 
     final StudentSnapshot snapshot = StudentSnapshot(
-      student: student,
+      student: known,
       syncedAt: at,
+      detailsAt: details != null ? at : detailsAt,
       data: TimetableData(
         semester: schedule.semester,
         dated: diff.lessons,
         periods: examPeriods(diff.lessons),
         attendance: schedule.attendance,
-        absenceHours: schedule.absenceHours,
-        absenceLimit: schedule.absenceLimit,
+        // The portal's own figure wherever it gives one — `profile/` first,
+        // because that is the page the dean's office reads, then the top of
+        // the schedule reply (README §7.3). What the last sync was told stands
+        // in whenever this one did not ask or could not be answered, so a bad
+        // connection does not drop the card back to counting lessons for two
+        // hours. With none of them it counts lessons, which is true but is not
+        // the number a student is judged on.
+        absenceHours:
+            details?.absenceHours ??
+            schedule.absenceHours ??
+            (details == null ? previous?.data.absenceHours : null),
+        absenceLimit:
+            details?.absenceLimit ??
+            schedule.absenceLimit ??
+            (details == null ? previous?.data.absenceLimit : null),
       ),
       changes: _changesWorthKeeping(previous, diff.changes, at),
     );
@@ -317,7 +526,36 @@ class PortalRepository implements UnifyRepository {
     await _cache.write(snapshot);
     _lastSyncedAt = at;
     _isOffline = false;
+    // It answered, so whatever it was last asked to be left alone about is
+    // over.
+    _quietUntil = null;
+    _backoff = null;
     return snapshot;
+  }
+
+  /// `GET profile/`, or null when the portal could not or would not answer.
+  ///
+  /// Never throws, and never ends a session: a name is not worth a trip back
+  /// to the sign-in screen, and the timetable beside it is what the student
+  /// opened the app for. A 404 is remembered like any other absent call, so a
+  /// portal without this endpoint is asked once a day rather than every sync.
+  Future<PortalDetails?> _details(PortalSession session) async {
+    if (!await _missing.worthAsking(PortalApi.profilePath, _now())) {
+      return null;
+    }
+    try {
+      final PortalDetails details = await _api.profile(
+        session.token,
+        username: session.student.username,
+      );
+      await _missing.forget(PortalApi.profilePath);
+      return details;
+    } on PortalMissing {
+      await _missing.remember(PortalApi.profilePath, _now());
+      return null;
+    } on PortalFailure {
+      return null;
+    }
   }
 
   /// The "what changed" list, across syncs rather than only the last one.

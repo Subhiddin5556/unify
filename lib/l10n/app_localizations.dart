@@ -405,6 +405,12 @@ abstract class L {
   /// **'Time'**
   String get labelTime;
 
+  /// Row label on the lesson sheet, before the day the lesson is on.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get labelDate;
+
   /// Row label on the lesson sheet.
   ///
   /// In en, this message translates to:
@@ -950,6 +956,48 @@ abstract class L {
   /// In en, this message translates to:
   /// **'Absences this semester'**
   String get absencesTitle;
+
+  /// Title of the screen listing every lesson a student was marked absent from.
+  ///
+  /// In en, this message translates to:
+  /// **'Absences'**
+  String get absencesScreenTitle;
+
+  /// How many lessons were missed in one subject, beside the subject's name.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 lesson} other{{count} lessons}}'**
+  String absencesSubjectCount(int count);
+
+  /// Shown on the Absences screen when the register has no absences against this student.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing missed.'**
+  String get absencesNone;
+
+  /// Second line under absencesNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Every lesson a teacher has marked, you were at.'**
+  String get absencesNoneSub;
+
+  /// Footnote on the Absences screen when the portal's own total is higher than the number of dated lessons the app can list.
+  ///
+  /// In en, this message translates to:
+  /// **'The portal counts {total} this semester. {dated} of them are on lessons it has dated; the rest are not in the timetable it sends.'**
+  String absencesUndated(int total, int dated);
+
+  /// Accessibility label for the back button at the top of a pushed screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get back;
+
+  /// The tappable row at the foot of the attendance card, which opens the Absences screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Which lessons'**
+  String get absencesOpen;
 
   /// Banner shown when absences pass half the limit.
   ///

@@ -15,8 +15,20 @@ coverage/
 # machine that worked on that version still has the file, so it stays ignored.
 env/dev.json
 android/key.properties
+# Signing and certificate material, under any name. The upload key is what
+# lets somebody publish as this app; losing it is bad and leaking it is worse.
 *.jks
 *.keystore
+*.p12
+*.pfx
+*.pem
+*.key
+*.der
+# Environment files, which is where a key ends up when somebody is in a hurry.
+.env
+.env.*
+!.env.example
+*.secret
 
 # Android / Gradle
 *.iml
@@ -27,19 +39,32 @@ android/app/build/
 app/build/
 *.apk
 *.aab
+*.apks
+captures/
+*.hprof
+android/.cxx/
 /android/app/debug
 /android/app/profile
 /android/app/release
 
-# IDE
+# IDE and editors
 .idea/
 .kotlin/
 .vscode/
+.history/
 *.swp
+*~
+*.bak
+# Claude Code's own per-machine settings, which can hold local paths and
+# permissions. The shared ones, if this project ever wants any, go in
+# .claude/settings.json and are committed on purpose.
+.claude/settings.local.json
 
 # OS
 .DS_Store
+._*
 Thumbs.db
+desktop.ini
 
 # Rendered design previews — look at them, do not assert on them.
 test/preview/out/
@@ -54,5 +79,23 @@ test/preview/out/
 # README §6, minus the key — but the rule stays as a tripwire: that filename
 # has held a real student's login before. test-login.json holds one on purpose.
 api.md
-env/portal.json
 env/test-login.json
+
+# Python bytecode and virtualenvs from the tools in tool/. The ones build.sh
+# makes live under .tooling/, which is ignored above; these catch one made by
+# hand anywhere else.
+tool/__pycache__/
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+
+# A Flutter SDK pinned per project by fvm.
+.fvm/
+
+# Logs and crash droppings. The core rules are anchored to the repository root
+# on purpose: unanchored, `core` would swallow any directory somebody later
+# calls lib/core/.
+*.log
+/core
+/core.*

@@ -10,6 +10,10 @@ import '../../l10n/app_localizations.dart';
 import '../../l10n/labels.dart';
 
 /// Everything about one lesson on one date.
+///
+/// A page of facts with nothing to press: every way into it — a row on Today,
+/// a row in Week, a search result — is already somewhere the student chose to
+/// be, so there is nowhere for a button to send them that is better than back.
 Future<void> showLessonSheet(BuildContext context, ResolvedLesson lesson) =>
     showUSheet<void>(
       context,
@@ -88,8 +92,8 @@ class _LessonSheetBody extends StatelessWidget {
             tabular: true,
           ),
           _Row(
-            label: DateFormat('EEEE, d MMMM', locale).format(lesson.date),
-            value: '',
+            label: l10n.labelDate,
+            value: DateFormat('EEEE, d MMMM', locale).format(lesson.date),
           ),
           if (lesson.room != null && lesson.room!.isNotEmpty)
             _Row(label: l10n.labelRoom, value: lesson.room!, tabular: true),

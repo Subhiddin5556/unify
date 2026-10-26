@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
@@ -7,13 +6,14 @@ import '../../domain/models/announcement.dart';
 import '../../domain/models/grades.dart';
 import '../../domain/models/student.dart';
 import 'portal_client.dart';
+import 'portal_details_parse.dart';
 import 'portal_grades_parse.dart';
 import 'portal_parse.dart';
 import 'portal_updates_parse.dart';
 
-/// The three calls Unify makes, and the paths they live at.
+/// The calls Unify makes, and the paths they live at.
 ///
-/// Everything the app knows about the portal's URL structure is in the four
+/// Everything the app knows about the portal's URL structure is in the five
 /// constants below. If the portal moves a call, this is the only file that
 /// changes — nothing above here spells a path.
 class PortalApi {
@@ -31,6 +31,18 @@ class PortalApi {
 
   /// `GET` — the student's photo, as JPEG bytes.
   static const String photoPath = 'photo/';
+
+  /// `GET` — who the student is, in the portal's own words.
+  ///
+  /// This is where a real name and surname come from, instead of the student
+  /// code they signed in with, and where the absence hours the dean's office
+  /// counts come from. README §7.2 asked for either this call or the same
+  /// fields on the login reply; the portal has this one, so the app reads it
+  /// and still reads the login reply the same way.
+  ///
+  /// Asked for every few hours rather than on every sync — see `SyncPolicy` —
+  /// because none of what it carries changes between two lessons.
+  static const String profilePath = 'profile/';
 
   /// `GET` — the marks, and the GPA with them.
   ///
@@ -78,18 +90,32 @@ class PortalApi {
       throw const PortalBadReply(detail: 'signed in, but no token came back');
     }
 
-    // Debug builds only, and never awaited: the probe is a question for the
-    // developer, not a step in anyone's sign-in.
-    unawaited(probeProfile(token, json));
+    _traceStudent('login/', json);
 
     return (
       token: token,
-      profile: PortalParse.profile(json, username: username),
+      profile: PortalDetailsParse.student(json, username: username),
     );
   }
 
   Future<PortalSchedule> schedule(String token) async =>
       PortalParse.schedule(await _client.get(schedulePath, token: token));
+
+  /// The student's own details: their real name, what they are studying, and
+  /// the absence hours the portal's web profile shows them.
+  ///
+  /// Throws [PortalMissing] on a portal that does not have the call, which is
+  /// what the repository remembers so it stops asking. Everything inside is
+  /// optional and read under every name it might arrive under, so a field
+  /// nobody has sent yet costs a line on a screen and nothing else.
+  Future<PortalDetails> profile(
+    String token, {
+    required String username,
+  }) async {
+    final Object? json = await _client.get(profilePath, token: token);
+    _traceStudent(profilePath, json);
+    return PortalDetailsParse.parse(json, username: username);
+  }
 
   /// The marks and the GPA, or [Grades.unavailable] when the portal has no
   /// such call.
@@ -99,6 +125,8 @@ class PortalApi {
         await _client.get(gradesPath, token: token),
       );
     } on PortalBadReply {
+      // A reply this cannot read. A 404 is not caught here: the repository
+      // wants to know the call is absent so it can stop asking for it.
       return Grades.unavailable;
     }
   }
@@ -111,41 +139,27 @@ class PortalApi {
         await _client.get(updatesPath, token: token),
       );
     } on PortalBadReply {
-      // 404, or a reply in a shape this cannot read. Either way the app has no
-      // announcements to show and should say why.
+      // A reply in a shape this cannot read. As with the marks, a 404 goes up
+      // to the repository, which remembers it.
       return Announcements.unavailable;
     }
   }
 
-  /// Asks the portal what it knows about the student, and writes the answer to
-  /// the log. Debug builds only; never called in release.
+  /// What a reply said about the student, in a debug build only.
   ///
-  /// The question is whether a name and surname exist anywhere, and if so
-  /// under what field names. It cannot be answered from outside Tajikistan —
-  /// the portal refuses connections from anywhere else — so instead the app
-  /// asks it on the one machine that can: a phone, once, at sign-in.
-  ///
-  /// It prints the keys of the sign-in reply, then tries the three paths a
-  /// profile call conventionally lives at and prints what each answers. Values
-  /// are printed too, because a field called `fio` tells you nothing until you
-  /// see what is in it — but it is debug-only, and nothing here runs in a
-  /// build a student installs.
-  Future<void> probeProfile(String token, Object? loginReply) async {
+  /// Both replies that mention them — the login and `profile/` — go through
+  /// here, with their field *names* as well as their values, because a field
+  /// called `fio` tells you nothing until you see what is in it. This is how
+  /// the app answers "does the portal send a real name, and under what key"
+  /// without anyone having to read a database: sign in with a debug build and
+  /// the answer is in the log. The token is never printed, whatever it is
+  /// called, and `kDebugMode` is a compile-time constant so a release build
+  /// contains none of this.
+  void _traceStudent(String path, Object? reply) {
     if (!kDebugMode) {
       return;
     }
-    debugPrint('[portal] ── what the portal knows about the student ──');
-    debugPrint('[portal] login reply keys: ${_keysOf(loginReply)}');
-
-    for (final String path in <String>['profile/', 'me/', 'student/']) {
-      try {
-        final Object? reply = await _client.get(path, token: token);
-        debugPrint('[portal] $path -> keys: ${_keysOf(reply)}');
-      } on PortalFailure catch (e) {
-        debugPrint('[portal] $path -> $e');
-      }
-    }
-    debugPrint('[portal] ── end ──');
+    debugPrint('[portal] $path says about the student: ${_keysOf(reply)}');
   }
 
   static String _keysOf(Object? json) {
@@ -178,6 +192,8 @@ class PortalApi {
   Future<Uint8List?> photo(String token) async {
     try {
       return await _client.bytes(photoPath, token: token);
+    } on PortalMissing {
+      return null;
     } on PortalBadReply {
       return null;
     }

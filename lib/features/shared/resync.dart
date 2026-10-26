@@ -4,10 +4,16 @@ import '../../app/providers.dart';
 
 /// Pulls the timetable again, and waits for it.
 ///
-/// Readme §10 syncs on every launch and resume by itself, so this is for the
-/// moment a student does not believe it: they have just been told a room
-/// changed, and they want to see it now.
+/// This is the one path that always reaches the portal, because somebody is
+/// holding the phone and asking: opening and resuming the app now sync only
+/// when what is on the phone has gone stale (`SyncPolicy`), so without the
+/// `force` here a pull would quietly do nothing.
+///
+/// The sync is asked for directly rather than by invalidating the provider,
+/// so the request happens exactly once — the rebuild afterwards reads the
+/// semester it just wrote.
 Future<void> resync(WidgetRef ref) async {
+  await ref.read(repositoryProvider).sync(force: true);
   ref.invalidate(studentContextProvider);
   await ref.read(studentContextProvider.future);
 }

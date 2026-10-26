@@ -82,7 +82,7 @@ class FakeRepository implements UnifyRepository {
   Future<StudentSnapshot?> cached() async => warm;
 
   @override
-  Future<SyncOutcome> sync() async {
+  Future<SyncOutcome> sync({bool force = false}) async {
     syncs++;
     return outcome ?? Synced(snapshot);
   }

@@ -14,14 +14,17 @@ import '../../design/tokens.dart';
 import '../../design/typography.dart';
 import '../../domain/search.dart';
 import '../../l10n/app_localizations.dart';
+import '../shared/lesson_sheet.dart';
 
-/// Opens search, and returns the date the student picked, or null.
+/// Opens search.
 ///
 /// A pushed page rather than a sheet: a sheet with the keyboard up leaves room
-/// for about two results, and finding a class is the whole point.
-Future<DateTime?> openTimetableSearch(BuildContext context) =>
-    Navigator.of(context).push<DateTime>(
-      PageRouteBuilder<DateTime>(
+/// for about two results, and finding a class is the whole point. It returns
+/// nothing — a result is read where it is found, in a sheet over the results,
+/// and the screen behind search never changes under it.
+Future<void> openTimetableSearch(BuildContext context) =>
+    Navigator.of(context).push<void>(
+      PageRouteBuilder<void>(
         pageBuilder: (BuildContext context, _, _) => const SearchScreen(),
         // The theme's Cupertino page transition drives the slide; this only
         // has to let the page behind stay visible while it does.
@@ -65,9 +68,16 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     super.dispose();
   }
 
-  void _pick(DateTime date) {
+  /// Tapping a result opens the lesson: the day it is on, the room, the
+  /// teacher, the code and that lesson's register entry.
+  ///
+  /// It used to jump to the day instead, which answered "when" and threw away
+  /// everything else the search had already found — and left no way to read a
+  /// class four weeks out without navigating to it. The results stay behind
+  /// the sheet, so closing it carries on searching.
+  Future<void> _open(SearchHit hit) async {
     UHaptics.selection();
-    Navigator.of(context).pop(date);
+    await showLessonSheet(context, hit.lesson);
   }
 
   @override
@@ -132,7 +142,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                       title: l10n.searchNothing(query),
                       subtitle: l10n.searchNothingSub,
                     )
-                  : _Results(hits: hits, onPick: _pick),
+                  : _Results(hits: hits, onOpen: _open),
             ),
           ],
         ),
@@ -143,10 +153,10 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
 
 /// The results, one card per date, so a Thursday class reads as Thursday's.
 class _Results extends StatelessWidget {
-  const _Results({required this.hits, required this.onPick});
+  const _Results({required this.hits, required this.onOpen});
 
   final List<SearchHit> hits;
-  final ValueChanged<DateTime> onPick;
+  final ValueChanged<SearchHit> onOpen;
 
   @override
   Widget build(BuildContext context) {
@@ -196,7 +206,7 @@ class _Results extends StatelessWidget {
                   for (final SearchHit hit in group)
                     ULessonRow(
                       lesson: hit.lesson,
-                      onTap: () => onPick(hit.date),
+                      onTap: () => onOpen(hit),
                     ),
                 ],
               ),

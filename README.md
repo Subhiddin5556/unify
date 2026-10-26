@@ -56,7 +56,9 @@ amber between 06:00 and 17:59 and blue the rest of the time.
 itself to move a whole week. Sunday appears only when it has lessons. An exam or
 midterm week names itself at the top of the day and says how many papers are in
 it. The magnifier opens search: a subject, a subject code, a teacher or a room
-number finds the next four weeks' classes, and tapping one lands on that day.
+number finds the next four weeks' classes, and tapping one opens that lesson in
+full over the results — the day, the room, the teacher, the code and its
+register entry — so the next search is still underneath it.
 
 **Updates** is for announcements from the university, with any link in a post
 opening in the phone's own browser. The portal has no endpoint for this yet, so
@@ -64,20 +66,31 @@ the tab says "Not available yet" rather than showing an empty list that reads as
 silence from the dean's office.
 
 **Profile** is read-only, in four cards matching the portal's own web profile:
-identity (photo, name, student code, an Active badge, speciality and course),
-attendance (absence hours against the limit when the portal sends them; classes
-missed against classes marked until it does, with a bar and a warning at 75% and
-90%), then marks and GPA — which have no endpoint and say so. Below that sit the
-notification switches and the way out.
+identity (photo, real name, student code, an Active badge, speciality and
+course, all from `GET profile/`), attendance (the portal's own absence hours
+against its own limit where it sends them, counted from the register where it
+does not, with a bar that runs green to amber at half the limit and to red at
+three quarters), then marks and GPA — which have no endpoint and say so. Below
+that sit the notification switches and the way out.
 
-Tapping any lesson opens a sheet with the room, the teacher, the code and that
-lesson's register entry, including the teacher's note if there is one.
+**"Which lessons"** on the attendance card opens the list behind the figure:
+every lesson the register marks absent, gathered by subject, worst subject
+first, each one giving the day, the hour and who took the class. One number is
+only half an answer, and it is the half a student doubts.
 
-Everything else happens quietly: the app syncs on every open and resume, renders
-from its cache first so a relaunch on the bus is instant, says "Offline · updated
-2 h ago" when it cannot reach the portal, works out what changed since the last
-sync and tells the student, keeps a week of reminders planned ahead, and feeds a
-home screen widget.
+Tapping any lesson opens a sheet with the time, the day, the room, the teacher,
+the code and that lesson's register entry, including the teacher's note if
+there is one. A page of facts with nothing to press — every way into it is
+already somewhere the student chose to be.
+
+Everything else happens quietly: the app renders from its cache first so a
+relaunch on the bus is instant, syncs behind it when what it has has gone stale
+and never more often than that, says "Offline · updated 2 h ago" when it cannot
+reach the portal, works out what changed since the last sync and tells the
+student, keeps a week of reminders planned ahead, and feeds a home screen
+widget. A pull-to-refresh always reaches the portal; nothing else is allowed to
+ask twice for the same answer — see
+[§4](#what-the-app-is-allowed-to-ask-the-portal-for).
 
 ### Not built yet
 
@@ -85,9 +98,15 @@ Three things wait on the portal side. Each shows an honest state and **none of
 them may be invented** — see [§7](#7-what-the-portal-still-needs-to-add).
 
 - **Announcements**, so Updates has something to show.
-- **A major and a year**, for the two lines under the name on Profile.
 - **Marks and GPA.** The cards and the parser are finished and tested; the
   endpoint does not exist.
+- **The absence hours the dean's office counts.** The card switches to them the
+  moment `GET profile/` or `GET schedule/` carries them; until then it counts
+  lessons missed, which is true and is not the official figure.
+
+A major, a year and a real name used to be on this list. `GET profile/` exists
+after all, and the app reads all three from it — whatever it turns out to send
+is what Profile shows, and what it does not send is simply not shown.
 
 ---
 
@@ -283,6 +302,34 @@ semester start.
 "Offline · updated 2 h ago". The cache is keyed by portal username, so two
 students sharing a phone never see each other's timetable.
 
+### What the app is allowed to ask the portal for
+
+One phone is not the problem; an intake of them is. The app used to re-fetch the
+whole semester every time it came back to the foreground, so a student switching
+between a chat and their timetable through one lecture sent a dozen identical
+requests — and `grades/` and `updates/`, which do not exist, were asked for on
+every launch by every student in the university.
+
+Every request is now budgeted in **`lib/data/sync_policy.dart`**, in plain
+numbers, and `test/domain/request_budget_test.dart` counts what actually goes
+out:
+
+| | |
+|---|---|
+| Opening or resuming | syncs only if the cached semester is older than `freshFor` (15 min). Below that nothing is sent and the cache is what is shown |
+| Pull-to-refresh | always reaches the portal — somebody is asking — but not twice inside `pullFloor` (15 s) |
+| Two triggers at once | one request. A resume and a pull in the same frame share one in-flight `Future`, as the sign-in renewal already did |
+| A portal that could not answer | left alone for `firstBackoff` (1 min), doubling to `maxBackoff` (30 min). A `Retry-After` header beats all of it. A pull still gets through |
+| `grades/`, `updates/` | a 404 is remembered (`lib/data/missing_endpoints.dart`) and the call is skipped for `probeMissingEvery` (24 h), so the morning after the portal ships one every phone finds it |
+| `photo/` | cached on disk for good; an account with **no** photo is remembered the same way, instead of 404ing once per launch for ever |
+| `profile/` | once every `detailsFreshFor` (2 h) rather than beside every schedule — a name does not change between two lessons |
+| The background task | **never touches the network.** It re-plans reminders from the cache |
+
+Nothing here is a timer: the app never wakes up to poll, and there is no moment
+when every phone in the university syncs at once. These are floors under things
+a student sets off themselves. The steady state for one student is one or two
+requests per sync and a handful of syncs a day.
+
 ### Signing in, and staying signed in
 
 The portal expires bearer tokens on its own schedule and has **no refresh call**.
@@ -329,16 +376,28 @@ is news once rather than a standing complaint.
 
 ### Notifications
 
+Three local notifications, no push and no server that could send one.
+
 | Type | Default |
 |---|---|
 | Evening summary of tomorrow | On, 20:00 |
 | Before-class reminder | On, 10 minutes before |
 | A sync found the timetable moved | On |
 
-All local, in three Android channels. On every sync — app open, app resume, or
-the background task roughly every six hours — the whole plan is cancelled and
-rebuilt for the next seven days from the latest data, so a reminder can never
-outlive the lesson it was about. The planner is a pure, unit-tested function
+Each one carries the mark twice: `ic_notification`, a white silhouette, as the
+small icon Android tints and puts in the status bar, and
+`ic_notification_large` — the app icon as it really looks, glow and all — at
+the side of the notification itself, which is the one place Android draws it in
+colour. Both are generated by `tool/make_android_icons.py` and both are named
+in `res/raw/keep.xml`, because a resource that only a Dart string mentions is
+one the release shrinker deletes.
+
+All local, in three Android channels. On every sync, and on every resume whether
+it synced or not, the whole plan is cancelled and rebuilt for the next seven
+days from the latest data, so a reminder can never outlive the lesson it was
+about. The background task does the same roughly every six hours **from the
+cache**, without touching the network: its job is to roll the seven-day window
+forward for a student who has not opened the app in a while. The planner is a pure, unit-tested function
 built on `resolveDay`.
 
 Android's notification permission is asked for **once, at the end of signing in**
@@ -533,26 +592,67 @@ Three design rules are broken on purpose, and only these three:
 
 ### 5.10 Logo
 
-**"Two lights, one U."** A bold U drawn as one thick stroke with round ends: the
-left arm amber (now), the right arm blue (next), blending to white where they
-meet — two parts becoming one, which is what "Unify" means. The master artwork is
-`brand/app-icon.svg`; `brand/logo-mark.svg` is the mark alone.
+**"The ambient U."** A white U, drawn as one stroke with flat-cut terminals,
+standing in the same amber-and-blue glow that sits behind the Today header:
+amber (now) over one shoulder, blue (next) under the other. The two colours
+still mean what they mean everywhere else — they are the light the letter
+stands in rather than the letter itself.
 
 ```svg
-<path d="M327 320 V505 A185 185 0 0 0 697 505 V320"
-      fill="none" stroke="url(#light)" stroke-width="150" stroke-linecap="round"/>
+<path d="M332 270 V530 A180 180 0 0 0 692 530 V270"
+      fill="none" stroke="#FFFFFF" stroke-width="112"
+      stroke-linecap="butt" stroke-linejoin="round"/>
 ```
 
-The Android adaptive icon is a black background layer, the mark at about 88% as
-the foreground, and a solid white monochrome layer for Android 13+ themed icons.
-The splash is black with the mark centred, via `flutter_native_splash`. The
-wordmark is lowercase "unify" in Inter Display Bold at about −3% tracking.
-`lib/design/logo.dart` redraws the same geometry as a `CustomPainter` so the
-sign-in screen can animate it: the stroke draws from the top of the left arm to
-the top of the right in about 900ms, then the wordmark fades up.
+This replaced a thicker U with round ends whose two colours blended to white at
+the bottom of the bowl. The idea was two lights becoming one; what it looked
+like at 48px was a magnet with a highlight on it, because a white band across
+the widest part of a stroke reads as glare rather than as a meeting point. The
+glow says the same thing without putting it inside the letterform — and it
+solves the other problem a black icon has, which is being invisible on a black
+wallpaper. `brand/preview.png` is the proof: the mark at 192, 96, 48 and 24px,
+and under all three launcher mask shapes.
 
-Rejected concepts live in `brand/alternatives/`. They are design provenance, not
-junk.
+**The geometry lives in `tool/mark.py`** — the path, the stroke, the mark's box
+and the glow — and every tool reads it from there. `lib/design/logo.dart`
+carries the same numbers in Dart, because the sign-in screen draws the mark
+live. Those two are the only copies; change one and change the other.
+
+| | |
+|---|---|
+| Master artwork | `brand/app-icon.svg` — glow and mark |
+| The mark alone | `brand/logo-mark.svg`, white on nothing |
+| Launcher | adaptive icon: the glow as the background layer, the mark as the foreground, scaled so its farthest point sits exactly on the 66dp safe circle, plus a white monochrome layer for Android 13+ themed icons |
+| Status bar | laid out to fill its square instead — nothing masks a notification icon and it is ten pixels across |
+| Splash | black with the white mark centred, at every density, written straight into `android/app/src/main/res/drawable-*/` |
+| Wordmark | lowercase "unify" in Inter Display Bold at about −3% tracking |
+
+`lib/design/logo.dart` animates it on the sign-in screen: the two lights come up
+while the stroke draws itself from the top of the left arm round to the top of
+the right in about 900ms, then the wordmark fades up. The glow there is pulled
+tighter and taken down to about a third of the icon's strength — on a launcher
+it has a tile to fill and an edge to stop at, and on a black screen it has
+neither.
+
+Re-run all four after changing anything in `tool/mark.py`:
+
+```bash
+python3 tool/make_android_icons.py      # launcher, themed and status bar icons
+python3 tool/make_splash_images.py      # assets/splash/ AND the splash drawables
+python3 tool/make_notification_icons.py # the status bar PNGs
+python3 tool/make_preview.py            # brand/preview.png
+```
+
+`flutter_native_splash` wrote `drawable-*/splash.png` and `android12splash.png`
+once and has not been a dependency of this project since. They are generated by
+`make_splash_images.py` now, because a generator nobody can run is how a phone
+ends up launching into the previous logo — which is exactly what it did until
+the APK was unzipped and looked at. `tool/force_dark_splash.py` stays for the
+day the package comes back; it has nothing to do while the themes are already
+dark.
+
+Rejected concepts live in `brand/alternatives/`, this round's two among them.
+They are design provenance, not junk.
 
 ---
 
@@ -579,9 +679,11 @@ apart from the website's.
 **One request per tap.** A reply of any status is final: the app never re-sends a
 call because of what came back. Only a connection that never answered — a
 timeout, a refused socket — is retried, once, after 400ms. If a portal log ever
-shows a burst of identical requests, it is a bug on this side, and the two places
-that could cause it are `_maxAttempts` in `portal_client.dart` and the `retry`
-hook in `main.dart`.
+shows a burst of identical requests, it is a bug on this side, and the three
+places that could cause it are `_maxAttempts` in `portal_client.dart`, the
+`retry` hook in `main.dart`, and the gates in `sync_policy.dart` — see
+[§4](#what-the-app-is-allowed-to-ask-the-portal-for) for the whole request
+budget.
 
 ### What a failure means
 
@@ -752,10 +854,50 @@ directory on first fetch, read from memory afterwards, refreshed only on a new
 sign-in, deleted on sign-out. **A 404 means the account has no photo** — an
 ordinary state, not an error; the avatar draws the student's initials.
 
+### `GET profile/`
+
+Who the student is, in the portal's own words. **This one exists** — it answers
+401 without a token, where `me/` and `student/` answer 404 — and it is where a
+real name and surname come from instead of the code someone signed in with.
+
+```bash
+curl https://portal.dii.tj/api/mobile/profile/ \
+  -H "X-API-Key: $PORTAL_API_KEY" \
+  -H "Authorization: Bearer $TOKEN"
+```
+
+Nothing in it is insisted on, because the exact shape has not been seen yet:
+`lib/data/portal/portal_details_parse.dart` looks for every field under every
+name it might plausibly arrive under, at the top level or one container deep,
+and a field nobody sends costs a line on a screen and nothing else.
+
+| The app looks for | Shown as |
+|---|---|
+| `full_name`, `fullname`, `student_name`, `fio`, `display_name` | the name on Profile |
+| `last_name`/`surname` + `first_name`/`name` + `patronymic` | assembled surname-first — `Safarbekov Osim`, which is how the portal writes a name everywhere else |
+| `major`, `speciality`, `programme`, `faculty`, … | the speciality line |
+| `year`, `study_year`, `course` | `Course: 2` |
+| `is_active` | the Active badge |
+| `absence_hours`, `missed_hours`, `propuski`, … | **the absence figure on Profile** |
+| `absence_limit`, `max_absence_hours`, `absence_norm`, … | what it is counted against |
+| `{"attendance": {"hours": 30, "limit": 36}}` | the same two, named by what contains them |
+
+A debug build prints what the reply actually said — field names and values, never
+the token — for both this call and the login reply (`PortalApi._traceStudent`).
+One sign-in on a phone inside Tajikistan is enough to shorten those lists to the
+truth.
+
+The merge is additive: what this call says wins over the login reply field by
+field, and a field it leaves out keeps the value the login reply gave it
+(`StudentProfile.mergedWith`). The username is never taken from here — the cache
+and the photo file are keyed on it.
+
 ### Calls that do not exist yet
 
 `GET updates/` and `GET grades/` are asked for and answer 404 today, which the
-app reads as "the portal does not publish this" and says plainly.
+app reads as "the portal does not publish this" and says plainly — once a day
+rather than once a launch, see
+[§4](#what-the-app-is-allowed-to-ask-the-portal-for).
 **There is no grades call — do not invent one.** The shapes being asked for are
 in [§7](#7-what-the-portal-still-needs-to-add), and
 `test/domain/portal_updates_parse_test.dart` and
@@ -763,9 +905,8 @@ in [§7](#7-what-the-portal-still-needs-to-add), and
 the endpoints land, the work is confirming those files rather than writing a
 parser.
 
-A `/profile/` or `/me/` call would also be better than reading the student's
-details off the login reply, because a token that outlives the app's stored copy
-leaves a stale name on screen.
+`GET me/` and `GET student/` do not exist either; `profile/` is the one that
+does.
 
 **Courses are not needed.** The subject list is the unique courses in
 `attendance_summary`, with the teacher read off `entries` — whoever takes most of
@@ -777,7 +918,8 @@ a subject's lessons.
 |---|---|
 | The URLs and field names | `lib/data/portal/portal_api.dart` |
 | HTTP, headers, failures | `lib/data/portal/portal_client.dart` |
-| JSON → the app's own shapes | `lib/data/portal/portal_parse.dart` |
+| How often any of it may be called | `lib/data/sync_policy.dart` |
+| JSON → the app's own shapes | `lib/data/portal/portal_parse.dart` (the schedule) and `portal_details_parse.dart` (the student) |
 | A recorded reply, as a test | `test/support/portal_reply.dart` |
 | The key | `env/portal.json`, gitignored |
 
@@ -838,10 +980,16 @@ the filtering can be done on the app side instead.
 
 ### 7.2 The student's own details — five fields
 
+*Partly answered: `GET /api/mobile/profile/` exists, and the app now reads it —
+see [§6](#get-profile). What is below is the shape being hoped for inside it.
+If the reply already carries these under other names, nothing needs to change on
+the portal's side: send a sample and the app's list of spellings gets shortened
+to it.*
+
 Profile is built to match the portal's own web profile page. The photo, the name
 and the code work; the rest is absent because nothing in any reply contains it.
 
-Either on the login reply, beside whatever it already returns, or on a new
+Either on the login reply, beside whatever it already returns, or on
 `GET /api/mobile/profile/`. The app does not mind which and reads both the same
 way.
 
@@ -866,16 +1014,20 @@ way.
 
 Every one is optional, and the line simply does not appear without it.
 
-### 7.3 Absence hours and the limit — two numbers on `schedule/`
+### 7.3 Absence hours and the limit — two numbers
 
-The portal's web profile shows "Absence hours this semester: 30 / 36" with a bar
-and a warning as it fills. The app has the card built, but `attendance_summary`
-counts *lessons*, not hours, and nothing states the limit — so today the card
-counts classes missed out of classes marked, which is true but is not the number
-the dean's office uses.
+**This is the one that matters most.** The portal's web profile shows "Absence
+hours this semester: 30 / 36" with a bar and a warning as it fills. The app has
+the card built, but `attendance_summary` counts *lessons*, not hours, and
+nothing states the limit — so until these arrive the card counts classes missed
+out of classes marked, which is true and is not the number a student is judged
+on. Two numbers that disagree about whether someone can sit an exam is the worst
+thing this app could show, and it is why the figure is taken from the portal the
+moment the portal sends one.
 
-At the top level of the existing schedule reply, beside `date_range` — no new
-endpoint needed:
+Either on `GET profile/`, where the web profile gets it from, under
+`absence_hours` and `absence_limit` — the app reads it there first — or at the
+top level of the existing schedule reply, beside `date_range`:
 
 ```json
 {
@@ -887,11 +1039,13 @@ endpoint needed:
 }
 ```
 
-Also accepted: `absences_hours` / `missed_hours`, and `absence_hours_limit` /
-`max_absence_hours`. Both read as whole numbers. With them the card switches to
-the portal's own framing automatically — "30 / 36", a bar, a warning at 75% of
-the limit and a red one at 90%. If the limit varies by student or speciality,
-send that student's own limit.
+Also accepted: `absences_hours`, `missed_hours`, `absent_hours`,
+`skipped_hours`, `propuski`, and `absence_hours_limit`, `max_absence_hours`,
+`absence_norm`, `hours_limit` — plus the two of them nested together under
+`absence` or `attendance`. All read as whole numbers, and zero is an answer.
+With them the card switches to the portal's own framing automatically — "30 /
+36", a bar, and a warning as it fills. If the limit varies by student or
+speciality, send that student's own limit.
 
 ### 7.4 Marks and GPA — `GET /api/mobile/grades/`
 
@@ -939,10 +1093,13 @@ rather than after. A refresh endpoint would let it stop keeping a password at
 all, which would be better still.
 
 **Is `late` counted as attended?** `attendance_summary[]` gives `present`,
-`absent`, `late`, `excused` and `not_marked`. The app counts a late arrival as
-attended and warns below 75%. If the registry treats late as an absence, say so
-and the app will match it: a warning that disagrees with the official number is
-worse than no warning.
+`absent`, `late`, `excused` and `not_marked`, and the app now treats a late
+arrival as attendance that costs nothing — which is what the reply itself
+implies by keeping the two in separate columns. **Settled by measurement**: a
+student held the app next to the portal's own web profile and the app said two
+absences more than the registry did, and had exactly two late marks. If the
+registry does charge for one, `kLateWeight` in
+`lib/domain/models/attendance.dart` is the one constant to change.
 
 ### 7.6 One request in return
 
@@ -1157,6 +1314,79 @@ Supabase schema, the admin panel, join codes, subgroups, the import pipeline,
 Firebase push, demo mode — was removed when the portal became the source, and is
 not recorded here.
 
+**The absence figure says which lessons it is made of** *(26 Oct 2026)*. "12 of
+your 36 hours are gone" is the half of the answer a student doubts, and the
+other half was already on the phone: the portal marks every lesson it sends, so
+a missed Tuesday is a date, an hour and the name of whoever took it. The card
+opens a list of them, by subject, worst first. Where the portal's own total is
+higher than the lessons it has dated, the screen says so in a line rather than
+showing two numbers that disagree — `absencesBySubject` counts only what the
+register calls absent, so the list and the figure above it can never drift.
+
+**The absence figure is the portal's, to the number** *(25 Oct 2026)*. It read
+two higher than the portal's own web profile, and two things were doing it. A
+late arrival was charged as a whole absence, though `attendance_summary` keeps
+`late` in its own column apart from `absent` — the app had invented a stricter
+rule than the university and then warned a student about it. And a subject the
+portal leaves out of its summary was counted off the timetable and added in,
+which the portal's own total cannot see. Both are gone: `kLateWeight` is 0, and
+`overallAttendance` sums the portal's own rows whenever there are any. A
+subject the summary omits is still listed, still counted for itself, and no
+longer changes the one number that has to agree with the registry. Three tests
+hold the line, including the reported case as arithmetic.
+
+**Search results open the lesson, not the day** *(25 Oct 2026)*. Tapping a
+result jumped to the day it was on, which answered "when" and threw away
+everything else the search had already found: a class four weeks out could not
+be read at all without navigating to it. A tap opens the lesson sheet now, over
+the results, so the next search is still underneath. A "Show in week" button on
+the sheet lasted an hour before being cut — the sheet is a page of facts and
+the jump was a second way of doing what closing it already does.
+
+**Every request got a budget** *(25 Oct 2026)*. Resuming the app used to
+re-fetch the whole semester, unconditionally, so a student switching between a
+chat and their timetable through one lecture sent a dozen copies of the same
+request; two calls that do not exist were asked for on every launch; and an
+account with no photograph was asked about every launch for ever. None of that
+is noticeable on one phone and all of it is multiplied by the size of the
+university. The gates are in `lib/data/sync_policy.dart` and the counts are
+asserted in `test/domain/request_budget_test.dart`, so the next change to this
+has to say out loud what it costs. A pull-to-refresh is the one path that always
+goes through, because somebody is standing there asking. See
+[§4](#what-the-app-is-allowed-to-ask-the-portal-for).
+
+**`GET profile/` turned out to exist** *(25 Oct 2026)*. §7.2 asked for a name
+and a speciality, "either on the login reply or on a new `GET profile/`". The
+endpoint answers 401 rather than 404, which means it is there — `me/` and
+`student/` are the ones that are not. Until this, Profile could only show the
+student code someone signed in with. The parser insists on no spelling, because
+the exact shape still has not been seen from this side of the border; one
+sign-in with a debug build prints what it really says.
+
+**The attendance figure comes from the portal first** *(25 Oct 2026)*. The app
+counted absences in lessons because nothing in any reply carried hours. That
+number is true and it is not the one the dean's office uses, and two numbers
+that disagree about whether someone may sit an exam is the worst thing this app
+could show. `profile/` is read for `absence_hours` and `absence_limit` first,
+the schedule reply second, and the lesson count only when neither says anything.
+
+**A subject was counted twice when the two replies spelled it differently**
+*(25 Oct 2026)*. `attendance_summary` and `entries` both name a subject, and the
+app matched them on the printed label — so a subject that arrived with a code in
+one and without it in the other was kept twice, and every absence in it showed
+up twice on Profile. They are matched on the course code now, or on the name
+when either side lacks one, with spacing and case ignored. `sameSubject`.
+
+**The logo stopped blending to white** *(25 Oct 2026)*. "Two lights, one U" put
+the meeting point inside the letterform: a white band across the widest part of
+a heavy stroke, which at launcher size reads as glare on a magnet rather than as
+two things becoming one. The U is white now and the two lights are the glow
+behind it — the same glow that sits behind the Today header — which says the
+same thing, keeps the letter crisp at 24px, and stops a black icon disappearing
+into a black wallpaper. The geometry moved to `tool/mark.py` at the same time,
+because three generators each had their own copy of it. See
+[§5.10](#510-logo).
+
 **Staying signed in, and the password reversed back in** *(19 Oct 2026)*. The
 feedback was one sentence: *"it's not stable by means of every time you've to
 login again."* It was not a mistake — it was a decision working exactly as
@@ -1275,6 +1505,17 @@ settings still work — they are just not asserted.
 than predicting it, which works but means the first call after an expiry always
 costs a round trip it did not need.
 
+
+**What `GET profile/` actually contains.** The call exists and the app reads it
+tolerantly, under every field name the details might plausibly arrive under. One
+sign-in with a debug build inside Tajikistan prints the real answer and shortens
+those lists — see [§6](#get-profile).
+
+**Whether `schedule/` could be conditional.** It is the biggest reply by far and
+almost always identical to the last one. An `ETag` and a `304` on it would cut
+what the portal sends to a fraction, and the app would need a header and a cache
+line. Worth asking the portal team for once the rest of [§7](#7-what-the-portal-still-needs-to-add) is in.
+
 ---
 
 ## 11. Troubleshooting
@@ -1324,7 +1565,7 @@ background for scheduled reminders to fire on time.
 | `lib/app/` | theme, router, providers, bootstrap, build config |
 | `lib/design/` | colours, type, components, the squircle, the logo painter |
 | `lib/domain/` | models, the resolver, the sync diff, exam periods, the reminder planner — pure Dart, no Flutter import, all tested |
-| `lib/data/` | the portal client and its parsers, the repository, the keystore, the caches |
+| `lib/data/` | the portal client and its parsers, the repository, the keystore, the caches, and `sync_policy.dart` — how often any of it may be asked for |
 | `lib/features/` | the screens |
 | `lib/services/` | notifications, background sync, the widget bridge |
 | `lib/l10n/` | `app_en.arb` and the generated localisations |
@@ -1332,4 +1573,4 @@ background for scheduled reminders to fire on time.
 | `brand/` | logo and icon artwork, and the rejected concepts |
 | `env/` | `portal.example.json`; `portal.json` and `test-login.json` are gitignored |
 | `test/` | unit, widget and preview tests, plus the sample semester |
-| `tool/` | the generators for the icon font, the launcher and notification icons, the splash images and the brand preview sheet |
+| `tool/` | `mark.py`, the logo's geometry, and the generators that read it: the launcher, themed and notification icons, the splash images, the brand preview sheet — plus the icon font generator |

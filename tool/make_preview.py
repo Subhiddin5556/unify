@@ -10,9 +10,15 @@ the mark survives both shrinking and masking before anything ships.
 import math
 import pathlib
 import subprocess
+import sys
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import mark  # noqa: E402  - the shared geometry, beside this file
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "brand/preview.png"
+
+GLOW_DEFS, GLOW_RECTS = mark.glow_svg()
 
 SIZES = [192, 96, 48, 24]
 MASK_SIZE = 140
@@ -79,24 +85,13 @@ def build() -> str:
      width="{CANVAS_W}" height="{CANVAS_H}"
      viewBox="0 0 {CANVAS_W} {CANVAS_H}">
   <defs>
-    <radialGradient id="bg" cx="512" cy="0" r="760" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#17171B"/>
-      <stop offset="1" stop-color="#000000"/>
-    </radialGradient>
-    <linearGradient id="light" x1="252" y1="0" x2="772" y2="0"
-        gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#FFB547"/>
-      <stop offset="0.3" stop-color="#FFB547"/>
-      <stop offset="0.5" stop-color="#FFFFFF"/>
-      <stop offset="0.7" stop-color="#5CB8FF"/>
-      <stop offset="1" stop-color="#5CB8FF"/>
-    </linearGradient>
+    {GLOW_DEFS}
 
     <g id="icon">
-      <rect width="1024" height="1024" fill="url(#bg)"/>
-      <path d="M327 320 V505 A185 185 0 0 0 697 505 V320"
-            fill="none" stroke="url(#light)" stroke-width="150"
-            stroke-linecap="round"/>
+      {GLOW_RECTS}
+      <path d="{mark.PATH}"
+            fill="none" stroke="{mark.MARK_COLOUR}" stroke-width="{mark.STROKE:g}"
+            stroke-linecap="butt" stroke-linejoin="round"/>
     </g>
 
     <clipPath id="mCircle" clipPathUnits="userSpaceOnUse">

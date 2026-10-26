@@ -42,7 +42,25 @@ final class PortalKeyRejected extends PortalFailure {
 /// No answer: no network, a timeout, or the portal is down. The app falls back
 /// to the cache and says "Offline".
 final class PortalUnavailable extends PortalFailure {
-  const PortalUnavailable({super.detail});
+  const PortalUnavailable({super.detail, this.retryAfter});
+
+  /// What the portal asked to be waited, if it asked.
+  ///
+  /// A `Retry-After` on a 429 or a 503 is the server saying how heavily it is
+  /// loaded, which is better information than any number this app could pick
+  /// for itself — so it wins over the app's own backoff. See `SyncPolicy`.
+  final Duration? retryAfter;
+}
+
+/// The portal has no such thing: a 404.
+///
+/// Not an error and not an empty answer. `photo/` 404s for an account with no
+/// photograph, and `grades/` and `updates/` 404 because the portal does not
+/// publish them yet (README §7) — three ordinary states that each have their
+/// own honest thing to say on screen. Kept apart from [PortalBadReply] so the
+/// app can also stop asking for a call that is not there.
+final class PortalMissing extends PortalFailure {
+  const PortalMissing({super.detail});
 }
 
 /// An answer that wasn't what was promised — not JSON, or the wrong shape.
@@ -134,11 +152,16 @@ class PortalClient {
       >= 200 && < 300 => decoded,
       401 => throw PortalUnauthorized(detail: _detail(raw ? null : decoded)),
       403 => throw PortalKeyRejected(detail: _detail(raw ? null : decoded)),
+      404 => throw PortalMissing(detail: _detail(raw ? null : decoded)),
       // 429 and 5xx are both "ask again later", which is what the cache is for.
       429 => throw PortalUnavailable(
         detail: _detail(raw ? null : decoded) ?? 'rate limited',
+        retryAfter: _retryAfter(response),
       ),
-      >= 500 => throw PortalUnavailable(detail: 'HTTP ${response.statusCode}'),
+      >= 500 => throw PortalUnavailable(
+        detail: 'HTTP ${response.statusCode}',
+        retryAfter: _retryAfter(response),
+      ),
       _ => throw PortalBadReply(
         detail:
             'HTTP ${response.statusCode} '
@@ -146,6 +169,35 @@ class PortalClient {
                 .trim(),
       ),
     };
+  }
+
+  /// How long the portal asked to be left alone, if it said.
+  ///
+  /// `Retry-After` is either a number of seconds or an HTTP date; both are
+  /// read, and anything else is ignored. Capped at an hour, because a portal
+  /// asking for a day has misconfigured something and a student who opens the
+  /// app tomorrow morning should still see their timetable refresh.
+  static Duration? _retryAfter(http.Response response) {
+    final String? value = response.headers['retry-after']?.trim();
+    if (value == null || value.isEmpty) {
+      return null;
+    }
+    const Duration cap = Duration(hours: 1);
+    final int? seconds = int.tryParse(value);
+    if (seconds != null) {
+      final Duration asked = Duration(seconds: seconds.clamp(0, 3600));
+      return asked > cap ? cap : asked;
+    }
+    try {
+      final Duration asked = HttpDate.parse(value).difference(DateTime.now());
+      if (asked.isNegative) {
+        return null;
+      }
+      return asked > cap ? cap : asked;
+    } on FormatException {
+      // Neither seconds nor a date. The app's own backoff covers it.
+      return null;
+    }
   }
 
   /// Sends it, and sends it again only if nothing answered.

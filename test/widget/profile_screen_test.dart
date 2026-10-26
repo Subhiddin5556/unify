@@ -218,13 +218,15 @@ void main() {
     );
   });
 
-  testWidgets('a late arrival counts as an absence', (
-    WidgetTester tester,
-  ) async {
-    // Consistent with the rate the owner specified, which already treats late
-    // as a miss. One constant — kLateWeight — if the registry halves it.
+  testWidgets('a late arrival is not an absence', (WidgetTester tester) async {
+    // The reported bug: the card said two more than the portal's own web
+    // profile, and the two were late marks. The portal keeps `late` in its own
+    // column, apart from `absent`, so the app was being stricter than the
+    // university about a number that decides whether somebody sits an exam.
+    // One constant — kLateWeight — if the registry ever says otherwise.
     await _pump(tester, data: _withAbsences(absent: 10, late: 2));
-    expect(find.text('12 / 36'), findsOneWidget);
+    expect(find.text('10 / 36'), findsOneWidget);
+    expect(find.text('12 / 36'), findsNothing);
   });
 
   testWidgets('hours against a stated limit, the moment the portal sends them', (
@@ -361,6 +363,8 @@ void main() {
 
       expect(find.text('Midterm'), findsNothing);
 
+      await tester.ensureVisible(find.text('Culturology'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Culturology'));
       await tester.pumpAndSettle();
 
@@ -381,6 +385,8 @@ void main() {
     ) async {
       await pumpWithMarks(tester);
 
+      await tester.ensureVisible(find.text('Organic Chemistry'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Organic Chemistry'));
       await tester.pumpAndSettle();
       // Nothing to open, and nothing opened.

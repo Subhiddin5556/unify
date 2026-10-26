@@ -10,13 +10,17 @@ behaved: the test notification did nothing and said nothing. Shipping real PNGs
 at each density removes the question — Android prefers the density-specific
 bitmap, and the vector stays behind it as a fallback.
 
-The mark is the same as `tool/make_android_icons.py` draws: the open "U", white
-on transparent, since only the shape survives the mask.
+The mark is the same as `tool/make_android_icons.py` draws: the U, white on
+transparent, since only the shape survives the mask.
 """
 
 import pathlib
+import sys
 
 from PIL import Image, ImageDraw
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import mark  # noqa: E402  - the shared geometry, beside this file
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 RES = ROOT / "android/app/src/main/res"
@@ -30,46 +34,46 @@ DENSITIES = {
     "xxxhdpi": 96,
 }
 
-# The path from the vector, in its 108-unit viewport: down the left side, round
-# the bottom, back up the right.
-VIEWPORT = 108.0
-LEFT, RIGHT = 35.864, 72.136
-TOP, CURVE_TOP = 35.864, 54.0
-STROKE = 14.705
-
 
 def draw(size: int) -> Image.Image:
-    # Supersample, then shrink: a round cap drawn directly at 24px is a brick.
+    # Supersample, then shrink: a 14px-wide stroke drawn directly at 24px is a
+    # brick, and the bowl comes out as a staircase.
     scale = 8
     big = size * scale
     image = Image.new("RGBA", (big, big), (0, 0, 0, 0))
     pen = ImageDraw.Draw(image)
 
-    def at(value: float) -> float:
-        return value / VIEWPORT * big
+    # Master units onto this bitmap, at the same layout the vector uses: the
+    # mark filling its square, since nothing masks a status bar icon.
+    scale, pad = mark.layout_box(canvas=1.0)
 
-    width = max(1, round(at(STROKE)))
-    radius = at((RIGHT - LEFT) / 2)
-    centre_x, centre_y = at((LEFT + RIGHT) / 2), at(CURVE_TOP)
+    def x(value: float) -> float:
+        return ((value - mark.ORIGIN[0]) * scale + pad) * big
+
+    def y(value: float) -> float:
+        return ((value - mark.ORIGIN[1]) * scale + pad) * big
+
+    width = max(1, round(mark.STROKE * scale * big))
+    radius = mark.BOWL_RADIUS * scale * big
+    centre = (x(mark.LEFT + mark.BOWL_RADIUS), y(mark.BOWL_TOP))
     white = (255, 255, 255, 255)
 
-    # The two uprights.
-    for x in (at(LEFT), at(RIGHT)):
-        pen.line([(x, at(TOP)), (x, centre_y)], fill=white, width=width)
-    # The bowl.
+    # The two uprights, flat-topped, as strokeLineCap="butt" draws them.
+    for arm in (mark.LEFT, mark.RIGHT):
+        pen.line([(x(arm), y(mark.TOP)), (x(arm), centre[1])], fill=white, width=width)
+    # The bowl. Pillow draws an arc's width *inwards* from the box it is given,
+    # while a stroke is centred on its path — so the box is the outer edge of
+    # the stroke, not the path. Without the half-width the bowl comes out fat
+    # enough to close over its own counter, which is what it did.
+    outer = radius + width / 2
     pen.arc(
-        [centre_x - radius, centre_y - radius, centre_x + radius, centre_y + radius],
+        [centre[0] - outer, centre[1] - outer,
+         centre[0] + outer, centre[1] + outer],
         start=0,
         end=180,
         fill=white,
         width=width,
     )
-    # Round the open ends, as strokeLineCap="round" does.
-    cap = width / 2
-    for x in (at(LEFT), at(RIGHT)):
-        pen.ellipse(
-            [x - cap, at(TOP) - cap, x + cap, at(TOP) + cap], fill=white
-        )
 
     return image.resize((size, size), Image.LANCZOS)
 
