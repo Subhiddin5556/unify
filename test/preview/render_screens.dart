@@ -20,7 +20,16 @@ Future<void> _shot(WidgetTester tester, String name) async {
 }
 
 void main() {
-  setUpAll(loadUnifyFonts);
+  setUpAll(() async {
+    await loadUnifyFonts();
+    // These are rendered, never asserted on. `test/preview/out/` is gitignored
+    // — look at the pictures, do not fail a build over them — so on a fresh
+    // clone there is nothing to compare against and five tests failed before
+    // anybody had changed a line. Writing them every run is what the folder is
+    // for, and it means `flutter test` passes the moment the repository is
+    // cloned.
+    autoUpdateGoldenFiles = true;
+  });
 
   testWidgets('sign in', (WidgetTester tester) async {
     await pumpUnifyWithProviders(
