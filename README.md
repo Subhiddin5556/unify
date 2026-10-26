@@ -197,9 +197,14 @@ has to happen on a Mac with Xcode.
 
 ```bash
 git clone https://github.com/obarotov/unify.git && cd unify
-flutter pub get
 ./build.sh iphone        # builds and runs on a connected iPhone
 ```
+
+**`./build.sh` on its own builds the Android APK** — the iOS modes are
+`iphone` and `ios`, and they are the only two that skip the Java and Android
+SDK checks, so a Mac with Xcode and nothing else is a perfectly good machine
+for this. What they do want is Flutter, Xcode and CocoaPods
+(`brew install cocoapods`); the script names whichever is missing.
 
 `./build.sh iphone` stops with instructions if it is not on macOS, or if Xcode
 is missing. Before the first run, once:

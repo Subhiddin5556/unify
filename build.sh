@@ -20,6 +20,14 @@ cd "$(dirname "$0")"
 
 readonly MODE="${1:-portal}"
 
+# iOS needs none of Android's toolchain, and asking for it would stop a Mac
+# that has Xcode and nothing else — which is a perfectly good machine for
+# building this.
+case "$MODE" in
+  iphone|ios) readonly TARGETS_IOS=true ;;
+  *)          readonly TARGETS_IOS=false ;;
+esac
+
 # --- how it talks -------------------------------------------------------------
 
 readonly DIM=$'\033[2m' BOLD=$'\033[1m' RED=$'\033[31m' GREEN=$'\033[32m'
@@ -141,7 +149,9 @@ fi
 # Gradle wants a JDK 17 or newer. Android Studio ships one, and preferring it
 # avoids the mismatches a system JDK sometimes causes.
 
-if [[ -z "${JAVA_HOME:-}" ]]; then
+if [[ "$TARGETS_IOS" == true ]]; then
+  :
+elif [[ -z "${JAVA_HOME:-}" ]]; then
   for candidate in \
     /opt/android-studio/jbr \
     "$HOME/android-studio/jbr" \
@@ -154,7 +164,9 @@ if [[ -z "${JAVA_HOME:-}" ]]; then
   done
 fi
 
-if [[ -n "${JAVA_HOME:-}" ]]; then
+if [[ "$TARGETS_IOS" == true ]]; then
+  :
+elif [[ -n "${JAVA_HOME:-}" ]]; then
   export PATH="$JAVA_HOME/bin:$PATH"
   ok "Java from $JAVA_HOME"
 elif command -v java >/dev/null 2>&1; then
@@ -165,7 +177,9 @@ fi
 
 # --- 4. the Android SDK -------------------------------------------------------
 
-if [[ -z "${ANDROID_HOME:-}" ]]; then
+if [[ "$TARGETS_IOS" == true ]]; then
+  :
+elif [[ -z "${ANDROID_HOME:-}" ]]; then
   for candidate in "$HOME/Android/Sdk" "$HOME/Library/Android/sdk" /opt/android-sdk; do
     if [[ -d "$candidate" ]]; then
       export ANDROID_HOME="$candidate"
@@ -174,7 +188,9 @@ if [[ -z "${ANDROID_HOME:-}" ]]; then
   done
 fi
 
-if [[ -n "${ANDROID_HOME:-}" ]]; then
+if [[ "$TARGETS_IOS" == true ]]; then
+  :
+elif [[ -n "${ANDROID_HOME:-}" ]]; then
   ok "Android SDK at $ANDROID_HOME"
 else
   warn "No Android SDK found — Gradle will try to fetch what it needs"
@@ -190,7 +206,9 @@ fi
 # flutter exits 1 and says stripping failed, on a bundle that is stripped and
 # perfectly fine. Nothing else in the build wants it.
 
-if [[ -n "${ANDROID_HOME:-}" ]] &&
+if [[ "$TARGETS_IOS" == true ]]; then
+  :
+elif [[ -n "${ANDROID_HOME:-}" ]] &&
    compgen -G "$ANDROID_HOME/cmdline-tools/*/bin/apkanalyzer" >/dev/null; then
   ok 'cmdline-tools'
 elif [[ "$MODE" == 'bundle' ]]; then
@@ -245,6 +263,13 @@ needs_macos() {
   long enough to build.
 
   Everything else in this project works here: ./build.sh, ./build.sh test."
+  command -v pod >/dev/null 2>&1 || die "CocoaPods is not installed.
+
+  Every Flutter plugin in this app arrives through it. Install it with:
+      brew install cocoapods
+  or, without Homebrew:
+      sudo gem install cocoapods"
+
   command -v xcodebuild >/dev/null 2>&1 || die "Xcode is not installed.
 
   Install it from the App Store, then once:
