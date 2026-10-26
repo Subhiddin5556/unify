@@ -75,9 +75,19 @@ test/preview/out/
 # LibreOffice lock files, if a doc is opened from the repo
 .~lock.*#
 
-# Credentials for the university portal. api.md is gone — its contents are in
-# README §6, minus the key — but the rule stays as a tripwire: that filename
-# has held a real student's login before. test-login.json holds one on purpose.
+# Credentials for the university portal.
+#
+# env/portal.json — the shared API key — is COMMITTED, deliberately: this
+# repository is private, every collaborator needs it to build anything that
+# works, and the key ships inside every APK anyway, so a student's phone has
+# it already. Two things follow from that and neither is optional: if this
+# repository is ever made public the key has to be rotated first, and nobody
+# gets read access who should not have the key.
+#
+# test-login.json is a different thing and stays out: it holds one student's
+# own password. api.md is gone — its contents are in README §6, minus the key
+# — but the rule stays as a tripwire, because that filename has held a real
+# login before.
 api.md
 env/test-login.json
 

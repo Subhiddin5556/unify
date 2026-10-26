@@ -15,7 +15,7 @@ only way in.
 |---|---|
 | Version | `1.2.0+5` |
 | Application ID | `com.application.unify` |
-| Platform | Android first, written in Flutter so iOS stays possible |
+| Platform | Android, and an iOS project that is scaffolded but has never been compiled — see [§2 On an iPhone](#on-an-iphone) |
 | Language | English UI, every string through gen-l10n ARB files |
 
 **This file is the whole documentation.** The spec, the setup guide, the design
@@ -185,6 +185,46 @@ like a broken login without being one. `./build.sh` passes the file for you.
 That checks everything above is in place, fetches dependencies and starts the app
 on a connected phone or emulator. It never needs sudo and never installs system
 packages; anything it cannot fix itself, it explains.
+
+### On an iPhone
+
+The iOS project exists — `ios/`, bundle id `com.application.unify`, the icon and
+launch screen generated from the same `tool/mark.py` geometry as Android's, and
+an `Info.plist` that pins the app dark, portrait, and declares the background
+task. **None of it has ever been compiled**, because Apple's toolchain runs on
+macOS only: there is no cross-compiler and no way round it. Everything below
+has to happen on a Mac with Xcode.
+
+```bash
+git clone https://github.com/obarotov/unify.git && cd unify
+flutter pub get
+./build.sh iphone        # builds and runs on a connected iPhone
+```
+
+`./build.sh iphone` stops with instructions if it is not on macOS, or if Xcode
+is missing. Before the first run, once:
+
+1. Open `ios/Runner.xcworkspace` in Xcode — the workspace, not the project.
+2. Runner → Signing & Capabilities → tick **Automatically manage signing** and
+   pick a team. A free Apple ID works and installs for seven days at a time;
+   the $99/year Developer Program is needed for TestFlight or the App Store.
+3. On the iPhone: trust the Mac, and afterwards Settings → General → VPN &
+   Device Management → trust the developer certificate.
+
+`./build.sh ios` builds an archive for upload instead.
+
+**What will not work on the first run, and is not a bug:**
+
+- **The home screen widget.** It is Kotlin and Jetpack Glance. iOS needs a
+  WidgetKit extension in Swift plus an App Group — a rewrite, not a port. The
+  bridge already swallows its own failures (`ReminderSync._reschedule` catches
+  everything), so the app runs without it.
+- **Background sync** is `workmanager`. The identifier is declared in
+  `Info.plist`, but iOS decides when a background task runs and frequently
+  decides never. The seven-day reminder window is planned ahead precisely so
+  that this costs freshness and nothing else.
+- **Nothing can reach the portal** from outside Tajikistan, so a Mac abroad
+  gets as far as the sign-in screen and no further.
 
 ### A test login
 
@@ -1570,6 +1610,7 @@ background for scheduled reminders to fire on time.
 | `lib/services/` | notifications, background sync, the widget bridge |
 | `lib/l10n/` | `app_en.arb` and the generated localisations |
 | `android/` | the Android app and the Glance home screen widget |
+| `ios/` | the iOS runner, scaffolded and configured, never compiled |
 | `brand/` | logo and icon artwork, and the rejected concepts |
 | `env/` | `portal.example.json`; `portal.json` and `test-login.json` are gitignored |
 | `test/` | unit, widget and preview tests, plus the sample semester |

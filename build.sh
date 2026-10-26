@@ -236,6 +236,22 @@ needs_portal() {
 # A release has to be signed with the upload key, and Gradle stops if it cannot
 # be. It says why, but it says it a few hundred lines into its own output and
 # two minutes from now, so say it here instead.
+needs_macos() {
+  [ "$(uname -s)" = "Darwin" ] || die "iOS needs macOS.
+
+  Apple's toolchain only runs there — there is no cross-compiler, and this is
+  not a Flutter limitation to work around. The options are a Mac with Xcode, a
+  hosted Mac (Codemagic, or a macos runner on GitHub Actions), or borrowing one
+  long enough to build.
+
+  Everything else in this project works here: ./build.sh, ./build.sh test."
+  command -v xcodebuild >/dev/null 2>&1 || die "Xcode is not installed.
+
+  Install it from the App Store, then once:
+      sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
+      sudo xcodebuild -runFirstLaunch"
+}
+
 needs_release_key() {
   if [[ ! -f android/key.properties ]]; then
     die "a release has to be signed with the upload key, and android/key.properties doesn't exist.
@@ -363,6 +379,27 @@ case "$MODE" in
     flutter run --dart-define-from-file="$ENV_FILE"
     ;;
 
+  iphone)
+    needs_macos
+    needs_portal
+    step 'Running on a connected iPhone'
+    note 'unlock the phone, trust this Mac, and keep it plugged in'
+    note 'first run only: open ios/Runner.xcworkspace once and set a signing team'
+    flutter devices
+    flutter run -d ios --dart-define-from-file="$ENV_FILE" "$STAMP_DEFINE"
+    ;;
+
+  ios)
+    needs_macos
+    needs_portal
+    step 'Building an iOS archive'
+    note 'unsigned unless Xcode has a signing team for com.application.unify'
+    flutter build ipa --dart-define-from-file="$ENV_FILE" "$STAMP_DEFINE"
+    echo
+    ok 'build/ios/archive/Runner.xcarchive'
+    note 'open it in Xcode > Organizer to upload, or find the .ipa beside it'
+    ;;
+
   debug)
     needs_portal
     step 'Building a debug APK'
@@ -409,6 +446,8 @@ case "$MODE" in
       ./build.sh bundle     an AAB, which is what Google Play takes
       ./build.sh split      smaller APKs, one per processor
       ./build.sh debug      a debug APK
+      ./build.sh iphone     run on a connected iPhone (macOS only)
+      ./build.sh ios        an iOS archive to upload (macOS only)
       ./build.sh run        run on a connected phone or emulator
       ./build.sh test       analyze and run the tests
       ./build.sh doctor     only check the requirements"
