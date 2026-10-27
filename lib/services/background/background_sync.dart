@@ -74,6 +74,16 @@ Future<void> _replanFromCache() async {
 }
 
 /// Registers the periodic task. Safe to call on every start.
+///
+/// **On iOS the identifier has to be registered natively as well**, during
+/// `application(_:didFinishLaunchingWithOptions:)`, which
+/// `ios/Runner/AppDelegate.swift` does. iOS will only accept a submitted
+/// `BGTaskScheduler` request for an identifier whose launch handler is already
+/// registered, and it raises an Objective-C exception when it is not — one no
+/// Dart `catch` and no Swift `do/catch` inside the plugin can intercept, so
+/// the app dies on a real phone the first time this function runs. Three
+/// places have to agree on [kSyncTaskName]: here, `AppDelegate.swift`, and
+/// `BGTaskSchedulerPermittedIdentifiers` in `Info.plist`.
 Future<void> startBackgroundSync() async {
   try {
     await Workmanager().initialize(backgroundSyncDispatcher);
@@ -88,7 +98,11 @@ Future<void> startBackgroundSync() async {
       ),
     );
   } on Object {
-    // A device that refuses background work still gets reminders; they are
-    // simply re-planned the next time the app is opened.
+    // Deliberately everything, not just PlatformException. A device that
+    // refuses background work still gets reminders — they are re-planned the
+    // next time the app is opened — so nothing here is worth failing a launch
+    // over. The ordinary reasons to land here are all iOS: Background App
+    // Refresh switched off, Low Power Mode, or the Simulator, which has no
+    // BGTaskScheduler at all.
   }
 }

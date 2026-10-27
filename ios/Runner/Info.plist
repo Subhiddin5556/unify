@@ -78,8 +78,11 @@
 	     background run never happening costs nothing but freshness. -->
 	<key>UIBackgroundModes</key>
 	<array>
+		<!-- `fetch` only. The one background task is a BGAppRefreshTask, and
+		     declaring `processing` as well would be claiming a capability this
+		     app does not use — which App Review asks about. Add it the day
+		     something calls registerProcessingTask. -->
 		<string>fetch</string>
-		<string>processing</string>
 	</array>
 	<key>BGTaskSchedulerPermittedIdentifiers</key>
 	<array>
