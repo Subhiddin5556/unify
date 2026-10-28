@@ -142,11 +142,16 @@ void main() {
   ) async {
     await _pump(tester);
 
-    // One absence, of the 96 lessons the portal published. Both counts come
-    // from `attendance_summary`; the app invents no limit to read them
-    // against, because it has none to invent from.
-    expect(find.text('Lessons missed'), findsOneWidget);
-    expect(find.text('1 of 144'), findsOneWidget);
+    // One absence, counted by the portal's own register. No denominator:
+    // the allowance a student is judged on is the portal's to state, and
+    // until it does there is nothing honest to put after the number.
+    expect(find.text('Absences this semester'), findsOneWidget);
+    expect(find.text('1'), findsOneWidget);
+    expect(
+      find.textContaining(' of '),
+      findsNothing,
+      reason: 'an invented denominator reads exactly like an allowance',
+    );
     // One number and only one. A percentage beside it is a second way of
     // saying the same thing, and the two invite comparison rather than
     // answering the question.
@@ -164,7 +169,7 @@ void main() {
     // than no warning. See README, "what the portal still needs to add".
     await _pump(tester, data: _withAbsences(absent: 32));
 
-    expect(find.text('32 of 96'), findsOneWidget);
+    expect(find.text('32'), findsOneWidget);
     expect(find.text('Watch your attendance'), findsNothing);
     expect(find.textContaining('barred from exams'), findsNothing);
   });
@@ -176,8 +181,8 @@ void main() {
     // university about a number that decides whether somebody sits an exam.
     // One constant — kLateWeight — if the registry ever says otherwise.
     await _pump(tester, data: _withAbsences(absent: 10, late: 2));
-    expect(find.text('10 of 96'), findsOneWidget);
-    expect(find.text('12 of 96'), findsNothing);
+    expect(find.text('10'), findsOneWidget);
+    expect(find.text('12'), findsNothing);
   });
 
   testWidgets('a limit from the portal brings the zones back', (
@@ -424,7 +429,7 @@ void main() {
     // Three absences of ten lessons. The card says what was missed and does
     // not editorialise: with no limit from the portal there is nothing to be
     // past, whatever the rate works out at.
-    expect(find.text('3 of 10'), findsOneWidget);
+    expect(find.text('3'), findsOneWidget);
     expect(find.text('Watch your attendance'), findsNothing);
   });
 
@@ -446,7 +451,7 @@ void main() {
       ),
     );
 
-    expect(find.text('5 of 10'), findsOneWidget);
+    expect(find.text('5'), findsOneWidget);
     expect(find.textContaining('barred from exams'), findsNothing);
   });
 
@@ -469,7 +474,7 @@ void main() {
 
     // A 0% would be a lie about a student who has missed nothing, and a
     // warning banner over it would be worse.
-    expect(find.text('0 of 48'), findsOneWidget);
+    expect(find.text('0'), findsOneWidget);
     expect(find.text('0%'), findsNothing);
     expect(find.textContaining('risk being barred'), findsNothing);
   });
@@ -482,7 +487,7 @@ void main() {
     // The student is still themselves with no semester published: photo, name,
     // and nothing pretending to be data.
     expect(find.text('Shahzod Karimov'), findsOneWidget);
-    expect(find.text('0 of 0'), findsOneWidget);
+    expect(find.text('0'), findsOneWidget);
     expect(find.textContaining('risk being barred'), findsNothing);
   });
 

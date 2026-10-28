@@ -177,13 +177,18 @@ String formatAbsences(double value) => value == value.roundToDouble()
     ? value.round().toString()
     : value.toStringAsFixed(1);
 
-/// Lessons missed, out of the lessons the portal has published.
+/// How many lessons have been missed, and nothing else.
 ///
-/// Both numbers are `attendance_summary`'s own: the register's count of
-/// absences, and its count of lessons. The app supplies the words and nothing
-/// else. One number and only one — a percentage beside it was a second way of
-/// saying the same thing, and two numbers invite comparison rather than
-/// answering the question.
+/// What belongs here is "11 of the 36 you are allowed" — absences against the
+/// allowance a student is actually judged on. The portal does not state that
+/// allowance yet (see `docs/portal-api.md`), and the app will not supply one:
+/// a limit invented here is a limit a student cannot check, and the number it
+/// colours decides whether somebody thinks they can sit an exam.
+///
+/// So until the portal sends it, this is the register's own count and no
+/// denominator at all. It briefly read "11 of 234" — absences against every
+/// lesson of the semester — which is true, is not an allowance, and looks
+/// exactly like one.
 class _OfTheSemester extends StatelessWidget {
   const _OfTheSemester({
     required this.overall,
@@ -196,29 +201,17 @@ class _OfTheSemester extends StatelessWidget {
   final L l10n;
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
+  Widget build(BuildContext context) => Row(
+    crossAxisAlignment: CrossAxisAlignment.end,
     children: <Widget>[
-      Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: <Widget>[
-          Expanded(
-            child: Text(
-              l10n.absencesLessonsLabel,
-              style: UText.subheadline.copyWith(color: UColor.textSecondary),
-            ),
-          ),
-          const SizedBox(width: USpace.s12),
-          Text(
-            l10n.absencesOfLessons(formatAbsences(used), overall.total),
-            style: UText.title2.tabular,
-          ),
-        ],
+      Expanded(
+        child: Text(
+          l10n.absencesTitle,
+          style: UText.subheadline.copyWith(color: UColor.textSecondary),
+        ),
       ),
-      if (overall.total > 0) ...<Widget>[
-        const SizedBox(height: USpace.s12),
-        UAbsenceBar(used: used, limit: overall.total, tone: UColor.now),
-      ],
+      const SizedBox(width: USpace.s12),
+      Text(formatAbsences(used), style: UText.title2.tabular),
     ],
   );
 }
