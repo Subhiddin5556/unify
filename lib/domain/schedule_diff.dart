@@ -190,3 +190,43 @@ final class ScheduleChange {
     changes: List<ScheduleChange>.unmodifiable(changes),
   );
 }
+
+/// How many changes the "what changed" list keeps. More than a screenful of
+/// them is a timetable being rebuilt, not news.
+const int kMaxChangesKept = 30;
+
+/// The "what changed" list, across syncs rather than only the last one.
+///
+/// The app syncs every time it is opened, so a student who looks once a day
+/// would otherwise be shown whatever the 09:05 sync found and never the
+/// 09:00 one. Changes are kept while the day they affect is still ahead, and
+/// dropped the moment it is over: that a Tuesday class moved is not worth
+/// saying on Wednesday.
+List<ScheduleChange> changesWorthKeeping({
+  required List<ScheduleChange> previous,
+  required List<ScheduleChange> fresh,
+  required DateTime at,
+}) {
+  final List<ScheduleChange> kept = <ScheduleChange>[
+    for (final ScheduleChange change in previous)
+      if (!change.lesson.date.isBefore(Dates.only(at))) change,
+  ];
+
+  final Set<String> seen = <String>{
+    for (final ScheduleChange change in kept)
+      '${change.kind.name}|${change.lesson.slotKey}',
+  };
+  for (final ScheduleChange change in fresh) {
+    if (seen.add('${change.kind.name}|${change.lesson.slotKey}')) {
+      kept.add(change);
+    }
+  }
+
+  kept.sort((ScheduleChange a, ScheduleChange b) {
+    final int byDate = a.date.compareTo(b.date);
+    return byDate != 0 ? byDate : a.lesson.start.compareTo(b.lesson.start);
+  });
+  return List<ScheduleChange>.unmodifiable(
+    kept.length > kMaxChangesKept ? kept.sublist(0, kMaxChangesKept) : kept,
+  );
+}

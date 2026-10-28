@@ -72,7 +72,12 @@ between a chat and their timetable through one lecture sent a dozen identical
 requests — and `grades/` and `updates/`, which do not exist, were asked for on
 every launch by every student in the university.
 
-Every request is now budgeted in **`lib/data/sync_policy.dart`**, in plain
+The numbers live in **`lib/data/sync_policy.dart`** and the state machine that
+applies them is **`lib/data/portal/request_gate.dart`** — no network, no
+storage, no portal vocabulary, just "may this go out?" over a clock, which is
+why it can be unit-tested on its own in `test/domain/request_gate_test.dart`.
+
+Every request is budgeted in plain
 numbers, and `test/domain/request_budget_test.dart` counts what actually goes
 out:
 

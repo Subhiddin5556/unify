@@ -27,8 +27,9 @@ builds and runs and the sign-in screen is as far as you get.
 ./build.sh test
 ```
 
-That runs the analyser and the whole suite. CI runs the same thing, plus
-`dart format` and a check that the generated translations are current, so:
+That runs the analyser and the whole suite — 334 tests, about twenty seconds.
+CI runs the same thing, plus `dart format` and a check that the generated
+translations are current, so:
 
 ```bash
 dart format lib test tool

@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:typed_data';
 
-import '../../domain/dates.dart';
 import '../../domain/exam_periods.dart';
 import '../../domain/models.dart';
 import '../../domain/schedule_diff.dart';
@@ -16,6 +15,7 @@ import 'portal_client.dart';
 import 'portal_credentials.dart';
 import 'portal_details_parse.dart';
 import 'portal_parse.dart';
+import 'request_gate.dart';
 
 /// Everything the app reads, read from the university portal.
 ///
@@ -50,12 +50,8 @@ class PortalRepository implements UnifyRepository {
   /// twice on every launch. See [MissingEndpoints].
   final MissingEndpoints _missing;
 
-  /// How many changes the "what changed" list keeps. More than a screenful of
-  /// them is a timetable being rebuilt, not news.
-  static const int _maxChanges = 30;
-
-  DateTime? _lastSyncedAt;
-  bool _isOffline = false;
+  /// What this is allowed to ask the portal for, and when.
+  late final RequestGate _gate = RequestGate(_now);
 
   /// The sync in flight, if there is one.
   ///
@@ -72,14 +68,6 @@ class PortalRepository implements UnifyRepository {
   /// asks for the same photo a frame later.
   Future<Uint8List?>? _fetchingPhoto;
 
-  /// Nothing goes out before this, and how long the next wait is.
-  ///
-  /// Set when the portal could not answer: a portal having a bad afternoon
-  /// must not be held under by every phone that noticed. Cleared by the first
-  /// reply that works. See [SyncPolicy].
-  DateTime? _quietUntil;
-  Duration? _backoff;
-
   /// The one renewal in flight, if there is one.
   ///
   /// A cold start asks for the semester, the marks, the announcements and the
@@ -89,10 +77,10 @@ class PortalRepository implements UnifyRepository {
   Future<PortalSession?>? _renewing;
 
   @override
-  DateTime? get lastSyncedAt => _lastSyncedAt;
+  DateTime? get lastSyncedAt => _gate.lastSyncedAt;
 
   @override
-  bool get isOffline => _isOffline;
+  bool get isOffline => _gate.isOffline;
 
   @override
   Future<StudentProfile?> signedIn() async =>
@@ -134,7 +122,9 @@ class PortalRepository implements UnifyRepository {
       } on Object {
         // Deliberately quiet, and deliberately not a failure.
       }
-      _isOffline = false;
+      // A sign-in is the portal answering, so whatever it was last asked to be
+      // left alone about is over.
+      _gate.succeeded(_now());
       // The photo and the semester are two calls to the same server, so neither
       // waits for the other: the screens ask for the semester the moment the
       // session changes, and this warms the photo cache alongside it. Not
@@ -161,7 +151,7 @@ class PortalRepository implements UnifyRepository {
     final StudentSnapshot? snapshot = await _cache.read(
       session.student.username,
     );
-    _lastSyncedAt ??= snapshot?.syncedAt;
+    _gate.rememberCached(snapshot?.syncedAt);
     return snapshot;
   }
 
@@ -206,16 +196,15 @@ class PortalRepository implements UnifyRepository {
       return const SyncSignedOut();
     }
 
-    final DateTime at = _now();
-    if (_tooSoon(at, force: force)) {
+    if (_gate.tooSoon(force: force)) {
       // Nothing goes out. What is on the phone is either still current or the
       // last thing the portal managed to say, and both are better than a
       // request that would answer with what is already here.
       final StudentSnapshot? warm = await _cache.read(session.student.username);
       if (warm != null) {
-        return _isOffline ? const SyncOffline() : Synced(warm);
+        return _gate.isOffline ? const SyncOffline() : Synced(warm);
       }
-      if (_isOffline) {
+      if (_gate.isOffline) {
         // A first sign-in against a portal that is down. There is nothing to
         // show and nothing to be gained by asking again this minute — the
         // backoff is the whole point, and it must not be skipped just because
@@ -241,43 +230,9 @@ class PortalRepository implements UnifyRepository {
       // Unreachable, rate limited, refused outright, or an answer the app
       // could not read. None of them is the student's problem and none of them
       // is a reason to throw away a perfectly good cached semester.
-      _isOffline = true;
-      _quieten(at, failure);
+      _gate.failed(failure);
       return const SyncOffline();
     }
-  }
-
-  /// Whether this sync would be asking the portal for what it just said.
-  ///
-  /// Resuming the app is not news: a student who switches to a chat and back
-  /// four times in a lecture used to send four whole semesters down the wire.
-  /// A pull-to-refresh is news — somebody is standing there asking — so it
-  /// clears every gate but the few seconds that separate one pull from the
-  /// next, and reaches a portal that is in its backoff window too.
-  bool _tooSoon(DateTime at, {required bool force}) {
-    final DateTime? last = _lastSyncedAt;
-    final Duration floor = force ? SyncPolicy.pullFloor : SyncPolicy.freshFor;
-    // Absolute, so a phone whose clock jumped backwards syncs rather than
-    // going quiet until the clock catches up.
-    if (last != null && at.difference(last).abs() < floor) {
-      return true;
-    }
-    if (force) {
-      return false;
-    }
-    final DateTime? quiet = _quietUntil;
-    return quiet != null && at.isBefore(quiet);
-  }
-
-  /// Leaves the portal alone for a while after it could not answer.
-  void _quieten(DateTime at, PortalFailure failure) {
-    final Duration? asked = failure is PortalUnavailable
-        ? failure.retryAfter
-        : null;
-    // The portal's own `Retry-After` beats any interval this app could pick.
-    final Duration wait = asked ?? SyncPolicy.backoffAfter(_backoff);
-    _backoff = wait;
-    _quietUntil = at.add(wait);
   }
 
   @override
@@ -397,8 +352,7 @@ class PortalRepository implements UnifyRepository {
     _syncing = null;
     _forcing = false;
     _fetchingPhoto = null;
-    _quietUntil = null;
-    _backoff = null;
+    _gate.reset();
     final PortalSession? session = await _credentials.read();
     if (session != null) {
       await _cache.clear(session.student.username);
@@ -408,8 +362,6 @@ class PortalRepository implements UnifyRepository {
       );
     }
     await _credentials.clear();
-    _lastSyncedAt = null;
-    _isOffline = false;
   }
 
   /// Runs a call that needs a bearer token, replacing a dead one once.
@@ -536,16 +488,15 @@ class PortalRepository implements UnifyRepository {
             schedule.absenceLimit ??
             (details == null ? previous?.data.absenceLimit : null),
       ),
-      changes: _changesWorthKeeping(previous, diff.changes, at),
+      changes: changesWorthKeeping(
+        previous: previous?.changes ?? const <ScheduleChange>[],
+        fresh: diff.changes,
+        at: at,
+      ),
     );
 
     await _cache.write(snapshot);
-    _lastSyncedAt = at;
-    _isOffline = false;
-    // It answered, so whatever it was last asked to be left alone about is
-    // over.
-    _quietUntil = null;
-    _backoff = null;
+    _gate.succeeded(at);
     return snapshot;
   }
 
@@ -572,42 +523,5 @@ class PortalRepository implements UnifyRepository {
     } on PortalFailure {
       return null;
     }
-  }
-
-  /// The "what changed" list, across syncs rather than only the last one.
-  ///
-  /// The app syncs every time it is opened, so a student who looks once a day
-  /// would otherwise be shown whatever the 09:05 sync found and never the
-  /// 09:00 one. Changes are kept while the day they affect is still ahead, and
-  /// dropped the moment it is over: that a Tuesday class moved is not worth
-  /// saying on Wednesday.
-  List<ScheduleChange> _changesWorthKeeping(
-    StudentSnapshot? previous,
-    List<ScheduleChange> fresh,
-    DateTime at,
-  ) {
-    final List<ScheduleChange> kept = <ScheduleChange>[
-      for (final ScheduleChange change
-          in previous?.changes ?? const <ScheduleChange>[])
-        if (!change.lesson.date.isBefore(Dates.only(at))) change,
-    ];
-
-    final Set<String> seen = <String>{
-      for (final ScheduleChange change in kept)
-        '${change.kind.name}|${change.lesson.slotKey}',
-    };
-    for (final ScheduleChange change in fresh) {
-      if (seen.add('${change.kind.name}|${change.lesson.slotKey}')) {
-        kept.add(change);
-      }
-    }
-
-    kept.sort((ScheduleChange a, ScheduleChange b) {
-      final int byDate = a.date.compareTo(b.date);
-      return byDate != 0 ? byDate : a.lesson.start.compareTo(b.lesson.start);
-    });
-    return List<ScheduleChange>.unmodifiable(
-      kept.length > _maxChanges ? kept.sublist(0, _maxChanges) : kept,
-    );
   }
 }

@@ -133,7 +133,7 @@ Pull requests are welcome — [CONTRIBUTING.md](CONTRIBUTING.md) has the setup,
 the checks and the house rules. The short version:
 
 ```bash
-./build.sh test     # analyser clean, 323 tests green
+./build.sh test     # analyser clean, 334 tests green
 ```
 
 - **The app is always dark.** There is no light theme; please do not add one.
