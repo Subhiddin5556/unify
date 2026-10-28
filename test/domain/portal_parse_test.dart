@@ -428,6 +428,49 @@ void main() {
       expect(details.student.displayName, 'Barotov Azam');
     });
 
+    test('the fields the portal really sends, as it really sends them', () {
+      // Copied from a live reply, which is the only reason to trust any of
+      // these names: course_year rather than year, and status as a word
+      // rather than is_active as a boolean. Both were missed by a list of
+      // plausible spellings, and both were invisible on screen — a year that
+      // never appeared and a badge nobody ever saw.
+      final PortalDetails details = PortalDetailsParse.parse(<String, Object?>{
+        'student_id': 62,
+        'student_code': '250311024',
+        'full_name': 'Nizar Muhammad',
+        'speciality': 'Computer science (2025)',
+        'course_year': 2,
+        'group': '',
+        'status': 'active',
+      }, username: '250311024');
+
+      expect(details.student.displayName, 'Nizar Muhammad');
+      expect(details.student.programme, 'Computer science (2025)');
+      expect(details.student.year, '2');
+      expect(details.student.isActive, isTrue);
+      expect(details.student.studentId, '62');
+      expect(
+        details.absenceHours,
+        isNull,
+        reason: 'the reply carries no absence figure at all',
+      );
+      expect(details.absenceLimit, isNull);
+    });
+
+    test('a status that is not active is not a badge', () {
+      for (final String status in <String>[
+        'expelled',
+        'suspended',
+        'graduated',
+      ]) {
+        final PortalDetails details = PortalDetailsParse.parse(
+          <String, Object?>{'status': status},
+          username: '250311024',
+        );
+        expect(details.student.isActive, isFalse, reason: status);
+      }
+    });
+
     test('the student code they typed stands in when nothing is sent', () {
       final PortalDetails details = PortalDetailsParse.parse(<String, Object?>{
         'is_active': true,

@@ -59,14 +59,14 @@ abstract final class PortalDetailsParse {
         'major_code',
         'code',
       ]),
-      isActive: source.containsKey('is_active') || source.containsKey('active')
-          ? Json.boolean(source['is_active'] ?? source['active'])
-          : null,
-      // Not sent by the portal today. Read anyway, under every name it might
-      // arrive under, so adding it upstream needs no change here.
+      isActive: _isActive(source),
       year: Json.first(source, <String>[
         'year',
         'study_year',
+        // What the portal actually sends. The others stay: this list is the
+        // whole of what the app knows about how a year might be spelled, and
+        // a portal that renames a field should cost nobody a release.
+        'course_year',
         'course',
         'course_number',
         'grade',
@@ -204,6 +204,35 @@ abstract final class PortalDetailsParse {
       absenceHours: _find(source, hourFields, _innerHours),
       absenceLimit: _find(source, limitFields, _innerLimit),
     );
+  }
+
+  /// Whether the enrolment is active, however the portal words it.
+  ///
+  /// It sends `status: "active"` — a string, where the app had only ever
+  /// looked for a boolean under `is_active` or `active`, so the badge never
+  /// appeared for anybody. Null when the portal says nothing, because a badge
+  /// that is sometimes missing for want of a field is worse than no badge:
+  /// the screen shows it only when the answer is a real yes.
+  static bool? _isActive(Map<String, Object?> source) {
+    for (final String key in <String>['is_active', 'active']) {
+      if (source.containsKey(key)) {
+        return Json.boolean(source[key]);
+      }
+    }
+    final String? status = Json.first(source, <String>[
+      'status',
+      'student_status',
+      'enrolment_status',
+      'enrollment_status',
+    ]);
+    if (status == null) {
+      return null;
+    }
+    final String word = status.trim().toLowerCase();
+    // Only a word the portal has actually used is read as yes. Anything else
+    // — expelled, suspended, graduated, a spelling nobody here has seen — is
+    // not an active enrolment, and is certainly not a badge.
+    return <String>['active', 'studying', 'enrolled', 'faol'].contains(word);
   }
 
   /// A whole number under any of [names], at the top level, inside the
