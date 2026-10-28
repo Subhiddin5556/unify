@@ -10,6 +10,39 @@ Everything Unify talks to. **Four constants in
 `lib/data/portal/portal_api.dart` are all the app knows about the portal's
 URLs** — if a call moves, that is the only file that changes.
 
+### What a live reply actually contains
+
+Measured against the portal on **28 October 2026**, with a real student's
+login. Everything below is what came back, not what anybody expected:
+
+| | |
+|---|---|
+| `GET profile/` | `student_id`, `student_code`, `full_name`, `gender`, `birth_date`, `speciality`, `course_year`, `group`, `status`, `photo_url` — and nothing else |
+| `GET schedule/` | `date_range`, `active_semester_id`, `no_data`, 480 `entries`, 8 `attendance_summary` rows |
+| A lesson | **50 minutes, every one of the 480.** One academic hour |
+| A summary row's `total` | **exactly the number of entries for that subject** — 1.00, for all eight. The summary counts *lessons*, not hours, not anything else |
+| An absence limit | **nowhere.** The words `limit`, `norm`, `max`, `allow`, `barred` and `hour` do not appear in any reply |
+
+Two things follow, and both matter.
+
+**`total` is lessons, and a lesson is an academic hour**, so a count of
+absences in lessons is already a count in hours — the two units the app and
+the dean's office were feared to disagree about are the same unit.
+
+**The portal publishes no allowance at all.** Not on `profile/`, not on
+`schedule/`. So the one number a student is actually judged on — how many they
+are permitted before being barred — exists only on paper and in the web
+profile's own rendering. Until it is sent, no app can show it without making
+it up, which is why Unify shows the count alone. See
+[what the portal still needs to add](#what-the-portal-still-needs-to-add).
+
+The app reads a limit under eight spellings, on either endpoint, plus a nested
+`{"attendance": {"limit": 36}}`, and switches to "30 / 36" with its zones and
+its warning the moment one arrives. That path is tested
+(`a limit from the portal brings the zones back`) and is deliberately kept
+warm: nothing about it needs changing on the day the portal starts sending
+one.
+
 ### Conventions
 
 | | |
@@ -378,9 +411,15 @@ tell which. With no stated limit there is also no warning, because a threshold
 the app made up is a threshold a student cannot check. Send `absence_limit` and
 the zones, the colours and the warning all come back on their own.
 
+**Only the limit is missing.** Measured on 28 October 2026, a summary row's
+`total` is exactly the number of `entries` for that subject, and every lesson
+is 50 minutes — one academic hour. So `absent` is already a count of hours,
+and the app's figure and the registry's are in the same unit. What no reply
+contains, anywhere, is the number a student is allowed.
+
 Either on `GET profile/`, where the web profile gets it from, under
-`absence_hours` and `absence_limit` — the app reads it there first — or at the
-top level of the existing schedule reply, beside `date_range`:
+`absence_limit` — the app reads it there first — or at the top level of the
+existing schedule reply, beside `date_range`:
 
 ```json
 {
