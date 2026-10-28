@@ -408,10 +408,38 @@ case "$MODE" in
     needs_macos
     needs_portal
     step 'Running on a connected iPhone'
-    note 'unlock the phone, trust this Mac, and keep it plugged in'
+
+    # The plugged-in phone, by id, so nothing stops to ask which device —
+    # `-d ios` matches simulators too, and a prompt in the middle of a build
+    # is the opposite of fast.
+    device=$(flutter devices --machine 2>/dev/null | python3 -c '
+import json, sys
+
+try:
+    devices = json.load(sys.stdin)
+except ValueError:
+    devices = []
+for device in devices:
+    platform = str(device.get("targetPlatform", ""))
+    if platform.startswith("ios") and not device.get("emulator", False):
+        print(device["id"])
+        break
+') || true
+
+    if [[ -z "$device" ]]; then
+      die "No iPhone found.
+
+  Plug it in with a cable, unlock it, and tap Trust on the phone. Then:
+      flutter devices
+
+  A phone that is listed but 'not paired' needs Xcode opened once:
+      Window > Devices and Simulators."
+    fi
+
+    ok "iPhone $device"
     note 'first run only: open ios/Runner.xcworkspace once and set a signing team'
-    flutter devices
-    flutter run -d ios --dart-define-from-file="$ENV_FILE" "$STAMP_DEFINE"
+    note 'then press r to hot reload, R to restart, q to quit'
+    flutter run -d "$device" --dart-define-from-file="$ENV_FILE" "$STAMP_DEFINE"
     ;;
 
   ios)
