@@ -46,7 +46,12 @@ TimetableData _data({List<CourseAttendance>? attendance}) => TimetableData(
 );
 
 /// A semester with a known number of absences in it, for the zone tests.
-TimetableData _withAbsences({required int absent, int late = 0}) => TimetableData(
+TimetableData _withAbsences({
+  required int absent,
+  int late = 0,
+  int total = 96,
+  int? limit,
+}) => TimetableData(
   semester: _data().semester,
   attendance: <CourseAttendance>[
     CourseAttendance(
@@ -55,9 +60,12 @@ TimetableData _withAbsences({required int absent, int late = 0}) => TimetableDat
       present: 40,
       absent: absent,
       late: late,
-      total: 96,
+      total: total,
     ),
   ],
+  // Null unless a test says otherwise, because that is what the portal sends
+  // today: counts, and no limit to read them against.
+  absenceLimit: limit,
 );
 
 Future<void> _pump(WidgetTester tester, {TimetableData? data}) async {
@@ -129,15 +137,16 @@ void main() {
     expect(find.text('Active'), findsNothing);
   });
 
-  testWidgets('the headline is what was missed, against the limit', (
+  testWidgets('the headline is the portal\'s own two numbers', (
     WidgetTester tester,
   ) async {
     await _pump(tester);
 
-    // One absence of the 36 allowed — not "22 attended", which is the number
-    // nobody is penalised on.
-    expect(find.text('Absences this semester'), findsOneWidget);
-    expect(find.text('1 / 36'), findsOneWidget);
+    // One absence, of the 96 lessons the portal published. Both counts come
+    // from `attendance_summary`; the app invents no limit to read them
+    // against, because it has none to invent from.
+    expect(find.text('Lessons missed'), findsOneWidget);
+    expect(find.text('1 of 144'), findsOneWidget);
     // One number and only one. A percentage beside it is a second way of
     // saying the same thing, and the two invite comparison rather than
     // answering the question.
@@ -146,37 +155,47 @@ void main() {
     expect(find.text('18%'), findsNothing);
   });
 
-  testWidgets('green while there is room, and no banner with it', (
+  testWidgets('with no limit from the portal, nothing is warned about', (
     WidgetTester tester,
   ) async {
-    await _pump(tester);
+    // A student who has missed a third of the semester is in trouble, and the
+    // app still says nothing: where the threshold is is the university's to
+    // state, and a warning a student cannot check against the portal is worse
+    // than no warning. See README, "what the portal still needs to add".
+    await _pump(tester, data: _withAbsences(absent: 32));
 
-    expect(
-      tester.widget<Text>(find.text('1 / 36')).style?.color,
-      UColor.safe,
-    );
+    expect(find.text('32 of 96'), findsOneWidget);
     expect(find.text('Watch your attendance'), findsNothing);
     expect(find.textContaining('barred from exams'), findsNothing);
   });
 
-  testWidgets('amber past half the limit, with a word about it', (
-    WidgetTester tester,
-  ) async {
-    // 18 of 36 is exactly half: the first absence in the warning zone.
-    await _pump(tester, data: _withAbsences(absent: 18));
-
-    expect(find.text('18 / 36'), findsOneWidget);
-    expect(
-      tester.widget<Text>(find.text('18 / 36')).style?.color,
-      UColor.now,
-    );
-    expect(find.text('Watch your attendance'), findsOneWidget);
+  testWidgets('a late arrival is not an absence', (WidgetTester tester) async {
+    // The reported bug: the card said two more than the portal\'s own web
+    // profile, and the two were late marks. The portal keeps `late` in its own
+    // column, apart from `absent`, so the app was being stricter than the
+    // university about a number that decides whether somebody sits an exam.
+    // One constant — kLateWeight — if the registry ever says otherwise.
+    await _pump(tester, data: _withAbsences(absent: 10, late: 2));
+    expect(find.text('10 of 96'), findsOneWidget);
+    expect(find.text('12 of 96'), findsNothing);
   });
 
-  testWidgets('red past three quarters', (WidgetTester tester) async {
-    // 27 of 36 is exactly three quarters.
-    await _pump(tester, data: _withAbsences(absent: 27));
+  testWidgets('a limit from the portal brings the zones back', (
+    WidgetTester tester,
+  ) async {
+    // The moment `absence_limit` arrives, the figure is read against it and
+    // the colours mean something again: green while there is room, amber past
+    // half, red past three quarters.
+    await _pump(tester, data: _withAbsences(absent: 1, limit: 36));
+    expect(find.text('Absences this semester'), findsOneWidget);
+    expect(tester.widget<Text>(find.text('1 / 36')).style?.color, UColor.safe);
+    expect(find.text('Watch your attendance'), findsNothing);
 
+    await _pump(tester, data: _withAbsences(absent: 18, limit: 36));
+    expect(tester.widget<Text>(find.text('18 / 36')).style?.color, UColor.now);
+    expect(find.text('Watch your attendance'), findsOneWidget);
+
+    await _pump(tester, data: _withAbsences(absent: 27, limit: 36));
     expect(
       tester.widget<Text>(find.text('27 / 36')).style?.color,
       UColor.danger,
@@ -185,48 +204,19 @@ void main() {
       find.text('Critical: you are at risk of being barred from exams.'),
       findsOneWidget,
     );
-    expect(find.text('Watch your attendance'), findsNothing);
   });
 
-  testWidgets('17 is still green, and 26 is still amber', (
-    WidgetTester tester,
-  ) async {
-    // The zones the owner specified against a limit of 36: 0–17, 18–26, 27+.
-    await _pump(tester, data: _withAbsences(absent: 17));
-    expect(
-      tester.widget<Text>(find.text('17 / 36')).style?.color,
-      UColor.safe,
-    );
-
-    await _pump(tester, data: _withAbsences(absent: 26));
-    expect(
-      tester.widget<Text>(find.text('26 / 36')).style?.color,
-      UColor.now,
-    );
-  });
-
-  testWidgets('over the limit it keeps counting, and stays red', (
+  testWidgets('over a stated limit it keeps counting, and stays red', (
     WidgetTester tester,
   ) async {
     // Someone at 38 needs to see 38, not a bar that stopped at 36.
-    await _pump(tester, data: _withAbsences(absent: 38));
+    await _pump(tester, data: _withAbsences(absent: 38, limit: 36));
 
     expect(find.text('38 / 36'), findsOneWidget);
     expect(
       tester.widget<Text>(find.text('38 / 36')).style?.color,
       UColor.danger,
     );
-  });
-
-  testWidgets('a late arrival is not an absence', (WidgetTester tester) async {
-    // The reported bug: the card said two more than the portal's own web
-    // profile, and the two were late marks. The portal keeps `late` in its own
-    // column, apart from `absent`, so the app was being stricter than the
-    // university about a number that decides whether somebody sits an exam.
-    // One constant — kLateWeight — if the registry ever says otherwise.
-    await _pump(tester, data: _withAbsences(absent: 10, late: 2));
-    expect(find.text('10 / 36'), findsOneWidget);
-    expect(find.text('12 / 36'), findsNothing);
   });
 
   testWidgets('hours against a stated limit, the moment the portal sends them', (
@@ -279,7 +269,7 @@ void main() {
     await _pump(tester);
 
     // Not blank: an empty card reads as a student with no marks, which is a
-    // different fact. See README §7.
+    // different fact. See `docs/portal-api.md`.
     expect(find.text('Grades · GPA'), findsOneWidget);
     expect(find.text('Not available yet'), findsOneWidget);
   });
@@ -430,9 +420,10 @@ void main() {
       ),
     );
 
-    // Three absences is nowhere near the limit, whatever the rate says: the
-    // card warns on what a student is penalised for, not on a percentage.
-    expect(find.text('3 / 36'), findsOneWidget);
+    // Three absences of ten lessons. The card says what was missed and does
+    // not editorialise: with no limit from the portal there is nothing to be
+    // past, whatever the rate works out at.
+    expect(find.text('3 of 10'), findsOneWidget);
     expect(find.text('Watch your attendance'), findsNothing);
   });
 
@@ -454,7 +445,7 @@ void main() {
       ),
     );
 
-    expect(find.text('5 / 36'), findsOneWidget);
+    expect(find.text('5 of 10'), findsOneWidget);
     expect(find.textContaining('barred from exams'), findsNothing);
   });
 
@@ -477,7 +468,7 @@ void main() {
 
     // A 0% would be a lie about a student who has missed nothing, and a
     // warning banner over it would be worse.
-    expect(find.text('0 / 36'), findsOneWidget);
+    expect(find.text('0 of 48'), findsOneWidget);
     expect(find.text('0%'), findsNothing);
     expect(find.textContaining('risk being barred'), findsNothing);
   });
@@ -490,7 +481,7 @@ void main() {
     // The student is still themselves with no semester published: photo, name,
     // and nothing pretending to be data.
     expect(find.text('Shahzod Karimov'), findsOneWidget);
-    expect(find.text('0 / 36'), findsOneWidget);
+    expect(find.text('0 of 0'), findsOneWidget);
     expect(find.textContaining('risk being barred'), findsNothing);
   });
 

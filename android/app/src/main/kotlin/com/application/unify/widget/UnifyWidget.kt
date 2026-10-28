@@ -31,7 +31,7 @@ import es.antonborri.home_widget.actionStartActivity
 /**
  * Unify's home screen widget.
  *
- * Readme §6.4. Two sizes, from the same data: the small one shows the single
+ * `docs/portal-api.md`. Two sizes, from the same data: the small one shows the single
  * thing that matters, the medium one shows up to three.
  *
  * It draws only what Dart hands it. Deciding *what* to show — which lesson is
@@ -55,7 +55,7 @@ class UnifyWidget : GlanceAppWidget() {
 }
 
 // The app's own colours. Widgets cannot use bundled fonts, but they can use
-// bundled colours, and these are the ones README §5.2 defines.
+// bundled colours, and these are the ones `docs/design-system.md` defines.
 private val Background = Color(0xFF000000)
 private val Surface = Color(0xFF1C1C1E)
 private val Now = Color(0xFFFFB547)
@@ -75,7 +75,7 @@ private fun WidgetBody(context: Context, data: UnifyWidgetData) {
             .background(Background)
             .cornerRadius(22.dp)
             .padding(14.dp)
-            // Readme §6.4: tapping it opens Today.
+            // `docs/portal-api.md`: tapping it opens Today.
             .clickable(actionStartActivity<com.application.unify.MainActivity>(context)),
         verticalAlignment = Alignment.Top,
     ) {

@@ -42,7 +42,7 @@ final class TimetableData {
   ///
   /// Both null today: `attendance_summary` counts lessons, not hours, and
   /// nothing in the portal's replies states the limit. Profile falls back to
-  /// counting absences in lessons until they arrive — see README §7.
+  /// counting absences in lessons until they arrive — see `docs/portal-api.md`.
   final int? absenceHours;
   final int? absenceLimit;
 

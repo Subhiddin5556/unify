@@ -6,7 +6,7 @@ import androidx.glance.appwidget.GlanceAppWidgetReceiver
 /**
  * What Android talks to.
  *
- * Readme §6.4: the widget refreshes after every sync and at lesson start and end
+ * `docs/portal-api.md`: the widget refreshes after every sync and at lesson start and end
  * times. Both are driven from Dart — the app asks home_widget to update after it
  * syncs, and the reminder planner already knows every boundary — so there is no
  * timer here to drift out of step with the timetable.

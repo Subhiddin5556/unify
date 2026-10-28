@@ -18,7 +18,7 @@ import 'portal_json.dart';
 ///   "Absence hours this semester: 30 / 36", and that is the number a student
 ///   is judged on. The app counted lessons instead, because nothing in any
 ///   reply carried hours — which is true but is not the dean's office's
-///   figure, so the two disagreed. README §7.3.
+///   figure, so the two disagreed. `docs/portal-api.md`.
 ///
 /// The shape of this reply has not been seen from outside Tajikistan, so
 /// nothing here insists on a spelling: every field is looked for under every

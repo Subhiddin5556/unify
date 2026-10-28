@@ -8,7 +8,7 @@ import '../../l10n/app_localizations.dart';
 
 /// What a day with no lessons says, and the picture it says it with.
 ///
-/// Readme §4.6: short, warm and human. A free day is a pleasant fact, not an
+/// `docs/architecture.md`: short, warm and human. A free day is a pleasant fact, not an
 /// error, so none of these read like something went wrong.
 class DayEmptyState extends StatelessWidget {
   const DayEmptyState({super.key, required this.day, this.compact = false});

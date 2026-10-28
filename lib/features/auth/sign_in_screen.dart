@@ -302,7 +302,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
       behavior: HitTestBehavior.opaque,
       onTap: _busy ? null : () => setState(() => _stay = !_stay),
       child: SizedBox(
-        // A 48dp target, as README §5.3 asks, around a switch that is shorter.
+        // A 48dp target, as `docs/design-system.md` asks, around a switch that is shorter.
         height: 48,
         child: Row(
           children: <Widget>[

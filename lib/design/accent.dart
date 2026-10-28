@@ -11,7 +11,7 @@ import 'tokens.dart';
 /// and the scope that chose between them was machinery for a choice nobody
 /// makes.
 abstract final class UAccent {
-  /// Amber. Readme §4.1: it means *now*, and a primary action is the thing to
+  /// Amber. `docs/architecture.md`: it means *now*, and a primary action is the thing to
   /// do now.
   static const Color color = UColor.now;
 

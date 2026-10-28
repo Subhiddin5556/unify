@@ -6,13 +6,6 @@ const int kAttendanceLow = 75;
 /// Below this, it says they risk being barred from exams.
 const int kAttendanceCritical = 60;
 
-/// Absence hours a student may accumulate before they can be barred from
-/// exams.
-///
-/// The university's own figure, given by the owner; the portal does not
-/// publish it. Whatever `absence_limit` the portal eventually sends wins over
-/// this — see `TimetableData.absenceLimit`.
-const int kDefaultAbsenceLimit = 36;
 
 /// What a late arrival costs against the limit.
 ///

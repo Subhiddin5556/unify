@@ -790,6 +790,22 @@
   "@gradesAwaited": {
     "description": "A piece of work that has been set but not marked."
   },
+  "absencesOfLessons": "{missed} of {total}",
+  "@absencesOfLessons": {
+    "description": "Absences against the lessons the portal has published for the semester, both counts its own. Used until the portal sends an absence limit of its own.",
+    "placeholders": {
+      "missed": {
+        "type": "String"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "absencesLessonsLabel": "Lessons missed",
+  "@absencesLessonsLabel": {
+    "description": "Row label on the attendance card when the figure is absences out of every lesson the portal published."
+  },
   "absencesTitle": "Absences this semester",
   "@absencesTitle": {
     "description": "Row label on the attendance card: how much has been missed."

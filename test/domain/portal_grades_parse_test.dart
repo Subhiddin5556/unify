@@ -8,7 +8,7 @@ import 'package:unify/domain/models.dart';
 ///
 /// An earlier version of this parser was deleted for being a guess at three
 /// speculative shapes. This one is written to the contract the app published in
-/// README §7 — these tests *are* that request, and confirming the real
+/// `docs/portal-api.md` — these tests *are* that request, and confirming the real
 /// endpoint should mean reading this file rather than writing a parser.
 void main() {
   test('the shape being asked for', () {

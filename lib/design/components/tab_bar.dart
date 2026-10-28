@@ -118,7 +118,7 @@ class _Tab extends StatefulWidget {
 class _TabState extends State<_Tab> with SingleTickerProviderStateMixin {
   /// The icon settles rather than bounces.
   ///
-  /// Readme §4.5 is spring motion, and the press language elsewhere is a scale
+  /// `docs/architecture.md` is spring motion, and the press language elsewhere is a scale
   /// *down* to 0.97. A tab is the one place a little lift reads as "you are
   /// here now", so this goes the other way: out to 1.12 and back on a
   /// critically damped spring, which overshoots by nothing and is finished in

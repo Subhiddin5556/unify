@@ -167,7 +167,7 @@ class WeekScreenState extends ConsumerState<WeekScreen> {
               ),
               // A PageView has to be given a height, and the strip's is driven
               // by its two lines of text — so it scales with them. Hard-coding
-              // 72 overflowed by six pixels at 1.3x, which README §5.3 forbids.
+              // 72 overflowed by six pixels at 1.3x, which `docs/design-system.md` forbids.
               // 28 is the fixed part: vertical padding, the two gaps and the
               // change dot; 44 is the two text lines at 1.0.
               child: SizedBox(

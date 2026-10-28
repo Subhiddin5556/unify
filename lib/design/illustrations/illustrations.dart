@@ -7,7 +7,7 @@ import '../tokens.dart';
 
 /// Small illustrations for empty and special states, drawn in code.
 ///
-/// Readme §4.6: only white and the two brand colours, nothing stock, no clip-art
+/// `docs/architecture.md`: only white and the two brand colours, nothing stock, no clip-art
 /// and no emoji. They are quiet on purpose — a free day should feel like a
 /// pleasant fact, not an error.
 class UIllustration extends StatelessWidget {

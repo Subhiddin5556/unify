@@ -1,0 +1,436 @@
+# Getting it running
+
+*Setting the project up, the everyday commands, testing, releasing and troubleshooting.*
+
+[← back to the README](../README.md)
+
+---
+
+Written for someone who has never run a Flutter app. Commands are for Linux and
+macOS; on Windows use the same commands in PowerShell.
+
+### What to install
+
+**Flutter** — it includes Dart.
+
+- macOS / Windows: follow <https://docs.flutter.dev/get-started/install> and pick
+  your operating system. Install it somewhere without spaces in the path.
+- Linux:
+  ```bash
+  mkdir -p ~/development && cd ~/development
+  git clone -b stable https://github.com/flutter/flutter.git
+  ```
+  Then add it to your `PATH` by putting this at the end of `~/.bashrc` or
+  `~/.zshrc` and opening a new terminal:
+  ```bash
+  export PATH="$HOME/development/flutter/bin:$PATH"
+  ```
+
+> **Linux:** Flutter needs `unzip` and fails with `Missing "unzip" tool` without
+> it. Ubuntu/Debian `sudo apt install unzip` · Fedora `sudo dnf install unzip` ·
+> Arch `sudo pacman -S unzip`.
+>
+> **Also:** clone *without* `--depth 1`. A shallow clone makes Flutter download
+> its whole history the first time it runs, which can take an hour.
+
+**Android Studio**, from <https://developer.android.com/studio>. Open it once and
+let it finish downloading the Android SDK. In **More Actions → SDK Manager**
+make sure an SDK platform is installed, and in **Virtual Device Manager** create
+a phone emulator — or use a real phone with **Developer options → USB debugging**
+turned on.
+
+Then:
+
+```bash
+flutter doctor
+flutter doctor --android-licenses
+```
+
+**Flutter** and **Android toolchain** must be ✓. Chrome, Xcode and Visual Studio
+do not matter; Unify is an Android app.
+
+### The one thing to configure
+
+```bash
+cp env/portal.example.json env/portal.json
+```
+
+Put the portal's API key in it. `env/portal.json` is gitignored, so it stays on
+this machine. The base URL already defaults to the real one, so the app builds
+without the file — it just cannot reach the portal.
+
+```json
+{
+  "PORTAL_BASE_URL": "https://portal.dii.tj/api/mobile/",
+  "PORTAL_API_KEY": "<<< the mobile API key >>>"
+}
+```
+
+A debug build asserts loudly if the key is empty, because a plain `flutter run`
+sends an empty `X-API-Key`, every call comes back 403, and that looks exactly
+like a broken login without being one. `./build.sh` passes the file for you.
+
+### Run it
+
+```bash
+./build.sh run
+```
+
+That checks everything above is in place, fetches dependencies and starts the app
+on a connected phone or emulator. It never needs sudo and never installs system
+packages; anything it cannot fix itself, it explains.
+
+### On an iPhone
+
+The iOS project exists — `ios/`, bundle id `com.application.unify`, the icon and
+launch screen generated from the same `tool/mark.py` geometry as Android's, and
+an `Info.plist` that pins the app dark, portrait, and declares the background
+task. **None of it has ever been compiled**, because Apple's toolchain runs on
+macOS only: there is no cross-compiler and no way round it. Everything below
+has to happen on a Mac with Xcode.
+
+```bash
+git clone https://github.com/obarotov/unify.git && cd unify
+./build.sh iphone        # builds and runs on a connected iPhone
+```
+
+**`./build.sh` on its own builds the Android APK** — the iOS modes are
+`iphone` and `ios`, and they are the only two that skip the Java and Android
+SDK checks, so a Mac with Xcode and nothing else is a perfectly good machine
+for this. What they do want is Flutter, Xcode and CocoaPods
+(`brew install cocoapods`); the script names whichever is missing.
+
+`./build.sh iphone` stops with instructions if it is not on macOS, or if Xcode
+is missing. Before the first run, once:
+
+1. Open `ios/Runner.xcworkspace` in Xcode — the workspace, not the project.
+2. Runner → Signing & Capabilities → tick **Automatically manage signing** and
+   pick a team. A free Apple ID works and installs for seven days at a time;
+   the $99/year Developer Program is needed for TestFlight or the App Store.
+3. On the iPhone: trust the Mac, and afterwards Settings → General → VPN &
+   Device Management → trust the developer certificate.
+
+`./build.sh ios` builds an archive for upload instead.
+
+**If every login fails on the phone**, it is one of two things and the screen
+now says which:
+
+- *"This build has no portal key"* — the app was built without
+  `env/portal.json`. A plain `flutter run`, or pressing Run in Xcode before
+  any `flutter` command has written the defines, leaves it out and the portal
+  answers 403 to everything. Build with `./build.sh iphone`.
+- Anything else — check the Xcode console for the `[portal]` lines a debug
+  build prints: the URL, the status and the first part of the reply.
+
+The Keychain was the other one. iOS answers `-34018` to an app whose
+entitlements it does not like, and a store that cannot keep a session meant
+the portal accepted a login and the first sync ended it a moment later, with
+no error anywhere. `ios/Runner/Runner.entitlements` fixes the cause;
+`KeystorePortalCredentials` keeps this launch's session in memory so that a
+store which still refuses costs a sign-in on the next launch and nothing else.
+
+**What will not work on the first run, and is not a bug:**
+
+- **The home screen widget.** It is Kotlin and Jetpack Glance. iOS needs a
+  WidgetKit extension in Swift plus an App Group — a rewrite, not a port. The
+  bridge already swallows its own failures (`ReminderSync._reschedule` catches
+  everything), so the app runs without it.
+- **Background sync** is `workmanager`. The identifier is declared in
+  `Info.plist`, but iOS decides when a background task runs and frequently
+  decides never. The seven-day reminder window is planned ahead precisely so
+  that this costs freshness and nothing else.
+- **Nothing can reach the portal** from outside Tajikistan, so a Mac abroad
+  gets as far as the sign-in screen and no further.
+
+### A test login
+
+Keep a development login in `env/test-login.json`, which is **gitignored**:
+
+```bash
+cp env/test-login.example.json env/test-login.json
+```
+
+Nothing in the app reads that file — it is a note to yourself. There is no bypass
+and no hardcoded account anywhere in the source.
+
+> **The portal is only reachable from inside Tajikistan.** From anywhere else
+> every request times out and the app shows "No connection". That is the network,
+> not a bug — and it is why the app cannot be demonstrated abroad.
+
+
+---
+
+# Everyday commands
+
+```bash
+./build.sh            # a release APK against the university portal
+./build.sh bundle     # an AAB, which is what Google Play takes
+./build.sh split      # three smaller APKs, one per processor
+./build.sh debug      # a debug APK
+./build.sh run        # run on a connected phone or emulator
+./build.sh test       # analyze and run the tests
+./build.sh doctor     # only check the requirements, build nothing
+```
+
+`build.sh` finds Flutter, Java and the Android SDK itself, so prefer it over the
+raw commands — but they work:
+
+```bash
+flutter run --dart-define-from-file=env/portal.json
+flutter analyze
+flutter test
+flutter gen-l10n          # after editing lib/l10n/app_en.arb
+```
+
+Rendering every screen to an image, with no phone or emulator:
+
+```bash
+flutter test --update-goldens test/preview/render_screens.dart
+```
+
+The PNGs land in `test/preview/out/`, which is gitignored. They are drawn from
+the sample semester in `test/support/` — test-only data, which is the only place
+in this repository any made-up data lives.
+
+### The working agreement
+
+`flutter analyze` clean, tests passing, the app runnable, this file updated, and
+a commit — after every piece of work, not at the end of several.
+
+
+---
+
+# Testing
+
+```bash
+./build.sh test     # flutter analyze, then flutter test
+```
+
+277 tests, all passing, and `flutter analyze` must be clean before any commit.
+
+**Unit tests** cover the pure domain: `resolveDay` across semester edges,
+`scheduleDiff`, exam periods, the reminder planner, local time, weekdays, search,
+course labels, attendance maths, the widget payload, and every portal parser
+against recorded replies.
+
+**Portal tests** go further than parsing. `test/domain/portal_request_test.dart`
+captures a real request through a `MockClient` and asserts the finished URL and
+headers, because "login is broken" is not answerable by reading a constant.
+`test/domain/stay_signed_in_test.dart` drives a real `PortalRepository` against a
+portal whose tokens die, and counts the logins as well as the outcomes — a
+renewal that fires four times on one launch looks perfectly correct from the
+screen.
+
+**Widget tests** pump real screens: every screen at 1.3× text and on a 360×640
+phone with no overflow (`accessibility_test`), no Material component anywhere
+(`house_style_test`), no drop shadows, sign-in and sign-out routed end to end,
+TalkBack semantics, tab-to-top, the warm start, and the regression cases that
+once shipped broken.
+
+**Preview rendering** draws every screen to a PNG without a device:
+
+```bash
+flutter test --update-goldens test/preview/render_screens.dart
+```
+
+### Manual checklist
+
+On a real phone, inside Tajikistan, with `env/portal.json` filled in.
+
+**Signing in**
+- [ ] A wrong password says so, and stays on the screen.
+- [ ] The eye reveals the password, and hides it again.
+- [ ] A real student ID and password reach Today — with Android's notification
+      prompt on the way, and no screen of Unify's own in front of it.
+- [ ] The phone offers to save the login once the portal has accepted it, and
+      fills both fields in on a later visit.
+- [ ] A wrong password is *not* offered for saving.
+- [ ] Force-quit and reopen: straight to Today, no sign-in.
+- [ ] Leave it a week with "Stay signed in" on and open it again: still Today.
+      This is the one that used to fail.
+- [ ] With "Stay signed in" off, the same wait ends at the sign-in screen. That
+      is correct — there is nothing kept to renew with.
+- [ ] Turn off wi-fi and mobile data, reopen: the timetable is still there, with
+      "Offline · updated …" above it.
+
+**Today and Week**
+- [ ] Today's lessons match the portal website for the same day.
+- [ ] A marked lesson shows Absent / Late / Excused on its row.
+- [ ] Tapping a lesson shows the room, teacher, code and register.
+- [ ] Week's strip moves a whole week per swipe; December names its exam week.
+- [ ] The magnifier finds a subject by name, by code, by teacher and by room.
+- [ ] Pull down on Today: it syncs and the indicator goes away by itself.
+
+**Profile**
+- [ ] The photo is the student's own and survives a force-quit (it is cached).
+- [ ] An account with no photo shows initials, not a broken image.
+- [ ] The attendance counts match the portal website exactly.
+- [ ] Marks says "Not available yet" — there is no grades endpoint.
+- [ ] Sign out returns to the sign-in screen, and the next launch asks again.
+
+**Notifications**
+- [ ] Android asks once, at the end of the first sign-in, and does not ask again
+      on a phone that has already said yes.
+- [ ] "Send a test notification" arrives.
+- [ ] With an evening summary on, one arrives at the chosen time.
+
+
+---
+
+# Releasing
+
+### An APK to send to someone
+
+```bash
+./build.sh
+```
+
+Lands at `build/app/outputs/flutter-apk/app-release.apk`, about 60 MB. Whoever
+installs it has to allow "install unknown apps" once, needs their own portal ID
+and password, and has to be on a network that can reach `portal.dii.tj`.
+
+Most of that size is one copy of the Flutter engine per processor type. For a
+much smaller file:
+
+```bash
+./build.sh split
+```
+
+Three APKs of roughly 20 MB each. `app-arm64-v8a-release.apk` is the one almost
+every phone made since 2017 wants.
+
+### Before Google Play
+
+1. **A Google Play developer account** — a one-off fee.
+
+2. **The upload key already exists on this machine**, at
+   `~/keystores/unify-upload.jks`, with `android/key.properties` pointing at it
+   and holding its password. Both are gitignored and readable only by you.
+
+   **Back both up somewhere other than this computer.** A copy of the `.jks` plus
+   its password in a password manager is enough; the password is the
+   `storePassword` line in `android/key.properties`.
+
+   Losing it is recoverable but slow. Every new app on Play uses Play App
+   Signing, so Google holds the key that actually signs what phones install and
+   this one only gets your build to Google. If it goes missing: **Play Console →
+   Play Store protection → Manage Play app signing → Request upload key reset**,
+   which only the account owner can do and takes roughly two days. Nobody loses
+   their installs; you just cannot ship that week.
+
+   On a different machine, or if it is lost before the first upload:
+
+   ```bash
+   keytool -genkeypair -v -keystore ~/keystores/unify-upload.jks \
+       -storetype PKCS12 -keyalg RSA -keysize 2048 \
+       -validity 10000 -alias upload
+   cp android/key.properties.example android/key.properties
+   ```
+
+   Without `key.properties` a release build **stops**. It does not quietly fall
+   back to the debug key, because a debug-signed bundle looks exactly like a real
+   one until Play rejects it. `./build.sh debug` needs none of this.
+
+   To check what a bundle was signed with:
+
+   ```bash
+   jarsigner -verify -verbose:summary -certs \
+       build/app/outputs/bundle/release/app-release.aab | head -20
+   ```
+
+   It should say `jar verified` and name `CN=Unify`. `CN=Android Debug` means the
+   debug key, and Play will refuse it.
+
+3. **An app bundle**, which is the format Play takes:
+
+   ```bash
+   ./build.sh bundle
+   ```
+
+   It lands at `build/app/outputs/bundle/release/app-release.aab`. An AAB cannot
+   be installed with `adb` — use `./build.sh` for something to put on a phone.
+
+   `flutter build appbundle` may print "failed to strip debug symbols" when the
+   Android command-line tools are missing. `build.sh` looks inside the bundle
+   itself and will tell you whether the native libraries really are stripped, so
+   that message alone is not a failure.
+
+4. **The application ID is `com.application.unify`**, changed from
+   `com.unify.app` before any upload — the only moment it could be changed at
+   all, because Play keys the listing to it permanently. It is fixed now.
+
+5. **Store listing**: a short and a full description, at least two screenshots, a
+   512×512 icon (`brand/play-store-icon-512.png` is ready), and a feature
+   graphic.
+
+6. **A privacy policy.** Play requires the page to exist even when there is
+   almost nothing to say, and here there is almost nothing to say: Unify has no
+   account of its own and no server of its own. What it keeps, it keeps on the
+   phone.
+
+7. **Data safety form**, answered from what the app actually does:
+
+   - It collects nothing and sends nothing anywhere. The only network calls go to
+     the university's own portal, with the student's own credentials.
+   - Stored on the device: the portal's bearer token in the Android keystore; the
+     student's own password, also in the keystore, and only if they left "Stay
+     signed in" on; their cached semester and photo in app storage. None of it is
+     included in Android's backup or in a phone-to-phone transfer.
+   - "Sign out" deletes all of it.
+   - Nothing is shared with third parties. There is no analytics, advertising or
+     crash-reporting SDK in the app.
+
+8. **Exact alarms.** The app declares `USE_EXACT_ALARM`, which Play restricts to
+   apps whose core function is an alarm clock or a calendar. A timetable with
+   "ten minutes before Physics" is the calendar case, and that is what to say if
+   the review asks. It is declared because from Android 14 a target of API 34 or
+   higher is not granted `SCHEDULE_EXACT_ALARM` by default, which would quietly
+   turn every reminder inexact. If the declaration is ever refused, drop
+   `USE_EXACT_ALARM` and the app falls back to inexact alarms on its own — late
+   rather than never.
+
+### Bumping the version
+
+`version: 1.2.0+5` in `pubspec.yaml` is the source of both `versionName` and
+`versionCode`; `UnifyConfig.version` in `lib/app/config.dart` carries the same
+string for the About row and the `User-Agent`, and has to be changed with it.
+Play will not take the same `versionCode` twice.
+
+
+---
+
+# Troubleshooting
+
+**`Missing "unzip" tool`** — install `unzip`; see [what to install](#what-to-install).
+
+**`flutter: command not found`** — Flutter is not on your `PATH`. Re-read
+[what to install](#what-to-install), and open a *new* terminal afterwards.
+
+**The first `flutter` command takes forever** — it is downloading the Dart SDK
+and build tools, about 600 MB. Once only.
+
+**`No supported devices connected`** — start an emulator, or plug in a phone with
+USB debugging on, then `flutter devices` to confirm it is seen.
+
+**Gradle or Java errors** — Unify builds against Java 17. If you have several
+JDKs, point Flutter at the one Android Studio ships:
+
+```bash
+flutter config --jdk-dir "<path to Android Studio>/jbr"
+```
+
+**Every call comes back 403** — `PORTAL_API_KEY` is empty or wrong. A plain
+`flutter run` does not pass `env/portal.json`; use `./build.sh run`.
+
+**"No connection" on every request, from outside Tajikistan** — that is the
+network. The portal refuses connections from abroad.
+
+**Signed in, then signed out again a few days later** — the portal refused the
+stored password, which means it was changed on the portal's own website. Signing
+in with the new one is the fix. An *expired token* no longer does this.
+
+**Notifications not arriving** — check the switches in Profile, tap "Send a test
+notification" (it reports exactly which step failed), and then check the phone's
+battery settings. Xiaomi, Samsung, Huawei, Oppo/Realme and Vivo all kill
+background work aggressively, and Unify has to be allowed to run in the
+background for scheduled reminders to fire on time.

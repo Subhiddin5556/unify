@@ -5,7 +5,7 @@ import '../../l10n/app_localizations.dart';
 
 /// Unify's three Android notification channels.
 ///
-/// Readme §9 names them, and the split matters: a student who finds the evening
+/// `docs/development.md` names them, and the split matters: a student who finds the evening
 /// summary too much can switch that one off in Android's own settings without
 /// losing the alert that a class has moved.
 enum UnifyChannel {

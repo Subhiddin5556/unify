@@ -542,6 +542,14 @@ class LEn extends L {
   String get gradesAwaited => 'Not marked yet';
 
   @override
+  String absencesOfLessons(String missed, int total) {
+    return '$missed of $total';
+  }
+
+  @override
+  String get absencesLessonsLabel => 'Lessons missed';
+
+  @override
   String get absencesTitle => 'Absences this semester';
 
   @override

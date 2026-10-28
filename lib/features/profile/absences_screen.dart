@@ -58,15 +58,14 @@ class AbsencesScreen extends ConsumerWidget {
     final StudentContext? data = ref.watch(studentContextProvider).value;
     final TimetableData timetable = data?.data ?? TimetableData.empty;
 
-    final List<SubjectAbsences> subjects = absencesBySubject(timetable.dated);
+    final List<DatedLesson> missed = absencesInOrder(timetable.dated);
 
     // What the portal itself counts, which is what Profile shows. Where it is
     // higher than the lessons this list can name, the difference is said out
     // loud rather than left as two numbers that disagree.
+    final CourseAttendance overall = overallAttendance(timetable.subjects);
     final int official =
-        timetable.absenceHours ??
-        overallAttendance(timetable.subjects).absences.round();
-    final int dated = countedAbsences(subjects);
+        timetable.absenceHours ?? overall.absences.round();
 
     return ColoredBox(
       color: UColor.bg,
@@ -89,29 +88,48 @@ class AbsencesScreen extends ConsumerWidget {
               USpace.screenX,
               USpace.s40 + MediaQuery.paddingOf(context).bottom,
             ),
-            sliver: subjects.isEmpty
+            sliver: missed.isEmpty
                 ? SliverToBoxAdapter(child: _Nothing(l10n: l10n))
-                : SliverList.separated(
-                    itemCount: subjects.length + (official > dated ? 1 : 0),
-                    separatorBuilder: (_, _) =>
-                        const SizedBox(height: USpace.s16),
-                    itemBuilder: (BuildContext context, int i) =>
-                        i < subjects.length
-                        ? _Subject(subject: subjects[i], l10n: l10n)
-                        : Padding(
-                            padding: const EdgeInsets.fromLTRB(
-                              USpace.s4,
-                              USpace.s8,
-                              USpace.s4,
-                              0,
+                : SliverToBoxAdapter(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: <Widget>[
+                        USurface(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: USpace.s16,
+                          ),
+                          child: Column(
+                            children: <Widget>[
+                              for (int i = 0; i < missed.length; i++) ...<Widget>[
+                                if (i > 0)
+                                  const ColoredBox(
+                                    color: UColor.hairline,
+                                    child: SizedBox(
+                                      height: 1,
+                                      width: double.infinity,
+                                    ),
+                                  ),
+                                _Missed(lesson: missed[i]),
+                              ],
+                            ],
+                          ),
+                        ),
+                        if (official > missed.length) ...<Widget>[
+                          const SizedBox(height: USpace.s12),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: USpace.s4,
                             ),
                             child: Text(
-                              l10n.absencesUndated(dated, official),
+                              l10n.absencesUndated(missed.length, official),
                               style: UText.footnote.copyWith(
                                 color: UColor.textTertiary,
                               ),
                             ),
                           ),
+                        ],
+                      ],
+                    ),
                   ),
           ),
         ],
@@ -120,90 +138,52 @@ class AbsencesScreen extends ConsumerWidget {
   }
 }
 
-/// One subject, and every lesson of it that was missed.
-class _Subject extends StatelessWidget {
-  const _Subject({required this.subject, required this.l10n});
+/// One missed lesson: the day it was, what it was, and who took it.
+class _Missed extends StatelessWidget {
+  const _Missed({required this.lesson});
 
-  final SubjectAbsences subject;
-  final L l10n;
+  final DatedLesson lesson;
 
   @override
   Widget build(BuildContext context) {
     final String locale = Localizations.localeOf(context).toLanguageTag();
-    final DateFormat day = DateFormat('EEEE, d MMMM', locale);
+    final String subject = lesson.courseCode == null
+        ? lesson.subject
+        : '${lesson.courseCode} ${lesson.subject}';
+    final String teacher = (lesson.teacher ?? '').trim();
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        Padding(
-          padding: const EdgeInsets.only(left: USpace.s4, bottom: USpace.s8),
-          child: Row(
-            children: <Widget>[
-              Expanded(
-                child: Text(
-                  subject.label,
-                  style: UText.headline,
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: USpace.s12),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  DateFormat('EEEE, d MMMM', locale).format(lesson.date),
+                  style: UText.body,
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  teacher.isEmpty ? subject : '$subject  ·  $teacher',
+                  style: UText.footnote.copyWith(color: UColor.textSecondary),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
-              ),
-              const SizedBox(width: USpace.s8),
-              // The count in danger red: it is the one number on this screen a
-              // student is judged on, and the rows below are what it is made of.
-              Text(
-                l10n.absencesSubjectCount(subject.count),
-                style: UText.subheadline.copyWith(color: UColor.danger).tabular,
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
-        USurface(
-          padding: const EdgeInsets.symmetric(
-            horizontal: USpace.s16,
-            vertical: USpace.s4,
+          const SizedBox(width: USpace.s12),
+          Text(
+            lesson.start.format(),
+            style: UText.subheadline
+                .copyWith(color: UColor.textSecondary)
+                .tabular,
           ),
-          child: Column(
-            children: <Widget>[
-              for (final DatedLesson lesson in subject.lessons)
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: USpace.s12),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: <Widget>[
-                            Text(day.format(lesson.date), style: UText.body),
-                            if (lesson.teacher case final String teacher
-                                when teacher.trim().isNotEmpty) ...<Widget>[
-                              const SizedBox(height: 2),
-                              Text(
-                                teacher,
-                                style: UText.footnote.copyWith(
-                                  color: UColor.textSecondary,
-                                ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ],
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: USpace.s12),
-                      Text(
-                        lesson.start.format(),
-                        style: UText.subheadline
-                            .copyWith(color: UColor.textSecondary)
-                            .tabular,
-                      ),
-                    ],
-                  ),
-                ),
-            ],
-          ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

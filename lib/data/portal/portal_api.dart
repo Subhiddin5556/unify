@@ -29,7 +29,7 @@ class PortalApi {
   static const String loginPath = 'login/';
 
   /// `GET` — the whole semester, with the register attached to every lesson.
-  /// Documented in README §6.
+  /// Documented in `docs/portal-api.md`.
   static const String schedulePath = 'schedule/';
 
   /// `GET` — the student's photo, as JPEG bytes.
@@ -39,7 +39,7 @@ class PortalApi {
   ///
   /// This is where a real name and surname come from, instead of the student
   /// code they signed in with, and where the absence hours the dean's office
-  /// counts come from. README §7.2 asked for either this call or the same
+  /// counts come from. `docs/portal-api.md` asked for either this call or the same
   /// fields on the login reply; the portal has this one, so the app reads it
   /// and still reads the login reply the same way.
   ///

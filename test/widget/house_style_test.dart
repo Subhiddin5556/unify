@@ -9,7 +9,7 @@ import 'package:unify/features/week/week_screen.dart';
 
 import '../support/unify_test_app.dart';
 
-/// Readme §4.7, as a test rather than a promise.
+/// `docs/architecture.md`, as a test rather than a promise.
 ///
 /// "Don't use: default AppBar, FAB, elevated cards, ripples, Material switches,
 /// Material date/time pickers, SnackBars." Those are easy to reach for by
@@ -58,7 +58,7 @@ void main() {
           entry.value,
           findsNothing,
           reason:
-              '$name contains a Material ${entry.key}. Readme §4.7 rules it '
+              '$name contains a Material ${entry.key}. `docs/architecture.md` rules it '
               'out — build it from lib/design/, or theme the Cupertino one.',
         );
       }
@@ -66,7 +66,7 @@ void main() {
   }
 
   testWidgets('no screen paints a drop shadow', (WidgetTester tester) async {
-    // Readme §4.4: depth comes from surface steps and 1px hairlines. A shadow
+    // `docs/architecture.md`: depth comes from surface steps and 1px hairlines. A shadow
     // anywhere is a sign something was built outside the design system.
     await pumpUnifyWithProviders(tester, const TodayScreen());
     await tester.pump(const Duration(milliseconds: 400));
@@ -80,13 +80,13 @@ void main() {
       expect(
         decoration.boxShadow ?? const <BoxShadow>[],
         isEmpty,
-        reason: 'README §5.4: no drop shadows anywhere',
+        reason: '`docs/design-system.md`: no drop shadows anywhere',
       );
     }
   });
 
   test('the palette contains no purple, indigo or violet', () {
-    // Readme §4.7's very first line. Hue 250–320 is that range.
+    // `docs/architecture.md`'s very first line. Hue 250–320 is that range.
     final List<Color> palette = <Color>[
       UColor.now,
       UColor.next,

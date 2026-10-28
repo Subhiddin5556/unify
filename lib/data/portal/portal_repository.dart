@@ -19,7 +19,7 @@ import 'portal_parse.dart';
 
 /// Everything the app reads, read from the university portal.
 ///
-/// Offline-first, as README §4 asks: the cache is written on every successful
+/// Offline-first, as `docs/architecture.md` asks: the cache is written on every successful
 /// sync and is what the screens render first, so a relaunch on the bus paints
 /// last night's timetable instantly and corrects it a moment later if it can.
 ///
@@ -85,7 +85,7 @@ class PortalRepository implements UnifyRepository {
   /// A cold start asks for the semester, the marks, the announcements and the
   /// photo almost together. With a dead token all four would otherwise sign in
   /// separately — four identical logins from one launch, which is exactly the
-  /// burst README §6 asks this side never to produce again. They share this one.
+  /// burst `docs/portal-api.md` asks this side never to produce again. They share this one.
   Future<PortalSession?>? _renewing;
 
   @override
@@ -522,7 +522,7 @@ class PortalRepository implements UnifyRepository {
         attendance: schedule.attendance,
         // The portal's own figure wherever it gives one — `profile/` first,
         // because that is the page the dean's office reads, then the top of
-        // the schedule reply (README §7.3). What the last sync was told stands
+        // the schedule reply (`docs/portal-api.md`). What the last sync was told stands
         // in whenever this one did not ask or could not be answered, so a bad
         // connection does not drop the card back to counting lessons for two
         // hours. With none of them it counts lessons, which is true but is not

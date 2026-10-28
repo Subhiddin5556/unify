@@ -42,13 +42,13 @@ abstract final class UColor {
   /// Safe — and the one green in the app outside the subject palette, which it
   /// is taken from.
   ///
-  /// Readme §4.1 gives colour one job each and leaves no room for a third
+  /// `docs/architecture.md` gives colour one job each and leaves no room for a third
   /// signal, so this exists for exactly one thing: the absence figure on
   /// Profile, which runs green → amber → red as a student approaches the limit
   /// past which they can be barred from exams. A three-zone scale earns its
   /// colours there in a way it does not on a list of marks or a week of
   /// lessons, because the number means nothing without knowing which zone it
-  /// is in. Nothing else may use it. See README §10.
+  /// is in. Nothing else may use it. See `docs/architecture.md`.
   static const Color safe = Color(0xFF7DDBA3);
 
   /// Text sitting on a filled amber or blue button.

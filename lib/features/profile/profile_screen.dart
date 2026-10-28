@@ -30,7 +30,7 @@ import 'profile_cards.dart';
 ///
 /// Two of the four have nowhere to get their data from yet and say so in as
 /// many words. An empty card is indistinguishable from a student with no
-/// marks, and those are not the same thing — see README §7 for what is
+/// marks, and those are not the same thing — see `docs/portal-api.md` for what is
 /// being asked for.
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key, this.onSignedOut});

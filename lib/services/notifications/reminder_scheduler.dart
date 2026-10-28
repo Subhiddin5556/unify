@@ -6,7 +6,7 @@ import 'notification_service.dart';
 
 /// Keeps the scheduled reminders equal to what the timetable currently says.
 ///
-/// Readme §9: on every sync — app open or resume, or the background task —
+/// `docs/development.md`: on every sync — app open or resume, or the background task —
 /// cancel everything and re-plan the next seven days from the latest data.
 /// Doing it wholesale is what guarantees a reminder never outlives the lesson
 /// it was about.

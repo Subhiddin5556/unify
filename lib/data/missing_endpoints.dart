@@ -5,7 +5,7 @@ import 'sync_policy.dart';
 /// Remembers which portal calls answered "there is no such thing here".
 ///
 /// Two of the five calls the app knows about — `grades/` and `updates/` — do
-/// not exist on the portal yet (README §7). Both were asked for on every
+/// not exist on the portal yet (`docs/portal-api.md`). Both were asked for on every
 /// launch, which means every student in the university sent two requests a day
 /// for nothing and the portal answered them: the screens already say "Not
 /// available yet", so the reply changed nothing on either side.

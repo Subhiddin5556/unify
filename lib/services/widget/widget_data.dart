@@ -29,7 +29,7 @@ class WidgetEntry {
 
 /// Everything the widget needs, in the shape it draws.
 ///
-/// Readme §6.4: the small widget shows one lesson, the medium one shows up to
+/// `docs/portal-api.md`: the small widget shows one lesson, the medium one shows up to
 /// three — or tomorrow's first once today is done. Working that out here, in
 /// Dart, from [resolveDay] means the widget can never disagree with the app:
 /// Kotlin only draws what it is handed.
@@ -87,7 +87,7 @@ WidgetData buildWidgetData({
     );
   }
 
-  // Today is done. Readme §6.4: show tomorrow's first lesson instead of an
+  // Today is done. `docs/portal-api.md`: show tomorrow's first lesson instead of an
   // empty box — the widget's whole job is to answer "what's next".
   final ResolvedDay tomorrow = resolveDay(
     date: Dates.addDays(today, 1),

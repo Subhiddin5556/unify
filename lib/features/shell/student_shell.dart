@@ -84,7 +84,7 @@ class _StudentShellState extends ConsumerState<StudentShell> {
   @override
   void initState() {
     super.initState();
-    // Readme §9: tapping a notification opens the right day or lesson — from a
+    // `docs/development.md`: tapping a notification opens the right day or lesson — from a
     // cold start too, which is why the service holds on to the launch payload
     // until something is ready to act on it.
     wireNotificationTaps(ref, open: (NotificationTarget target) {

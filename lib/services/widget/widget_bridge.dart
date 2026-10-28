@@ -7,7 +7,7 @@ import 'widget_data.dart';
 
 /// Hands the home screen widget what to draw.
 ///
-/// Readme §6.4: the widget is native, and fed from Flutter. Everything it shows
+/// `docs/portal-api.md`: the widget is native, and fed from Flutter. Everything it shows
 /// is worked out here — on top of the same `resolveDay` the screens use — and
 /// handed over already worded. Kotlin only draws. That is what stops the widget
 /// and the app ever disagreeing about whether a class is on.

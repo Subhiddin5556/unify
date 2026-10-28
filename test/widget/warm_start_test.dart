@@ -18,7 +18,7 @@ import '../support/unify_test_app.dart';
 /// Relaunching shows the timetable at once, not after a round trip.
 ///
 /// Reported from the phone: "you do wait some time for the timetable to load
-/// when you relaunch". Readme §10 promises the opposite — render from cache
+/// when you relaunch". `docs/architecture.md` promises the opposite — render from cache
 /// immediately, sync behind it — but the provider awaited the network before
 /// emitting anything and reached the cache only when that threw. So the
 /// offline-first promise held only when the device was actually offline.

@@ -7,7 +7,7 @@ import 'week_parity.dart';
 
 /// Works out what one student sees on one date.
 ///
-/// This is the single source of truth described in README §4. Every screen, the
+/// This is the single source of truth described in `docs/architecture.md`. Every screen, the
 /// home screen widget and the reminder planner render what this returns, so they
 /// can never disagree about whether a class is happening.
 ///

@@ -2,7 +2,7 @@ import 'package:unify/domain/models.dart';
 
 /// Realistic sample lessons, for widget tests.
 ///
-/// Readme §4.7 forbids placeholder content — no "Lesson 1 / Teacher 1". These
+/// `docs/architecture.md` forbids placeholder content — no "Lesson 1 / Teacher 1". These
 /// are the subjects, codes, rooms and names a real second-year computer science
 /// group would see, so a component can be judged on how it looks with real
 /// data.

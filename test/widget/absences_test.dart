@@ -6,9 +6,10 @@ import '../support/unify_test_app.dart';
 
 /// The way from the one number on Profile to the lessons it is made of.
 ///
-/// "You have missed 12 of your 36 hours" is only half an answer, and the half
-/// a student doubts. The other half — which subject, which Tuesday, whose
-/// class — is already on every lesson the portal sends.
+/// "You have missed 12 lessons" is only half an answer, and the half a student
+/// doubts. The other half — which Tuesday, which subject, whose class — is
+/// already on every lesson the portal sends, and reads as a term does: oldest
+/// first, the most recent miss at the bottom.
 void main() {
   setUpAll(() async {
     await loadUnifyFonts();
@@ -27,11 +28,15 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(AbsencesScreen), findsOneWidget);
-    // The subject, the day it was missed, and who takes it.
-    expect(find.text('MATH 201 Linear Algebra'), findsOneWidget);
+    // The day it was missed, leading, then what it was and who took it — one
+    // flat list in date order rather than a pile per subject.
     expect(find.textContaining('Wednesday'), findsWidgets);
-    expect(find.text('Dr. Elena Vasquez'), findsOneWidget);
-    expect(find.text('1 lesson'), findsOneWidget);
+    expect(
+      find.textContaining('MATH 201 Linear Algebra'),
+      findsOneWidget,
+      reason: 'the subject sits under the day, with the teacher',
+    );
+    expect(find.textContaining('Dr. Elena Vasquez'), findsOneWidget);
   });
 
   testWidgets('and comes back', (WidgetTester tester) async {

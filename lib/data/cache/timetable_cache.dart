@@ -7,7 +7,7 @@ import 'timetable_codec.dart';
 
 /// The offline cache.
 ///
-/// Readme §10 is offline-first: render from here immediately, then sync behind
+/// `docs/architecture.md` is offline-first: render from here immediately, then sync behind
 /// it. One JSON payload per student — the data is small and always read whole,
 /// so a relational store would be machinery for its own sake.
 ///

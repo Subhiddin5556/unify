@@ -9,7 +9,7 @@ import '../domain/timetable_data.dart';
 /// What happened when a student typed their portal details.
 ///
 /// Four outcomes, because the sign-in screen says something different about
-/// each. Readme §4.6 does not allow a raw error on screen, so the failure a
+/// each. `docs/architecture.md` does not allow a raw error on screen, so the failure a
 /// repository saw is turned into one of these and the words are chosen above.
 @immutable
 sealed class SignInResult {
@@ -130,7 +130,7 @@ abstract interface class UnifyRepository {
 
   /// What is already on this device, without touching the network.
   ///
-  /// Readme §10 asks the app to render from cache immediately and sync behind
+  /// `docs/architecture.md` asks the app to render from cache immediately and sync behind
   /// it. Null when this device has never synced — a first sign-in, where
   /// waiting is the only honest thing to do.
   Future<StudentSnapshot?> cached();

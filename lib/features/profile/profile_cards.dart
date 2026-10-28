@@ -10,7 +10,7 @@ import '../../l10n/app_localizations.dart';
 ///
 /// The reference design for this screen is the portal's own web profile —
 /// white cards with soft shadows on a grey page. Unify is always dark and has
-/// no shadows anywhere (README §5.4), so a card here is the same thing said in
+/// no shadows anywhere (`docs/design-system.md`), so a card here is the same thing said in
 /// this app's language: a `surface` step above the black page, a continuous
 /// 22px corner, and a hairline where one is needed. The layout, the order and
 /// the content are the reference's; the materials are Unify's.
@@ -106,7 +106,7 @@ class UAbsenceBar extends StatelessWidget {
 /// The banner inside the attendance card.
 ///
 /// Tinted rather than filled — the brand colour at 14% behind its own text,
-/// which is the chip treatment README §5.2 describes — so it reads as part of
+/// which is the chip treatment `docs/design-system.md` describes — so it reads as part of
 /// the card rather than an alert pasted onto it.
 class UCardWarning extends StatelessWidget {
   const UCardWarning({
@@ -151,7 +151,7 @@ class UCardWarning extends StatelessWidget {
 ///
 /// Said in as many words rather than left blank: an empty card is
 /// indistinguishable from a student with no marks, and those are not the same
-/// thing. See README §7.
+/// thing. See `docs/portal-api.md`.
 class UNotAvailableYet extends StatelessWidget {
   const UNotAvailableYet({super.key, required this.body, required this.l10n});
 

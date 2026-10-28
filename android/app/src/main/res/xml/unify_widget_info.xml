@@ -2,7 +2,7 @@
 <!--
   The home screen widget, as the launcher's picker sees it.
 
-  Readme §6.4 asks for two sizes: a 2x1 showing what's now or next, and a 4x2
+  `docs/portal-api.md` asks for two sizes: a 2x1 showing what's now or next, and a 4x2
   showing the next three. One resizable widget covers both, so there is only one
   thing to keep correct.
 -->

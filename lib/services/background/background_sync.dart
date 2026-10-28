@@ -12,7 +12,7 @@ import '../notifications/reminder_scheduler.dart';
 /// The name Android knows the periodic task by.
 const String kSyncTaskName = 'unify.sync';
 
-/// Roughly every six hours, as README §4 asks.
+/// Roughly every six hours, as `docs/architecture.md` asks.
 ///
 /// Android treats this as a floor, not a promise — it batches work to save
 /// battery — which is exactly why reminders are planned a whole week ahead

@@ -33,8 +33,14 @@ class AttendanceCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final int? hours = data.absenceHours;
-    final int limit = data.absenceLimit ?? kDefaultAbsenceLimit;
+    // Every number here is the portal's own. The absences are what its own
+    // register marked, and what they are counted against is either the limit
+    // it states or the lessons it has published — never a figure this app
+    // supplies, because a student reading "12 / 36" cannot tell which half of
+    // it somebody made up.
+    final CourseAttendance overall = overallAttendance(data.subjects);
+    final int? limit = data.absenceLimit;
+    final double used = data.absenceHours?.toDouble() ?? overall.absences;
 
     return UProfileCard(
       icon: UIcons.attendance,
@@ -42,16 +48,23 @@ class AttendanceCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          if (hours != null)
-            // What the portal counts, once it sends it.
+          if (limit != null)
+            // The portal states a limit, so this is how close they are to it,
+            // and that is worth colouring and warning about.
             _AgainstLimit(
-              used: hours.toDouble(),
+              used: used,
               limit: limit,
-              title: l10n.absenceHoursTitle,
+              title: data.absenceHours != null
+                  ? l10n.absenceHoursTitle
+                  : l10n.absencesTitle,
               l10n: l10n,
             )
           else
-            _AgainstMarked(subjects: data.subjects, limit: limit, l10n: l10n),
+            // It states none, so this is the plain fact: lessons missed, of
+            // the lessons there are. No zones and no warning — a threshold
+            // here would be this app's invention, and a warning a student
+            // cannot check against the portal is worse than no warning.
+            _OfTheSemester(overall: overall, used: used, l10n: l10n),
           // The number is only ever half the question. The other half is
           // *which ones*, and the register has it on every lesson already.
           _WhichLessons(l10n: l10n),
@@ -124,6 +137,9 @@ class _AgainstLimit extends StatelessWidget {
 
 /// The way into the list of missed lessons.
 ///
+/// Amber, this app's accent, rather than the blue that means *next* on every
+/// lesson row — this is not a lesson and it is not coming up.
+///
 /// A row rather than a button, and at the foot of the card rather than on the
 /// figure itself: the figure is a fact to read, and a number that depresses
 /// under a finger reads as a control. Tapping anywhere along the row opens the
@@ -147,10 +163,10 @@ class _WhichLessons extends StatelessWidget {
             Expanded(
               child: Text(
                 l10n.absencesOpen,
-                style: UText.body.copyWith(color: UColor.next),
+                style: UText.body.copyWith(color: UColor.now),
               ),
             ),
-            const Icon(UIcons.chevron, size: 18, color: UColor.next),
+            const Icon(UIcons.chevron, size: 18, color: UColor.now),
           ],
         ),
       ),
@@ -163,26 +179,48 @@ String formatAbsences(double value) => value == value.roundToDouble()
     ? value.round().toString()
     : value.toStringAsFixed(1);
 
-/// Absences counted from the register, until the portal sends its own figure.
-class _AgainstMarked extends StatelessWidget {
-  const _AgainstMarked({
-    required this.subjects,
-    required this.limit,
+/// Lessons missed, out of the lessons the portal has published.
+///
+/// Both numbers are `attendance_summary`'s own: the register's count of
+/// absences, and its count of lessons. The app supplies the words and nothing
+/// else. One number and only one — a percentage beside it was a second way of
+/// saying the same thing, and two numbers invite comparison rather than
+/// answering the question.
+class _OfTheSemester extends StatelessWidget {
+  const _OfTheSemester({
+    required this.overall,
+    required this.used,
     required this.l10n,
   });
 
-  final List<CourseAttendance> subjects;
-  final int limit;
+  final CourseAttendance overall;
+  final double used;
   final L l10n;
 
   @override
-  Widget build(BuildContext context) => _AgainstLimit(
-    // One number, and only one: a percentage beside it was a second way of
-    // saying the same thing, and the two invite comparison rather than
-    // answering the question.
-    used: overallAttendance(subjects).absences,
-    limit: limit,
-    title: l10n.absencesTitle,
-    l10n: l10n,
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: <Widget>[
+      Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: <Widget>[
+          Expanded(
+            child: Text(
+              l10n.absencesLessonsLabel,
+              style: UText.subheadline.copyWith(color: UColor.textSecondary),
+            ),
+          ),
+          const SizedBox(width: USpace.s12),
+          Text(
+            l10n.absencesOfLessons(formatAbsences(used), overall.total),
+            style: UText.title2.tabular,
+          ),
+        ],
+      ),
+      if (overall.total > 0) ...<Widget>[
+        const SizedBox(height: USpace.s12),
+        UAbsenceBar(used: used, limit: overall.total, tone: UColor.now),
+      ],
+    ],
   );
 }
