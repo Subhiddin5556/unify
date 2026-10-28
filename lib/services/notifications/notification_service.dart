@@ -55,7 +55,6 @@ enum TestNotification {
   notReady,
 }
 
-
 /// Everything local notifications.
 ///
 /// `docs/development.md`: on every sync the whole plan is cancelled and rebuilt from the

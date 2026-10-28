@@ -22,29 +22,30 @@ import '../shared/lesson_sheet.dart';
 /// for about two results, and finding a class is the whole point. It returns
 /// nothing — a result is read where it is found, in a sheet over the results,
 /// and the screen behind search never changes under it.
-Future<void> openTimetableSearch(BuildContext context) =>
-    Navigator.of(context).push<void>(
-      PageRouteBuilder<void>(
-        pageBuilder: (BuildContext context, _, _) => const SearchScreen(),
-        // The theme's Cupertino page transition drives the slide; this only
-        // has to let the page behind stay visible while it does.
-        transitionsBuilder:
-            (
-              BuildContext context,
-              Animation<double> animation,
-              Animation<double> secondary,
-              Widget child,
-            ) => SlideTransition(
-              position: Tween<Offset>(
-                begin: const Offset(0, 0.04),
-                end: Offset.zero,
-              ).animate(CurvedAnimation(parent: animation, curve: UMotion.easeOut)),
-              child: FadeTransition(opacity: animation, child: child),
-            ),
-        transitionDuration: UMotion.standard,
-        reverseTransitionDuration: UMotion.standard,
-      ),
-    );
+Future<void> openTimetableSearch(
+  BuildContext context,
+) => Navigator.of(context).push<void>(
+  PageRouteBuilder<void>(
+    pageBuilder: (BuildContext context, _, _) => const SearchScreen(),
+    // The theme's Cupertino page transition drives the slide; this only
+    // has to let the page behind stay visible while it does.
+    transitionsBuilder:
+        (
+          BuildContext context,
+          Animation<double> animation,
+          Animation<double> secondary,
+          Widget child,
+        ) => SlideTransition(
+          position: Tween<Offset>(
+            begin: const Offset(0, 0.04),
+            end: Offset.zero,
+          ).animate(CurvedAnimation(parent: animation, curve: UMotion.easeOut)),
+          child: FadeTransition(opacity: animation, child: child),
+        ),
+    transitionDuration: UMotion.standard,
+    reverseTransitionDuration: UMotion.standard,
+  ),
+);
 
 /// Finding a class by subject, teacher or room.
 ///
@@ -89,11 +90,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
 
     final List<SearchHit> hits = data == null || query.isEmpty
         ? const <SearchHit>[]
-        : searchTimetable(
-            data: data.data,
-            query: query,
-            from: now,
-          );
+        : searchTimetable(data: data.data, query: query, from: now);
 
     return ColoredBox(
       color: UColor.bg,
@@ -204,10 +201,7 @@ class _Results extends StatelessWidget {
               child: Column(
                 children: <Widget>[
                   for (final SearchHit hit in group)
-                    ULessonRow(
-                      lesson: hit.lesson,
-                      onTap: () => onOpen(hit),
-                    ),
+                    ULessonRow(lesson: hit.lesson, onTap: () => onOpen(hit)),
                 ],
               ),
             ),

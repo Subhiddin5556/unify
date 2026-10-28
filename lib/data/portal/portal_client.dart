@@ -311,7 +311,8 @@ class PortalClient {
   /// reply is visible as a key with a value rather than as a value.
   static String _shortenSecrets(String body) => body.replaceAllMapped(
     RegExp(r'"([A-Za-z0-9._\-]{24,})"'),
-    (Match m) => '"${m.group(1)!.substring(0, 8)}…(${m.group(1)!.length} chars)"',
+    (Match m) =>
+        '"${m.group(1)!.substring(0, 8)}…(${m.group(1)!.length} chars)"',
   );
 
   /// An empty body is valid JSON-less success (a 204), and a body that isn't

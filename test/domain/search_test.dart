@@ -135,9 +135,9 @@ void main() {
   });
 
   test('results are soonest first', () {
-    final List<DateTime> dates = _search(
-      '407',
-    ).map((SearchHit h) => h.date).toList();
+    final List<DateTime> dates = _search('407')
+        .map((SearchHit h) => h.date)
+        .toList();
     expect(dates, <DateTime>[DateTime(2026, 10, 8), DateTime(2026, 10, 9)]);
   });
 
@@ -197,7 +197,10 @@ void main() {
         code: 'SS 301',
       )..removeWhere((DatedLesson l) => Dates.key(l.date) == '2026-10-08'),
     );
-    expect(_search('sociology', data: data).single.date, DateTime(2026, 10, 15));
+    expect(
+      _search('sociology', data: data).single.date,
+      DateTime(2026, 10, 15),
+    );
   });
 
   test('a cancelled class is still found, and says it is cancelled', () {
@@ -234,9 +237,6 @@ void main() {
   });
 
   test('nothing is offered from after the semester ends', () {
-    expect(
-      _search('sociology', from: DateTime(2026, 12, 19)),
-      isEmpty,
-    );
+    expect(_search('sociology', from: DateTime(2026, 12, 19)), isEmpty);
   });
 }

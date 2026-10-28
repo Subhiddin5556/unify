@@ -75,7 +75,9 @@ void main() {
 
   test('a letter where a number was expected stays a letter', () {
     final Grades grades = PortalGradesParse.parse(
-      jsonDecode('[{"course": "PE 101 — Physical Education", "grade": "зачёт"}]'),
+      jsonDecode(
+        '[{"course": "PE 101 — Physical Education", "grade": "зачёт"}]',
+      ),
     );
 
     expect(grades.courses.single.letter, 'зачёт');

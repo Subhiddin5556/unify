@@ -18,12 +18,7 @@ Duration motionDuration(BuildContext context, [Duration? duration]) =>
 /// Used on first load only — never on every rebuild, which is what makes lists
 /// feel restless.
 class UEnter extends StatefulWidget {
-  const UEnter({
-    super.key,
-    required this.child,
-    this.index = 0,
-    this.rise = 8,
-  });
+  const UEnter({super.key, required this.child, this.index = 0, this.rise = 8});
 
   final Widget child;
   final int index;

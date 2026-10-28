@@ -80,8 +80,9 @@ void main() {
 
     // Rendered, not merely present: a RenderParagraph that had to ellipsise
     // would report overflow here.
-    final RenderParagraph paragraph =
-        tester.renderObject<RenderParagraph>(detail);
+    final RenderParagraph paragraph = tester.renderObject<RenderParagraph>(
+      detail,
+    );
     expect(
       paragraph.didExceedMaxLines,
       isFalse,
@@ -116,14 +117,20 @@ void main() {
     ) async {
       await _pump(tester, _lesson(status: AttendanceStatus.absent));
 
-      expect(tester.widget<Icon>(find.byIcon(UIcons.close)).color, UColor.danger);
+      expect(
+        tester.widget<Icon>(find.byIcon(UIcons.close)).color,
+        UColor.danger,
+      );
     });
 
     testWidgets('a clock for late and a dash for excused, uncoloured', (
       WidgetTester tester,
     ) async {
       await _pump(tester, _lesson(status: AttendanceStatus.late));
-      expect(tester.widget<Icon>(find.byIcon(UIcons.late)).color, UColor.textSecondary);
+      expect(
+        tester.widget<Icon>(find.byIcon(UIcons.late)).color,
+        UColor.textSecondary,
+      );
 
       await _pump(tester, _lesson(status: AttendanceStatus.excused));
       expect(
@@ -144,15 +151,16 @@ void main() {
       expect(find.byIcon(UIcons.excused), findsNothing);
     });
 
-    testWidgets('the row keeps its width either way, so a week does not reflow', (
-      WidgetTester tester,
-    ) async {
-      await _pump(tester, _lesson(status: AttendanceStatus.present));
-      final double marked = tester.getSize(find.byType(ULessonRow)).width;
+    testWidgets(
+      'the row keeps its width either way, so a week does not reflow',
+      (WidgetTester tester) async {
+        await _pump(tester, _lesson(status: AttendanceStatus.present));
+        final double marked = tester.getSize(find.byType(ULessonRow)).width;
 
-      await _pump(tester, _lesson());
-      expect(tester.getSize(find.byType(ULessonRow)).width, marked);
-    });
+        await _pump(tester, _lesson());
+        expect(tester.getSize(find.byType(ULessonRow)).width, marked);
+      },
+    );
 
     testWidgets('a screen reader is told which state it is', (
       WidgetTester tester,

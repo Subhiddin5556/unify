@@ -32,11 +32,7 @@ void main() {
   });
 
   testWidgets('sign in', (WidgetTester tester) async {
-    await pumpUnifyWithProviders(
-      tester,
-      const SignInScreen(),
-      signedIn: false,
-    );
+    await pumpUnifyWithProviders(tester, const SignInScreen(), signedIn: false);
     await _shot(tester, 'screen_sign_in');
   });
 

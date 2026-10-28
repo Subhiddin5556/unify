@@ -147,16 +147,12 @@ class _TabState extends State<_Tab> with SingleTickerProviderStateMixin {
       return;
     }
     _settle.value = 1.12;
-    _settle.animateWith(
-      SpringSimulation(UMotion.press, _settle.value, 1, 0),
-    );
+    _settle.animateWith(SpringSimulation(UMotion.press, _settle.value, 1, 0));
   }
 
   @override
   Widget build(BuildContext context) {
-    final Color color = widget.isSelected
-        ? widget.accent
-        : UColor.textTertiary;
+    final Color color = widget.isSelected ? widget.accent : UColor.textTertiary;
 
     return Semantics(
       button: true,

@@ -47,8 +47,7 @@ class UDayTimeline extends StatelessWidget {
     return UClock(
       interval: const Duration(minutes: 1),
       now: now,
-      builder: (BuildContext context, DateTime at) =>
-          _build(context, at),
+      builder: (BuildContext context, DateTime at) => _build(context, at),
     );
   }
 
@@ -96,7 +95,10 @@ class UDayTimeline extends StatelessWidget {
 
     return USurface(
       padding: const EdgeInsets.symmetric(horizontal: USpace.s16),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: rows),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: rows,
+      ),
     );
   }
 
@@ -124,7 +126,9 @@ class _NowLine extends StatelessWidget {
               ),
             ),
           ),
-          Expanded(child: ColoredBox(color: UColor.now, child: SizedBox(height: 1))),
+          Expanded(
+            child: ColoredBox(color: UColor.now, child: SizedBox(height: 1)),
+          ),
         ],
       ),
     ),

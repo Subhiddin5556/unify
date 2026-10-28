@@ -7,7 +7,8 @@ import 'models/dated_lesson.dart';
 /// it can see things the app was not given. This is for the subjects it leaves
 /// out, counted from the register the app does have.
 List<CourseAttendance> summariseAttendance(List<DatedLesson> lessons) {
-  final Map<String, List<DatedLesson>> bySubject = <String, List<DatedLesson>>{};
+  final Map<String, List<DatedLesson>> bySubject =
+      <String, List<DatedLesson>>{};
   for (final DatedLesson lesson in lessons) {
     if (lesson.isCancelled) {
       continue;

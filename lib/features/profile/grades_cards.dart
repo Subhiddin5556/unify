@@ -38,8 +38,7 @@ class GpaCard extends StatelessWidget {
                 l10n: l10n,
               ),
             ),
-          if (both)
-            Container(width: 1, height: 56, color: UColor.hairline),
+          if (both) Container(width: 1, height: 56, color: UColor.hairline),
           if (gpa.cumulative != null)
             Expanded(
               child: _Figure(

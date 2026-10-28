@@ -78,9 +78,7 @@ final class LocalTime implements Comparable<LocalTime> {
 
   @override
   bool operator ==(Object other) =>
-      other is LocalTime &&
-      other.hour == hour &&
-      other.minute == minute;
+      other is LocalTime && other.hour == hour && other.minute == minute;
 
   @override
   int get hashCode => minutesFromMidnight;

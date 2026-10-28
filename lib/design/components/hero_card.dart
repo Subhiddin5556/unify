@@ -163,7 +163,9 @@ class _NextBody extends StatelessWidget {
         const SizedBox(height: USpace.s4),
         Text(
           _details(l10n, lesson),
-          style: UText.subheadline.copyWith(color: UColor.textSecondary).tabular,
+          style: UText.subheadline
+              .copyWith(color: UColor.textSecondary)
+              .tabular,
           maxLines: 2,
         ),
         const SizedBox(height: USpace.s16),
@@ -171,9 +173,10 @@ class _NextBody extends StatelessWidget {
         UClock(
           interval: const Duration(seconds: 30),
           now: now,
-          builder: (BuildContext context, DateTime at) =>
-              Text(_countdown(l10n, lesson.startsAt.difference(at)),
-                  style: UText.countdown),
+          builder: (BuildContext context, DateTime at) => Text(
+            _countdown(l10n, lesson.startsAt.difference(at)),
+            style: UText.countdown,
+          ),
         ),
       ],
     );

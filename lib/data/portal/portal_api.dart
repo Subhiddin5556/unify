@@ -176,8 +176,13 @@ class PortalApi {
         .map((MapEntry<String, Object?> e) {
           final String name = e.key;
           // Never print the token itself, whatever it is called.
-          if (<String>['token', 'access', 'access_token', 'key', 'jwt']
-              .contains(name.toLowerCase())) {
+          if (<String>[
+            'token',
+            'access',
+            'access_token',
+            'key',
+            'jwt',
+          ].contains(name.toLowerCase())) {
             return '$name=<token>';
           }
           final String value = e.value is Map || e.value is List

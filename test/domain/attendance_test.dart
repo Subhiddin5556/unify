@@ -65,29 +65,6 @@ void main() {
       expect(excused.marked, 12);
     });
 
-    test('a standing is only given when it is worth saying', () {
-      CourseAttendance at(int present, int absent) => CourseAttendance(
-        courseCode: 'X 101',
-        courseName: 'Anything',
-        present: present,
-        absent: absent,
-        total: present + absent,
-      );
-
-      // Nothing marked: no rate, so nothing to warn about.
-      expect(at(0, 0).standing, AttendanceStanding.tooEarly);
-      expect(at(0, 0).standing.needsSaying, isFalse);
-      // 80% — fine, and said with silence.
-      expect(at(8, 2).standing, AttendanceStanding.fine);
-      expect(at(8, 2).standing.needsSaying, isFalse);
-      // Exactly 75 is still fine; the banner is for *below* it.
-      expect(at(75, 25).standing, AttendanceStanding.fine);
-      expect(at(74, 26).standing, AttendanceStanding.low);
-      // 59% — barred-from-exams territory.
-      expect(at(59, 41).standing, AttendanceStanding.critical);
-      expect(at(59, 41).standing.needsSaying, isTrue);
-    });
-
     test('a late arrival is attendance, and costs nothing', () {
       // Settled by holding the app next to the portal's own web profile: the
       // app said two absences more than the registry did, and the student had
@@ -177,14 +154,12 @@ void main() {
     );
 
     test('counts a subject from its own lessons', () {
-      final List<CourseAttendance> summary = summariseAttendance(
-        <DatedLesson>[
-          lesson('01', AttendanceStatus.present),
-          lesson('02', AttendanceStatus.present),
-          lesson('03', AttendanceStatus.absent),
-          lesson('04', AttendanceStatus.notMarked),
-        ],
-      );
+      final List<CourseAttendance> summary = summariseAttendance(<DatedLesson>[
+        lesson('01', AttendanceStatus.present),
+        lesson('02', AttendanceStatus.present),
+        lesson('03', AttendanceStatus.absent),
+        lesson('04', AttendanceStatus.notMarked),
+      ]);
       expect(summary, hasLength(1));
       expect(summary.single.present, 2);
       expect(summary.single.absent, 1);
@@ -208,7 +183,10 @@ void main() {
       );
       // The name decides it when either side has none.
       expect(
-        sameSubject(row(null, 'Physical Education'), row('PE 101', 'Physical education')),
+        sameSubject(
+          row(null, 'Physical Education'),
+          row('PE 101', 'Physical education'),
+        ),
         isTrue,
       );
       // And two different subjects stay two subjects.
@@ -223,19 +201,17 @@ void main() {
     });
 
     test('a dropped lesson is not held against anyone', () {
-      final List<CourseAttendance> summary = summariseAttendance(
-        <DatedLesson>[
-          lesson('01', AttendanceStatus.present),
-          DatedLesson(
-            date: DateTime(2026, 9, 2),
-            start: const LocalTime(8, 0),
-            end: const LocalTime(9, 20),
-            subject: 'Genetics',
-            courseCode: 'BIO 203',
-            isCancelled: true,
-          ),
-        ],
-      );
+      final List<CourseAttendance> summary = summariseAttendance(<DatedLesson>[
+        lesson('01', AttendanceStatus.present),
+        DatedLesson(
+          date: DateTime(2026, 9, 2),
+          start: const LocalTime(8, 0),
+          end: const LocalTime(9, 20),
+          subject: 'Genetics',
+          courseCode: 'BIO 203',
+          isCancelled: true,
+        ),
+      ]);
       expect(summary.single.total, 1);
     });
   });

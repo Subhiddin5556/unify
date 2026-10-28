@@ -90,7 +90,10 @@ abstract final class PortalUpdatesParse {
       title: title ?? '',
       body: body ?? '',
       postedAt: Json.date(
-        raw['published_at'] ?? raw['created_at'] ?? raw['date'] ?? raw['posted_at'],
+        raw['published_at'] ??
+            raw['created_at'] ??
+            raw['date'] ??
+            raw['posted_at'],
       ),
       author: Json.first(raw, <String>[
         'author',

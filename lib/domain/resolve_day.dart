@@ -22,10 +22,7 @@ import 'week_parity.dart';
 /// day had to be rebuilt from all four. The portal sends one student's own
 /// lessons with their dates already decided, so the only thing left to decide
 /// is which of them is today's.
-ResolvedDay resolveDay({
-  required DateTime date,
-  required TimetableData data,
-}) {
+ResolvedDay resolveDay({required DateTime date, required TimetableData data}) {
   final DateTime day = Dates.only(date);
   final Semester? semester = data.semester;
 

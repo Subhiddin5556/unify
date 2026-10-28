@@ -23,8 +23,11 @@ class DayEmptyState extends StatelessWidget {
     final L l10n = L.of(context);
     final double size = compact ? 72 : 96;
 
-    final (Widget illustration, String title, String subtitle) =
-        switch (day.state) {
+    final (
+      Widget illustration,
+      String title,
+      String subtitle,
+    ) = switch (day.state) {
       DayState.weekend => (
         UIllustration.moon(size: size),
         l10n.emptyWeekend,
@@ -48,7 +51,9 @@ class DayEmptyState extends StatelessWidget {
     };
 
     return Padding(
-      padding: EdgeInsets.symmetric(vertical: compact ? USpace.s24 : USpace.s40),
+      padding: EdgeInsets.symmetric(
+        vertical: compact ? USpace.s24 : USpace.s40,
+      ),
       child: Column(
         children: <Widget>[
           illustration,

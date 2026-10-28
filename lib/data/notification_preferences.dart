@@ -73,22 +73,17 @@ class NotificationPrefsStore {
       dailySummary: await _prefs.getBool(_summaryKey) ?? d.dailySummary,
       summaryTime: LocalTime.fromMinutes(summaryMinutes),
       beforeClass: await _prefs.getBool(_beforeKey) ?? d.beforeClass,
-      minutesBefore:
-          await _prefs.getInt(_beforeMinutesKey) ?? d.minutesBefore,
+      minutesBefore: await _prefs.getInt(_beforeMinutesKey) ?? d.minutesBefore,
     );
   }
 
   Future<void> save(NotificationPrefs prefs) async {
     await _prefs.setBool(_summaryKey, prefs.dailySummary);
-    await _prefs.setInt(
-      _summaryTimeKey,
-      prefs.summaryTime.minutesFromMidnight,
-    );
+    await _prefs.setInt(_summaryTimeKey, prefs.summaryTime.minutesFromMidnight);
     await _prefs.setBool(_beforeKey, prefs.beforeClass);
     await _prefs.setInt(_beforeMinutesKey, prefs.minutesBefore);
   }
 }
-
 
 /// When the Updates feed was last looked at.
 ///

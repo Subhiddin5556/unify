@@ -70,7 +70,9 @@ class UnifyMarkPainter extends CustomPainter {
   /// fill and an edge to stop at; here it has a black screen and neither, and
   /// at the icon's own size and opacity it reads as a smudge over the top half
   /// of the sign-in screen rather than as light behind a mark.
-  static const List<({Color colour, Offset centre, double radius, double alpha})>
+  static const List<
+    ({Color colour, Offset centre, double radius, double alpha})
+  >
   _lights = <({Color colour, Offset centre, double radius, double alpha})>[
     (colour: UColor.now, centre: Offset(372, 378), radius: 360, alpha: 0.22),
     (colour: UColor.next, centre: Offset(652, 658), radius: 360, alpha: 0.20),
@@ -132,13 +134,9 @@ class UnifyMarkPainter extends CustomPainter {
   /// canvas so nothing is drawn where the gradient has already faded out.
   void _paintGlow(Canvas canvas) {
     final double opacity = (progress * 2.2).clamp(0.0, 1.0);
-    for (final ({
-      Color colour,
-      Offset centre,
-      double radius,
-      double alpha,
-    })
-    light in _lights) {
+    for (final ({Color colour, Offset centre, double radius, double alpha})
+        light
+        in _lights) {
       canvas.drawCircle(
         light.centre,
         light.radius,

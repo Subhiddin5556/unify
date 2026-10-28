@@ -90,27 +90,25 @@ Future<void> pumpUnify(
   await tester.pumpWidget(wrap == null ? app : wrap(app));
 }
 
-Widget _unifyApp(Widget child, {required double textScale}) =>
-    MaterialApp(
-      debugShowCheckedModeBanner: false,
-      theme: buildUnifyTheme(),
-      locale: const Locale('en'),
-      localizationsDelegates: L.localizationsDelegates,
-      supportedLocales: L.supportedLocales,
-      // Matches UnifyApp: no Scaffold anywhere, so the default text style has
-      // to come from here or Flutter uses its yellow-underlined error style.
-      home: child,
-      builder: (BuildContext context, Widget? inner) => MediaQuery(
-        // `docs/architecture.md`: system text scaling to 1.3x must never clip or overlap.
-        data: MediaQuery.of(context).copyWith(
-          textScaler: TextScaler.linear(textScale),
-        ),
-        child: DefaultTextStyle(
-          style: UText.body,
-          child: inner ?? const SizedBox.shrink(),
-        ),
-      ),
-    );
+Widget _unifyApp(Widget child, {required double textScale}) => MaterialApp(
+  debugShowCheckedModeBanner: false,
+  theme: buildUnifyTheme(),
+  locale: const Locale('en'),
+  localizationsDelegates: L.localizationsDelegates,
+  supportedLocales: L.supportedLocales,
+  // Matches UnifyApp: no Scaffold anywhere, so the default text style has
+  // to come from here or Flutter uses its yellow-underlined error style.
+  home: child,
+  builder: (BuildContext context, Widget? inner) => MediaQuery(
+    // `docs/architecture.md`: system text scaling to 1.3x must never clip or overlap.
+    data: MediaQuery.of(context)
+        .copyWith(textScaler: TextScaler.linear(textScale)),
+    child: DefaultTextStyle(
+      style: UText.body,
+      child: inner ?? const SizedBox.shrink(),
+    ),
+  ),
+);
 
 /// A fixed moment, so every rendered preview and widget test is deterministic.
 ///

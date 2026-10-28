@@ -101,9 +101,7 @@ class USecondaryButton extends StatelessWidget {
                 child: Text(
                   label,
                   style: UText.headline.copyWith(
-                    color: enabled
-                        ? UColor.textPrimary
-                        : UColor.textTertiary,
+                    color: enabled ? UColor.textPrimary : UColor.textTertiary,
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -132,9 +130,7 @@ class UTextButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color color = destructive
-        ? UColor.danger
-        : UAccent.colorOf(context);
+    final Color color = destructive ? UColor.danger : UAccent.colorOf(context);
     return UPressable(
       onTap: onPressed,
       semanticLabel: label,

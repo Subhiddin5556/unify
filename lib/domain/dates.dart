@@ -12,10 +12,11 @@ abstract final class Dates {
   /// Whole calendar days from [from] to [to]. Negative if [to] is earlier.
   ///
   /// Counted in UTC, which has no DST, so a day is always exactly a day.
-  static int between(DateTime from, DateTime to) =>
-      DateTime.utc(to.year, to.month, to.day)
-          .difference(DateTime.utc(from.year, from.month, from.day))
-          .inDays;
+  static int between(DateTime from, DateTime to) => DateTime.utc(
+    to.year,
+    to.month,
+    to.day,
+  ).difference(DateTime.utc(from.year, from.month, from.day)).inDays;
 
   /// The Monday of [date]'s week. Weeks start on Monday.
   static DateTime startOfWeek(DateTime date) =>

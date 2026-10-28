@@ -14,29 +14,28 @@ import '../../domain/timetable_data.dart';
 import '../../l10n/app_localizations.dart';
 
 /// Opens the list of missed lessons.
-Future<void> openAbsences(BuildContext context) =>
-    Navigator.of(context).push<void>(
-      PageRouteBuilder<void>(
-        pageBuilder: (BuildContext context, _, _) => const AbsencesScreen(),
-        transitionsBuilder:
-            (
-              BuildContext context,
-              Animation<double> animation,
-              Animation<double> secondary,
-              Widget child,
-            ) => SlideTransition(
-              position: Tween<Offset>(
-                begin: const Offset(0, 0.04),
-                end: Offset.zero,
-              ).animate(
-                CurvedAnimation(parent: animation, curve: UMotion.easeOut),
-              ),
-              child: FadeTransition(opacity: animation, child: child),
-            ),
-        transitionDuration: UMotion.standard,
-        reverseTransitionDuration: UMotion.standard,
-      ),
-    );
+Future<void> openAbsences(
+  BuildContext context,
+) => Navigator.of(context).push<void>(
+  PageRouteBuilder<void>(
+    pageBuilder: (BuildContext context, _, _) => const AbsencesScreen(),
+    transitionsBuilder:
+        (
+          BuildContext context,
+          Animation<double> animation,
+          Animation<double> secondary,
+          Widget child,
+        ) => SlideTransition(
+          position: Tween<Offset>(
+            begin: const Offset(0, 0.04),
+            end: Offset.zero,
+          ).animate(CurvedAnimation(parent: animation, curve: UMotion.easeOut)),
+          child: FadeTransition(opacity: animation, child: child),
+        ),
+    transitionDuration: UMotion.standard,
+    reverseTransitionDuration: UMotion.standard,
+  ),
+);
 
 /// Which lessons were missed, in which subjects, on which days.
 ///
@@ -64,8 +63,7 @@ class AbsencesScreen extends ConsumerWidget {
     // higher than the lessons this list can name, the difference is said out
     // loud rather than left as two numbers that disagree.
     final CourseAttendance overall = overallAttendance(timetable.subjects);
-    final int official =
-        timetable.absenceHours ?? overall.absences.round();
+    final int official = timetable.absenceHours ?? overall.absences.round();
 
     return ColoredBox(
       color: UColor.bg,
@@ -100,7 +98,11 @@ class AbsencesScreen extends ConsumerWidget {
                           ),
                           child: Column(
                             children: <Widget>[
-                              for (int i = 0; i < missed.length; i++) ...<Widget>[
+                              for (
+                                int i = 0;
+                                i < missed.length;
+                                i++
+                              ) ...<Widget>[
                                 if (i > 0)
                                   const ColoredBox(
                                     color: UColor.hairline,

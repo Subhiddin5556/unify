@@ -85,10 +85,7 @@ class _LessonSheetBody extends StatelessWidget {
           const SizedBox(height: USpace.s20),
           _Row(
             label: l10n.labelTime,
-            value: l10n.timeRange(
-              lesson.start.format(),
-              lesson.end.format(),
-            ),
+            value: l10n.timeRange(lesson.start.format(), lesson.end.format()),
             tabular: true,
           ),
           _Row(
@@ -186,9 +183,7 @@ class _Row extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final TextStyle valueStyle = tabular
-        ? UText.body.tabular
-        : UText.body;
+    final TextStyle valueStyle = tabular ? UText.body.tabular : UText.body;
     return Padding(
       padding: const EdgeInsets.only(bottom: USpace.s8),
       child: Row(

@@ -171,7 +171,10 @@ void main() {
   group('a session survives the app being closed', () {
     /// Starts the app from cold with whatever the keystore already holds,
     /// exactly as a relaunch does.
-    Future<void> launchWith(WidgetTester tester, {required bool signedIn}) async {
+    Future<void> launchWith(
+      WidgetTester tester, {
+      required bool signedIn,
+    }) async {
       tester.view.devicePixelRatio = 2;
       tester.view.physicalSize = kPhone * 2;
       addTearDown(tester.view.reset);

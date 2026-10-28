@@ -31,8 +31,23 @@ class ULessonRow extends StatelessWidget {
   /// Fades the row. Driven by the clock, so the caller decides when.
   final bool isPast;
 
+  /// How wide the time column is at the ordinary text size.
+  ///
+  /// It holds "08:00" in tabular figures, which is the widest thing it will
+  /// ever be asked to hold, with a little air after it.
   static const double _timeColumn = 46;
+
   static const double _barWidth = 3;
+
+  /// The same column, grown by however much the student has scaled their text.
+  ///
+  /// A fixed 46 broke "08:00" over two lines at 1.3× on a narrow phone — the
+  /// row read "08:0" then "0", which is worse than useless on the one part of
+  /// a timetable somebody is actually looking for. Nothing threw, because
+  /// wrapping is not an overflow, so the accessibility tests had nothing to
+  /// catch; `timeColumnWidth` is now asserted directly.
+  static double timeColumnWidth(BuildContext context) =>
+      MediaQuery.textScalerOf(context).scale(_timeColumn);
 
   @override
   Widget build(BuildContext context) {
@@ -46,11 +61,11 @@ class ULessonRow extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           SizedBox(
-            width: _timeColumn,
+            width: timeColumnWidth(context),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                Text(lesson.start.format(), style: _startStyle),
+                Text(lesson.start.format(), style: startStyle),
                 const SizedBox(height: 2),
                 Text(lesson.end.format(), style: _endStyle),
               ],
@@ -68,7 +83,9 @@ class ULessonRow extends StatelessWidget {
             ),
           ),
           const SizedBox(width: USpace.s12),
-          Expanded(child: _Details(lesson: lesson, l10n: l10n)),
+          Expanded(
+            child: _Details(lesson: lesson, l10n: l10n),
+          ),
           // The register, in the corner furthest from the subject name so the
           // two never fight for the same pixels.
           UAttendanceMark(status: lesson.status, l10n: l10n),
@@ -91,7 +108,9 @@ class ULessonRow extends StatelessWidget {
     );
   }
 
-  TextStyle get _startStyle => UText.subheadline
+  /// The start time's style, which is also the widest thing the time column
+  /// ever has to hold — the accessibility tests measure against it.
+  static TextStyle get startStyle => UText.subheadline
       .copyWith(fontWeight: FontWeight.w600, color: UColor.textPrimary)
       .tabular;
 
@@ -164,7 +183,6 @@ class _Details extends StatelessWidget {
             ],
           ),
         ],
-
       ],
     );
   }
@@ -210,8 +228,9 @@ class UBreakRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(
-      left: ULessonRow._timeColumn + USpace.s12,
+    // Lines up with the lesson rows above and below, at any text size.
+    padding: EdgeInsets.only(
+      left: ULessonRow.timeColumnWidth(context) + USpace.s12,
       top: USpace.s4,
       bottom: USpace.s4,
     ),

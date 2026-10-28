@@ -97,13 +97,15 @@ class _LargeTitleDelegate extends SliverPersistentHeaderDelegate {
   double get minExtent => topInset + ULargeTitleScaffold.barHeight;
 
   @override
-  double get maxExtent => ULargeTitleScaffold.maxHeaderExtent(
-    topInset,
-    eyebrow != null,
-  );
+  double get maxExtent =>
+      ULargeTitleScaffold.maxHeaderExtent(topInset, eyebrow != null);
 
   @override
-  Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) {
+  Widget build(
+    BuildContext context,
+    double shrinkOffset,
+    bool overlapsContent,
+  ) {
     final double range = math.max(maxExtent - minExtent, 1);
     // 0 while fully expanded, 1 once fully collapsed.
     final double t = (shrinkOffset / range).clamp(0.0, 1.0);
@@ -179,12 +181,16 @@ class _LargeTitleDelegate extends SliverPersistentHeaderDelegate {
         SizedBox(height: topInset),
         bar,
         // Collapses to nothing as the header shrinks.
-        Expanded(child: ClipRect(child: OverflowBox(
-          alignment: Alignment.bottomLeft,
-          minHeight: 0,
-          maxHeight: double.infinity,
-          child: largeTitle,
-        ))),
+        Expanded(
+          child: ClipRect(
+            child: OverflowBox(
+              alignment: Alignment.bottomLeft,
+              minHeight: 0,
+              maxHeight: double.infinity,
+              child: largeTitle,
+            ),
+          ),
+        ),
       ],
     );
 

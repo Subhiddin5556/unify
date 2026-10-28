@@ -232,9 +232,7 @@ abstract final class PortalParse {
       // [sameSubject]. Comparing the printed label instead counted a subject
       // twice whenever the two replies spelled it differently, and every
       // absence in it with it.
-      if (!summary.any(
-        (CourseAttendance known) => sameSubject(known, derived),
-      ))
+      if (!summary.any((CourseAttendance known) => sameSubject(known, derived)))
         derived,
   ];
 

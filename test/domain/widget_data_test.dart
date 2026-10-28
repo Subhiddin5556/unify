@@ -88,10 +88,9 @@ void main() {
         _lesson('l2', DateTime.monday, 11, 'Data Structures'),
       ],
     );
-    expect(
-      data.entries.map((WidgetEntry e) => e.subject),
-      <String>['Data Structures'],
-    );
+    expect(data.entries.map((WidgetEntry e) => e.subject), <String>[
+      'Data Structures',
+    ]);
   });
 
   test("once today is done, it shows tomorrow's first class", () {
@@ -111,7 +110,9 @@ void main() {
   test('with nothing today and nothing tomorrow, it says so', () {
     final WidgetData data = build(
       now: DateTime(2026, 10, 10, 20),
-      lessons: <DatedLesson>[_lesson('l1', DateTime.monday, 8, 'Linear Algebra')],
+      lessons: <DatedLesson>[
+        _lesson('l1', DateTime.monday, 8, 'Linear Algebra'),
+      ],
     );
 
     expect(data.isEmpty, isTrue);

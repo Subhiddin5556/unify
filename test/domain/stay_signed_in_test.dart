@@ -35,10 +35,7 @@ void main() {
     InMemoryPortalCredentials store,
     void Function() expire,
   })
-  portal({
-    required List<String> tokens,
-    required Map<String, int> calls,
-  }) {
+  portal({required List<String> tokens, required Map<String, int> calls}) {
     final InMemoryPortalCredentials store = InMemoryPortalCredentials();
     int issued = 0;
     String? live;
@@ -91,90 +88,98 @@ void main() {
     );
   }
 
-  test('staying signed in keeps the password, and not staying does not', () async {
-    final Map<String, int> calls = <String, int>{};
-    final ({
-      PortalRepository repository,
-      InMemoryPortalCredentials store,
-      void Function() expire,
-    })
-    kept = portal(tokens: <String>['t1'], calls: calls);
+  test(
+    'staying signed in keeps the password, and not staying does not',
+    () async {
+      final Map<String, int> calls = <String, int>{};
+      final ({
+        PortalRepository repository,
+        InMemoryPortalCredentials store,
+        void Function() expire,
+      })
+      kept = portal(tokens: <String>['t1'], calls: calls);
 
-    await kept.repository.signIn(
-      username: '210145',
-      password: 'hunter2',
-      staySignedIn: true,
-    );
-    expect(
-      (await kept.store.read())!.password,
-      'hunter2',
-      reason: 'the renewal has nothing to send without it',
-    );
-    expect((await kept.store.read())!.canRenew, isTrue);
+      await kept.repository.signIn(
+        username: '210145',
+        password: 'hunter2',
+        staySignedIn: true,
+      );
+      expect(
+        (await kept.store.read())!.password,
+        'hunter2',
+        reason: 'the renewal has nothing to send without it',
+      );
+      expect((await kept.store.read())!.canRenew, isTrue);
 
-    final ({
-      PortalRepository repository,
-      InMemoryPortalCredentials store,
-      void Function() expire,
-    })
-    not = portal(tokens: <String>['t1'], calls: <String, int>{});
+      final ({
+        PortalRepository repository,
+        InMemoryPortalCredentials store,
+        void Function() expire,
+      })
+      not = portal(tokens: <String>['t1'], calls: <String, int>{});
 
-    await not.repository.signIn(
-      username: '210145',
-      password: 'hunter2',
-      staySignedIn: false,
-    );
-    expect(
-      (await not.store.read())!.password,
-      isNull,
-      reason: 'turning the switch off has to actually not store it',
-    );
-    expect((await not.store.read())!.canRenew, isFalse);
-  });
+      await not.repository.signIn(
+        username: '210145',
+        password: 'hunter2',
+        staySignedIn: false,
+      );
+      expect(
+        (await not.store.read())!.password,
+        isNull,
+        reason: 'turning the switch off has to actually not store it',
+      );
+      expect((await not.store.read())!.canRenew, isFalse);
+    },
+  );
 
-  test('an expired token is replaced without anyone being signed out', () async {
-    final Map<String, int> calls = <String, int>{};
-    final ({
-      PortalRepository repository,
-      InMemoryPortalCredentials store,
-      void Function() expire,
-    })
-    p = portal(tokens: <String>['t1', 't2'], calls: calls);
+  test(
+    'an expired token is replaced without anyone being signed out',
+    () async {
+      final Map<String, int> calls = <String, int>{};
+      final ({
+        PortalRepository repository,
+        InMemoryPortalCredentials store,
+        void Function() expire,
+      })
+      p = portal(tokens: <String>['t1', 't2'], calls: calls);
 
-    await p.repository.signIn(
-      username: '210145',
-      password: 'hunter2',
-      staySignedIn: true,
-    );
-    // The token in the keystore is now dead — exactly the state a student
-    // relaunching after a few days is in.
-    p.expire();
-    calls.clear();
+      await p.repository.signIn(
+        username: '210145',
+        password: 'hunter2',
+        staySignedIn: true,
+      );
+      // The token in the keystore is now dead — exactly the state a student
+      // relaunching after a few days is in.
+      p.expire();
+      calls.clear();
 
-    final SyncOutcome outcome = await p.repository.sync();
+      final SyncOutcome outcome = await p.repository.sync();
 
-    expect(
-      outcome,
-      isA<Synced>(),
-      reason: 'the semester must arrive, not a trip back to the sign-in screen',
-    );
-    expect(calls['login'], 1, reason: 'one renewal, not a retry loop');
-    expect(
-      calls['schedule'],
-      2,
-      reason: 'the 401, then the same call again with the fresh token',
-    );
-    expect(
-      (await p.store.read())?.token,
-      't2',
-      reason: 'a renewal that does not store its token renews again next launch',
-    );
-    expect(
-      (await p.store.read())?.password,
-      'hunter2',
-      reason: 'and it must still be able to renew the time after that',
-    );
-  });
+      expect(
+        outcome,
+        isA<Synced>(),
+        reason:
+            'the semester must arrive, not a trip back to the sign-in screen',
+      );
+      expect(calls['login'], 1, reason: 'one renewal, not a retry loop');
+      expect(
+        calls['schedule'],
+        2,
+        reason: 'the 401, then the same call again with the fresh token',
+      );
+      expect(
+        (await p.store.read())?.token,
+        't2',
+        reason:
+            'a renewal that does not store its token renews again next launch',
+      );
+      expect(
+        (await p.store.read())?.password,
+        'hunter2',
+        reason: 'and it must still be able to renew the time after that',
+      );
+    },
+  );
 
   test('four calls at once share one renewal', () async {
     final Map<String, int> calls = <String, int>{};
@@ -230,9 +235,11 @@ void main() {
           .where((String segment) => segment.isNotEmpty)
           .last;
       calls[path] = (calls[path] ?? 0) + 1;
-      return http.Response('{"detail":"no"}', 401, headers: <String, String>{
-        'content-type': 'application/json',
-      });
+      return http.Response(
+        '{"detail":"no"}',
+        401,
+        headers: <String, String>{'content-type': 'application/json'},
+      );
     });
 
     final PortalRepository repository = PortalRepository(
@@ -262,31 +269,34 @@ void main() {
     );
   });
 
-  test('without a kept password, an expired token still ends the session', () async {
-    final Map<String, int> calls = <String, int>{};
-    final ({
-      PortalRepository repository,
-      InMemoryPortalCredentials store,
-      void Function() expire,
-    })
-    p = portal(tokens: <String>['t1', 't2'], calls: calls);
+  test(
+    'without a kept password, an expired token still ends the session',
+    () async {
+      final Map<String, int> calls = <String, int>{};
+      final ({
+        PortalRepository repository,
+        InMemoryPortalCredentials store,
+        void Function() expire,
+      })
+      p = portal(tokens: <String>['t1', 't2'], calls: calls);
 
-    await p.repository.signIn(
-      username: '210145',
-      password: 'hunter2',
-      staySignedIn: false,
-    );
-    p.expire();
-    calls.clear();
+      await p.repository.signIn(
+        username: '210145',
+        password: 'hunter2',
+        staySignedIn: false,
+      );
+      p.expire();
+      calls.clear();
 
-    expect(await p.repository.sync(), isA<SyncSignedOut>());
-    expect(
-      calls['login'],
-      isNull,
-      reason: 'there is no password to try, so nothing should be sent',
-    );
-    expect(await p.store.read(), isNull);
-  });
+      expect(await p.repository.sync(), isA<SyncSignedOut>());
+      expect(
+        calls['login'],
+        isNull,
+        reason: 'there is no password to try, so nothing should be sent',
+      );
+      expect(await p.store.read(), isNull);
+    },
+  );
 
   test('being offline never costs a session', () async {
     final InMemoryPortalCredentials store = InMemoryPortalCredentials();

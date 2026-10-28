@@ -81,7 +81,9 @@ void main() {
       for (final int minutes in <int>[5, 10, 15, 30]) {
         final List<PlannedReminder> planned = plan(
           from: DateTime(2026, 10, 5, 6),
-          lessons: <DatedLesson>[_lesson('l1', DateTime.monday, 9, 0, 'Physics')],
+          lessons: <DatedLesson>[
+            _lesson('l1', DateTime.monday, 9, 0, 'Physics'),
+          ],
           preferences: ReminderPreferences(minutesBefore: minutes),
           days: 1,
         );
@@ -98,8 +100,14 @@ void main() {
       final List<PlannedReminder> planned = plan(
         from: DateTime(2026, 10, 5, 6),
         lessons: <DatedLesson>[
-          _lesson('l1', DateTime.monday, 8, 0, 'Linear Algebra',
-              isCancelled: true),
+          _lesson(
+            'l1',
+            DateTime.monday,
+            8,
+            0,
+            'Linear Algebra',
+            isCancelled: true,
+          ),
           _lesson('l2', DateTime.monday, 9, 30, 'Data Structures'),
         ],
         days: 1,
@@ -117,8 +125,14 @@ void main() {
       final List<PlannedReminder> planned = plan(
         from: DateTime(2026, 10, 5, 6),
         lessons: <DatedLesson>[
-          _lesson('l1', DateTime.monday, 15, 0, 'Linear Algebra',
-              previousStart: const LocalTime(8, 0)),
+          _lesson(
+            'l1',
+            DateTime.monday,
+            15,
+            0,
+            'Linear Algebra',
+            previousStart: const LocalTime(8, 0),
+          ),
         ],
         days: 1,
       );
@@ -132,8 +146,14 @@ void main() {
       final List<PlannedReminder> planned = plan(
         from: DateTime(2026, 10, 5, 6),
         lessons: <DatedLesson>[
-          _lesson('os', DateTime.monday, 15, 0, 'Operating Systems',
-              isNew: true),
+          _lesson(
+            'os',
+            DateTime.monday,
+            15,
+            0,
+            'Operating Systems',
+            isNew: true,
+          ),
         ],
         days: 1,
       );
@@ -182,7 +202,9 @@ void main() {
     test('switched off, none are planned', () {
       final List<PlannedReminder> planned = plan(
         from: DateTime(2026, 10, 5, 6),
-        lessons: <DatedLesson>[_lesson('l1', DateTime.monday, 8, 0, 'Linear Algebra')],
+        lessons: <DatedLesson>[
+          _lesson('l1', DateTime.monday, 8, 0, 'Linear Algebra'),
+        ],
         preferences: const ReminderPreferences(
           beforeClass: false,
           dailySummary: false,
@@ -272,10 +294,9 @@ void main() {
         planned,
         ReminderKind.dailySummary,
       );
-      expect(
-        summaries.map((PlannedReminder r) => r.at),
-        <DateTime>[DateTime(2026, 10, 6, 20)],
-      );
+      expect(summaries.map((PlannedReminder r) => r.at), <DateTime>[
+        DateTime(2026, 10, 6, 20),
+      ]);
       expect(summaries.single.forDate, DateTime(2026, 10, 7));
     });
   });

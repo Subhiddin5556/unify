@@ -48,9 +48,7 @@ void main() {
     );
   });
 
-  testWidgets('a midterm says midterm, not exams', (
-    WidgetTester tester,
-  ) async {
+  testWidgets('a midterm says midterm, not exams', (WidgetTester tester) async {
     await pumpUnifyWithProviders(tester, WeekScreen(initialDate: midtermDay));
 
     expect(find.text('MIDTERM'), findsOneWidget);

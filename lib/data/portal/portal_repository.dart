@@ -211,9 +211,7 @@ class PortalRepository implements UnifyRepository {
       // Nothing goes out. What is on the phone is either still current or the
       // last thing the portal managed to say, and both are better than a
       // request that would answer with what is already here.
-      final StudentSnapshot? warm = await _cache.read(
-        session.student.username,
-      );
+      final StudentSnapshot? warm = await _cache.read(session.student.username);
       if (warm != null) {
         return _isOffline ? const SyncOffline() : Synced(warm);
       }
@@ -405,7 +403,9 @@ class PortalRepository implements UnifyRepository {
     if (session != null) {
       await _cache.clear(session.student.username);
       await _photos.clear(session.student.username);
-      await _missing.forget('${PortalApi.photoPath}${session.student.username}');
+      await _missing.forget(
+        '${PortalApi.photoPath}${session.student.username}',
+      );
     }
     await _credentials.clear();
     _lastSyncedAt = null;

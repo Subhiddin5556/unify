@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+
 import '../icons.dart';
 import '../squircle.dart';
 import '../tokens.dart';
@@ -32,10 +33,7 @@ class UListSection extends StatelessWidget {
       children: <Widget>[
         if (header != null)
           Padding(
-            padding: const EdgeInsets.only(
-              left: USpace.s16,
-              bottom: USpace.s8,
-            ),
+            padding: const EdgeInsets.only(left: USpace.s16, bottom: USpace.s8),
             child: Text(
               header!,
               style: UText.footnote.copyWith(color: UColor.textSecondary),
@@ -134,11 +132,7 @@ class UListRow extends StatelessWidget {
               ),
             if (tappable && showChevron) ...<Widget>[
               const SizedBox(width: USpace.s8),
-              const Icon(
-                UIcons.chevron,
-                size: 16,
-                color: UColor.textTertiary,
-              ),
+              const Icon(UIcons.chevron, size: 16, color: UColor.textTertiary),
             ],
           ],
         ],

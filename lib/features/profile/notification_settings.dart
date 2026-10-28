@@ -40,13 +40,12 @@ class NotificationSettings extends ConsumerWidget {
       children: <Widget>[
         UListSection(
           header: l10n.settingsNotifications,
-              children: <Widget>[
+          children: <Widget>[
             UListRow(
               label: l10n.settingsDailySummary,
               trailing: UToggle(
                 value: prefs.dailySummary,
-                onChanged: (bool on) =>
-                    notify.setDailySummary(enabled: on),
+                onChanged: (bool on) => notify.setDailySummary(enabled: on),
               ),
             ),
             if (prefs.dailySummary)
@@ -59,8 +58,7 @@ class NotificationSettings extends ConsumerWidget {
               label: l10n.settingsBeforeClass,
               trailing: UToggle(
                 value: prefs.beforeClass,
-                onChanged: (bool on) =>
-                    notify.setBeforeClass(enabled: on),
+                onChanged: (bool on) => notify.setBeforeClass(enabled: on),
               ),
             ),
             if (prefs.beforeClass)
@@ -87,10 +85,8 @@ class NotificationSettings extends ConsumerWidget {
                   context,
                   switch (result) {
                     TestNotification.sent => l10n.settingsTestSent,
-                    TestNotification.noPermission =>
-                      l10n.settingsTestBlocked,
-                    TestNotification.notReady =>
-                      l10n.settingsTestFailed,
+                    TestNotification.noPermission => l10n.settingsTestBlocked,
+                    TestNotification.notReady => l10n.settingsTestFailed,
                   },
                   success: result == TestNotification.sent,
                   isError: result != TestNotification.sent,
@@ -166,7 +162,6 @@ class NotificationSettings extends ConsumerWidget {
       ),
     );
   }
-
 }
 
 /// "Log out", and the sheet that asks first.

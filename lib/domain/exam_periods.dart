@@ -20,13 +20,10 @@ const int kExamSessionGapDays = 3;
 /// Today still say "Exams start in nine days" — from the student's own
 /// timetable rather than from a calendar someone had to type in.
 List<AcademicPeriod> examPeriods(List<DatedLesson> lessons) {
-  final List<DatedLesson> exams =
-      <DatedLesson>[
-        for (final DatedLesson lesson in lessons)
-          if (lesson.type.isAssessment && !lesson.isCancelled) lesson,
-      ]..sort(
-        (DatedLesson a, DatedLesson b) => a.date.compareTo(b.date),
-      );
+  final List<DatedLesson> exams = <DatedLesson>[
+    for (final DatedLesson lesson in lessons)
+      if (lesson.type.isAssessment && !lesson.isCancelled) lesson,
+  ]..sort((DatedLesson a, DatedLesson b) => a.date.compareTo(b.date));
   if (exams.isEmpty) {
     return const <AcademicPeriod>[];
   }

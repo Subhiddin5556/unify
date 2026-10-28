@@ -42,20 +42,16 @@ void main() {
 
   group('signing in', () {
     test('goes to exactly https://portal.dii.tj/api/mobile/login/', () async {
-      await apiReturning('{"token":"abc"}').signIn(
-        username: '210145',
-        password: 'hunter2',
-      );
+      await apiReturning('{"token":"abc"}')
+          .signIn(username: '210145', password: 'hunter2');
 
       expect(sent.method, 'POST');
       expect(sent.url.toString(), 'https://portal.dii.tj/api/mobile/login/');
     });
 
     test('carries the API key, and JSON', () async {
-      await apiReturning('{"token":"abc"}').signIn(
-        username: '210145',
-        password: 'hunter2',
-      );
+      await apiReturning('{"token":"abc"}')
+          .signIn(username: '210145', password: 'hunter2');
 
       expect(sent.headers['X-API-Key'], 'test-api-key');
       expect(sent.headers['Content-Type'], contains('application/json'));
@@ -64,10 +60,8 @@ void main() {
     });
 
     test('sends student_code and password, and nothing else', () async {
-      await apiReturning('{"token":"abc"}').signIn(
-        username: '210145',
-        password: 'hunter2',
-      );
+      await apiReturning('{"token":"abc"}')
+          .signIn(username: '210145', password: 'hunter2');
 
       // Not student_id. The portal refuses that outright: "student_code (real)
       // or student_code_proto (prototype) is required".
@@ -78,10 +72,8 @@ void main() {
     });
 
     test('trims a student ID someone typed with a space on the end', () async {
-      await apiReturning('{"token":"abc"}').signIn(
-        username: '  210145 ',
-        password: 'hunter2',
-      );
+      await apiReturning('{"token":"abc"}')
+          .signIn(username: '  210145 ', password: 'hunter2');
 
       expect(
         (jsonDecode(sent.body) as Map<String, Object?>)['student_code'],
@@ -94,11 +86,15 @@ void main() {
       // segment instead of being appended. This is the whole reason the base
       // URL in env/portal.json and the default in UnifyConfig both end in one.
       expect(
-        Uri.parse('https://portal.dii.tj/api/mobile').resolve('login/').toString(),
+        Uri.parse('https://portal.dii.tj/api/mobile')
+            .resolve('login/')
+            .toString(),
         'https://portal.dii.tj/api/login/',
       );
       expect(
-        Uri.parse('https://portal.dii.tj/api/mobile/').resolve('login/').toString(),
+        Uri.parse('https://portal.dii.tj/api/mobile/')
+            .resolve('login/')
+            .toString(),
         'https://portal.dii.tj/api/mobile/login/',
       );
     });
@@ -148,25 +144,28 @@ void main() {
       }
     });
 
-    test('a connection that never answered is tried once more, then given up', () async {
-      int calls = 0;
-      final PortalApi api = PortalApi(
-        PortalClient(
-          baseUrl: 'https://portal.dii.tj/api/mobile/',
-          apiKey: 'test-api-key',
-          httpClient: MockClient((http.Request request) async {
-            calls++;
-            throw const SocketException('Connection refused');
-          }),
-        ),
-      );
+    test(
+      'a connection that never answered is tried once more, then given up',
+      () async {
+        int calls = 0;
+        final PortalApi api = PortalApi(
+          PortalClient(
+            baseUrl: 'https://portal.dii.tj/api/mobile/',
+            apiKey: 'test-api-key',
+            httpClient: MockClient((http.Request request) async {
+              calls++;
+              throw const SocketException('Connection refused');
+            }),
+          ),
+        );
 
-      await expectLater(
-        api.signIn(username: '210145', password: 'hunter2'),
-        throwsA(isA<PortalUnavailable>()),
-      );
-      expect(calls, 2, reason: 'two attempts, so one retry — and no more');
-    });
+        await expectLater(
+          api.signIn(username: '210145', password: 'hunter2'),
+          throwsA(isA<PortalUnavailable>()),
+        );
+        expect(calls, 2, reason: 'two attempts, so one retry — and no more');
+      },
+    );
 
     test('a connection that answers on the second go succeeds', () async {
       int calls = 0;
@@ -196,60 +195,65 @@ void main() {
   group('what a failure is told apart as', () {
     test('401 is wrong details', () async {
       await expectLater(
-        apiReturning('{"detail":"no"}', status: 401).signIn(
-          username: '210145',
-          password: 'wrong',
-        ),
+        apiReturning(
+          '{"detail":"no"}',
+          status: 401,
+        ).signIn(username: '210145', password: 'wrong'),
         throwsA(isA<PortalUnauthorized>()),
       );
     });
 
     test('403 is the app\'s key, not the student', () async {
       await expectLater(
-        apiReturning('{"detail":"bad key"}', status: 403).signIn(
-          username: '210145',
-          password: 'hunter2',
-        ),
+        apiReturning(
+          '{"detail":"bad key"}',
+          status: 403,
+        ).signIn(username: '210145', password: 'hunter2'),
         throwsA(isA<PortalKeyRejected>()),
       );
     });
 
-    test('400 with the portal\'s complaint is a bad reply, not a bad password', () async {
-      // This is what a wrong field name looked like: the portal answering
-      // "student_code (real) or student_code_proto (prototype) is required".
-      // A student must not be sent to reset a password over it.
-      await expectLater(
-        apiReturning(
-          '{"error": "student_code (real) or student_code_proto (prototype) is required"}',
-          status: 400,
-        ).signIn(username: '210145', password: 'hunter2'),
-        throwsA(isA<PortalBadReply>()),
-      );
-    });
+    test(
+      '400 with the portal\'s complaint is a bad reply, not a bad password',
+      () async {
+        // This is what a wrong field name looked like: the portal answering
+        // "student_code (real) or student_code_proto (prototype) is required".
+        // A student must not be sent to reset a password over it.
+        await expectLater(
+          apiReturning(
+            '{"error": "student_code (real) or student_code_proto (prototype) is required"}',
+            status: 400,
+          ).signIn(username: '210145', password: 'hunter2'),
+          throwsA(isA<PortalBadReply>()),
+        );
+      },
+    );
 
     test('an empty API key is what a build with no env file sends', () async {
       // The one that bites a plain `flutter run`: PORTAL_API_KEY has no
       // default, so the header goes out empty and the portal answers 403.
       await expectLater(
-        apiReturning('{"detail":"bad key"}', status: 403, key: '').signIn(
-          username: '210145',
-          password: 'hunter2',
-        ),
+        apiReturning(
+          '{"detail":"bad key"}',
+          status: 403,
+          key: '',
+        ).signIn(username: '210145', password: 'hunter2'),
         throwsA(isA<PortalKeyRejected>()),
       );
       expect(sent.headers['X-API-Key'], '');
     });
 
-    test('a 200 with a token nobody recognises is not a wrong password', () async {
-      // It would be cruel to send a student to reset a password that is fine.
-      await expectLater(
-        apiReturning('{"ok":true,"session":"abc"}').signIn(
-          username: '210145',
-          password: 'hunter2',
-        ),
-        throwsA(isA<PortalBadReply>()),
-      );
-    });
+    test(
+      'a 200 with a token nobody recognises is not a wrong password',
+      () async {
+        // It would be cruel to send a student to reset a password that is fine.
+        await expectLater(
+          apiReturning('{"ok":true,"session":"abc"}')
+              .signIn(username: '210145', password: 'hunter2'),
+          throwsA(isA<PortalBadReply>()),
+        );
+      },
+    );
 
     test('a token under any of its usual names is found', () async {
       for (final String json in <String>[

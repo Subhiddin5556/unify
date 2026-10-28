@@ -68,10 +68,7 @@ class UAvatar extends StatelessWidget {
                 shape: BoxShape.circle,
                 border: Border.all(color: UColor.hairline),
               ),
-              child: Padding(
-                padding: const EdgeInsets.all(3),
-                child: circle,
-              ),
+              child: Padding(padding: const EdgeInsets.all(3), child: circle),
             )
           : circle,
     );

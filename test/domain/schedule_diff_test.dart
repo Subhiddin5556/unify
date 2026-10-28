@@ -41,7 +41,12 @@ void main() {
     // Everything is new because the app has never seen any of it, which is not
     // news — it is the timetable arriving.
     final ({List<DatedLesson> lessons, List<ScheduleChange> changes}) result =
-        diff(fresh: <DatedLesson>[lesson(), lesson(subject: 'Genetics')]);
+        diff(
+          fresh: <DatedLesson>[
+            lesson(),
+            lesson(subject: 'Genetics'),
+          ],
+        );
     expect(result.changes, isEmpty);
     expect(result.lessons, hasLength(2));
     expect(result.lessons.every((DatedLesson l) => !l.isNew), isTrue);
@@ -50,7 +55,10 @@ void main() {
   test('a lesson that is gone is kept, struck through, and reported', () {
     final ({List<DatedLesson> lessons, List<ScheduleChange> changes}) result =
         diff(
-          previous: <DatedLesson>[lesson(), lesson(subject: 'Genetics')],
+          previous: <DatedLesson>[
+            lesson(),
+            lesson(subject: 'Genetics'),
+          ],
           fresh: <DatedLesson>[lesson(subject: 'Genetics')],
         );
     expect(result.lessons, hasLength(2));
@@ -66,7 +74,10 @@ void main() {
     final ({List<DatedLesson> lessons, List<ScheduleChange> changes}) result =
         diff(
           previous: <DatedLesson>[lesson()],
-          fresh: <DatedLesson>[lesson(), lesson(subject: 'Genetics')],
+          fresh: <DatedLesson>[
+            lesson(),
+            lesson(subject: 'Genetics'),
+          ],
         );
     expect(result.changes, hasLength(1));
     expect(result.changes.single.kind, ScheduleChangeKind.added);

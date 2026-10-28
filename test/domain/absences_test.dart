@@ -34,11 +34,11 @@ void main() {
       lesson(day: '09'),
     ]);
 
-    expect(
-      missed.map((DatedLesson l) => l.date.day),
-      <int>[2, 9, 16],
-      reason: 'a term reads forwards, and the last row is the latest miss',
-    );
+    expect(missed.map((DatedLesson l) => l.date.day), <int>[
+      2,
+      9,
+      16,
+    ], reason: 'a term reads forwards, and the last row is the latest miss');
   });
 
   test('subjects are not gathered up — the dates stay in one sequence', () {
@@ -48,11 +48,11 @@ void main() {
       lesson(day: '03', subject: 'Genetics', code: 'BIO 203'),
     ]);
 
-    expect(
-      missed.map((DatedLesson l) => l.courseCode),
-      <String>['BIO 203', 'SS 201', 'BIO 203'],
-      reason: 'grouping by subject would shuffle the days out of order',
-    );
+    expect(missed.map((DatedLesson l) => l.courseCode), <String>[
+      'BIO 203',
+      'SS 201',
+      'BIO 203',
+    ], reason: 'grouping by subject would shuffle the days out of order');
   });
 
   test('two on one day are in the order they happened', () {
@@ -61,10 +61,10 @@ void main() {
       lesson(day: '01', start: const LocalTime(9, 25)),
     ]);
 
-    expect(
-      missed.map((DatedLesson l) => l.start.format()),
-      <String>['09:25', '14:00'],
-    );
+    expect(missed.map((DatedLesson l) => l.start.format()), <String>[
+      '09:25',
+      '14:00',
+    ]);
   });
 
   test('only absences count', () {

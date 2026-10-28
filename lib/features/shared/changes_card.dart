@@ -141,7 +141,9 @@ class _ChangesList extends StatelessWidget {
                 const SizedBox(height: USpace.s4),
                 Text(
                   describeChange(change, l10n),
-                  style: UText.subheadline.copyWith(color: UColor.textSecondary),
+                  style: UText.subheadline.copyWith(
+                    color: UColor.textSecondary,
+                  ),
                 ),
               ],
             ),
@@ -160,7 +162,9 @@ String describeChange(ScheduleChange change, L l10n) {
     ScheduleChangeKind.removed => l10n.changeRemoved,
     ScheduleChangeKind.moved => _moved(change, l10n),
   };
-  return change.lesson.subject == what ? what : '${change.lesson.subject} · $what';
+  return change.lesson.subject == what
+      ? what
+      : '${change.lesson.subject} · $what';
 }
 
 String _moved(ScheduleChange change, L l10n) {

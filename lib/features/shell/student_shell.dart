@@ -64,11 +64,7 @@ class _StudentShellState extends ConsumerState<StudentShell> {
       return;
     }
     UHaptics.selection();
-    controller.animateTo(
-      0,
-      duration: UMotion.standard,
-      curve: UMotion.easeOut,
-    );
+    controller.animateTo(0, duration: UMotion.standard, curve: UMotion.easeOut);
   }
 
   void _openDay(DateTime date) {
@@ -87,11 +83,14 @@ class _StudentShellState extends ConsumerState<StudentShell> {
     // `docs/development.md`: tapping a notification opens the right day or lesson — from a
     // cold start too, which is why the service holds on to the launch payload
     // until something is ready to act on it.
-    wireNotificationTaps(ref, open: (NotificationTarget target) {
-      if (mounted) {
-        _openDay(target.date);
-      }
-    });
+    wireNotificationTaps(
+      ref,
+      open: (NotificationTarget target) {
+        if (mounted) {
+          _openDay(target.date);
+        }
+      },
+    );
   }
 
   @override
@@ -116,7 +115,10 @@ class _StudentShellState extends ConsumerState<StudentShell> {
               index: _index,
               children: <Widget>[
                 for (final (int tab, Widget screen) in <(int, Widget)>[
-                  (0, TodayScreen(onOpenDay: _openDay, onTapLesson: _openLesson)),
+                  (
+                    0,
+                    TodayScreen(onOpenDay: _openDay, onTapLesson: _openLesson),
+                  ),
                   (1, WeekScreen(key: _weekKey, onTapLesson: _openLesson)),
                   (2, const UpdatesScreen()),
                   (3, ProfileScreen(onSignedOut: widget.onSignedOut)),

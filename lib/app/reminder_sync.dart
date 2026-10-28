@@ -83,8 +83,7 @@ class _ReminderSyncState extends ConsumerState<ReminderSync>
     final DateTime? synced = ref.read(repositoryProvider).lastSyncedAt;
     final bool stale =
         synced == null ||
-        ref.read(nowProvider)().difference(synced).abs() >=
-            SyncPolicy.freshFor;
+        ref.read(nowProvider)().difference(synced).abs() >= SyncPolicy.freshFor;
     if (stale) {
       ref.invalidate(studentContextProvider);
     } else {
@@ -144,8 +143,7 @@ class _ReminderSyncState extends ConsumerState<ReminderSync>
     }
 
     final NotificationPrefs prefs =
-        ref.read(notificationPrefsProvider).value ??
-        NotificationPrefs.defaults;
+        ref.read(notificationPrefsProvider).value ?? NotificationPrefs.defaults;
 
     final DateTime now = ref.read(nowProvider)();
 
@@ -178,10 +176,7 @@ class _ReminderSyncState extends ConsumerState<ReminderSync>
   /// one any more, and there does not need to be: the sync itself knows what
   /// changed, and a local notification is indistinguishable to the person
   /// holding the phone.
-  Future<void> _tellAboutChanges(
-    List<ScheduleChange> changes,
-    L l10n,
-  ) async {
+  Future<void> _tellAboutChanges(List<ScheduleChange> changes, L l10n) async {
     if (changes.isEmpty) {
       return;
     }
@@ -196,14 +191,16 @@ class _ReminderSyncState extends ConsumerState<ReminderSync>
       return;
     }
 
-    await ref.read(notificationServiceProvider).showMessage(
-      title: l10n.changesTitle,
-      body: fresh.length == 1
-          ? _describeChange(fresh.single, l10n)
-          : l10n.changesMany(fresh.length),
-      l10n: l10n,
-      date: fresh.first.date,
-    );
+    await ref
+        .read(notificationServiceProvider)
+        .showMessage(
+          title: l10n.changesTitle,
+          body: fresh.length == 1
+              ? _describeChange(fresh.single, l10n)
+              : l10n.changesMany(fresh.length),
+          l10n: l10n,
+          date: fresh.first.date,
+        );
 
     await store.save(<String>{
       ...told,
@@ -240,22 +237,22 @@ class _ReminderSyncState extends ConsumerState<ReminderSync>
   Widget build(BuildContext context) {
     // Both of these change the plan, and both are already watched by screens,
     // so there is no third source of truth to keep in step.
-    ref.listen<AsyncValue<StudentContext?>>(
-      studentContextProvider,
-      (_, AsyncValue<StudentContext?> next) {
-        if (next.hasValue) {
-          _reschedule();
-        }
-      },
-    );
-    ref.listen<AsyncValue<NotificationPrefs>>(
-      notificationPrefsProvider,
-      (_, AsyncValue<NotificationPrefs> next) {
-        if (next.hasValue) {
-          _reschedule();
-        }
-      },
-    );
+    ref.listen<AsyncValue<StudentContext?>>(studentContextProvider, (
+      _,
+      AsyncValue<StudentContext?> next,
+    ) {
+      if (next.hasValue) {
+        _reschedule();
+      }
+    });
+    ref.listen<AsyncValue<NotificationPrefs>>(notificationPrefsProvider, (
+      _,
+      AsyncValue<NotificationPrefs> next,
+    ) {
+      if (next.hasValue) {
+        _reschedule();
+      }
+    });
 
     return widget.child;
   }

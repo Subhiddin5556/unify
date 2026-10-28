@@ -61,10 +61,8 @@ void main() {
     ) async {
       await _pumpShell(tester);
 
-      Finder tabButton(String label) => find.descendant(
-        of: find.byType(UTabBar),
-        matching: find.text(label),
-      );
+      Finder tabButton(String label) =>
+          find.descendant(of: find.byType(UTabBar), matching: find.text(label));
 
       if (tab != 'Today') {
         await tester.tap(tabButton(tab));

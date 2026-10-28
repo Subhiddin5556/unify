@@ -97,13 +97,13 @@ void main() {
   testWidgets('a relaunch paints yesterday\'s timetable before the network', (
     WidgetTester tester,
   ) async {
-    final _SlowRepository repository = _SlowRepository(
-      data: _data('Fresh from the server'),
-    )..warm = StudentSnapshot(
-      student: _student,
-      data: _data('Already on disk'),
-      syncedAt: kFixedNow.subtract(const Duration(hours: 9)),
-    );
+    final _SlowRepository repository =
+        _SlowRepository(data: _data('Fresh from the server'))
+          ..warm = StudentSnapshot(
+            student: _student,
+            data: _data('Already on disk'),
+            syncedAt: kFixedNow.subtract(const Duration(hours: 9)),
+          );
 
     await _launch(tester, repository);
 
@@ -119,13 +119,13 @@ void main() {
   testWidgets('and is replaced by the server once it answers', (
     WidgetTester tester,
   ) async {
-    final _SlowRepository repository = _SlowRepository(
-      data: _data('Fresh from the server'),
-    )..warm = StudentSnapshot(
-      student: _student,
-      data: _data('Already on disk'),
-      syncedAt: kFixedNow.subtract(const Duration(hours: 9)),
-    );
+    final _SlowRepository repository =
+        _SlowRepository(data: _data('Fresh from the server'))
+          ..warm = StudentSnapshot(
+            student: _student,
+            data: _data('Already on disk'),
+            syncedAt: kFixedNow.subtract(const Duration(hours: 9)),
+          );
 
     await _launch(tester, repository);
     expect(find.text('Already on disk'), findsWidgets);

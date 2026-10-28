@@ -95,7 +95,8 @@ final class CourseGrades {
 
   int? get percent => fraction == null ? null : (fraction! * 100).round();
 
-  String get label => courseCode == null ? courseName : '$courseCode $courseName';
+  String get label =>
+      courseCode == null ? courseName : '$courseCode $courseName';
 
   @override
   bool operator ==(Object other) =>

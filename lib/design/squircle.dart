@@ -23,8 +23,7 @@ abstract final class USquircle {
   );
 
   /// A hairline outline — the only kind of border this app draws.
-  static BorderSide get hairline =>
-      const BorderSide(color: UColor.hairline);
+  static BorderSide get hairline => const BorderSide(color: UColor.hairline);
 }
 
 /// A flat surface with continuous corners.

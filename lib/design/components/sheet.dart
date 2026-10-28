@@ -27,8 +27,10 @@ Future<T?> showUSheet<T>(
     elevation: 0,
     isScrollControlled: isScrollControlled,
     useSafeArea: true,
-    builder: (BuildContext context) =>
-        _USheet(title: title, child: Builder(builder: builder)),
+    builder: (BuildContext context) => _USheet(
+      title: title,
+      child: Builder(builder: builder),
+    ),
   );
 }
 

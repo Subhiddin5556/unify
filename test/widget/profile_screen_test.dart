@@ -219,29 +219,30 @@ void main() {
     );
   });
 
-  testWidgets('hours against a stated limit, the moment the portal sends them', (
-    WidgetTester tester,
-  ) async {
-    // What the portal's own web profile shows. Nothing sends these yet, so
-    // this is the card proving it is ready for them.
-    await _pump(
-      tester,
-      data: TimetableData(
-        semester: _data().semester,
-        attendance: _data().attendance,
-        absenceHours: 30,
-        absenceLimit: 36,
-      ),
-    );
+  testWidgets(
+    'hours against a stated limit, the moment the portal sends them',
+    (WidgetTester tester) async {
+      // What the portal's own web profile shows. Nothing sends these yet, so
+      // this is the card proving it is ready for them.
+      await _pump(
+        tester,
+        data: TimetableData(
+          semester: _data().semester,
+          attendance: _data().attendance,
+          absenceHours: 30,
+          absenceLimit: 36,
+        ),
+      );
 
-    expect(find.text('Absence hours this semester'), findsOneWidget);
-    expect(find.text('30 / 36'), findsOneWidget);
-    // 30 of 36 is past three quarters.
-    expect(
-      find.text('Critical: you are at risk of being barred from exams.'),
-      findsOneWidget,
-    );
-  });
+      expect(find.text('Absence hours this semester'), findsOneWidget);
+      expect(find.text('30 / 36'), findsOneWidget);
+      // 30 of 36 is past three quarters.
+      expect(
+        find.text('Critical: you are at risk of being barred from exams.'),
+        findsOneWidget,
+      );
+    },
+  );
 
   testWidgets('at 90% of the limit it stops hedging', (
     WidgetTester tester,
@@ -485,9 +486,7 @@ void main() {
     expect(find.textContaining('risk being barred'), findsNothing);
   });
 
-  testWidgets('there is a way out, at the bottom', (
-    WidgetTester tester,
-  ) async {
+  testWidgets('there is a way out, at the bottom', (WidgetTester tester) async {
     await _pump(tester);
 
     // Profile is a long screen, so the rows below the fold are not built until

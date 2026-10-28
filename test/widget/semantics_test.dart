@@ -42,7 +42,12 @@ void main() {
     await pumpUnifyWithProviders(tester, const StudentShell());
     await tester.pump(const Duration(milliseconds: 400));
 
-    for (final String label in <String>['Today', 'Week', 'Updates', 'Profile']) {
+    for (final String label in <String>[
+      'Today',
+      'Week',
+      'Updates',
+      'Profile',
+    ]) {
       expect(
         find.bySemanticsLabel(label),
         findsWidgets,
@@ -60,11 +65,7 @@ void main() {
         )
         .where((Semantics s) => s.properties.selected ?? false)
         .length;
-    expect(
-      selectedTabs,
-      1,
-      reason: 'exactly one tab is selected at a time',
-    );
+    expect(selectedTabs, 1, reason: 'exactly one tab is selected at a time');
     handle.dispose();
   });
 
@@ -123,7 +124,9 @@ void main() {
     // "Good time to start revising" on the academic-calendar card — a false
     // positive that says nothing about illustrations.
     expect(
-      find.bySemanticsLabel(RegExp(r'\b(moon|stars?|sun)\b', caseSensitive: false)),
+      find.bySemanticsLabel(
+        RegExp(r'\b(moon|stars?|sun)\b', caseSensitive: false),
+      ),
       findsNothing,
     );
     handle.dispose();

@@ -8,11 +8,7 @@ import '../tokens.dart';
 /// blue from 18:00 to 05:59. It is the one piece of atmosphere in the app, so
 /// it stays below the threshold of noticing.
 class UAmbientGlow extends StatelessWidget {
-  const UAmbientGlow({
-    super.key,
-    required this.now,
-    this.height = 280,
-  });
+  const UAmbientGlow({super.key, required this.now, this.height = 280});
 
   final DateTime now;
   final double height;

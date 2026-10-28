@@ -54,9 +54,7 @@ class TodayScreen extends ConsumerWidget {
           DateFormat('EEEE, d MMMM', locale).format(today),
           tabularFigures: true,
         ),
-        trailing: context_.value == null
-            ? null
-            : const SizedBox.shrink(),
+        trailing: context_.value == null ? null : const SizedBox.shrink(),
         slivers: <Widget>[
           URefreshControl(onRefresh: () => resync(ref)),
           switch (context_) {
@@ -96,7 +94,8 @@ class _TodayBody extends StatelessWidget {
   final ValueChanged<DateTime>? onOpenDay;
   final ValueChanged<ResolvedLesson>? onTapLesson;
 
-  ResolvedDay _resolve(DateTime date) => resolveDay(date: date, data: data.data);
+  ResolvedDay _resolve(DateTime date) =>
+      resolveDay(date: date, data: data.data);
 
   @override
   Widget build(BuildContext context) {
@@ -114,8 +113,7 @@ class _TodayBody extends StatelessWidget {
       ),
       sliver: SliverList(
         delegate: SliverChildListDelegate(<Widget>[
-          if (data.isOffline)
-            OfflineNote(syncedAt: data.syncedAt, now: now()),
+          if (data.isOffline) OfflineNote(syncedAt: data.syncedAt, now: now()),
           // What the last sync moved under them. Above the lessons, because a
           // class that has been dropped outranks the ones that have not, and
           // gone entirely once the days it affected are past.

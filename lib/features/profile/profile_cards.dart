@@ -15,12 +15,7 @@ import '../../l10n/app_localizations.dart';
 /// 22px corner, and a hairline where one is needed. The layout, the order and
 /// the content are the reference's; the materials are Unify's.
 class UProfileCard extends StatelessWidget {
-  const UProfileCard({
-    super.key,
-    required this.child,
-    this.icon,
-    this.title,
-  });
+  const UProfileCard({super.key, required this.child, this.icon, this.title});
 
   final Widget child;
   final IconData? icon;
@@ -109,11 +104,7 @@ class UAbsenceBar extends StatelessWidget {
 /// which is the chip treatment `docs/design-system.md` describes — so it reads as part of
 /// the card rather than an alert pasted onto it.
 class UCardWarning extends StatelessWidget {
-  const UCardWarning({
-    super.key,
-    required this.text,
-    required this.critical,
-  });
+  const UCardWarning({super.key, required this.text, required this.critical});
 
   final String text;
   final bool critical;
@@ -164,10 +155,7 @@ class UNotAvailableYet extends StatelessWidget {
     children: <Widget>[
       Text(l10n.marksUnavailable, style: UText.body),
       const SizedBox(height: USpace.s4),
-      Text(
-        body,
-        style: UText.footnote.copyWith(color: UColor.textTertiary),
-      ),
+      Text(body, style: UText.footnote.copyWith(color: UColor.textTertiary)),
     ],
   );
 }

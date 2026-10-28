@@ -40,11 +40,7 @@ class UProgressRing extends StatelessWidget {
         width: size,
         height: size,
         child: CustomPaint(
-          painter: _RingPainter(
-            progress: value,
-            stroke: stroke,
-            color: color,
-          ),
+          painter: _RingPainter(progress: value, stroke: stroke, color: color),
           child: child == null ? null : Center(child: child),
         ),
       ),

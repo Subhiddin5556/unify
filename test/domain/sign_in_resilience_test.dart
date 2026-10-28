@@ -20,26 +20,28 @@ import 'package:unify/data/repository.dart';
 /// back on the sign-in screen by the first sync with no error anywhere.
 void main() {
   /// A keystore that refuses everything, like one with no entitlement.
-  PortalRepository repositoryWith(PortalCredentials store, {String key = 'k'}) =>
-      PortalRepository(
-        PortalApi(
-          PortalClient(
-            httpClient: MockClient(
-              (http.Request request) async => http.Response(
-                '{"token":"t1","full_name":"Sharipov Abubakr"}',
-                200,
-                headers: <String, String>{'content-type': 'application/json'},
-              ),
-            ),
-            baseUrl: 'https://portal.dii.tj/api/mobile/',
-            apiKey: key,
+  PortalRepository repositoryWith(
+    PortalCredentials store, {
+    String key = 'k',
+  }) => PortalRepository(
+    PortalApi(
+      PortalClient(
+        httpClient: MockClient(
+          (http.Request request) async => http.Response(
+            '{"token":"t1","full_name":"Sharipov Abubakr"}',
+            200,
+            headers: <String, String>{'content-type': 'application/json'},
           ),
         ),
-        store,
-        InMemoryTimetableCache(),
-        InMemoryPhotoCache(),
-        now: () => DateTime(2026, 10, 28, 9),
-      );
+        baseUrl: 'https://portal.dii.tj/api/mobile/',
+        apiKey: key,
+      ),
+    ),
+    store,
+    InMemoryTimetableCache(),
+    InMemoryPhotoCache(),
+    now: () => DateTime(2026, 10, 28, 9),
+  );
 
   test('a store that throws does not take the sign-in down with it', () async {
     final PortalRepository repository = repositoryWith(_RefusingStore());
@@ -53,7 +55,8 @@ void main() {
     expect(
       result,
       isA<SignedIn>(),
-      reason: 'the portal accepted them; the phone forgetting is a lesser thing',
+      reason:
+          'the portal accepted them; the phone forgetting is a lesser thing',
     );
   });
 
@@ -97,21 +100,24 @@ void main() {
     expect(await repository.signedIn(), isNull);
   });
 
-  test('a build with no API key says so, rather than blaming the network', () async {
-    final PortalRepository repository = repositoryWith(
-      InMemoryPortalCredentials(),
-      key: '',
-    );
+  test(
+    'a build with no API key says so, rather than blaming the network',
+    () async {
+      final PortalRepository repository = repositoryWith(
+        InMemoryPortalCredentials(),
+        key: '',
+      );
 
-    expect(
-      await repository.signIn(
-        username: '210145',
-        password: 'hunter2',
-        staySignedIn: true,
-      ),
-      isA<SignInNoKey>(),
-    );
-  });
+      expect(
+        await repository.signIn(
+          username: '210145',
+          password: 'hunter2',
+          staySignedIn: true,
+        ),
+        isA<SignInNoKey>(),
+      );
+    },
+  );
 }
 
 /// Throws on every write, as a Keychain without entitlements does.

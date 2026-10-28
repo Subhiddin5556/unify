@@ -57,7 +57,10 @@ void main() {
   });
 
   test('onDate keeps the calendar day and drops nothing', () {
-    final DateTime result = const LocalTime(10, 30).onDate(DateTime(2026, 10, 2));
+    final DateTime result = const LocalTime(
+      10,
+      30,
+    ).onDate(DateTime(2026, 10, 2));
     expect(result, DateTime(2026, 10, 2, 10, 30));
   });
 }

@@ -160,7 +160,6 @@ abstract final class TimetableCodec {
 
   static int _int(Object? raw) => raw is num ? raw.round() : 0;
 
-
   static StudentProfile _readStudent(Map<String, Object?> json) =>
       StudentProfile(
         username: json['username']?.toString() ?? '',
@@ -233,8 +232,9 @@ abstract final class TimetableCodec {
 
   static ScheduleChange? _readChange(Object? raw) {
     final Map<String, Object?> json = _map(raw);
-    final ScheduleChangeKind? kind = ScheduleChangeKind.values
-        .firstWhereOrNull((ScheduleChangeKind k) => k.name == json['kind']);
+    final ScheduleChangeKind? kind = ScheduleChangeKind.values.firstWhereOrNull(
+      (ScheduleChangeKind k) => k.name == json['kind'],
+    );
     if (kind == null || json['lesson'] == null) {
       return null;
     }

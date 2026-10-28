@@ -107,9 +107,7 @@ class _AgainstLimit extends StatelessWidget {
             Expanded(
               child: Text(
                 title,
-                style: UText.subheadline.copyWith(
-                  color: UColor.textSecondary,
-                ),
+                style: UText.subheadline.copyWith(color: UColor.textSecondary),
               ),
             ),
             const SizedBox(width: USpace.s12),

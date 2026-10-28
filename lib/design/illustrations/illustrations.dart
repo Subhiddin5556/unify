@@ -143,6 +143,7 @@ class _SunPainter extends CustomPainter {
   @override
   bool shouldRepaint(_SunPainter oldDelegate) => false;
 }
+
 class _SemesterPainter extends CustomPainter {
   const _SemesterPainter({required this.atStart});
 

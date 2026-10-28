@@ -343,7 +343,10 @@ void main() {
     test('finds the token whatever it is called', () {
       expect(PortalParse.token(<String, Object?>{'token': 'abc'}), 'abc');
       expect(PortalParse.token(<String, Object?>{'access': 'abc'}), 'abc');
-      expect(PortalParse.token(<String, Object?>{'access_token': 'abc'}), 'abc');
+      expect(
+        PortalParse.token(<String, Object?>{'access_token': 'abc'}),
+        'abc',
+      );
       expect(
         PortalParse.token(<String, Object?>{
           'data': <String, Object?>{'token': 'abc'},
@@ -364,22 +367,30 @@ void main() {
       expect(named.programme, 'Computer Science');
       expect(named.affiliation, 'CS-2A');
 
-      final StudentProfile bare = PortalDetailsParse.student(
-        <String, Object?>{'token': 'abc'},
-        username: '210145',
-      );
+      final StudentProfile bare = PortalDetailsParse.student(<String, Object?>{
+        'token': 'abc',
+      }, username: '210145');
       expect(bare.displayName, '210145');
       expect(bare.affiliation, isNull);
     });
 
-    test('reads a student nested under the shape an API usually wraps it in', () {
-      final StudentProfile nested = PortalDetailsParse.student(<String, Object?>{
-        'token': 'abc',
-        'student': <String, Object?>{'full_name': 'Azam Barotov', 'group': 'CS-2A'},
-      }, username: '210145');
-      expect(nested.name, 'Azam Barotov');
-      expect(nested.group, 'CS-2A');
-    });
+    test(
+      'reads a student nested under the shape an API usually wraps it in',
+      () {
+        final StudentProfile nested = PortalDetailsParse.student(
+          <String, Object?>{
+            'token': 'abc',
+            'student': <String, Object?>{
+              'full_name': 'Azam Barotov',
+              'group': 'CS-2A',
+            },
+          },
+          username: '210145',
+        );
+        expect(nested.name, 'Azam Barotov');
+        expect(nested.group, 'CS-2A');
+      },
+    );
   });
 
   group('the profile call', () {
@@ -403,40 +414,37 @@ void main() {
     });
 
     test('a bare name is the whole name when nothing sits beside it', () {
-      final PortalDetails details = PortalDetailsParse.parse(
-        <String, Object?>{'name': 'Azam Barotov'},
-        username: '210145',
-      );
+      final PortalDetails details = PortalDetailsParse.parse(<String, Object?>{
+        'name': 'Azam Barotov',
+      }, username: '210145');
       expect(details.student.displayName, 'Azam Barotov');
     });
 
     test('a bare name is a given name when a surname sits beside it', () {
-      final PortalDetails details = PortalDetailsParse.parse(
-        <String, Object?>{'name': 'Azam', 'surname': 'Barotov'},
-        username: '210145',
-      );
+      final PortalDetails details = PortalDetailsParse.parse(<String, Object?>{
+        'name': 'Azam',
+        'surname': 'Barotov',
+      }, username: '210145');
       expect(details.student.displayName, 'Barotov Azam');
     });
 
     test('the student code they typed stands in when nothing is sent', () {
-      final PortalDetails details = PortalDetailsParse.parse(
-        <String, Object?>{'is_active': true},
-        username: '210145',
-      );
+      final PortalDetails details = PortalDetailsParse.parse(<String, Object?>{
+        'is_active': true,
+      }, username: '210145');
       expect(details.student.displayName, '210145');
       expect(details.student.isActive, isTrue);
       expect(details.absenceHours, isNull);
     });
 
     test('absence hours under any of the names they might arrive under', () {
-      for (final MapEntry<String, Object?> field
-          in <String, Object?>{
-            'absence_hours': 30,
-            'missed_hours': 30,
-            'propuski': 30,
-            // Sent as a string, which a Django serialiser does for a decimal.
-            'absence_hours_total': '30',
-          }.entries) {
+      for (final MapEntry<String, Object?> field in <String, Object?>{
+        'absence_hours': 30,
+        'missed_hours': 30,
+        'propuski': 30,
+        // Sent as a string, which a Django serialiser does for a decimal.
+        'absence_hours_total': '30',
+      }.entries) {
         final PortalDetails details = PortalDetailsParse.parse(
           <String, Object?>{field.key: field.value},
           username: '210145',
@@ -467,10 +475,10 @@ void main() {
     });
 
     test('zero hours is an answer, and not a missing field', () {
-      final PortalDetails details = PortalDetailsParse.parse(
-        <String, Object?>{'absence_hours': 0, 'absence_limit': 36},
-        username: '210145',
-      );
+      final PortalDetails details = PortalDetailsParse.parse(<String, Object?>{
+        'absence_hours': 0,
+        'absence_limit': 36,
+      }, username: '210145');
       expect(details.absenceHours, 0);
     });
   });

@@ -8,10 +8,13 @@ import '../tokens.dart';
 /// What a press feels like.
 enum UPressHaptic {
   none,
+
   /// Day changes, segmented controls.
   selection,
+
   /// Primary buttons.
   light,
+
   /// A code accepted, a timetable published.
   success,
 }

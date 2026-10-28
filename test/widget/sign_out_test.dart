@@ -126,9 +126,7 @@ void main() {
     await tester.pump();
 
     expect(
-      tester
-          .widget<UPrimaryButton>(find.byType(UPrimaryButton))
-          .onPressed,
+      tester.widget<UPrimaryButton>(find.byType(UPrimaryButton)).onPressed,
       isNull,
       reason: 'Sign in stays disabled until both fields have something in them',
     );

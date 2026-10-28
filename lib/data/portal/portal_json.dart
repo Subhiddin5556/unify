@@ -66,9 +66,11 @@ abstract final class Json {
   static bool boolean(Object? raw) => switch (raw) {
     final bool value => value,
     final num value => value != 0,
-    final String value => <String>['true', '1', 'yes'].contains(
-      value.trim().toLowerCase(),
-    ),
+    final String value => <String>[
+      'true',
+      '1',
+      'yes',
+    ].contains(value.trim().toLowerCase()),
     _ => false,
   };
 

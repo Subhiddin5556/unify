@@ -123,7 +123,8 @@ abstract final class SampleSemester {
       return null;
     }
 
-    final int roll = _hash('${Dates.key(date)}|${start.format()}|$subject') % 100;
+    final int roll =
+        _hash('${Dates.key(date)}|${start.format()}|$subject') % 100;
     if (daysAgo <= 14 && roll % 3 == 0) {
       return null;
     }
@@ -164,48 +165,157 @@ abstract final class SampleSemester {
 
   static const Map<int, List<_Slot>> _week = <int, List<_Slot>>{
     DateTime.monday: <_Slot>[
-      _Slot('MATH 201', 'Linear Algebra', LocalTime(8, 0), LocalTime(9, 20), '204',
-          'Dr. Elena Vasquez'),
-      _Slot('CS 201', 'Data Structures', LocalTime(9, 30), LocalTime(10, 50), '204',
-          'Prof. Adrian Holt'),
-      _Slot('CS 201', 'Data Structures', LocalTime(11, 0), LocalTime(12, 20), 'Lab 3',
-          'Marcus Reed', type: LessonType.lab),
+      _Slot(
+        'MATH 201',
+        'Linear Algebra',
+        LocalTime(8, 0),
+        LocalTime(9, 20),
+        '204',
+        'Dr. Elena Vasquez',
+      ),
+      _Slot(
+        'CS 201',
+        'Data Structures',
+        LocalTime(9, 30),
+        LocalTime(10, 50),
+        '204',
+        'Prof. Adrian Holt',
+      ),
+      _Slot(
+        'CS 201',
+        'Data Structures',
+        LocalTime(11, 0),
+        LocalTime(12, 20),
+        'Lab 3',
+        'Marcus Reed',
+        type: LessonType.lab,
+      ),
     ],
     DateTime.tuesday: <_Slot>[
-      _Slot('MATH 203', 'Discrete Mathematics', LocalTime(9, 30), LocalTime(10, 50), '206',
-          'Dr. Samuel Osei'),
-      _Slot('MATH 203', 'Discrete Mathematics', LocalTime(11, 0), LocalTime(12, 20), '206',
-          'Dr. Samuel Osei', type: LessonType.seminar),
-      _Slot('ENG 201', 'Academic English', LocalTime(13, 0), LocalTime(14, 20), '101',
-          'Johanna Lindqvist', type: LessonType.practice),
+      _Slot(
+        'MATH 203',
+        'Discrete Mathematics',
+        LocalTime(9, 30),
+        LocalTime(10, 50),
+        '206',
+        'Dr. Samuel Osei',
+      ),
+      _Slot(
+        'MATH 203',
+        'Discrete Mathematics',
+        LocalTime(11, 0),
+        LocalTime(12, 20),
+        '206',
+        'Dr. Samuel Osei',
+        type: LessonType.seminar,
+      ),
+      _Slot(
+        'ENG 201',
+        'Academic English',
+        LocalTime(13, 0),
+        LocalTime(14, 20),
+        '101',
+        'Johanna Lindqvist',
+        type: LessonType.practice,
+      ),
     ],
     DateTime.wednesday: <_Slot>[
-      _Slot('CS 203', 'Computer Architecture', LocalTime(8, 0), LocalTime(9, 20), '204',
-          'Dr. Priya Nair'),
-      _Slot('CS 203', 'Computer Architecture', LocalTime(9, 30), LocalTime(10, 50), 'Lab 3',
-          'Dr. Priya Nair', type: LessonType.lab, fortnightly: true),
-      _Slot('MATH 201', 'Linear Algebra', LocalTime(11, 0), LocalTime(12, 20), '204',
-          'Dr. Elena Vasquez', type: LessonType.seminar),
-      _Slot('MATH 201', 'Linear Algebra', LocalTime(14, 30), LocalTime(15, 50), '208',
-          'Dr. Elena Vasquez', type: LessonType.practice, recitation: true),
+      _Slot(
+        'CS 203',
+        'Computer Architecture',
+        LocalTime(8, 0),
+        LocalTime(9, 20),
+        '204',
+        'Dr. Priya Nair',
+      ),
+      _Slot(
+        'CS 203',
+        'Computer Architecture',
+        LocalTime(9, 30),
+        LocalTime(10, 50),
+        'Lab 3',
+        'Dr. Priya Nair',
+        type: LessonType.lab,
+        fortnightly: true,
+      ),
+      _Slot(
+        'MATH 201',
+        'Linear Algebra',
+        LocalTime(11, 0),
+        LocalTime(12, 20),
+        '204',
+        'Dr. Elena Vasquez',
+        type: LessonType.seminar,
+      ),
+      _Slot(
+        'MATH 201',
+        'Linear Algebra',
+        LocalTime(14, 30),
+        LocalTime(15, 50),
+        '208',
+        'Dr. Elena Vasquez',
+        type: LessonType.practice,
+        recitation: true,
+      ),
     ],
     DateTime.thursday: <_Slot>[
-      _Slot('CS 205', 'Operating Systems', LocalTime(9, 30), LocalTime(10, 50), '312',
-          'Prof. Adrian Holt'),
-      _Slot('CS 205', 'Operating Systems', LocalTime(11, 0), LocalTime(12, 20), 'Lab 4',
-          'Marcus Reed', type: LessonType.lab),
+      _Slot(
+        'CS 205',
+        'Operating Systems',
+        LocalTime(9, 30),
+        LocalTime(10, 50),
+        '312',
+        'Prof. Adrian Holt',
+      ),
+      _Slot(
+        'CS 205',
+        'Operating Systems',
+        LocalTime(11, 0),
+        LocalTime(12, 20),
+        'Lab 4',
+        'Marcus Reed',
+        type: LessonType.lab,
+      ),
     ],
     DateTime.friday: <_Slot>[
-      _Slot('MATH 203', 'Discrete Mathematics', LocalTime(8, 0), LocalTime(9, 20), '206',
-          'Dr. Samuel Osei'),
-      _Slot('CS 201', 'Data Structures', LocalTime(9, 30), LocalTime(10, 50), '204',
-          'Prof. Adrian Holt', type: LessonType.seminar),
-      _Slot('PE 101', 'Physical Education', LocalTime(11, 0), LocalTime(12, 20), 'Sports hall',
-          'Johanna Lindqvist', type: LessonType.practice, shared: true),
+      _Slot(
+        'MATH 203',
+        'Discrete Mathematics',
+        LocalTime(8, 0),
+        LocalTime(9, 20),
+        '206',
+        'Dr. Samuel Osei',
+      ),
+      _Slot(
+        'CS 201',
+        'Data Structures',
+        LocalTime(9, 30),
+        LocalTime(10, 50),
+        '204',
+        'Prof. Adrian Holt',
+        type: LessonType.seminar,
+      ),
+      _Slot(
+        'PE 101',
+        'Physical Education',
+        LocalTime(11, 0),
+        LocalTime(12, 20),
+        'Sports hall',
+        'Johanna Lindqvist',
+        type: LessonType.practice,
+        shared: true,
+      ),
     ],
     DateTime.saturday: <_Slot>[
-      _Slot('CS 205', 'Operating Systems', LocalTime(9, 30), LocalTime(10, 50), '312',
-          'Prof. Adrian Holt', type: LessonType.seminar),
+      _Slot(
+        'CS 205',
+        'Operating Systems',
+        LocalTime(9, 30),
+        LocalTime(10, 50),
+        '312',
+        'Prof. Adrian Holt',
+        type: LessonType.seminar,
+      ),
     ],
   };
 
@@ -223,16 +333,37 @@ abstract final class SampleSemester {
 
   static const Map<int, List<_Slot>> _exams = <int, List<_Slot>>{
     DateTime.monday: <_Slot>[
-      _Slot('CS 201', 'Data Structures', LocalTime(9, 0), LocalTime(11, 0), 'Hall A',
-          'Prof. Adrian Holt', type: LessonType.exam),
+      _Slot(
+        'CS 201',
+        'Data Structures',
+        LocalTime(9, 0),
+        LocalTime(11, 0),
+        'Hall A',
+        'Prof. Adrian Holt',
+        type: LessonType.exam,
+      ),
     ],
     DateTime.wednesday: <_Slot>[
-      _Slot('MATH 201', 'Linear Algebra', LocalTime(9, 0), LocalTime(11, 0), 'Hall A',
-          'Dr. Elena Vasquez', type: LessonType.exam),
+      _Slot(
+        'MATH 201',
+        'Linear Algebra',
+        LocalTime(9, 0),
+        LocalTime(11, 0),
+        'Hall A',
+        'Dr. Elena Vasquez',
+        type: LessonType.exam,
+      ),
     ],
     DateTime.friday: <_Slot>[
-      _Slot('CS 205', 'Operating Systems', LocalTime(9, 0), LocalTime(11, 0), 'Hall B',
-          'Prof. Adrian Holt', type: LessonType.exam),
+      _Slot(
+        'CS 205',
+        'Operating Systems',
+        LocalTime(9, 0),
+        LocalTime(11, 0),
+        'Hall B',
+        'Prof. Adrian Holt',
+        type: LessonType.exam,
+      ),
     ],
   };
 }

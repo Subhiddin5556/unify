@@ -91,7 +91,12 @@ class UChip extends StatelessWidget {
 /// they read as a label rather than as shouting. This widget does the
 /// uppercasing so no caller has to remember.
 class UEyebrow extends StatelessWidget {
-  const UEyebrow(this.label, {super.key, this.color, this.tabularFigures = false});
+  const UEyebrow(
+    this.label, {
+    super.key,
+    this.color,
+    this.tabularFigures = false,
+  });
 
   final String label;
 
@@ -103,7 +108,9 @@ class UEyebrow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    TextStyle style = UText.eyebrow.copyWith(color: color ?? UColor.textSecondary);
+    TextStyle style = UText.eyebrow.copyWith(
+      color: color ?? UColor.textSecondary,
+    );
     if (tabularFigures) {
       style = style.tabular;
     }

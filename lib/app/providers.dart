@@ -19,8 +19,9 @@ import 'bootstrap.dart';
 /// The app's "now". Everything that needs the time reads this rather than
 /// `DateTime.now` directly, so a test can stop the clock in one place and every
 /// screen agrees about what time it is.
-final Provider<DateTime Function()> nowProvider =
-    Provider<DateTime Function()>((Ref ref) => DateTime.now);
+final Provider<DateTime Function()> nowProvider = Provider<DateTime Function()>(
+  (Ref ref) => DateTime.now,
+);
 
 /// What `bootstrap()` built. Overridden in `main()` before the first frame.
 final Provider<UnifyServices> servicesProvider = Provider<UnifyServices>(
@@ -170,14 +171,16 @@ final StreamProvider<StudentContext?> studentContextProvider =
       }
     });
 
-StudentContext _contextOf(StudentSnapshot snapshot, {required bool isOffline}) =>
-    StudentContext(
-      student: snapshot.student,
-      data: snapshot.data,
-      changes: snapshot.changes,
-      isOffline: isOffline,
-      syncedAt: snapshot.syncedAt,
-    );
+StudentContext _contextOf(
+  StudentSnapshot snapshot, {
+  required bool isOffline,
+}) => StudentContext(
+  student: snapshot.student,
+  data: snapshot.data,
+  changes: snapshot.changes,
+  isOffline: isOffline,
+  syncedAt: snapshot.syncedAt,
+);
 
 /// The marks and the GPA. Re-read on a pull-to-refresh.
 final FutureProvider<Grades> gradesProvider = FutureProvider<Grades>((

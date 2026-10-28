@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:unify/design/components/lesson_row.dart';
 import 'package:unify/design/components/text_field.dart';
 import 'package:unify/features/auth/sign_in_screen.dart';
 import 'package:unify/features/profile/profile_screen.dart';
@@ -58,6 +59,41 @@ void main() {
       );
     });
   }
+
+  // A time that wraps is not an overflow, so nothing above would catch it:
+  // "08:00" broke into "08:0" and "0" at 1.3x on a narrow phone, in the one
+  // column of a timetable somebody is looking for. Measured here rather than
+  // eyeballed, because the next person to pick a number for that column will
+  // not know this happened.
+  testWidgets('a time never wraps, however large the text', (
+    WidgetTester tester,
+  ) async {
+    for (final double scale in <double>[1.0, 1.3, 2.0]) {
+      await pumpUnifyWithProviders(
+        tester,
+        const WeekScreen(),
+        textScale: scale,
+        size: const Size(360, 640),
+      );
+      await tester.pump(const Duration(milliseconds: 600));
+
+      final BuildContext context = tester.element(
+        find.byType(ULessonRow).first,
+      );
+      final TextPainter painter = TextPainter(
+        text: TextSpan(text: '08:00', style: ULessonRow.startStyle),
+        textDirection: TextDirection.ltr,
+        textScaler: MediaQuery.textScalerOf(context),
+      )..layout();
+
+      expect(
+        painter.width,
+        lessThanOrEqualTo(ULessonRow.timeColumnWidth(context)),
+        reason: 'a start time has to fit its column at ${scale}x text',
+      );
+      painter.dispose();
+    }
+  });
 
   // The lesson sheet is where a class is read in full, and its one long line
   // is a weekday, a date and a time range together — "Wednesday, 14 October ·

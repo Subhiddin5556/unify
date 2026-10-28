@@ -368,38 +368,44 @@ void main() {
       expect(p.calls['updates'], 2);
     });
 
-    test('an account with no photograph is not asked about every launch', () async {
-      final ({
-        PortalRepository repository,
-        Map<String, int> calls,
-        void Function(Duration) pass,
-        void Function(int) breakProfile,
-      })
-      p = portal();
+    test(
+      'an account with no photograph is not asked about every launch',
+      () async {
+        final ({
+          PortalRepository repository,
+          Map<String, int> calls,
+          void Function(Duration) pass,
+          void Function(int) breakProfile,
+        })
+        p = portal();
 
-      expect(await p.repository.photo(), isNull);
-      p.pass(const Duration(hours: 1));
-      expect(await p.repository.photo(), isNull);
+        expect(await p.repository.photo(), isNull);
+        p.pass(const Duration(hours: 1));
+        expect(await p.repository.photo(), isNull);
 
-      expect(p.calls['photo'], 1);
-    });
+        expect(p.calls['photo'], 1);
+      },
+    );
 
-    test('two callers asking for the photo at once ask the portal once', () async {
-      final ({
-        PortalRepository repository,
-        Map<String, int> calls,
-        void Function(Duration) pass,
-        void Function(int) breakProfile,
-      })
-      p = portal();
+    test(
+      'two callers asking for the photo at once ask the portal once',
+      () async {
+        final ({
+          PortalRepository repository,
+          Map<String, int> calls,
+          void Function(Duration) pass,
+          void Function(int) breakProfile,
+        })
+        p = portal();
 
-      await Future.wait<Object?>(<Future<Object?>>[
-        p.repository.photo(),
-        p.repository.photo(),
-      ]);
+        await Future.wait<Object?>(<Future<Object?>>[
+          p.repository.photo(),
+          p.repository.photo(),
+        ]);
 
-      expect(p.calls['photo'], 1);
-    });
+        expect(p.calls['photo'], 1);
+      },
+    );
   });
 
   group('the student\'s own details', () {

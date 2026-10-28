@@ -1,12 +1,5 @@
 import 'package:meta/meta.dart';
 
-/// Below this, the app says attendance is getting low.
-const int kAttendanceLow = 75;
-
-/// Below this, it says they risk being barred from exams.
-const int kAttendanceCritical = 60;
-
-
 /// What a late arrival costs against the limit.
 ///
 /// **Nothing**, which is the portal's own arithmetic. This was a whole absence
@@ -47,24 +40,6 @@ enum AbsenceStanding {
   }
 
   bool get needsSaying => this != AbsenceStanding.safe;
-}
-
-/// How a semester is going, as far as the register is concerned.
-enum AttendanceStanding {
-  /// Nothing marked yet. A percentage would be invented, so nothing is said.
-  tooEarly,
-
-  /// At or above [kAttendanceLow]. Nothing is said about this either: a banner
-  /// that is always there is furniture.
-  fine,
-
-  /// Below [kAttendanceLow].
-  low,
-
-  /// Below [kAttendanceCritical].
-  critical;
-
-  bool get needsSaying => this == low || this == critical;
 }
 
 /// What the register says about one student at one lesson.
@@ -119,7 +94,6 @@ final class AttendanceMark {
   final String? note;
 
   bool get isMarked => status.isMarked;
-  bool get hasNote => (note ?? '').trim().isNotEmpty;
 
   @override
   bool operator ==(Object other) =>
@@ -200,21 +174,6 @@ final class CourseAttendance {
   /// arrival costs.
   double get absences => absent + late * kLateWeight;
 
-  /// What the banner on Profile says, if anything.
-  AttendanceStanding get standing {
-    final int? value = percent;
-    if (value == null) {
-      return AttendanceStanding.tooEarly;
-    }
-    if (value < kAttendanceCritical) {
-      return AttendanceStanding.critical;
-    }
-    if (value < kAttendanceLow) {
-      return AttendanceStanding.low;
-    }
-    return AttendanceStanding.fine;
-  }
-
   /// Whole percent, for the one place that shows it.
   int? get percent => rate == null ? null : (rate! * 100).round();
 
@@ -224,7 +183,8 @@ final class CourseAttendance {
   /// quiet about a rate built on three lessons.
   bool get isMostlyUnmarked => total > 0 && marked * 4 < total;
 
-  String get label => courseCode == null ? courseName : '$courseCode $courseName';
+  String get label =>
+      courseCode == null ? courseName : '$courseCode $courseName';
 
   @override
   bool operator ==(Object other) =>

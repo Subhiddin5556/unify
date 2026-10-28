@@ -40,10 +40,14 @@ abstract final class PortalGradesParse {
       (Map<String, Object?> row) => _entryList(row) != null,
     );
     final List<CourseGrades> courses = nested
-        ? <CourseGrades>[for (final Map<String, Object?> row in rows) _course(row)]
+        ? <CourseGrades>[
+            for (final Map<String, Object?> row in rows) _course(row),
+          ]
         : _grouped(rows);
 
-    courses.sort((CourseGrades a, CourseGrades b) => a.label.compareTo(b.label));
+    courses.sort(
+      (CourseGrades a, CourseGrades b) => a.label.compareTo(b.label),
+    );
 
     return Grades(
       courses: List<CourseGrades>.unmodifiable(courses),

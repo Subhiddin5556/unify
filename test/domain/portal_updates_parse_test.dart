@@ -43,10 +43,11 @@ void main() {
       ]}'''),
     );
 
-    expect(
-      updates.posts.map((Announcement p) => p.title),
-      <String>['Newer', 'Older', 'No date'],
-    );
+    expect(updates.posts.map((Announcement p) => p.title), <String>[
+      'Newer',
+      'Older',
+      'No date',
+    ]);
   });
 
   test('a link at the end of a sentence keeps the full stop out of it', () {
@@ -69,10 +70,10 @@ void main() {
       },
     ]);
 
-    expect(
-      updates.posts.single.links.map((Uri u) => u.host),
-      <String>['a.example', 'b.example'],
-    );
+    expect(updates.posts.single.links.map((Uri u) => u.host), <String>[
+      'a.example',
+      'b.example',
+    ]);
   });
 
   test('a post with no body still shows, if it has a title', () {
@@ -85,7 +86,9 @@ void main() {
 
   test('a post with neither is not a post', () {
     expect(
-      PortalUpdatesParse.parse(<Object?>[<String, Object?>{'id': 4}]).posts,
+      PortalUpdatesParse.parse(<Object?>[
+        <String, Object?>{'id': 4},
+      ]).posts,
       isEmpty,
     );
   });
