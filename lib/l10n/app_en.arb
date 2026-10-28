@@ -790,11 +790,6 @@
   "@gradesAwaited": {
     "description": "A piece of work that has been set but not marked."
   },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
   "absencesTitle": "Absences this semester",
   "@absencesTitle": {
     "description": "Row label on the attendance card: how much has been missed."

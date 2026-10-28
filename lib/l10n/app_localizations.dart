@@ -957,18 +957,6 @@ abstract class L {
   /// **'Not marked yet'**
   String get gradesAwaited;
 
-  /// Absences against the lessons the portal has published for the semester, both counts its own. Used until the portal sends an absence limit of its own.
-  ///
-  /// In en, this message translates to:
-  /// **'{missed} of {total}'**
-  String absencesOfLessons(String missed, int total);
-
-  /// Row label on the attendance card when the figure is absences out of every lesson the portal published.
-  ///
-  /// In en, this message translates to:
-  /// **'Lessons missed'**
-  String get absencesLessonsLabel;
-
   /// Row label on the attendance card: how much has been missed.
   ///
   /// In en, this message translates to:
