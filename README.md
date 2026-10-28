@@ -102,12 +102,15 @@ builds and runs, and the sign-in screen is as far as it gets.
 | [docs/architecture.md](docs/architecture.md) | how it is put together, and why the non-obvious parts are the way they are |
 | [docs/design-system.md](docs/design-system.md) | colour, type, layout, motion, the logo |
 | [docs/portal-api.md](docs/portal-api.md) | every call the app makes, and what the portal still needs to add |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | how to set up, what CI checks, and the rules that are load-bearing |
+| [CHANGELOG.md](CHANGELOG.md) | what changed in each version |
 
 ---
 
 ## Project layout
 
 ```
+.github/       CI, issue and pull request templates, dependabot
 lib/app/       router, theme, providers, bootstrap, build config
 lib/design/    tokens, typography, components, the logo painter
 lib/domain/    models and pure logic — no Flutter import, all tested
@@ -126,14 +129,12 @@ test/          unit, widget and preview tests
 
 ## Contributing
 
-Pull requests are welcome. Before opening one:
+Pull requests are welcome — [CONTRIBUTING.md](CONTRIBUTING.md) has the setup,
+the checks and the house rules. The short version:
 
 ```bash
-./build.sh test     # analyzer clean, 323 tests green
+./build.sh test     # analyser clean, 323 tests green
 ```
-
-A few house rules, all of them explained in
-[docs/architecture.md](docs/architecture.md):
 
 - **The app is always dark.** There is no light theme; please do not add one.
 - **Every user-facing string** goes through `lib/l10n/app_en.arb`. No hardcoded
@@ -143,6 +144,9 @@ A few house rules, all of them explained in
   where a figure that disagrees with the registry is worse than no figure.
 - **`lib/domain/` never imports Flutter**, so it stays testable without a
   widget tree.
+
+Every push and pull request runs the analyser, the formatter, a check that the
+generated translations are current, the full test suite and an Android build.
 
 ---
 

@@ -1,0 +1,17 @@
+version: 2
+updates:
+  - package-ecosystem: pub
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 5
+    # Flutter plugins move fast and most of it is noise; a grouped monthly
+    # bump is reviewable, fifteen separate ones are not.
+    groups:
+      dart-dependencies:
+        patterns: ['*']
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

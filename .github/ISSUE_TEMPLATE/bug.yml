@@ -1,0 +1,51 @@
+name: Something is wrong
+description: A screen, a number or a notification that is not what it should be
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please do not include a portal password, including in a screenshot of
+        the sign-in screen.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: And what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How to see it again
+      placeholder: |
+        1. Open Profile
+        2. Tap "Which lessons"
+        3. ...
+    validations:
+      required: true
+  - type: input
+    id: phone
+    attributes:
+      label: Phone and Android version
+      placeholder: Redmi Note 12, Android 14
+    validations:
+      required: true
+  - type: dropdown
+    id: build
+    attributes:
+      label: How was it built
+      options:
+        - ./build.sh (release)
+        - ./build.sh run (debug)
+        - Installed an APK somebody sent me
+        - Not sure
+    validations:
+      required: true
+  - type: textarea
+    id: numbers
+    attributes:
+      label: If a number is wrong
+      description: >
+        What the app shows and what portal.dii.tj shows, side by side. The
+        attendance figures come from the portal, so a mismatch is a real bug.

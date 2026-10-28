@@ -1,0 +1,27 @@
+# Keeps editors agreeing with `dart format` and the analyser, so nobody's
+# save produces a diff of unrelated whitespace.
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 2
+
+[*.dart]
+max_line_length = 80
+
+[*.py]
+indent_size = 4
+
+[*.{kt,kts,gradle}]
+indent_size = 4
+
+[*.md]
+# Two trailing spaces are a line break in Markdown.
+trim_trailing_whitespace = false
+
+[Makefile]
+indent_style = tab
