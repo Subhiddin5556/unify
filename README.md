@@ -218,6 +218,23 @@ is missing. Before the first run, once:
 
 `./build.sh ios` builds an archive for upload instead.
 
+**If every login fails on the phone**, it is one of two things and the screen
+now says which:
+
+- *"This build has no portal key"* — the app was built without
+  `env/portal.json`. A plain `flutter run`, or pressing Run in Xcode before
+  any `flutter` command has written the defines, leaves it out and the portal
+  answers 403 to everything. Build with `./build.sh iphone`.
+- Anything else — check the Xcode console for the `[portal]` lines a debug
+  build prints: the URL, the status and the first part of the reply.
+
+The Keychain was the other one. iOS answers `-34018` to an app whose
+entitlements it does not like, and a store that cannot keep a session meant
+the portal accepted a login and the first sync ended it a moment later, with
+no error anywhere. `ios/Runner/Runner.entitlements` fixes the cause;
+`KeystorePortalCredentials` keeps this launch's session in memory so that a
+store which still refuses costs a sign-in on the next launch and nothing else.
+
 **What will not work on the first run, and is not a bug:**
 
 - **The home screen widget.** It is Kotlin and Jetpack Glance. iOS needs a

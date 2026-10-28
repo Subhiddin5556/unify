@@ -104,6 +104,11 @@ class PortalRepository implements UnifyRepository {
     required String password,
     required bool staySignedIn,
   }) async {
+    if (!_api.hasApiKey) {
+      // Nothing to send. Asking anyway would cost a 403 and answer with the
+      // wrong explanation.
+      return const SignInNoKey();
+    }
     try {
       final ({String token, StudentProfile profile}) result = await _api.signIn(
         username: username,
@@ -111,13 +116,24 @@ class PortalRepository implements UnifyRepository {
       );
       // The password only if they asked to stay signed in — and then exactly
       // as typed, because it is what a renewal will send.
-      await _credentials.write(
-        PortalSession(
-          student: result.profile,
-          token: result.token,
-          password: staySignedIn ? password : null,
-        ),
-      );
+      //
+      // A store that refuses must not undo a login the portal has granted.
+      // `KeystorePortalCredentials` keeps this launch's copy in memory for
+      // exactly that reason; this catch is the second line, for any store at
+      // all. The cost of landing here is retyping a password on the next
+      // launch, which is a smaller thing than being told the login failed
+      // when it did not.
+      try {
+        await _credentials.write(
+          PortalSession(
+            student: result.profile,
+            token: result.token,
+            password: staySignedIn ? password : null,
+          ),
+        );
+      } on Object {
+        // Deliberately quiet, and deliberately not a failure.
+      }
       _isOffline = false;
       // The photo and the semester are two calls to the same server, so neither
       // waits for the other: the screens ask for the semester the moment the

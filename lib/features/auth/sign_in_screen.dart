@@ -90,13 +90,25 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
     UHaptics.light();
     setState(() => _busy = true);
 
-    final SignInResult result = await ref
-        .read(sessionProvider.notifier)
-        .signIn(
-          username: _username.text,
-          password: _password.text,
-          staySignedIn: _stay,
-        );
+    final SignInResult result;
+    try {
+      result = await ref
+          .read(sessionProvider.notifier)
+          .signIn(
+            username: _username.text,
+            password: _password.text,
+            staySignedIn: _stay,
+          );
+    } on Object {
+      // Nothing above this catches a platform channel giving way — a keystore
+      // that refuses, a plugin that is not there. Before this, such a failure
+      // came out here as an unhandled error and left the button spinning for
+      // ever, which looks exactly like a login that never answered.
+      if (mounted) {
+        _fail(l10n.signInBlocked);
+      }
+      return;
+    }
     if (!mounted) {
       return;
     }
@@ -123,6 +135,8 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
         _fail(l10n.signInOffline);
       case SignInBlocked():
         _fail(l10n.signInBlocked);
+      case SignInNoKey():
+        _fail(l10n.signInNoKey);
     }
   }
 

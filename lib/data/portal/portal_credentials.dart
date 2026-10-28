@@ -64,6 +64,23 @@ class KeystorePortalCredentials implements PortalCredentials {
 
   final FlutterSecureStorage _storage;
 
+  /// This launch's copy of the session, kept whether or not the store took it.
+  ///
+  /// A secure store can refuse. On iOS the Keychain answers `-34018`
+  /// (`errSecMissingEntitlement`) for an app whose entitlements it does not
+  /// like, and a throw from `write` used to come straight back out of
+  /// `signIn` — past every `catch` in the repository, which only knows about
+  /// portal failures — and leave the sign-in button spinning for ever.
+  ///
+  /// Worse than the spinner was the quiet version: a write that failed left
+  /// nothing to read, so the first sync after a *successful* login found no
+  /// session, ended it, and put the student back on the sign-in screen. The
+  /// portal had accepted them. The phone had simply forgotten.
+  ///
+  /// With this, a store that will not keep anything costs a sign-in on the
+  /// next launch and nothing today.
+  PortalSession? _memory;
+
   static const String _tokenKey = 'unify.portal.token';
   static const String _passwordKey = 'unify.portal.password';
   static const String _usernameKey = 'unify.portal.username';
@@ -81,7 +98,8 @@ class KeystorePortalCredentials implements PortalCredentials {
       final String? token = await _storage.read(key: _tokenKey);
       final String? username = await _storage.read(key: _usernameKey);
       if (token == null || username == null) {
-        return null;
+        // Nothing stored. Whatever this launch has signed in as still counts.
+        return _memory;
       }
       return PortalSession(
         student: StudentProfile(
@@ -104,13 +122,28 @@ class KeystorePortalCredentials implements PortalCredentials {
     } on Object {
       // A keystore that cannot be opened — a phone restored from a backup on
       // another device, usually — reads as "nobody is signed in", which sends
-      // the student to the sign-in screen rather than to a crash.
-      return null;
+      // the student to the sign-in screen rather than to a crash. Unless they
+      // have signed in since the app started, in which case that stands.
+      return _memory;
     }
   }
 
   @override
   Future<void> write(PortalSession session) async {
+    // Before the store, not after: this is the copy that keeps the app working
+    // when the store refuses, and it must be in place even if the next line
+    // throws.
+    _memory = session;
+    try {
+      await _store(session);
+    } on Object {
+      // Said nowhere and shown nowhere: the student is signed in, and finding
+      // out on the next launch that they have to type it again is a far
+      // smaller thing than being told now that something went wrong.
+    }
+  }
+
+  Future<void> _store(PortalSession session) async {
     final StudentProfile student = session.student;
     await _storage.write(key: _tokenKey, value: session.token);
     await _storage.write(key: _usernameKey, value: student.username);
@@ -125,7 +158,14 @@ class KeystorePortalCredentials implements PortalCredentials {
   }
 
   @override
-  Future<void> clear() => _storage.deleteAll();
+  Future<void> clear() async {
+    _memory = null;
+    try {
+      await _storage.deleteAll();
+    } on Object {
+      // Signing out has to work on a phone whose keystore does not.
+    }
+  }
 
   /// Writing null leaves the old value behind, so a field the portal has
   /// stopped sending is deleted rather than kept from last time — and turning

@@ -543,6 +543,10 @@
     "description": "Shown when signing in while offline."
   },
   "signInBlocked": "Unify can't reach the portal right now.",
+  "signInNoKey": "This build has no portal key, so the portal refuses every request. Rebuild with ./build.sh — a plain flutter run or an Xcode Run leaves the key out.",
+  "@signInNoKey": {
+    "description": "Shown on the sign-in screen when the app was built without PORTAL_API_KEY. A developer sees this, never a student: a shipped build always has the key."
+  },
   "@signInBlocked": {
     "description": "Shown when the portal refuses the app itself, which is not the student’s fault."
   },

@@ -39,6 +39,17 @@ final class SignInBlocked extends SignInResult {
   const SignInBlocked();
 }
 
+/// This build has no API key at all, so the portal will refuse everything.
+///
+/// Only a developer ever sees it: a shipped build is built by `build.sh`,
+/// which passes `env/portal.json`. A plain `flutter run`, or pressing Run in
+/// Xcode before the defines have been written, does not — and the 403 that
+/// follows otherwise reads as "can't reach the portal", which sends somebody
+/// to check their wi-fi instead of how they built the app.
+final class SignInNoKey extends SignInResult {
+  const SignInNoKey();
+}
+
 /// Everything this device knows about one student, at one moment.
 @immutable
 final class StudentSnapshot {

@@ -90,6 +90,14 @@ class PortalClient {
   final Uri _base;
   final String _apiKey;
 
+  /// Whether this client has a key to identify Unify with.
+  ///
+  /// Empty means the build was made without `env/portal.json`, and the portal
+  /// will answer 403 to everything. Worth knowing before a call rather than
+  /// after, because "403" and "the network is down" produce the same shrug
+  /// from a student and completely different advice to a developer.
+  bool get hasApiKey => _apiKey.trim().isNotEmpty;
+
   /// A phone on campus wi-fi that has dropped out is the normal case, not the
   /// exceptional one, so the wait before falling back to the cache is short.
   final Duration timeout;

@@ -675,6 +675,12 @@ abstract class L {
   /// **'Unify can\'t reach the portal right now.'**
   String get signInBlocked;
 
+  /// Shown on the sign-in screen when the app was built without PORTAL_API_KEY. A developer sees this, never a student: a shipped build always has the key.
+  ///
+  /// In en, this message translates to:
+  /// **'This build has no portal key, so the portal refuses every request. Rebuild with ./build.sh — a plain flutter run or an Xcode Run leaves the key out.'**
+  String get signInNoKey;
+
   /// Accessibility label for the reveal button in the password field.
   ///
   /// In en, this message translates to:

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- The portal token, and the password behind "Stay signed in", live in the
+	     Keychain. Without a keychain-access-group the Keychain can answer
+	     -34018 (errSecMissingEntitlement) on a device build, and then the app
+	     signs in, forgets immediately, and bounces straight back to the
+	     sign-in screen.
+
+	     $(AppIdentifierPrefix) is the team prefix Xcode fills in, so this
+	     works with free provisioning as well as a paid team. -->
+	<key>keychain-access-groups</key>
+	<array>
+		<string>$(AppIdentifierPrefix)com.application.unify</string>
+	</array>
+</dict>
+</plist>

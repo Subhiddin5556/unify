@@ -21,6 +21,9 @@ class PortalApi {
 
   final PortalClient _client;
 
+  /// Whether this build carries an API key at all. See [PortalClient.hasApiKey].
+  bool get hasApiKey => _client.hasApiKey;
+
   /// `POST`, with the student's portal login and password; everything after it
   /// carries the bearer token this returns.
   static const String loginPath = 'login/';

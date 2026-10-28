@@ -374,6 +374,10 @@ class LEn extends L {
   String get signInBlocked => 'Unify can\'t reach the portal right now.';
 
   @override
+  String get signInNoKey =>
+      'This build has no portal key, so the portal refuses every request. Rebuild with ./build.sh — a plain flutter run or an Xcode Run leaves the key out.';
+
+  @override
   String get signInShowPassword => 'Show password';
 
   @override
