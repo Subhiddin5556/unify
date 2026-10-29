@@ -78,12 +78,17 @@ class _ReminderSyncState extends ConsumerState<ReminderSync>
     // Whether it also means asking the portal again is a different question.
     // It used to be answered "always", which is how a student switching
     // between a chat and the timetable through one lecture sent the portal the
-    // same semester a dozen times. Now the cached copy has to have gone stale
-    // first; a pull-to-refresh is there for the student who wants it sooner.
+    // same semester a dozen times.
+    //
+    // `resumeFreshFor`, not `freshFor`: a resume is held to the longer of the
+    // two windows, because coming back to the app is not a student asking for
+    // anything. In practice this almost never goes out, which is the point —
+    // a pull-to-refresh is on every screen for the student who wants it now.
     final DateTime? synced = ref.read(repositoryProvider).lastSyncedAt;
     final bool stale =
         synced == null ||
-        ref.read(nowProvider)().difference(synced).abs() >= SyncPolicy.freshFor;
+        ref.read(nowProvider)().difference(synced).abs() >=
+            SyncPolicy.resumeFreshFor;
     if (stale) {
       ref.invalidate(studentContextProvider);
     } else {

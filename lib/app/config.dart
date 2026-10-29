@@ -41,16 +41,52 @@ abstract final class UnifyConfig {
     defaultValue: 'dii-mobile-2026',
   );
 
-  /// When this APK was built, stamped in by `build.sh`.
+  /// When this build was made, stamped in by `build.sh`.
   ///
-  /// Shown in Settings → About next to the version. Two builds of one version
-  /// are otherwise indistinguishable on a phone, which made "I installed it
-  /// and the fix isn't there" impossible to answer without guessing.
+  /// Two builds of one version are otherwise indistinguishable on a phone,
+  /// which made "I installed it and the fix isn't there" impossible to answer
+  /// without guessing. [buildNumber] is the short form of that answer and the
+  /// one Settings → About shows; this is the long one, kept for when a number
+  /// is not enough.
   static const String buildStamp = String.fromEnvironment('UNIFY_BUILD');
 
-  /// "1.2.0" on its own, or "1.2.0 · 4 Oct 17:26" when stamped.
-  static String get versionLabel =>
-      buildStamp.isEmpty ? version : '$version · $buildStamp';
+  /// The version a student reads, and the one the portal team sees in the
+  /// `User-Agent`.
+  ///
+  /// `pubspec.yaml` is where it is maintained — it is already the version
+  /// Android and iOS ship — and `build.sh` passes it through, so editing that
+  /// one line is the whole of releasing 1.3.0. [pubspecVersion] is the fallback
+  /// for a build that did not come through `build.sh`, for the same reason
+  /// [portalApiKey] has one, and `test/domain/version_test.dart` keeps the two
+  /// in step so the fallback cannot quietly go stale.
+  static const String version = String.fromEnvironment(
+    'UNIFY_VERSION',
+    defaultValue: pubspecVersion,
+  );
 
-  static const String version = '1.2.0';
+  /// The `1.2.0` of `pubspec.yaml`'s `version: 1.2.0+5`, written out again
+  /// because a `const` cannot read a file. Change it in both places — the test
+  /// named above fails until you do.
+  static const String pubspecVersion = '1.2.0';
+
+  /// Which build of that version this is: the `+5` in `pubspec.yaml`, which
+  /// `build.sh` adds one to every time it builds.
+  ///
+  /// This is the half that was missing. The version itself never moves — it is
+  /// a decision about what a release contains, not something a build makes —
+  /// so every APK ever built here called itself 1.2.0, and the only way to tell
+  /// a fresh install from the copy already on the phone was to go looking for
+  /// the fix and hope. Empty in a build that did not come through `build.sh`,
+  /// where there is no number to be honest about.
+  static const String buildNumber = String.fromEnvironment(
+    'UNIFY_BUILD_NUMBER',
+  );
+
+  /// "1.2.0", or "1.2.0 (6)" once `build.sh` has numbered it.
+  static String get versionLabel =>
+      buildNumber.isEmpty ? version : '$version ($buildNumber)';
+
+  /// [versionLabel] and when it was built: "1.2.0 (6) · 29 Oct 21:04".
+  static String get buildLabel =>
+      buildStamp.isEmpty ? versionLabel : '$versionLabel · $buildStamp';
 }

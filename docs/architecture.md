@@ -83,8 +83,9 @@ out:
 
 | | |
 |---|---|
-| Opening or resuming | syncs only if the cached semester is older than `freshFor` (15 min). Below that nothing is sent and the cache is what is shown |
-| Pull-to-refresh | always reaches the portal — somebody is asking — but not twice inside `pullFloor` (15 s) |
+| Opening the app | syncs only if the cached semester is older than `freshFor` (1 h). Below that nothing is sent and the cache is what is shown |
+| Coming back to it | needs `resumeFreshFor` (6 h), so in practice a resume sends nothing. Resuming is not a decision — it happens a few times a lecture, and it was most of the traffic |
+| Pull-to-refresh | **always** reaches the portal — somebody is asking — but not twice inside `pullFloor` (15 s). This is the path with no long floor under it, and the answer to every wait above: pull if you want it sooner |
 | Two triggers at once | one request. A resume and a pull in the same frame share one in-flight `Future`, as the sign-in renewal already did |
 | A portal that could not answer | left alone for `firstBackoff` (1 min), doubling to `maxBackoff` (30 min). A `Retry-After` header beats all of it. A pull still gets through |
 | `grades/`, `updates/` | a 404 is remembered (`lib/data/missing_endpoints.dart`) and the call is skipped for `probeMissingEvery` (24 h), so the morning after the portal ships one every phone finds it |
@@ -95,7 +96,8 @@ out:
 Nothing here is a timer: the app never wakes up to poll, and there is no moment
 when every phone in the university syncs at once. These are floors under things
 a student sets off themselves. The steady state for one student is one or two
-requests per sync and a handful of syncs a day.
+requests per sync, and a handful of syncs a day at most — a pull when they want
+one, and otherwise an hour between anything the app asks for by itself.
 
 ### Signing in, and staying signed in
 

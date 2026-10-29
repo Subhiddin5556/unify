@@ -99,11 +99,19 @@ class NotificationSettings extends ConsumerWidget {
         UListSection(
           header: l10n.settingsAbout,
           children: <Widget>[
-            const UListRow(
+            UListRow(
               label: 'Unify',
-              // The version alone. The build stamp beside it answered "which
-              // build is this" during development and is noise to a student.
-              value: 'v${UnifyConfig.version}',
+              // The version *and* the build behind it. The version alone was
+              // noise of a worse kind: it reads v1.2.0 on every build ever
+              // made, so nobody holding the phone — a student reporting a bug,
+              // or whoever is fixing it — could tell a fresh install from the
+              // copy already on it. The build number is the smallest thing
+              // that can say, and `build.sh` prints the one it just made.
+              //
+              // The build *stamp* stays out of it: a date and time beside the
+              // version answered the same question during development and is
+              // the noise a student does not need.
+              value: 'v${UnifyConfig.versionLabel}',
               showChevron: false,
             ),
           ],

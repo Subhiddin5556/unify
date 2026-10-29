@@ -13,6 +13,10 @@
 #   ./build.sh test       analyze and run the tests
 #   ./build.sh doctor     only check the requirements, build nothing
 #
+# Every build adds one to the build number in pubspec.yaml, so the app can say
+# which build it is: Settings > About reads "v1.2.0 (6)". UNIFY_NO_BUMP=1 leaves
+# it alone. The version itself -- the 1.2.0 -- is yours to change.
+#
 # It never needs sudo and never installs system packages. Anything it cannot
 # fix itself, it explains.
 
@@ -222,11 +226,74 @@ fi
 
 export FLUTTER_SUPPRESS_ANALYTICS=true
 
-# Stamped into the app and shown in Settings -> About, so a phone can say which
-# build it is running. Without it every APK calls itself 1.1.0 and "I installed
-# it and the fix isn't there" cannot be answered without guessing.
+# --- 4c. which build this is --------------------------------------------------
+#
+# `pubspec.yaml` holds `version: 1.2.0+5` -- the version a student reads, and
+# the build number behind it. The number is the half that is supposed to move:
+# it is Android's versionCode and iOS's CFBundleVersion, and it is the only
+# thing that tells two builds of one version apart. Nothing here was moving it,
+# so every APK this script ever made called itself 1.2.0, Settings -> About
+# said so, and "I installed it and the fix isn't there" could not be answered
+# without going looking for the fix.
+#
+# So: add one, write it back, and hand both halves to the app. About reads
+# "v1.2.0 (6)", this script prints the same number, and the phone and the
+# terminal can be compared.
+#
+# The version itself is left alone. 1.2 -> 1.3 is a decision about what a
+# release contains and belongs to a person: edit pubspec.yaml and this follows.
+
+readonly PUBSPEC='pubspec.yaml'
+
+# `test` and `doctor` build nothing, so there is nothing to number.
+case "$MODE" in
+  test|doctor) readonly NUMBERS_BUILD=false ;;
+  *)           readonly NUMBERS_BUILD=true ;;
+esac
+
+APP_VERSION="$(sed -n 's/^version:[[:space:]]*\([^[:space:]+]*\).*/\1/p' \
+  "$PUBSPEC" | head -1)"
+BUILD_NUMBER="$(sed -n 's/^version:[[:space:]]*[^+]*+\([0-9]\{1,\}\).*/\1/p' \
+  "$PUBSPEC" | head -1)"
+
+if [[ -z "$APP_VERSION" || -z "$BUILD_NUMBER" ]]; then
+  die "$PUBSPEC needs a line like 'version: 1.2.0+5'.
+
+  It has: $(grep -m1 '^version:' "$PUBSPEC" || echo 'no version: line at all')
+
+  The build number after the + is what Android and iOS count upwards, and
+  without one every build looks like the same build."
+fi
+
+if [[ "$NUMBERS_BUILD" == true && "${UNIFY_NO_BUMP:-}" != 1 ]]; then
+  step 'Numbering this build'
+  BUILD_NUMBER=$((BUILD_NUMBER + 1))
+  # Only the first `version:` at the start of a line, so a `version:` nested
+  # under some other key stays exactly where it is.
+  awk -v line="version: $APP_VERSION+$BUILD_NUMBER" '
+    !changed && /^version:/ { print line; changed = 1; next }
+    { print }
+  ' "$PUBSPEC" > "$PUBSPEC.numbered" && mv "$PUBSPEC.numbered" "$PUBSPEC"
+  ok "$APP_VERSION ($BUILD_NUMBER)"
+  note "$PUBSPEC now reads $APP_VERSION+$BUILD_NUMBER -- commit it with the build"
+  note 'UNIFY_NO_BUMP=1 builds without touching it'
+fi
+
+readonly APP_VERSION BUILD_NUMBER
+
+# When it was built, beside the version, for the times the number is not
+# enough. The app keeps this out of Settings -> About -- see
+# `UnifyConfig.buildStamp` -- and holds it for whoever needs it.
 readonly BUILD_STAMP="$(date '+%-d %b %H:%M')"
-readonly STAMP_DEFINE="--dart-define=UNIFY_BUILD=$BUILD_STAMP"
+
+# Passed to every `flutter build` and `flutter run` below. Nothing reaches a
+# build it is not passed to: `--dart-define` is per invocation, which is how
+# `./build.sh run` ended up as the one mode with no stamp in it at all.
+BUILD_DEFINES=(
+  "--dart-define=UNIFY_VERSION=$APP_VERSION"
+  "--dart-define=UNIFY_BUILD_NUMBER=$BUILD_NUMBER"
+  "--dart-define=UNIFY_BUILD=$BUILD_STAMP"
+)
 
 # --- 5. the project's own dependencies ----------------------------------------
 
@@ -364,6 +431,7 @@ built_bundle() {
   esac
 
   step 'Done'
+  note "version $APP_VERSION ($BUILD_NUMBER), built $BUILD_STAMP"
   printf '  %s✓%s %s %s(%s)%s\n' "$GREEN" "$RESET" "$aab" \
     "$DIM" "$(du -h "$aab" | cut -f1)" "$RESET"
   echo
@@ -375,6 +443,7 @@ built_bundle() {
 built() {
   check_kept_resources
   step 'Done'
+  note "version $APP_VERSION ($BUILD_NUMBER), built $BUILD_STAMP"
   local apk
   for apk in build/app/outputs/flutter-apk/*.apk; do
     [[ -e "$apk" ]] || continue
@@ -408,7 +477,7 @@ case "$MODE" in
     needs_portal
     step 'Running on a connected phone or emulator'
     note 'sign in with a real portal student ID and password'
-    flutter run --dart-define-from-file="$ENV_FILE"
+    flutter run --dart-define-from-file="$ENV_FILE" "${BUILD_DEFINES[@]}"
     ;;
 
   iphone|iphone-debug)
@@ -532,7 +601,7 @@ for device in devices:
     # The same patience here: the id was found a moment ago, but `flutter run`
     # looks the phone up again and has the same ten-second default.
     flutter run "$IOS_MODE" -d "$device" --device-timeout 30 \
-      --dart-define-from-file="$ENV_FILE" "$STAMP_DEFINE"
+      --dart-define-from-file="$ENV_FILE" "${BUILD_DEFINES[@]}"
     ;;
 
   ios)
@@ -543,7 +612,7 @@ for device in devices:
     # `flutter build ipa` is release by default; said out loud because the
     # mode above had to be told, and a reader should not have to wonder.
     flutter build ipa --release \
-      --dart-define-from-file="$ENV_FILE" "$STAMP_DEFINE"
+      --dart-define-from-file="$ENV_FILE" "${BUILD_DEFINES[@]}"
     echo
     ok 'build/ios/archive/Runner.xcarchive'
     note 'open it in Xcode > Organizer to upload, or find the .ipa beside it'
@@ -552,7 +621,7 @@ for device in devices:
   debug)
     needs_portal
     step 'Building a debug APK'
-    flutter build apk --debug --dart-define-from-file="$ENV_FILE" "$STAMP_DEFINE"
+    flutter build apk --debug --dart-define-from-file="$ENV_FILE" "${BUILD_DEFINES[@]}"
     built
     ;;
 
@@ -560,7 +629,7 @@ for device in devices:
     needs_portal
     needs_release_key
     step "Building a release APK against the portal"
-    flutter build apk --release --dart-define-from-file="$ENV_FILE" "$STAMP_DEFINE"
+    flutter build apk --release --dart-define-from-file="$ENV_FILE" "${BUILD_DEFINES[@]}"
     built
     ;;
 
@@ -573,7 +642,7 @@ for device in devices:
     # and not a bad bundle. built_bundle checks the bundle itself, and dies if
     # there is really something wrong with it.
     flutter build appbundle --release \
-      --dart-define-from-file="$ENV_FILE" "$STAMP_DEFINE" || true
+      --dart-define-from-file="$ENV_FILE" "${BUILD_DEFINES[@]}" || true
     built_bundle
     ;;
 
@@ -582,7 +651,7 @@ for device in devices:
     needs_release_key
     step 'Building one release APK per processor'
     note 'app-arm64-v8a-release.apk is the one almost every phone wants'
-    flutter build apk --release --split-per-abi --dart-define-from-file="$ENV_FILE" "$STAMP_DEFINE"
+    flutter build apk --release --split-per-abi --dart-define-from-file="$ENV_FILE" "${BUILD_DEFINES[@]}"
     built
     ;;
 

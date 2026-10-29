@@ -286,7 +286,18 @@ class PortalClient {
   ) async {
     PortalUnavailable? lastFailure;
 
-    for (int attempt = 1; attempt <= _maxAttempts; attempt++) {
+    // A timeout is not retried, and that is the difference between a tap that
+    // fails in a second and one that appears to hang.
+    //
+    // A refused socket comes back instantly, so sending it again costs
+    // nothing and often works — a wi-fi handover, a DNS blip. A timeout has
+    // already spent the whole budget waiting: trying again doubles the time a
+    // student stares at a spinner to find out something the first attempt
+    // had already established. With the sign-in budget that was a full minute
+    // before the screen said anything at all.
+    bool worthRetrying = true;
+
+    for (int attempt = 1; attempt <= _maxAttempts && worthRetrying; attempt++) {
       try {
         final Future<http.Response> call = switch (method) {
           'POST' => _http.post(url, headers: headers, body: jsonEncode(body)),
@@ -295,6 +306,7 @@ class PortalClient {
         return await call.timeout(budget);
       } on TimeoutException {
         lastFailure = const PortalUnavailable(detail: 'timed out');
+        worthRetrying = false;
       } on SocketException catch (e) {
         lastFailure = PortalUnavailable(detail: e.message);
       } on http.ClientException catch (e) {
@@ -303,7 +315,7 @@ class PortalClient {
         lastFailure = PortalUnavailable(detail: e.message);
       }
 
-      if (attempt < _maxAttempts) {
+      if (attempt < _maxAttempts && worthRetrying) {
         if (kDebugMode) {
           debugPrint(
             '[portal] no answer (${lastFailure.detail}) — one more try',

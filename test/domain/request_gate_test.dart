@@ -43,6 +43,29 @@ void main() {
     expect(gate.tooSoon(force: true), isFalse);
   });
 
+  test('the three windows stay in the order that makes them coherent', () {
+    // A pull is the student saying "now", so it has the only short floor.
+    // Opening the app is a decision and is worth a request an hour. Resuming
+    // is not a decision at all — it happens a few times a lecture — so it is
+    // held to the longest window, and `reminder_sync.dart` checks that one
+    // before it asks for anything.
+    //
+    // The order is what keeps the three from contradicting each other: a
+    // resume that considers the cache stale is looking at something an open
+    // would call stale too, so the gate can never turn away a sync the resume
+    // handler has already decided to make.
+    expect(
+      SyncPolicy.pullFloor,
+      lessThan(SyncPolicy.freshFor),
+      reason: 'a pull must never be held back by the window an open obeys',
+    );
+    expect(
+      SyncPolicy.freshFor,
+      lessThan(SyncPolicy.resumeFreshFor),
+      reason: 'a resume asks for less than an open, never more',
+    );
+  });
+
   test('but not two pulls in the same breath', () {
     gate.succeeded(now);
     now = now.add(SyncPolicy.pullFloor - const Duration(seconds: 1));

@@ -364,18 +364,17 @@ class LEn extends L {
   String get signInAction => 'Sign in';
 
   @override
-  String get signInWrongDetails => 'That username and password didn\'t work.';
+  String get signInWrongDetails => 'Incorrect username or password.';
 
   @override
   String get signInOffline =>
-      'No connection. Try again when you\'re back online.';
+      'No connection. Check your internet and try again.';
 
   @override
-  String get signInBlocked => 'Unify can\'t reach the portal right now.';
+  String get signInBlocked => 'Couldn\'t sign in. Please try again.';
 
   @override
-  String get signInNoKey =>
-      'This build has no portal key, so the portal refuses every request. Rebuild with ./build.sh — a plain flutter run or an Xcode Run leaves the key out.';
+  String get signInNoKey => 'Couldn\'t sign in. Please try again.';
 
   @override
   String get signInShowPassword => 'Show password';

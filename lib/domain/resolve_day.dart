@@ -62,6 +62,17 @@ ResolvedDay resolveDay({required DateTime date, required TimetableData data}) {
   );
 }
 
+/// One portal lesson as the screens see it, on the date the portal put it on.
+///
+/// The same conversion `resolveDay` does per day, for the places that already
+/// have the lesson and do not need the day around it — the absences list, which
+/// is lessons from across the semester rather than from one date. Going through
+/// here rather than building a [ResolvedLesson] by hand is what lets that list
+/// use the same row and the same detail sheet as Today and Week, so a lesson
+/// looks and behaves identically wherever a student meets it.
+ResolvedLesson resolveLesson(DatedLesson lesson) =>
+    _resolve(lesson, Dates.only(lesson.date));
+
 ResolvedLesson _resolve(DatedLesson lesson, DateTime day) => ResolvedLesson(
   key: lesson.slotKey,
   date: day,

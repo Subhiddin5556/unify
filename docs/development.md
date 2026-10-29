@@ -94,32 +94,39 @@ an `Info.plist` that pins the app dark, portrait, and declares the background
 task. Apple's toolchain runs on macOS only: there is no cross-compiler and no
 way round it, so everything below has to happen on a Mac with Xcode.
 
+**Use plain Flutter for iOS.** `build.sh` is the Android path — it checks for a
+JDK and an Android SDK that a Mac with only Xcode has no reason to have, and
+its iOS modes were one more thing to go wrong between a phone and a build.
+Nothing in the app needs it any more: the API key has a default in
+`lib/app/config.dart`, so a bare `flutter run` signs in exactly as a scripted
+build does. What `build.sh` adds is the build number and the stamp — a plain
+`flutter run` shows `v1.2.0` where a scripted build shows `v1.2.0 (6)`, so two
+hand-built copies cannot be told apart in Settings → About.
+
 ```bash
 git clone https://github.com/obarotov/unify.git && cd unify
-./build.sh iphone        # a RELEASE build, installed on a connected iPhone
+flutter run --release        # on a connected iPhone
+flutter build ipa            # an archive to upload
 ```
 
-**It has to be a release build**, and that is why `iphone` makes one. Flutter's
-debug build runs Dart in a JIT, which a physical iPhone will not do on a modern
-iOS without provisioning that a free Apple ID does not get. `./build.sh
-iphone-debug` is still there for a simulator, or a phone that will take it, and
-it is the only one of the two with hot reload.
+**It has to be a release build.** Flutter's debug build runs Dart in a JIT,
+which a physical iPhone will not do on a modern iOS without provisioning that a
+free Apple ID does not get. Hot reload is therefore a simulator-only thing:
+
+```bash
+flutter run                  # debug, with hot reload — simulator
+```
 
 **There is no `flutter build --release`.** `flutter build` needs a target, so
 that command fails without building anything and leaves whatever was last
-installed on the phone — which is a convincing way to think a fix did not work.
-The iOS targets are `flutter build ios`, `flutter build ipa`, or `flutter run
---release -d <device>`, and `build.sh` passes the right one along with the API
-key and the build stamp.
+installed on the phone — which is a convincing way to believe a fix did not
+work. The iOS targets are `flutter build ios`, `flutter build ipa`, or
+`flutter run --release`.
 
-**`./build.sh` on its own builds the Android APK** — the iOS modes are
-`iphone`, `iphone-debug` and `ios`, and they are the only ones that skip the
-Java and Android SDK checks, so a Mac with Xcode and nothing else is a
-perfectly good machine for this. What they do want is Flutter, Xcode and
-CocoaPods (`brew install cocoapods`); the script names whichever is missing.
+`./build.sh iphone` still exists and still works if you want it; it adds device
+detection and the build stamp. It is not the documented path.
 
-Both iPhone modes stop with instructions if they are not on macOS, or if Xcode
-is missing. Before the first run, once:
+Before the first run, once:
 
 1. Open `ios/Runner.xcworkspace` in Xcode — the workspace, not the project.
 2. Runner → Signing & Capabilities → tick **Automatically manage signing** and
@@ -133,45 +140,47 @@ is missing. Before the first run, once:
 4. On the iPhone: trust the Mac, and afterwards Settings → General → VPN &
    Device Management → trust the developer certificate.
 
-**"No iPhone found"** is answered by `flutter devices`. If the phone is not in
-that list, nothing — Flutter, Xcode or this script — can install to it, and the
-cause is on the phone: Developer Mode (above), an untapped Trust prompt, or
-Xcode still preparing the device (Window → Devices and Simulators says so, and
-the first time on a new iOS version it takes a few minutes). Discovery over USB
-can also simply be slow, which is why the script asks for 30 seconds rather
-than Flutter's default 10.
-
-If the phone *is* listed and the script still cannot see it, name it:
+**"No devices found"** is answered by `flutter devices`. If the phone is not in
+that list, nothing — Flutter or Xcode — can install to it, and the cause is on
+the phone: Developer Mode (above), an untapped Trust prompt, or Xcode still
+preparing the device (Window → Devices and Simulators says so, and the first
+time on a new iOS version it takes a few minutes). Discovery over USB can also
+simply be slower than Flutter's 10-second default:
 
 ```bash
-flutter devices
-./build.sh iphone <the id it prints>
+flutter devices --device-timeout 30
+flutter run --release -d <the id it prints>
 ```
 
 `./build.sh ios` builds an archive for upload instead.
 
-**If every login fails on the phone**, the screen now says which of these it
-is:
+**If every login fails on the phone**, the screen says which of three things
+happened, and each one points somewhere different:
 
-- *"This build has no portal key"* — **should now be unreachable**, because the
-  key has a default in `lib/app/config.dart`. Seeing it means something defined
-  `PORTAL_API_KEY` as empty. It is what an iPhone used to show, for a reason
-  worth remembering: `--dart-define` reaches a `flutter build` and nothing
-  else, so an Xcode Run, a Product → Archive and every cloud IPA builder left
-  the key out — and `signIn` will not send a login it knows the portal must
-  refuse, so nothing went to the portal at all. Release builds are all iOS
-  allows on a modern phone without a paid team, and a release build has no
-  `[portal]` trace, so it simply looked as though iOS could not reach the API.
-- *"That username and password didn't work"* — the portal rejected them. Note
-  that it rejects an **unknown student code with a 404**, not a 401, which the
-  app used to report as an unreachable portal; see
-  [`POST login/`](portal-api.md#post-login). It no longer means a wrong key:
-  that is a 401 naming the key, and it has its own message.
-- *"No connection"* — nothing answered. The portal is reachable from inside
-  Tajikistan only, so a Mac or a simulator anywhere else gets a refused
-  connection however correct the build is.
-- Anything else — check the Xcode console for the `[portal]` lines a debug
-  build prints: the URL, the status and the first part of the reply.
+- *"Incorrect username or password."* — the portal was reached and it rejected
+  the sign-in. Note that it rejects an **unknown student code with a 404**, not
+  a 401, which the app used to report as an unreachable portal; see
+  [`POST login/`](portal-api.md#post-login).
+- *"No connection. Check your internet and try again."* — nothing answered. The
+  portal accepts connections from inside Tajikistan only, so a Mac or a
+  simulator anywhere else gets a refused connection however correct the build
+  is.
+- *"Couldn't sign in. Please try again."* — the portal refused Unify itself, or
+  sent a reply the app could not read. The commonest cause is a key it does not
+  accept, which it answers with a **401 naming the key** rather than a 403.
+
+A release build prints no `[portal]` trace, so those three messages are the
+whole diagnostic on a real phone. A debug build on a simulator prints the URL,
+the status and the first part of every reply.
+
+Two things used to hide behind "it cannot reach the API", and both are worth
+remembering. The key arrived only through `--dart-define`, which reaches a
+`flutter build` and nothing else — so an Xcode Run, a Product → Archive and
+every cloud IPA builder produced an app with no key, and `signIn` will not send
+a login it knows the portal must refuse, so nothing reached the portal at all.
+And a 401 meaning "Invalid API key" was read as a wrong password, so a build
+with the wrong key told every student their own password was refused. Both are
+fixed; the key has a default and the 401 body is read.
 
 The Keychain was the other one. iOS answers `-34018` to an app whose
 entitlements it does not like, and a store that cannot keep a session meant
@@ -443,8 +452,31 @@ every phone made since 2017 wants.
 ### Bumping the version
 
 `version: 1.2.0+5` in `pubspec.yaml` is the source of both `versionName` and
-`versionCode`; `UnifyConfig.version` in `lib/app/config.dart` carries the same
-string for the About row and the `User-Agent`, and has to be changed with it.
+`versionCode`, and its two halves move for different reasons.
+
+**The build number — the `+5` — `build.sh` handles.** Every build adds one to
+it and writes it back, so Settings → About reads `v1.2.0 (6)` and the number
+the script printed is the number on the phone. That is what makes "I installed
+it and the fix isn't there" answerable: before this, every APK ever built here
+said `v1.2.0` and there was nothing to compare it with. Commit the bumped
+`pubspec.yaml` along with the build. `UNIFY_NO_BUMP=1 ./build.sh` builds
+without touching it.
+
+**The version — the `1.2.0` — is yours.** It says what a release contains, so
+no script should decide it. Change it in two places:
+
+```
+pubspec.yaml          version: 1.3.0+5
+lib/app/config.dart   static const String pubspecVersion = '1.3.0';
+```
+
+The second is a fallback rather than a duplicate with opinions: `build.sh`
+passes the real version in with `--dart-define`, and the constant is what a
+build that did not come through `build.sh` shows — an Xcode Run, a cloud
+builder — for the same reason the API key has a default.
+`test/domain/version_test.dart` fails while the two disagree, so it cannot go
+stale quietly.
+
 Play will not take the same `versionCode` twice.
 
 

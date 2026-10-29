@@ -18,8 +18,8 @@ const double kLateWeight = 0;
 ///
 /// The zones are shares of the limit rather than fixed counts, so a different
 /// limit still divides sensibly: under half is safe, half to three quarters is
-/// worth watching, three quarters and up is critical. Against the usual limit
-/// of 36 that is 0–17, 18–26 and 27 upwards.
+/// worth watching, three quarters and up is critical. Against the stated limit
+/// of 46 that is 0–22, 23–34 and 35 upwards.
 enum AbsenceStanding {
   safe,
   warning,

@@ -168,6 +168,33 @@ void main() {
       },
     );
 
+    test('a timeout is not sent again — that is twice the wait', () async {
+      // The difference between a tap that fails and a tap that hangs. A
+      // refused socket comes back instantly, so retrying costs nothing; a
+      // timeout has already spent the whole budget, and sending it again only
+      // doubles how long a student watches a spinner to learn the same thing.
+      // With the sign-in budget that was a full minute of nothing.
+      int calls = 0;
+      final PortalApi api = PortalApi(
+        PortalClient(
+          baseUrl: 'https://portal.dii.tj/api/mobile/',
+          apiKey: 'test-api-key',
+          signInTimeout: const Duration(milliseconds: 40),
+          httpClient: MockClient((http.Request request) async {
+            calls++;
+            await Future<void>.delayed(const Duration(seconds: 5));
+            return http.Response('{"token":"abc"}', 200);
+          }),
+        ),
+      );
+
+      await expectLater(
+        api.signIn(username: '210145', password: 'hunter2'),
+        throwsA(isA<PortalUnavailable>()),
+      );
+      expect(calls, 1, reason: 'one wait, not two');
+    });
+
     test('signing in waits longer than everything else does', () async {
       // Signing in is the process's first connection, so it pays for a cold
       // DNS lookup and a cold TLS handshake before the request is even sent.

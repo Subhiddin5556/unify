@@ -46,6 +46,30 @@ final class TimetableData {
   final int? absenceHours;
   final int? absenceLimit;
 
+  /// The university's stated allowance: **46 absences per semester before a
+  /// student is barred from exams.**
+  ///
+  /// Per semester, and the count it is read against is per semester too —
+  /// `attendance_summary` covers the active semester and nothing before it, so
+  /// the two halves of "30 / 46" are the same span of time. A carried-over
+  /// total read against one semester's allowance would be the one way this
+  /// number could lie.
+  ///
+  /// Not invented and not derived — it is the figure the university works to,
+  /// which the portal does not publish under any of the eight names the app
+  /// reads (`docs/portal-api.md`). Until it does, this is what the count is
+  /// shown against, because a student is judged on the ratio and not on the
+  /// count: "30" means nothing without it, and the whole point of the card is
+  /// to say how close they are.
+  ///
+  /// [absenceLimit] wins the moment the portal sends one, so the day it starts
+  /// publishing a per-student or per-faculty allowance, nothing here changes.
+  static const int statedAbsenceLimit = 46;
+
+  /// What the absences are counted against: the portal's limit if it sends
+  /// one, and the university's stated [statedAbsenceLimit] if it does not.
+  int get effectiveAbsenceLimit => absenceLimit ?? statedAbsenceLimit;
+
   TimetableData copyWith({
     Semester? semester,
     List<AcademicPeriod>? periods,

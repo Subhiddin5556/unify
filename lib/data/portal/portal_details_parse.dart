@@ -15,7 +15,7 @@ import 'portal_json.dart';
 ///   surname-first, which is how the portal writes a name everywhere else —
 ///   `Safarbekov Osim` on a lesson, not `Osim Safarbekov`.
 /// * **The absence hours and the limit.** The portal's web profile shows
-///   "Absence hours this semester: 30 / 36", and that is the number a student
+///   "Absence hours this semester: 30 / 46", and that is the number a student
 ///   is judged on. The app counted lessons instead, because nothing in any
 ///   reply carried hours — which is true but is not the dean's office's
 ///   figure, so the two disagreed. `docs/portal-api.md`.

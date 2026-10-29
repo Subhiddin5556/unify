@@ -32,16 +32,21 @@ the dean's office were feared to disagree about are the same unit.
 **The portal publishes no allowance at all.** Not on `profile/`, not on
 `schedule/`. So the one number a student is actually judged on — how many they
 are permitted before being barred — exists only on paper and in the web
-profile's own rendering. Until it is sent, no app can show it without making
-it up, which is why Unify shows the count alone. See
+profile's own rendering. See
 [what the portal still needs to add](#what-the-portal-still-needs-to-add).
 
-The app reads a limit under eight spellings, on either endpoint, plus a nested
-`{"attendance": {"limit": 36}}`, and switches to "30 / 36" with its zones and
-its warning the moment one arrives. That path is tested
-(`a limit from the portal brings the zones back`) and is deliberately kept
-warm: nothing about it needs changing on the day the portal starts sending
-one.
+The app therefore counts against **46**, the university's own stated allowance,
+held in `TimetableData.statedAbsenceLimit`. That is a figure from the
+university rather than one the app derived, which is the distinction that
+matters: a denominator computed from the lessons in a reply would read exactly
+like an allowance while being nothing of the kind, and a count with no
+denominator at all leaves "30" meaning nothing to the person it is about.
+
+The portal's own value still wins. The app reads a limit under eight spellings,
+on either endpoint, plus a nested `{"attendance": {"limit": 36}}`, so the day a
+per-student or per-faculty allowance starts arriving, the card shows that
+instead with nothing here to change. That path is tested
+(`a limit from the portal brings the zones back`).
 
 ### Conventions
 
@@ -436,17 +441,19 @@ Every one is optional, and the line simply does not appear without it.
 ### 7.3 Absence hours and the limit — two numbers
 
 **This is the one that matters most.** The portal's web profile shows "Absence
-hours this semester: 30 / 36" with a bar and a warning as it fills. The app has
-the card built, and until these two numbers arrive it shows what the portal
-*does* send: lessons missed, out of the lessons published — `absent` and
-`total` from `attendance_summary`, both the register's own counts.
+hours this semester: 30 / 46" with a bar and a warning as it fills. The app
+shows the same thing: `absent` from `attendance_summary`, which is already a
+count of academic hours, against the university's stated 46.
 
-What it will not do is invent the limit. It used to: a 36 the university gave
-verbally, which made the card read "12 / 36" where half the figure came from
-the portal and half from a constant in the source, and a student had no way to
-tell which. With no stated limit there is also no warning, because a threshold
-the app made up is a threshold a student cannot check. Send `absence_limit` and
-the zones, the colours and the warning all come back on their own.
+The 46 is in one place, `TimetableData.statedAbsenceLimit`, and it is the only
+number on that card the portal did not send. It is there because the
+alternatives are worse — a count with no denominator means nothing to the
+student it is about, and a denominator derived from the lessons in a reply
+("11 of 234") is honest arithmetic that reads exactly like an allowance.
+
+Send `absence_limit` and it stops being needed: the app prefers the portal's
+value wherever it appears, so a per-student or per-faculty allowance replaces
+the constant with nothing on this side to change.
 
 **Only the limit is missing.** Measured on 28 October 2026, a summary row's
 `total` is exactly the number of `entries` for that subject, and every lesson

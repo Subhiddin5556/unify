@@ -534,21 +534,21 @@
   "@signInAction": {
     "description": "Primary button on the sign-in screen."
   },
-  "signInWrongDetails": "That username and password didn't work.",
+  "signInWrongDetails": "Incorrect username or password.",
   "@signInWrongDetails": {
-    "description": "Shown when the portal rejects the credentials."
+    "description": "Shown when the portal rejects the username or password. Deliberately does not say which of the two was wrong: the portal does not say, and guessing would be worse than not saying."
   },
-  "signInOffline": "No connection. Try again when you're back online.",
+  "signInOffline": "No connection. Check your internet and try again.",
   "@signInOffline": {
-    "description": "Shown when signing in while offline."
+    "description": "Shown when nothing answered: no network, or the portal is unreachable."
   },
-  "signInBlocked": "Unify can't reach the portal right now.",
-  "signInNoKey": "This build has no portal key, so the portal refuses every request. Rebuild with ./build.sh — a plain flutter run or an Xcode Run leaves the key out.",
+  "signInBlocked": "Couldn't sign in. Please try again.",
+  "signInNoKey": "Couldn't sign in. Please try again.",
   "@signInNoKey": {
-    "description": "Shown on the sign-in screen when the app was built without PORTAL_API_KEY. A developer sees this, never a student: a shipped build always has the key."
+    "description": "Shown when the app was built with an empty PORTAL_API_KEY. Unreachable in any normal build since the key has a default; it reads like any other failure rather than showing a student a build instruction."
   },
   "@signInBlocked": {
-    "description": "Shown when the portal refuses the app itself, which is not the student’s fault."
+    "description": "Shown when the portal refuses the app itself, or sends a reply the app cannot read. Not the student's fault, and nothing they can act on, so it says the plain thing rather than naming a server."
   },
   "signInShowPassword": "Show password",
   "@signInShowPassword": {

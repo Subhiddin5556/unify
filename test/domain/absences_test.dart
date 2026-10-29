@@ -5,8 +5,9 @@ import 'package:unify/domain/models.dart';
 ///
 /// The number on Profile is the one a student is judged on, so the list behind
 /// it has to be exactly the lessons that number counts — no cancelled classes,
-/// no late arrivals, nothing the register has not decided about — and in the
-/// order a term happened, because that is the order a student remembers it in.
+/// no late arrivals, nothing the register has not decided about — and newest
+/// first, because the one being checked is nearly always the one that just
+/// happened.
 void main() {
   DatedLesson lesson({
     required String day,
@@ -27,18 +28,37 @@ void main() {
     attendance: AttendanceMark(status: status),
   );
 
-  test('oldest first, whatever order they arrive in', () {
+  test('newest first, whatever order they arrive in', () {
     final List<DatedLesson> missed = absencesInOrder(<DatedLesson>[
       lesson(day: '16'),
       lesson(day: '02'),
       lesson(day: '09'),
     ]);
 
-    expect(missed.map((DatedLesson l) => l.date.day), <int>[
-      2,
-      9,
-      16,
-    ], reason: 'a term reads forwards, and the last row is the latest miss');
+    expect(
+      missed.map((DatedLesson l) => l.date.day),
+      <int>[16, 9, 2],
+      reason:
+          'the absence a student is checking is nearly always the one that '
+          'just happened, and oldest-first put it at the bottom of a list '
+          'that grows all semester',
+    );
+  });
+
+  test('one day keeps its own lessons in the order they were taught', () {
+    final List<DatedLesson> missed = absencesInOrder(<DatedLesson>[
+      lesson(day: '09', start: const LocalTime(14, 0)),
+      lesson(day: '16'),
+      lesson(day: '09'),
+    ]);
+
+    expect(
+      missed.map((DatedLesson l) => '${l.date.day} ${l.start.format()}'),
+      <String>['16 08:30', '9 08:30', '9 14:00'],
+      reason:
+          'days descend, but reading one Tuesday backwards helps nobody '
+          'remember it',
+    );
   });
 
   test('subjects are not gathered up — the dates stay in one sequence', () {

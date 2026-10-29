@@ -64,7 +64,7 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
-	<!-- Unify is always dark: README §4 has no light theme and no toggle, so the
+	<!-- Unify is always dark: there is no light theme and no toggle, so the
 	     system is told once rather than every screen fighting it. Without this
 	     a phone in light mode shows light system surfaces — the keyboard, the
 	     share sheet, the permission alerts — around a black app. -->

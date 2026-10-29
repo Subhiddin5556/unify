@@ -44,7 +44,8 @@ void backgroundSyncDispatcher() {
 ///
 /// Deliberately offline: this runs on a timer, often on a bad connection, and
 /// its real job is to roll the seven-day window forward rather than to fetch.
-/// The app itself refreshes from the server whenever it is opened or resumed.
+/// The app itself refreshes from the server when it is opened and the cache
+/// has gone stale, or whenever a student pulls to refresh — see `SyncPolicy`.
 Future<void> _replanFromCache() async {
   WidgetsFlutterBinding.ensureInitialized();
 

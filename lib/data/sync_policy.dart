@@ -11,12 +11,20 @@
 /// So every request the app makes is now budgeted here, in one place, in plain
 /// numbers that can be reasoned about without reading the repository:
 ///
-/// * **Opening or resuming the app** syncs only if what is on the phone is
-///   older than [freshFor]. Below that the cache is simply shown — it is the
-///   same semester, and the app says how old it is.
+/// * **Opening the app** syncs only if what is on the phone is older than
+///   [freshFor]. Below that the cache is simply shown — it is the same
+///   semester, and the app says how old it is.
+/// * **Coming back to the app** needs [resumeFreshFor], which is far longer,
+///   because resuming is not a decision. Opening the app is something a
+///   student does a few times a day; switching away to a chat and back is
+///   something they do a few times a lecture, and it is where the flood came
+///   from.
 /// * **A pull-to-refresh** always syncs, because the student is standing there
 ///   asking for it, but not twice inside [pullFloor]: pulling three times in a
-///   row is impatience, not new information.
+///   row is impatience, not new information. **This is the path that is always
+///   available** — every screen pulls — and it is deliberately the only one
+///   with no long floor under it, so a student who wants to know *now* never
+///   has to wait out a window.
 /// * **A portal that could not answer** is left alone for [firstBackoff],
 ///   doubling up to [maxBackoff], so a portal having a bad afternoon is not
 ///   held under by the same phones that noticed. A `Retry-After` header wins
@@ -29,14 +37,37 @@
 /// under things the student themselves set off. The background task does not
 /// touch the network at all.
 abstract final class SyncPolicy {
-  /// How long a synced semester counts as current.
+  /// How long a synced semester counts as current when the app is opened.
   ///
-  /// Fifteen minutes is about a third of a lesson: long enough that flicking
-  /// in and out of the app costs nothing, short enough that a room change
-  /// published during a break is on screen before the next bell.
-  static const Duration freshFor = Duration(minutes: 15);
+  /// An hour. Opening the app is a decision — a student wants to know what is
+  /// next — so it is worth one request, but only one: opening it five times
+  /// between two lectures is the same question five times, and the second to
+  /// fifth answers would be identical.
+  ///
+  /// It was fifteen minutes, which is about a third of a lesson, and that was
+  /// chosen when every resume also went out. With resumes on their own floor
+  /// (see [resumeFreshFor]) and a pull-to-refresh on every screen, an hour
+  /// costs a student nothing they cannot get in one gesture, and costs the
+  /// portal a few requests a day per phone instead of a few dozen.
+  static const Duration freshFor = Duration(hours: 1);
+
+  /// And how long when the app merely comes back to the foreground.
+  ///
+  /// Six hours, which in practice means a resume does not reach the portal at
+  /// all. Switching to a chat and back is not a student asking for anything,
+  /// and it is the single most common thing that happens to this app: one
+  /// lecture of it used to be a dozen whole semesters down the wire. Multiply
+  /// by an intake and that alone is most of the traffic.
+  ///
+  /// Longer than [freshFor] on purpose, so the two can never contradict each
+  /// other: anything a resume considers stale, an open does too.
+  static const Duration resumeFreshFor = Duration(hours: 6);
 
   /// The shortest gap between two pulls that both reach the portal.
+  ///
+  /// The one short number here, and it stays short: a pull is the student
+  /// saying "now", and the app's answer to every other wait above is "pull if
+  /// you want it sooner".
   static const Duration pullFloor = Duration(seconds: 15);
 
   /// How long the student's own details count as current.

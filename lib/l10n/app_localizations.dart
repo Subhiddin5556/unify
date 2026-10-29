@@ -657,28 +657,28 @@ abstract class L {
   /// **'Sign in'**
   String get signInAction;
 
-  /// Shown when the portal rejects the credentials.
+  /// Shown when the portal rejects the username or password. Deliberately does not say which of the two was wrong: the portal does not say, and guessing would be worse than not saying.
   ///
   /// In en, this message translates to:
-  /// **'That username and password didn\'t work.'**
+  /// **'Incorrect username or password.'**
   String get signInWrongDetails;
 
-  /// Shown when signing in while offline.
+  /// Shown when nothing answered: no network, or the portal is unreachable.
   ///
   /// In en, this message translates to:
-  /// **'No connection. Try again when you\'re back online.'**
+  /// **'No connection. Check your internet and try again.'**
   String get signInOffline;
 
-  /// Shown when the portal refuses the app itself, which is not the student’s fault.
+  /// Shown when the portal refuses the app itself, or sends a reply the app cannot read. Not the student's fault, and nothing they can act on, so it says the plain thing rather than naming a server.
   ///
   /// In en, this message translates to:
-  /// **'Unify can\'t reach the portal right now.'**
+  /// **'Couldn\'t sign in. Please try again.'**
   String get signInBlocked;
 
-  /// Shown on the sign-in screen when the app was built without PORTAL_API_KEY. A developer sees this, never a student: a shipped build always has the key.
+  /// Shown when the app was built with an empty PORTAL_API_KEY. Unreachable in any normal build since the key has a default; it reads like any other failure rather than showing a student a build instruction.
   ///
   /// In en, this message translates to:
-  /// **'This build has no portal key, so the portal refuses every request. Rebuild with ./build.sh — a plain flutter run or an Xcode Run leaves the key out.'**
+  /// **'Couldn\'t sign in. Please try again.'**
   String get signInNoKey;
 
   /// Accessibility label for the reveal button in the password field.

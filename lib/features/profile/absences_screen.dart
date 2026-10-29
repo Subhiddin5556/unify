@@ -3,15 +3,19 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../../app/providers.dart';
+import '../../design/components/attendance_mark.dart';
 import '../../design/components/large_title_scaffold.dart';
+import '../../design/components/lesson_row.dart';
 import '../../design/components/pressable.dart';
 import '../../design/icons.dart';
 import '../../design/squircle.dart';
 import '../../design/tokens.dart';
 import '../../design/typography.dart';
 import '../../domain/models.dart';
+import '../../domain/resolve_day.dart';
 import '../../domain/timetable_data.dart';
 import '../../l10n/app_localizations.dart';
+import '../shared/lesson_sheet.dart';
 
 /// Opens the list of missed lessons.
 Future<void> openAbsences(
@@ -141,50 +145,86 @@ class AbsencesScreen extends ConsumerWidget {
 }
 
 /// One missed lesson: the day it was, what it was, and who took it.
+///
+/// Built like a row on Week rather than like a line of a report, because it is
+/// the same thing a student is looking at: the lesson's own colour down the
+/// left, the hour in tabular figures, and a tap that opens the same detail
+/// sheet Today and Week open. A list that named the lessons but would not let
+/// you look at one was the odd screen out — every other place a lesson appears
+/// in this app, it opens.
 class _Missed extends StatelessWidget {
   const _Missed({required this.lesson});
 
   final DatedLesson lesson;
 
+  /// Matches the time column on `ULessonRow`, so the two read as one family.
+  static const double _barWidth = 3;
+
   @override
   Widget build(BuildContext context) {
+    final L l10n = L.of(context);
     final String locale = Localizations.localeOf(context).toLanguageTag();
     final String subject = lesson.courseCode == null
         ? lesson.subject
         : '${lesson.courseCode} ${lesson.subject}';
     final String teacher = (lesson.teacher ?? '').trim();
+    final ResolvedLesson resolved = resolveLesson(lesson);
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: USpace.s12),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text(
-                  DateFormat('EEEE, d MMMM', locale).format(lesson.date),
-                  style: UText.body,
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  teacher.isEmpty ? subject : '$subject  ·  $teacher',
-                  style: UText.footnote.copyWith(color: UColor.textSecondary),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
+    return UPressable(
+      onTap: () => showLessonSheet(context, resolved),
+      haptic: UPressHaptic.selection,
+      semanticLabel: subject,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: USpace.s12),
+        child: Row(
+          children: <Widget>[
+            SizedBox(
+              width: ULessonRow.timeColumnWidth(context),
+              child: Text(lesson.start.format(), style: ULessonRow.startStyle),
             ),
-          ),
-          const SizedBox(width: USpace.s12),
-          Text(
-            lesson.start.format(),
-            style: UText.subheadline
-                .copyWith(color: UColor.textSecondary)
-                .tabular,
-          ),
-        ],
+            const SizedBox(width: USpace.s12),
+            // The subject's own colour, exactly as Week draws it — a 3px bar,
+            // never a background and never the text.
+            Container(
+              width: _barWidth,
+              height: 38,
+              decoration: BoxDecoration(
+                color: UColor.forSubject(lesson.subject),
+                borderRadius: BorderRadius.circular(_barWidth / 2),
+              ),
+            ),
+            const SizedBox(width: USpace.s12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  // The day leads, because that is what tells one row from
+                  // the next: this is a list of dates, not of subjects, and a
+                  // student checking an absence is checking a day.
+                  Text(
+                    DateFormat('EEEE, d MMMM', locale).format(lesson.date),
+                    style: UText.headline,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    teacher.isEmpty ? subject : '$subject  ·  $teacher',
+                    style: UText.subheadline.copyWith(
+                      color: UColor.textSecondary,
+                    ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: USpace.s8),
+            // The register's own mark, in the same corner Week puts it, so an
+            // absence looks like an absence wherever it is read.
+            UAttendanceMark(status: lesson.status, l10n: l10n),
+          ],
+        ),
       ),
     );
   }

@@ -13,18 +13,19 @@ import 'profile_cards.dart';
 /// How much of the semester has been missed, against what is allowed.
 ///
 /// **Absences, not attendance.** The number that matters is the one a student
-/// is penalised on: how much they have missed out of the 36 they are allowed,
+/// is penalised on: how much they have missed out of the 46 they are allowed,
 /// not how much they have turned up to. It runs green while there is room,
-/// amber past half, red past three quarters — because "12" means nothing
+/// amber past half, red past three quarters — because "30" means nothing
 /// without knowing which of those it is — and it keeps counting past the limit
-/// rather than stopping at it: 38 / 36 is the number someone in that position
+/// rather than stopping at it: 48 / 46 is the number someone in that position
 /// needs to see.
 ///
-/// The portal's own web profile counts this in *hours*, and sends neither the
-/// hours nor the limit. So the count is absences in lessons, against the
-/// university's stated limit, until `absence_hours` and `absence_limit` arrive
-/// on the schedule reply — at which point the same card shows them with no
-/// further change.
+/// The 46 is the university's stated allowance, not this app's invention: the
+/// portal publishes no limit under any of the eight names the app reads, so
+/// `TimetableData.statedAbsenceLimit` stands in and the portal's own value
+/// wins the moment it sends one. The count itself is absences in lessons,
+/// which is absences in academic hours — the portal's lessons are 50 minutes
+/// each, one hour apiece (`docs/portal-api.md`).
 class AttendanceCard extends StatelessWidget {
   const AttendanceCard({super.key, required this.data, required this.l10n});
 
@@ -33,13 +34,12 @@ class AttendanceCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Every number here is the portal's own. The absences are what its own
-    // register marked, and what they are counted against is either the limit
-    // it states or the lessons it has published — never a figure this app
-    // supplies, because a student reading "12 / 36" cannot tell which half of
-    // it somebody made up.
+    // The absences are the portal's own — what its register marked. What they
+    // are counted against is the portal's limit when it sends one, and the
+    // university's stated 46 when it does not, which is what a student is
+    // actually judged on. See `TimetableData.statedAbsenceLimit`.
     final CourseAttendance overall = overallAttendance(data.subjects);
-    final int? limit = data.absenceLimit;
+    final int limit = data.effectiveAbsenceLimit;
     final double used = data.absenceHours?.toDouble() ?? overall.absences;
 
     return UProfileCard(
@@ -48,23 +48,17 @@ class AttendanceCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          if (limit != null)
-            // The portal states a limit, so this is how close they are to it,
-            // and that is worth colouring and warning about.
-            _AgainstLimit(
-              used: used,
-              limit: limit,
-              title: data.absenceHours != null
-                  ? l10n.absenceHoursTitle
-                  : l10n.absencesTitle,
-              l10n: l10n,
-            )
-          else
-            // It states none, so this is the plain fact: lessons missed, of
-            // the lessons there are. No zones and no warning — a threshold
-            // here would be this app's invention, and a warning a student
-            // cannot check against the portal is worse than no warning.
-            _OfTheSemester(overall: overall, used: used, l10n: l10n),
+          // How close they are to the limit, which is worth colouring and
+          // worth warning about: "30" on its own says nothing, and "30 / 46"
+          // says the only thing that matters.
+          _AgainstLimit(
+            used: used,
+            limit: limit,
+            title: data.absenceHours != null
+                ? l10n.absenceHoursTitle
+                : l10n.absencesTitle,
+            l10n: l10n,
+          ),
           // The number is only ever half the question. The other half is
           // *which ones*, and the register has it on every lesson already.
           _WhichLessons(l10n: l10n),
@@ -176,42 +170,3 @@ class _WhichLessons extends StatelessWidget {
 String formatAbsences(double value) => value == value.roundToDouble()
     ? value.round().toString()
     : value.toStringAsFixed(1);
-
-/// How many lessons have been missed, and nothing else.
-///
-/// What belongs here is "11 of the 36 you are allowed" — absences against the
-/// allowance a student is actually judged on. The portal does not state that
-/// allowance yet (see `docs/portal-api.md`), and the app will not supply one:
-/// a limit invented here is a limit a student cannot check, and the number it
-/// colours decides whether somebody thinks they can sit an exam.
-///
-/// So until the portal sends it, this is the register's own count and no
-/// denominator at all. It briefly read "11 of 234" — absences against every
-/// lesson of the semester — which is true, is not an allowance, and looks
-/// exactly like one.
-class _OfTheSemester extends StatelessWidget {
-  const _OfTheSemester({
-    required this.overall,
-    required this.used,
-    required this.l10n,
-  });
-
-  final CourseAttendance overall;
-  final double used;
-  final L l10n;
-
-  @override
-  Widget build(BuildContext context) => Row(
-    crossAxisAlignment: CrossAxisAlignment.end,
-    children: <Widget>[
-      Expanded(
-        child: Text(
-          l10n.absencesTitle,
-          style: UText.subheadline.copyWith(color: UColor.textSecondary),
-        ),
-      ),
-      const SizedBox(width: USpace.s12),
-      Text(formatAbsences(used), style: UText.title2.tabular),
-    ],
-  );
-}

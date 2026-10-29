@@ -28,6 +28,34 @@ Android versionCode 5.
 
 ### Changed
 
+- **The app asks the portal for far less.** Opening it syncs at most once an
+  hour instead of once every fifteen minutes, and **coming back to it from
+  another app sends nothing at all** unless the cache is six hours old —
+  resuming is not a student asking for anything, and it happens a few times a
+  lecture. Pull-to-refresh is unchanged and is the way to get changes the
+  moment they exist: it always reaches the portal, and every screen has it.
+- **Absences are shown against 46 per semester**, the university's stated
+  allowance, with the bar and the zones back: green while there is room, amber
+  past half, red past three quarters. The portal publishes no limit, and a
+  count on its own left "30" meaning nothing to the person it is about. The
+  portal's own value still wins the moment it sends one.
+- **The absence list reads newest first** and each row opens the lesson, with
+  the subject's colour down the left and the register's mark in the corner —
+  the same row and the same detail sheet as Today and Week. It was the one
+  place in the app where a lesson was named and could not be opened, and the
+  one being checked was at the bottom of a list that grows all semester.
+- **Signing in fails fast and says the ordinary thing.** A wrong login now
+  reads "Incorrect username or password", and a failure that is not the
+  student's fault reads "Couldn't sign in. Please try again." instead of
+  naming the portal or, in one case, printing a build instruction at them. A
+  request that times out is no longer sent a second time, which halved the
+  worst case from a minute to thirty seconds: a reply that did not come in the
+  first wait was not going to come in the second.
+- **iOS builds with plain `flutter`**, and `build.sh` is the Android path. The
+  key has a default, so `flutter run --release` signs in exactly as a scripted
+  build does; `./build.sh iphone` still works but is no longer the documented
+  route. The README is shorter and is about the project again.
+
 - **Every attendance number comes from the portal.** The card read "12 / 36"
   where the 36 was a constant in the source; it now shows lessons missed out
   of lessons published, both the register's own counts. With no limit from the
@@ -42,6 +70,19 @@ Android versionCode 5.
 
 ### Fixed
 
+- **Every build called itself the same thing.** `pubspec.yaml`'s build number —
+  the `+5`, which is Android's `versionCode` and iOS's `CFBundleVersion` — was
+  never moved by anything, and `UnifyConfig.version` was a second hand-written
+  copy of `1.2.0` beside it. So Settings → About read `v1.2.0` on every build
+  ever made here, and the one question a phone gets asked, *is the fix in this
+  one*, had no answer but to go looking for the fix. `build.sh` now adds one to
+  the build number on every build and passes both halves in, About reads
+  `v1.2.0 (6)`, and the script prints the same number so the terminal and the
+  phone can be compared. `UNIFY_NO_BUMP=1` builds without touching
+  `pubspec.yaml`, and a test fails while `pubspec.yaml` and `config.dart`
+  disagree about the version.
+- **`./build.sh run` was the one mode that stamped nothing into the build.**
+  `--dart-define` is per invocation, and that line had been left out of it.
 - **Sign-in never reached the portal on iOS.** The API key arrived only through
   `--dart-define`, which reaches a `flutter build` and nothing else — so an
   Xcode Run, a Product → Archive and every cloud IPA builder produced an app
