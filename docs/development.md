@@ -125,8 +125,28 @@ is missing. Before the first run, once:
 2. Runner → Signing & Capabilities → tick **Automatically manage signing** and
    pick a team. A free Apple ID works and installs for seven days at a time;
    the $99/year Developer Program is needed for TestFlight or the App Store.
-3. On the iPhone: trust the Mac, and afterwards Settings → General → VPN &
+3. On the iPhone: **Settings → Privacy & Security → Developer Mode → on**, and
+   let it restart. iOS 16 and later will not run your own builds without it,
+   it is off by default, and the switch only appears once the phone has been
+   plugged into a Mac with Xcode. This is the usual answer to "it is plugged
+   in and trusted and nothing can find it".
+4. On the iPhone: trust the Mac, and afterwards Settings → General → VPN &
    Device Management → trust the developer certificate.
+
+**"No iPhone found"** is answered by `flutter devices`. If the phone is not in
+that list, nothing — Flutter, Xcode or this script — can install to it, and the
+cause is on the phone: Developer Mode (above), an untapped Trust prompt, or
+Xcode still preparing the device (Window → Devices and Simulators says so, and
+the first time on a new iOS version it takes a few minutes). Discovery over USB
+can also simply be slow, which is why the script asks for 30 seconds rather
+than Flutter's default 10.
+
+If the phone *is* listed and the script still cannot see it, name it:
+
+```bash
+flutter devices
+./build.sh iphone <the id it prints>
+```
 
 `./build.sh ios` builds an archive for upload instead.
 

@@ -390,6 +390,10 @@ case "$MODE" in
   doctor)
     step 'Checking the toolchain'
     flutter doctor
+    # The list itself, because "it is plugged in and it is not here" is the
+    # question this mode gets asked, and `flutter doctor` does not answer it.
+    step 'What Flutter can see'
+    flutter devices --device-timeout 30 || true
     ;;
 
   test)
@@ -421,11 +425,43 @@ case "$MODE" in
     # The plugged-in phone, by id, so nothing stops to ask which device —
     # `-d ios` matches simulators too, and a prompt in the middle of a build
     # is the opposite of fast.
-    device=$(flutter devices --machine 2>/dev/null | python3 -c '
+    #
+    # An id given on the command line wins, so a detection that goes wrong is
+    # never a dead end:
+    #     ./build.sh iphone 00008030-001A2C3D4E5F001E
+    device="${2:-}"
+
+    if [[ -z "$device" ]]; then
+      # Said out loud rather than swallowed. This used to be one pipeline with
+      # `2>/dev/null`, an `except ValueError` and a `|| true` on the end, so a
+      # phone with Developer Mode off, a Mac with no python3 and a JSON reply
+      # with a warning printed in front of it all came out as the same four
+      # words — "No iPhone found" — with nothing to act on.
+      if ! command -v python3 >/dev/null 2>&1; then
+        die "python3 is what picks the phone out of the device list, and it is not on PATH.
+
+  On macOS it comes with the Xcode command line tools:
+      xcode-select --install
+
+  Or skip it entirely and name the phone yourself:
+      flutter devices
+      ./build.sh $MODE <the id it prints>"
+      fi
+
+      # --device-timeout, because the default is 10 seconds and finding an
+      # iPhone over USB can take longer than that — the first time after a
+      # reboot, or while Xcode is still preparing the device. A phone that is
+      # plugged in, unlocked and trusted and still "not found" is often just
+      # this.
+      device=$(flutter devices --machine --device-timeout 30 2>/dev/null | python3 -c '
 import json, sys
 
+raw = sys.stdin.read()
+# Flutter prints the occasional warning before the JSON. The array is what
+# matters, so start at it rather than giving up on the whole reply.
+start = raw.find("[")
 try:
-    devices = json.load(sys.stdin)
+    devices = json.loads(raw[start:]) if start >= 0 else []
 except ValueError:
     devices = []
 for device in devices:
@@ -434,15 +470,43 @@ for device in devices:
         print(device["id"])
         break
 ') || true
+    fi
 
     if [[ -z "$device" ]]; then
-      die "No iPhone found.
+      warn 'no physical iPhone in the device list'
+      note 'this is everything Flutter can see, after waiting 30s for it:'
+      echo
+      flutter devices --device-timeout 30 || true
+      echo
+      die "No iPhone found, and a release build has nowhere else to go.
 
-  Plug it in with a cable, unlock it, and tap Trust on the phone. Then:
+  Three things keep a connected phone out of that list, in the order they
+  catch people out:
+
+  1. Developer Mode is off. iOS 16 and later require it and it is NOT on by
+     default, which is the usual answer to 'but it is plugged in and
+     trusted'. On the phone: Settings > Privacy & Security > Developer Mode,
+     turn it on, and let it restart. The switch only appears once the phone
+     has been plugged into a Mac with Xcode.
+  2. The Mac is not trusted yet. Unlock the phone and tap Trust, then unplug
+     and plug the cable back in.
+  3. Xcode has not finished preparing it. Open Xcode > Window > Devices and
+     Simulators and wait until it stops saying so. First time on a new iOS
+     version this takes a few minutes.
+
+  Then check:
       flutter devices
 
-  A phone that is listed but 'not paired' needs Xcode opened once:
-      Window > Devices and Simulators."
+  If the phone is listed there and this still cannot see it, name it:
+      ./build.sh $MODE <the id from flutter devices>
+
+  And if Xcode can see the phone when Flutter cannot, build from Xcode and
+  skip this script's device picking altogether:
+      flutter build ios --release --dart-define-from-file=$ENV_FILE
+      open ios/Runner.xcworkspace
+  then Product > Scheme > Edit Scheme > Run > Build Configuration: Release,
+  and press Run. The configuration matters: a Debug scheme needs a JIT the
+  phone will not run."
     fi
 
     ok "iPhone $device"
@@ -465,7 +529,9 @@ for device in devices:
     else
       note 'no hot reload in a release build — ./build.sh iphone-debug has it'
     fi
-    flutter run "$IOS_MODE" -d "$device" \
+    # The same patience here: the id was found a moment ago, but `flutter run`
+    # looks the phone up again and has the same ten-second default.
+    flutter run "$IOS_MODE" -d "$device" --device-timeout 30 \
       --dart-define-from-file="$ENV_FILE" "$STAMP_DEFINE"
     ;;
 
