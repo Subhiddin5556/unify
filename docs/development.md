@@ -91,22 +91,34 @@ packages; anything it cannot fix itself, it explains.
 The iOS project exists — `ios/`, bundle id `com.application.unify`, the icon and
 launch screen generated from the same `tool/mark.py` geometry as Android's, and
 an `Info.plist` that pins the app dark, portrait, and declares the background
-task. **None of it has ever been compiled**, because Apple's toolchain runs on
-macOS only: there is no cross-compiler and no way round it. Everything below
-has to happen on a Mac with Xcode.
+task. Apple's toolchain runs on macOS only: there is no cross-compiler and no
+way round it, so everything below has to happen on a Mac with Xcode.
 
 ```bash
 git clone https://github.com/obarotov/unify.git && cd unify
-./build.sh iphone        # builds and runs on a connected iPhone
+./build.sh iphone        # a RELEASE build, installed on a connected iPhone
 ```
 
-**`./build.sh` on its own builds the Android APK** — the iOS modes are
-`iphone` and `ios`, and they are the only two that skip the Java and Android
-SDK checks, so a Mac with Xcode and nothing else is a perfectly good machine
-for this. What they do want is Flutter, Xcode and CocoaPods
-(`brew install cocoapods`); the script names whichever is missing.
+**It has to be a release build**, and that is why `iphone` makes one. Flutter's
+debug build runs Dart in a JIT, which a physical iPhone will not do on a modern
+iOS without provisioning that a free Apple ID does not get. `./build.sh
+iphone-debug` is still there for a simulator, or a phone that will take it, and
+it is the only one of the two with hot reload.
 
-`./build.sh iphone` stops with instructions if it is not on macOS, or if Xcode
+**There is no `flutter build --release`.** `flutter build` needs a target, so
+that command fails without building anything and leaves whatever was last
+installed on the phone — which is a convincing way to think a fix did not work.
+The iOS targets are `flutter build ios`, `flutter build ipa`, or `flutter run
+--release -d <device>`, and `build.sh` passes the right one along with the API
+key and the build stamp.
+
+**`./build.sh` on its own builds the Android APK** — the iOS modes are
+`iphone`, `iphone-debug` and `ios`, and they are the only ones that skip the
+Java and Android SDK checks, so a Mac with Xcode and nothing else is a
+perfectly good machine for this. What they do want is Flutter, Xcode and
+CocoaPods (`brew install cocoapods`); the script names whichever is missing.
+
+Both iPhone modes stop with instructions if they are not on macOS, or if Xcode
 is missing. Before the first run, once:
 
 1. Open `ios/Runner.xcworkspace` in Xcode — the workspace, not the project.

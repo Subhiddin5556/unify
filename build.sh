@@ -8,6 +8,8 @@
 #   ./build.sh split      three smaller APKs, one per processor
 #   ./build.sh debug      a debug APK
 #   ./build.sh run        run on a connected phone or emulator
+#   ./build.sh iphone     a release build on a connected iPhone (macOS only)
+#   ./build.sh ios        an iOS archive to upload (macOS only)
 #   ./build.sh test       analyze and run the tests
 #   ./build.sh doctor     only check the requirements, build nothing
 #
@@ -24,8 +26,8 @@ readonly MODE="${1:-portal}"
 # that has Xcode and nothing else — which is a perfectly good machine for
 # building this.
 case "$MODE" in
-  iphone|ios) readonly TARGETS_IOS=true ;;
-  *)          readonly TARGETS_IOS=false ;;
+  iphone|iphone-debug|ios) readonly TARGETS_IOS=true ;;
+  *)                       readonly TARGETS_IOS=false ;;
 esac
 
 # --- how it talks -------------------------------------------------------------
@@ -246,8 +248,9 @@ needs_portal() {
   Create it:
       cp env/portal.example.json env/portal.json
 
-  then paste in the portal's API key. `docs/development.md` says where it
-  comes from. The file is gitignored, so it stays on this machine."
+  then paste in the portal's API key. docs/development.md says where it comes
+  from. The file is normally committed, so a fresh clone already has one —
+  if it is missing, something deleted it."
   fi
 }
 
@@ -404,10 +407,16 @@ case "$MODE" in
     flutter run --dart-define-from-file="$ENV_FILE"
     ;;
 
-  iphone)
+  iphone|iphone-debug)
     needs_macos
     needs_portal
-    step 'Running on a connected iPhone'
+    if [[ "$MODE" == iphone-debug ]]; then
+      readonly IOS_MODE=--debug
+      step 'Running a debug build on a connected iPhone'
+    else
+      readonly IOS_MODE=--release
+      step 'Running a release build on a connected iPhone'
+    fi
 
     # The plugged-in phone, by id, so nothing stops to ask which device —
     # `-d ios` matches simulators too, and a prompt in the middle of a build
@@ -438,8 +447,26 @@ for device in devices:
 
     ok "iPhone $device"
     note 'first run only: open ios/Runner.xcworkspace once and set a signing team'
-    note 'then press r to hot reload, R to restart, q to quit'
-    flutter run -d "$device" --dart-define-from-file="$ENV_FILE" "$STAMP_DEFINE"
+
+    # Release, not debug, and that is the whole point of this mode.
+    #
+    # Flutter's debug build runs Dart in a JIT, which a physical iPhone will
+    # not do on a modern iOS without provisioning a free Apple ID does not get
+    # — so the mode that this script used to build was the one mode that
+    # cannot be installed on the phone it is for. There was then no way to put
+    # a working build on an iPhone at all, which is what "I can't log in on
+    # iOS" turned out to mean: the app on the phone was whatever had last
+    # managed to install.
+    #
+    # The cost is hot reload, which `./build.sh iphone-debug` still gets on a
+    # simulator or a phone that will take it.
+    if [[ "$IOS_MODE" == --debug ]]; then
+      note 'then press r to hot reload, R to restart, q to quit'
+    else
+      note 'no hot reload in a release build — ./build.sh iphone-debug has it'
+    fi
+    flutter run "$IOS_MODE" -d "$device" \
+      --dart-define-from-file="$ENV_FILE" "$STAMP_DEFINE"
     ;;
 
   ios)
@@ -447,7 +474,10 @@ for device in devices:
     needs_portal
     step 'Building an iOS archive'
     note 'unsigned unless Xcode has a signing team for com.application.unify'
-    flutter build ipa --dart-define-from-file="$ENV_FILE" "$STAMP_DEFINE"
+    # `flutter build ipa` is release by default; said out loud because the
+    # mode above had to be told, and a reader should not have to wonder.
+    flutter build ipa --release \
+      --dart-define-from-file="$ENV_FILE" "$STAMP_DEFINE"
     echo
     ok 'build/ios/archive/Runner.xcarchive'
     note 'open it in Xcode > Organizer to upload, or find the .ipa beside it'
@@ -494,15 +524,16 @@ for device in devices:
     die "I don't know '$MODE'.
 
   Try one of:
-      ./build.sh            a release APK against the university portal
-      ./build.sh portal     the same thing, named
-      ./build.sh bundle     an AAB, which is what Google Play takes
-      ./build.sh split      smaller APKs, one per processor
-      ./build.sh debug      a debug APK
-      ./build.sh iphone     run on a connected iPhone (macOS only)
-      ./build.sh ios        an iOS archive to upload (macOS only)
-      ./build.sh run        run on a connected phone or emulator
-      ./build.sh test       analyze and run the tests
-      ./build.sh doctor     only check the requirements"
+      ./build.sh                a release APK against the university portal
+      ./build.sh portal         the same thing, named
+      ./build.sh bundle         an AAB, which is what Google Play takes
+      ./build.sh split          smaller APKs, one per processor
+      ./build.sh debug          a debug APK
+      ./build.sh iphone         a release build on a connected iPhone (macOS)
+      ./build.sh iphone-debug   the same, debug, with hot reload (macOS)
+      ./build.sh ios            an iOS archive to upload (macOS only)
+      ./build.sh run            run on a connected phone or emulator
+      ./build.sh test           analyze and run the tests
+      ./build.sh doctor         only check the requirements"
     ;;
 esac

@@ -54,8 +54,9 @@ of reminders planned ahead, and feeds a home screen widget.
 Flutter · Riverpod · go_router · Hive · Jetpack Glance for the Android widget.
 No backend of our own, no Firebase, no third-party SDK of any kind.
 
-Android is the shipping platform. An iOS project is scaffolded and configured
-but has never been compiled — see
+Android is the shipping platform. The iOS build runs on a real iPhone, as a
+release build — Flutter's debug mode needs a JIT that a modern iPhone will not
+run, so `./build.sh iphone` makes a release one. See
 [docs/development.md](docs/development.md#on-an-iphone).
 
 ---
@@ -78,7 +79,7 @@ packages, generates the translations and then builds:
 |---|---|
 | `./build.sh` | a signed release APK |
 | `./build.sh run` | run on a connected Android phone or emulator |
-| `./build.sh iphone` | run on a connected iPhone (macOS only) |
+| `./build.sh iphone` | a release build on a connected iPhone (macOS only) |
 | `./build.sh test` | the analyzer and the full test suite |
 | `./build.sh bundle` | an `.aab` for Google Play |
 | `./build.sh doctor` | check the requirements and stop |

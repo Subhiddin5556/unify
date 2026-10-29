@@ -17,7 +17,11 @@ Android versionCode 5.
 - **The student's real name**, read from `GET profile/` along with the
   speciality, the year and the Active badge. Profile no longer shows the
   student code where a name belongs.
-- An iOS project, configured but never compiled — see
+- An iOS build that runs on a real iPhone. `./build.sh iphone` installs a
+  **release** build, because Flutter's debug build runs Dart in a JIT that a
+  modern iPhone will not run — so the mode that existed before could not be
+  installed on the phone it was for. `./build.sh iphone-debug` keeps hot
+  reload for a simulator. See
   [docs/development.md](docs/development.md#on-an-iphone).
 - Continuous integration: the analyser, the formatter, the generated
   translations and the full suite on every push and pull request.
