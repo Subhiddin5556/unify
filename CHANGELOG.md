@@ -38,9 +38,39 @@ Android versionCode 5.
 
 ### Fixed
 
+- **Sign-in never reached the portal on iOS.** The API key arrived only through
+  `--dart-define`, which reaches a `flutter build` and nothing else — so an
+  Xcode Run, a Product → Archive and every cloud IPA builder produced an app
+  with no key, and the app will not send a login it knows the portal must
+  refuse. Android never showed it, because `build.sh` is the only way an APK
+  gets made. The key now has a default, as the base URL already did, so any
+  build signs in however it was made.
+- **Sign-in gave up on a handshake that was still going.** It had the same
+  15-second budget as every other call, but it is the first connection the app
+  makes, so it pays for a cold DNS lookup and a cold TLS handshake first —
+  measured at 22 seconds against this portal on a first attempt, and 0.76 for
+  the same request a moment later. It now waits 30 seconds, because it is the
+  one call with no cached semester behind it: a student who has just typed
+  their password has nothing to look at, and a short wait only buys them being
+  told to check a connection that works.
+- **A wrong API key told every student their password was wrong.** The portal
+  refuses a key with `401 {"error": "Invalid API key"}` — not the 403 the app
+  was watching for, and the same status a refused student gets. The body is now
+  read, so this says Unify is at fault instead of sending students off to
+  change a password that was fine.
+- **A mistyped student ID read as a dead portal.** The portal rejects an
+  unknown student code with a 404, not the 401 a wrong password gets — and a
+  404 is what every other call means by "no such endpoint", so nothing on the
+  way up handled it. Sign-in said "Unify can't reach the portal right now" and
+  sent students to check their wi-fi while the portal was answering them
+  normally. It now says the username and password didn't work, and the same
+  404 during a silent token renewal asks them to sign in again instead of
+  reporting an outage.
 - **Logins failed on iOS.** The Keychain refused to store the session without
   an entitlement, so the portal accepted a login and the first sync ended it a
   moment later with no error shown.
+- Requests from an iPhone said `User-Agent: Unify/1.2.0 (Android)`, which hid
+  iOS traffic in the portal's logs while an iOS problem was being chased.
 - **A subject was counted twice** when the portal spelled it differently in
   `entries` and `attendance_summary`, which inflated the absence figure.
 - **"08:00" wrapped** to two lines in the time column at large text sizes.

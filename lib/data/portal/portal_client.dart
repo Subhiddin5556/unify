@@ -82,6 +82,7 @@ class PortalClient {
     String? baseUrl,
     String? apiKey,
     this.timeout = const Duration(seconds: 15),
+    this.signInTimeout = const Duration(seconds: 30),
   }) : _http = httpClient ?? http.Client(),
        _base = Uri.parse(baseUrl ?? UnifyConfig.portalBaseUrl),
        _apiKey = apiKey ?? UnifyConfig.portalApiKey;
@@ -102,6 +103,28 @@ class PortalClient {
   /// exceptional one, so the wait before falling back to the cache is short.
   final Duration timeout;
 
+  /// The same, for signing in, and twice as long on purpose.
+  ///
+  /// Signing in is the one call with nothing behind it. Every other call has a
+  /// cached semester to fall back to and "Offline · updated 2 h ago" to say so,
+  /// which is what makes [timeout] short enough to be worth it: waiting longer
+  /// shows a student nothing they are not already looking at. A student who has
+  /// just typed their password has nothing at all, and all a short wait buys
+  /// them is being told to check a connection that is working.
+  ///
+  /// It is also the expensive call, for a reason that has nothing to do with
+  /// the portal's speed: it is the process's **first** connection, so it pays
+  /// for a cold DNS lookup, a cold TCP connect and a cold TLS handshake, and on
+  /// a phone the radio waking up as well. Measured against this portal: 6.5s of
+  /// DNS, 1.5s of TCP and 13.8s of TLS on a first attempt — 22 seconds, over
+  /// the old 15-second budget — and 0.76s for the identical request a moment
+  /// later. The portal was never the problem and the connection was never down;
+  /// the app was giving up on a handshake that had not finished.
+  ///
+  /// It is a budget, not a wait: a reply that comes in 300ms, which is the
+  /// normal case, is answered in 300ms.
+  final Duration signInTimeout;
+
   /// How many times one call may be *sent*, not how many times it may be
   /// retried: two attempts, so at most one retry.
   ///
@@ -112,6 +135,19 @@ class PortalClient {
   static const int _maxAttempts = 2;
 
   static const Duration _betweenAttempts = Duration(milliseconds: 400);
+
+  /// Which phone this is, for the `User-Agent`.
+  ///
+  /// It used to say `Android` on every request, an iPhone's included, which is
+  /// the worst thing a log can say while an iOS-only problem is being chased:
+  /// the traffic was there and named itself as something else. Read once —
+  /// this is on every request — and a test, which runs on neither phone, says
+  /// what it actually is rather than claiming to be one.
+  static final String _platform = Platform.isAndroid
+      ? 'Android'
+      : Platform.isIOS
+      ? 'iOS'
+      : Platform.operatingSystem;
 
   /// Decoded JSON — a map for most calls, a list for some. Callers narrow it.
   Future<Object?> get(String path, {String? token}) =>
@@ -124,11 +160,14 @@ class PortalClient {
     return body is Uint8List && body.isNotEmpty ? body : null;
   }
 
+  /// [timeout] overrides [PortalClient.timeout] for this one call, which is
+  /// what signing in uses — see [signInTimeout].
   Future<Object?> post(
     String path,
     Map<String, Object?> body, {
     String? token,
-  }) => _send('POST', path, token: token, body: body);
+    Duration? timeout,
+  }) => _send('POST', path, token: token, body: body, timeout: timeout);
 
   Future<Object?> _send(
     String method,
@@ -136,6 +175,7 @@ class PortalClient {
     String? token,
     Map<String, Object?>? body,
     bool raw = false,
+    Duration? timeout,
   }) async {
     final Uri url = _base.resolve(path);
     final Map<String, String> headers = <String, String>{
@@ -143,14 +183,20 @@ class PortalClient {
       'Accept': raw ? 'image/jpeg, image/*' : 'application/json',
       // So the portal team can see which traffic is ours when something looks
       // wrong at their end.
-      'User-Agent': 'Unify/${UnifyConfig.version} (Android)',
+      'User-Agent': 'Unify/${UnifyConfig.version} ($_platform)',
       if (token != null) 'Authorization': 'Bearer $token',
       if (body != null) 'Content-Type': 'application/json; charset=utf-8',
     };
 
     _trace(method, url, headers, body);
 
-    final http.Response response = await _sendOnce(method, url, headers, body);
+    final http.Response response = await _sendOnce(
+      method,
+      url,
+      headers,
+      body,
+      timeout ?? this.timeout,
+    );
 
     _traceReply(response, raw: raw);
 
@@ -158,7 +204,7 @@ class PortalClient {
 
     return switch (response.statusCode) {
       >= 200 && < 300 => decoded,
-      401 => throw PortalUnauthorized(detail: _detail(raw ? null : decoded)),
+      401 => throw _refused(raw ? null : decoded),
       403 => throw PortalKeyRejected(detail: _detail(raw ? null : decoded)),
       404 => throw PortalMissing(detail: _detail(raw ? null : decoded)),
       // 429 and 5xx are both "ask again later", which is what the cache is for.
@@ -177,6 +223,28 @@ class PortalClient {
                 .trim(),
       ),
     };
+  }
+
+  /// Which of the two things a 401 means this time.
+  ///
+  /// **This portal never sends 403.** A key it does not accept comes back as
+  /// `401 {"error": "Invalid API key"}` — measured against the live portal —
+  /// and a student it does not accept comes back as a 401 as well. The status
+  /// alone cannot tell them apart, so the body has to, and getting it wrong is
+  /// not a cosmetic matter: it told every student on a wrongly-built app that
+  /// their own password was refused, which is the one thing `docs/portal-api.md`
+  /// says must never happen. [PortalKeyRejected] exists for exactly this and
+  /// was unreachable while only a 403 could produce it.
+  ///
+  /// Anything else keeps the old reading, so an unrecognised 401 is still the
+  /// student's sign-in being refused — which is what it is on every call that
+  /// carries a token.
+  static PortalFailure _refused(Object? decoded) {
+    final String? detail = _detail(decoded);
+    if (detail != null && detail.toLowerCase().contains('api key')) {
+      return PortalKeyRejected(detail: detail);
+    }
+    return PortalUnauthorized(detail: detail);
   }
 
   /// How long the portal asked to be left alone, if it said.
@@ -214,6 +282,7 @@ class PortalClient {
     Uri url,
     Map<String, String> headers,
     Map<String, Object?>? body,
+    Duration budget,
   ) async {
     PortalUnavailable? lastFailure;
 
@@ -223,7 +292,7 @@ class PortalClient {
           'POST' => _http.post(url, headers: headers, body: jsonEncode(body)),
           _ => _http.get(url, headers: headers),
         };
-        return await call.timeout(timeout);
+        return await call.timeout(budget);
       } on TimeoutException {
         lastFailure = const PortalUnavailable(detail: 'timed out');
       } on SocketException catch (e) {

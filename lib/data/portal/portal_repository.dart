@@ -139,6 +139,14 @@ class PortalRepository implements UnifyRepository {
       return const SignInBlocked();
     } on PortalBadReply {
       return const SignInBlocked();
+    } on PortalFailure {
+      // Every failure the portal has a name for is handled above; this is for
+      // the one that gets added next. Without it, a variant nobody thought
+      // about here leaves `signIn` as an unhandled exception and the sign-in
+      // screen's last-resort catch reports it as an unreachable portal — which
+      // is how a 404 on `login/` came to tell students to check their wi-fi.
+      // A failure this does not recognise is Unify's problem, not theirs.
+      return const SignInBlocked();
     }
   }
 

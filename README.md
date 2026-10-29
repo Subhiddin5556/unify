@@ -83,11 +83,11 @@ packages, generates the translations and then builds:
 | `./build.sh bundle` | an `.aab` for Google Play |
 | `./build.sh doctor` | check the requirements and stop |
 
-**One thing to configure.** The app sends a shared API key with every request.
-It lives in `env/portal.json`, which is in the repository for collaborators —
-if you are setting up from scratch, copy `env/portal.example.json` and fill it
-in. A build without it answers 403 to everything, and the sign-in screen says
-so in as many words.
+**Nothing to configure.** The app sends a shared API key with every request. It
+lives in `env/portal.json`, which is in the repository for collaborators, and
+is also the default in `lib/app/config.dart` so that a build made outside
+`build.sh` — an Xcode Run, an archive, a cloud IPA builder — can still sign in.
+To change it, change both.
 
 The portal only accepts connections from inside Tajikistan. Elsewhere the app
 builds and runs, and the sign-in screen is as far as it gets.

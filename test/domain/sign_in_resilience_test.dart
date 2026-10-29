@@ -9,6 +9,7 @@ import 'package:unify/data/portal/portal_client.dart';
 import 'package:unify/data/portal/portal_credentials.dart';
 import 'package:unify/data/portal/portal_repository.dart';
 import 'package:unify/data/repository.dart';
+import 'package:unify/domain/models.dart';
 
 /// Signing in on a phone whose secure store will not cooperate.
 ///
@@ -19,20 +20,16 @@ import 'package:unify/data/repository.dart';
 /// accepted by the portal, forgotten by the phone a millisecond later, and put
 /// back on the sign-in screen by the first sync with no error anywhere.
 void main() {
-  /// A keystore that refuses everything, like one with no entitlement.
-  PortalRepository repositoryWith(
-    PortalCredentials store, {
+  /// A repository talking to a portal that answers one call differently from
+  /// another — a dead token on `schedule/` and a refused renewal on `login/`.
+  PortalRepository repositoryAnswering(
+    PortalCredentials store,
+    MockClientHandler handler, {
     String key = 'k',
   }) => PortalRepository(
     PortalApi(
       PortalClient(
-        httpClient: MockClient(
-          (http.Request request) async => http.Response(
-            '{"token":"t1","full_name":"Sharipov Abubakr"}',
-            200,
-            headers: <String, String>{'content-type': 'application/json'},
-          ),
-        ),
+        httpClient: MockClient(handler),
         baseUrl: 'https://portal.dii.tj/api/mobile/',
         apiKey: key,
       ),
@@ -41,6 +38,22 @@ void main() {
     InMemoryTimetableCache(),
     InMemoryPhotoCache(),
     now: () => DateTime(2026, 10, 28, 9),
+  );
+
+  /// The same, for a portal that answers every call the same way.
+  PortalRepository repositoryWith(
+    PortalCredentials store, {
+    String key = 'k',
+    String body = '{"token":"t1","full_name":"Sharipov Abubakr"}',
+    int status = 200,
+  }) => repositoryAnswering(
+    store,
+    (http.Request request) async => http.Response(
+      body,
+      status,
+      headers: <String, String>{'content-type': 'application/json'},
+    ),
+    key: key,
   );
 
   test('a store that throws does not take the sign-in down with it', () async {
@@ -98,6 +111,82 @@ void main() {
     await repository.signOut();
 
     expect(await repository.signedIn(), isNull);
+  });
+
+  // The portal answers a student code it has never heard of with
+  // `404 {"error": "Student not found"}`, not the 401 a wrong password gets.
+  // Every other call treats a 404 as "the portal has no such endpoint", and on
+  // `login/` that reading had no handler anywhere above it: the failure left
+  // `signIn` as an unhandled exception, and the sign-in screen's last-resort
+  // catch told a student who had mistyped their ID that Unify could not reach
+  // the portal. They were looking at their wi-fi while the portal was busy
+  // answering them.
+  group('a student code the portal has never heard of', () {
+    const String notFound = '{"error": "Student not found"}';
+
+    test('is wrong details, not an unreachable portal', () async {
+      final PortalRepository repository = repositoryWith(
+        InMemoryPortalCredentials(),
+        body: notFound,
+        status: 404,
+      );
+
+      expect(
+        await repository.signIn(
+          username: '210145',
+          password: 'hunter2',
+          staySignedIn: true,
+        ),
+        isA<SignInRejected>(),
+        reason:
+            'the portal answered; the one thing the student can fix is what '
+            'they typed, so that is what the screen has to say',
+      );
+    });
+
+    test('and nothing escapes signIn to be caught by the screen', () async {
+      final PortalRepository repository = repositoryWith(
+        InMemoryPortalCredentials(),
+        body: notFound,
+        status: 404,
+      );
+
+      // The symptom, rather than the cause: whatever the portal says, this
+      // returns a result. An exception here is what left the sign-in button
+      // spinning and the student reading about the network.
+      await expectLater(
+        repository.signIn(
+          username: '210145',
+          password: 'hunter2',
+          staySignedIn: true,
+        ),
+        completion(isA<SignInResult>()),
+      );
+    });
+
+    test('ends the session when it happens to a renewal', () async {
+      // The other half: an account that existed at sign-in and does not now.
+      // The kept password buys a renewal, the renewal 404s, and that is the
+      // one case where the student has to be asked again — not told the portal
+      // is offline and left looking at a cached semester that will never
+      // refresh.
+      final PortalRepository repository = repositoryAnswering(
+        InMemoryPortalCredentials(
+          const PortalSession(
+            student: StudentProfile(username: '210145'),
+            token: 'expired',
+            password: 'hunter2',
+          ),
+        ),
+        (http.Request request) async => http.Response(
+          request.url.path.endsWith('/login/') ? notFound : '{}',
+          request.url.path.endsWith('/login/') ? 404 : 401,
+          headers: <String, String>{'content-type': 'application/json'},
+        ),
+      );
+
+      expect(await repository.sync(), isA<SyncSignedOut>());
+    });
   });
 
   test(

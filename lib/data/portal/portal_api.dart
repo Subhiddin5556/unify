@@ -80,10 +80,36 @@ class PortalApi {
     // Trimmed here, where the body is built, rather than in the caller: a
     // student ID pasted or autocorrected with a space on the end is a real way
     // to be told your password is wrong.
-    final Object? json = await _client.post(loginPath, <String, Object?>{
-      loginField: username.trim(),
-      passwordField: password,
-    });
+    final Object? json;
+    try {
+      json = await _client.post(
+        loginPath,
+        <String, Object?>{loginField: username.trim(), passwordField: password},
+        // The one call with no cache behind it, and the one that pays for the
+        // process's first DNS lookup and TLS handshake. See
+        // `PortalClient.signInTimeout`.
+        timeout: _client.signInTimeout,
+      );
+    } on PortalMissing catch (missing) {
+      // A student code the portal has never heard of. It answers
+      // `404 {"error": "Student not found"}` rather than the 401 a wrong
+      // password gets — measured against the live portal, and written down in
+      // `docs/portal-api.md` so the next person does not have to find it out.
+      //
+      // Everywhere else a 404 means "the portal has no such call" and the app
+      // stops asking for it. Here that reading was the bug: nothing on the way
+      // up handled it, so it came out of `signIn` as an unhandled exception and
+      // the sign-in screen's last-resort catch said "Unify can't reach the
+      // portal" to a student who had simply mistyped their ID. Of the two
+      // things they could have fixed, the app named the wrong one.
+      //
+      // `login/` itself disappearing would land here too and now reads as
+      // wrong details — a worse message for a much rarer event, and one where
+      // every other call is answering 404 as well. The portal's own words stay
+      // in `detail` for the debug trace, which is where that difference is
+      // visible.
+      throw PortalUnauthorized(detail: missing.detail ?? 'student not found');
+    }
 
     final String? token = PortalParse.token(json);
     if (token == null) {

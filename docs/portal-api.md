@@ -54,8 +54,18 @@ one.
 | Reachable from | inside Tajikistan only; elsewhere the host refuses the connection |
 
 The app sends `Accept: application/json` (or `image/jpeg` for the photo) and
-`User-Agent: Unify/1.2.0 (Android)`, so portal-side logs can tell its traffic
-apart from the website's.
+`User-Agent: Unify/1.2.0 (Android)` — or `(iOS)`, from an iPhone — so portal-side
+logs can tell its traffic apart from the website's, and one build's apart from
+the other's. It said `(Android)` on every request including an iPhone's until
+1.2.0, which is worth knowing before reading any log older than that.
+
+**Signing in waits 30 seconds; everything else waits 15.** Not because the
+portal is slow — it answers in ~300ms — but because sign-in is the process's
+first connection and pays for a cold DNS lookup and a cold TLS handshake
+before the request goes out. Measured here: 6.5s DNS + 1.5s TCP + 13.8s TLS on
+a first attempt, and 0.76s total for the identical request a moment later. Every
+other call has a cached semester behind it and "Offline" to say so, which is
+what makes a short budget right for them and wrong for this one.
 
 **One request per tap.** A reply of any status is final: the app never re-sends a
 call because of what came back. Only a connection that never answered — a
@@ -70,15 +80,27 @@ budget.
 
 | Status | What the app does |
 |---|---|
-| 401 | wrong details on sign-in; anywhere else the token is dead — sign in again with the kept password and retry the call once, and clear the session only if *that* is refused too |
-| 403 | the **API key** was refused, not the student. Must never read as a wrong password |
-| 404 | on `photo/` and on a call the portal does not have: "nothing there", not an error |
+| 401 `Invalid API key` | the **API key** was refused, not the student. Must never read as a wrong password |
+| 401 anything else | wrong details on sign-in; anywhere else the token is dead — sign in again with the kept password and retry the call once, and clear the session only if *that* is refused too |
+| 404 | on `photo/` and on a call the portal does not have: "nothing there", not an error. **On `login/` it is a rejection** — see below |
 | 400 | the app asked wrongly — a developer error. Shown as the generic "can't reach the portal", with the portal's own words in the debug trace |
+| 403 | never observed from this portal. Kept mapped to "the key was refused" in case something in front of it ever sends one |
 | 429, 5xx | ask again later; the cached semester stays on screen behind "Offline · updated 2 h ago" |
 | not JSON | usually an HTML error page from in front of the portal. Treated as unreachable |
 
 A complaint in the body is read from `detail`, `error`, `message` or
 `non_field_errors`. It goes to the log, never to the screen.
+
+**A 401 is two different things, and only the body tells them apart.** Measured
+on 29 October 2026: `POST login/` with a key the portal does not accept answers
+`401 {"error": "Invalid API key"}`, and a refused student is a 401 as well. The
+app reads `api key` in the complaint and treats that one as its own fault
+(`PortalClient._refused`). It matters more than it looks: told apart wrongly, a
+build with the wrong key tells **every** student that their own password was
+refused, and sends them off to change a password that was fine.
+
+This portal does not use 403 at all, which is why that reading went unnoticed —
+`PortalKeyRejected` was unreachable while only a 403 could produce it.
 
 ### `POST login/`
 
@@ -93,6 +115,21 @@ curl -X POST https://portal.dii.tj/api/mobile/login/ \
 ```
 
 → `{"token": "..."}`
+
+**An unknown student code is a 404, not a 401.** Measured against the live
+portal: `404 {"error": "Student not found"}`. That is the portal rejecting the
+sign-in, and the app reads it as wrong details — the one 404 anywhere in the API
+that does not mean "no such call". `PortalApi.signIn` turns it into a
+`PortalUnauthorized` on the way past, so the screen says "That username and
+password didn't work" and a renewal with a kept password ends the session
+instead of reporting an outage.
+
+It cost a release to find, because the reading it had before was the one every
+other call wants: "the portal has no such endpoint", which nothing above
+`signIn` handled. The exception came out of the repository unhandled, the sign-in
+screen's last-resort catch turned it into **"Unify can't reach the portal right
+now"**, and every student who mistyped their ID went to check their wi-fi.
+Covered by `test/domain/sign_in_resilience_test.dart`.
 
 **The field is `student_code`.** Not `student_id`, which the portal refuses with
 a 400 and `student_code (real) or student_code_proto (prototype) is required`.
@@ -302,7 +339,7 @@ a subject's lessons.
 | How often any of it may be called | `lib/data/sync_policy.dart` |
 | JSON → the app's own shapes | `lib/data/portal/portal_parse.dart` (the schedule) and `portal_details_parse.dart` (the student) |
 | A recorded reply, as a test | `test/support/portal_reply.dart` |
-| The key | `env/portal.json`, gitignored |
+| The key | `env/portal.json` (committed), and the default in `lib/app/config.dart` that makes a build outside `build.sh` work |
 
 
 ---

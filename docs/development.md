@@ -55,9 +55,11 @@ do not matter; Unify is an Android app.
 cp env/portal.example.json env/portal.json
 ```
 
-Put the portal's API key in it. `env/portal.json` is gitignored, so it stays on
-this machine. The base URL already defaults to the real one, so the app builds
-without the file — it just cannot reach the portal.
+Put the portal's API key in it. `env/portal.json` is **committed** on purpose —
+the note in `.gitignore` gives the reasoning — so a fresh clone already has a
+working one and this step is only for changing it. Both values default to the
+real ones in `lib/app/config.dart`, so **any** build signs in, however it was
+made.
 
 ```json
 {
@@ -66,9 +68,13 @@ without the file — it just cannot reach the portal.
 }
 ```
 
-A debug build asserts loudly if the key is empty, because a plain `flutter run`
-sends an empty `X-API-Key`, every call comes back 403, and that looks exactly
-like a broken login without being one. `./build.sh` passes the file for you.
+A debug build still asserts loudly if the key is somehow empty, because an
+empty `X-API-Key` gets `401 {"error": "Invalid API key"}` from the portal and
+that looks exactly like a broken login without being one. The default is what
+makes a build nobody passed the file to work anyway — which is the whole reason
+it exists: `--dart-define` reaches a `flutter build` and nothing else, so an
+Xcode Run, a Product → Archive or a cloud IPA builder never saw the key, and
+sign-in on an iPhone never reached the portal at all.
 
 ### Run it
 
@@ -112,13 +118,26 @@ is missing. Before the first run, once:
 
 `./build.sh ios` builds an archive for upload instead.
 
-**If every login fails on the phone**, it is one of two things and the screen
-now says which:
+**If every login fails on the phone**, the screen now says which of these it
+is:
 
-- *"This build has no portal key"* — the app was built without
-  `env/portal.json`. A plain `flutter run`, or pressing Run in Xcode before
-  any `flutter` command has written the defines, leaves it out and the portal
-  answers 403 to everything. Build with `./build.sh iphone`.
+- *"This build has no portal key"* — **should now be unreachable**, because the
+  key has a default in `lib/app/config.dart`. Seeing it means something defined
+  `PORTAL_API_KEY` as empty. It is what an iPhone used to show, for a reason
+  worth remembering: `--dart-define` reaches a `flutter build` and nothing
+  else, so an Xcode Run, a Product → Archive and every cloud IPA builder left
+  the key out — and `signIn` will not send a login it knows the portal must
+  refuse, so nothing went to the portal at all. Release builds are all iOS
+  allows on a modern phone without a paid team, and a release build has no
+  `[portal]` trace, so it simply looked as though iOS could not reach the API.
+- *"That username and password didn't work"* — the portal rejected them. Note
+  that it rejects an **unknown student code with a 404**, not a 401, which the
+  app used to report as an unreachable portal; see
+  [`POST login/`](portal-api.md#post-login). It no longer means a wrong key:
+  that is a 401 naming the key, and it has its own message.
+- *"No connection"* — nothing answered. The portal is reachable from inside
+  Tajikistan only, so a Mac or a simulator anywhere else gets a refused
+  connection however correct the build is.
 - Anything else — check the Xcode console for the `[portal]` lines a debug
   build prints: the URL, the status and the first part of the reply.
 
@@ -419,8 +438,11 @@ JDKs, point Flutter at the one Android Studio ships:
 flutter config --jdk-dir "<path to Android Studio>/jbr"
 ```
 
-**Every call comes back 403** — `PORTAL_API_KEY` is empty or wrong. A plain
-`flutter run` does not pass `env/portal.json`; use `./build.sh run`.
+**Every call comes back `401 {"error": "Invalid API key"}`** — the key is
+wrong. Check it against `env/portal.json` and the default in
+`lib/app/config.dart`; it may have been rotated. Note that the portal answers
+this with a **401, not a 403**, and a 401 is also what a refused student gets —
+the app tells them apart by the body.
 
 **"No connection" on every request, from outside Tajikistan** — that is the
 network. The portal refuses connections from abroad.

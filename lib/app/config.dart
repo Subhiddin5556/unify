@@ -7,15 +7,39 @@ abstract final class UnifyConfig {
   ///
   /// The base URL is public — it is the same host students log into in a
   /// browser — so it has a default and the app works without a config file.
-  /// The shared API key is not in the repo: it lives in `env/portal.json`,
-  /// which is gitignored, and is passed with
-  /// `--dart-define-from-file=env/portal.json`.
   static const String portalBaseUrl = String.fromEnvironment(
     'PORTAL_BASE_URL',
     defaultValue: 'https://portal.dii.tj/api/mobile/',
   );
 
-  static const String portalApiKey = String.fromEnvironment('PORTAL_API_KEY');
+  /// The shared key that identifies Unify itself to the portal.
+  ///
+  /// `env/portal.json` is still where it is maintained, and
+  /// `--dart-define-from-file=env/portal.json` still wins over this, so
+  /// rotating the key is still one file. What changed is that there is now a
+  /// default, for the same reason the base URL has one: **the app has to work
+  /// however it was built.**
+  ///
+  /// Without one, a build made by anything other than `build.sh` carried no
+  /// key, and `PortalRepository.signIn` will not send a login it knows the
+  /// portal must refuse — so sign-in never reached the portal at all. On
+  /// Android that never showed, because `build.sh` is the only way an APK gets
+  /// made here. On iOS it is the normal case: `--dart-define` reaches a
+  /// `flutter build` and nothing else, so an Xcode Run, a Product → Archive,
+  /// or any cloud builder that does not invoke `build.sh` produced an app whose
+  /// sign-in screen could not talk to the portal. A release build says so, but
+  /// quietly, and a release build is all iOS allows on a modern phone without
+  /// a paid team — so it looked like iOS could not reach the API.
+  ///
+  /// This exposes nothing. `env/portal.json` is committed on purpose — the note
+  /// in `.gitignore` gives the reasoning — and the key ships inside every
+  /// binary regardless, so any installed copy of the app already contains it.
+  /// The condition attached to that decision is unchanged and is not optional:
+  /// **if this repository is ever made public, rotate the key first.**
+  static const String portalApiKey = String.fromEnvironment(
+    'PORTAL_API_KEY',
+    defaultValue: 'dii-mobile-2026',
+  );
 
   /// When this APK was built, stamped in by `build.sh`.
   ///

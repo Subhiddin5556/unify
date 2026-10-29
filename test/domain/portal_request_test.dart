@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:unify/app/config.dart';
 import 'package:unify/data/portal/portal_api.dart';
 import 'package:unify/data/portal/portal_client.dart';
 
@@ -167,6 +168,50 @@ void main() {
       },
     );
 
+    test('signing in waits longer than everything else does', () async {
+      // Signing in is the process's first connection, so it pays for a cold
+      // DNS lookup and a cold TLS handshake before the request is even sent.
+      // Measured against this portal: 22 seconds on a first attempt, 0.76 for
+      // the same request a moment later — so a 15-second budget gave up on a
+      // handshake that was still going, and said "No connection" about a
+      // portal that was answering fine.
+      //
+      // The two budgets are tiny here so the test is quick; what it checks is
+      // that the login call gets the larger one and the rest do not.
+      PortalApi slowBy(Duration delay) => PortalApi(
+        PortalClient(
+          baseUrl: 'https://portal.dii.tj/api/mobile/',
+          apiKey: 'test-api-key',
+          timeout: const Duration(milliseconds: 20),
+          signInTimeout: const Duration(seconds: 5),
+          httpClient: MockClient((http.Request request) async {
+            await Future<void>.delayed(delay);
+            return http.Response(
+              '{"token":"abc","entries":[],"no_data":true}',
+              200,
+              headers: <String, String>{'content-type': 'application/json'},
+            );
+          }),
+        ),
+      );
+
+      final ({String token, Object profile}) signedIn = await slowBy(
+        const Duration(milliseconds: 300),
+      ).signIn(username: '210145', password: 'hunter2');
+      expect(
+        signedIn.token,
+        'abc',
+        reason: 'a handshake slower than the ordinary budget must still land',
+      );
+
+      // And the shorter budget still applies to a call that has a cache behind
+      // it, which is the whole reason it is short.
+      await expectLater(
+        slowBy(const Duration(milliseconds: 300)).schedule('TOKEN123'),
+        throwsA(isA<PortalUnavailable>()),
+      );
+    });
+
     test('a connection that answers on the second go succeeds', () async {
       int calls = 0;
       final PortalApi api = PortalApi(
@@ -229,13 +274,46 @@ void main() {
       },
     );
 
-    test('an empty API key is what a build with no env file sends', () async {
-      // The one that bites a plain `flutter run`: PORTAL_API_KEY has no
-      // default, so the header goes out empty and the portal answers 403.
+    test('a key the portal will not accept is a 401, not a 403', () async {
+      // Measured, not assumed: this portal has never sent a 403. A key it does
+      // not accept comes back as `401 {"error": "Invalid API key"}` — the same
+      // status a refused student gets, which is why the body has to be read.
+      //
+      // Told apart wrongly, this is the worst message the app can produce: a
+      // build with the wrong key tells every student that their own password
+      // was refused, and they go and change a password that was fine.
       await expectLater(
         apiReturning(
-          '{"detail":"bad key"}',
-          status: 403,
+          '{"error": "Invalid API key"}',
+          status: 401,
+          key: 'nonsense',
+        ).signIn(username: '210145', password: 'hunter2'),
+        throwsA(isA<PortalKeyRejected>()),
+      );
+    });
+
+    test('an unknown student code is a 404, and is wrong details', () async {
+      // `404 {"error": "Student not found"}`, measured. Everywhere else a 404
+      // means "the portal has no such call"; on `login/` it is the portal
+      // rejecting the sign-in, and it used to reach the screen as "Unify
+      // can't reach the portal right now".
+      await expectLater(
+        apiReturning(
+          '{"error": "Student not found"}',
+          status: 404,
+        ).signIn(username: '210145', password: 'hunter2'),
+        throwsA(isA<PortalUnauthorized>()),
+      );
+    });
+
+    test('an empty API key still goes out as an empty header', () async {
+      // `PortalRepository.signIn` refuses to send this at all, so it is only
+      // reachable through the client directly — but if it ever is sent, the
+      // header must be there and empty rather than missing or stale.
+      await expectLater(
+        apiReturning(
+          '{"error": "Invalid API key"}',
+          status: 401,
           key: '',
         ).signIn(username: '210145', password: 'hunter2'),
         throwsA(isA<PortalKeyRejected>()),
@@ -254,6 +332,27 @@ void main() {
         );
       },
     );
+
+    test('a build nobody passed a key to still has one', () {
+      // The iOS bug, as one assertion. `--dart-define` reaches a `flutter
+      // build` and nothing else, so an Xcode Run, a Product → Archive or a
+      // cloud builder that does not invoke `build.sh` used to produce an app
+      // with no key at all — and `PortalRepository.signIn` will not send a
+      // login it knows the portal must refuse, so sign-in never reached the
+      // portal. Android never showed it, because `build.sh` is the only way an
+      // APK gets made here.
+      //
+      // This test runs with no dart-defines, exactly like such a build.
+      expect(
+        UnifyConfig.portalApiKey.trim(),
+        isNotEmpty,
+        reason:
+            'a build made outside build.sh must still be able to sign in; '
+            'env/portal.json is committed and the key ships in every binary, '
+            'so the default costs nothing and its absence cost iOS',
+      );
+      expect(UnifyConfig.portalBaseUrl, endsWith('/'));
+    });
 
     test('a token under any of its usual names is found', () async {
       for (final String json in <String>[
