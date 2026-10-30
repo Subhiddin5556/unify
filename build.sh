@@ -295,6 +295,14 @@ BUILD_DEFINES=(
   "--dart-define=UNIFY_BUILD=$BUILD_STAMP"
 )
 
+# Nothing clears `build/`, so an APK an earlier build left there outlives it,
+# and a file from last week looks exactly like one from a minute ago. This
+# marks the moment this run started, and `built` below shows only what is
+# newer -- it used to list the whole folder under "Done" and then say "install
+# the file above", with a four-day-old debug APK sitting at the top of it.
+readonly BUILD_MARKER="$(mktemp -t unify-build.XXXXXX)"
+trap 'rm -f "$BUILD_MARKER"' EXIT
+
 # --- 5. the project's own dependencies ----------------------------------------
 
 step 'Fetching dependencies'
@@ -418,6 +426,11 @@ built_bundle() {
 
   local aab='build/app/outputs/bundle/release/app-release.aab'
   [[ -f "$aab" ]] || die "No bundle was written. The build output above says why."
+  # An AAB an earlier run left behind would otherwise be uploaded to Play as
+  # though it were this one.
+  [[ "$aab" -nt "$BUILD_MARKER" ]] || die "That bundle is from an earlier build, not this one.
+
+  This build wrote nothing. The output above says why."
 
   local stripped=0
   aab_is_stripped "$aab" || stripped=$?
@@ -442,16 +455,54 @@ built_bundle() {
 
 built() {
   check_kept_resources
-  step 'Done'
-  note "version $APP_VERSION ($BUILD_NUMBER), built $BUILD_STAMP"
-  local apk
+
+  # Only what this run wrote. Everything else in that folder is from some
+  # earlier build and must not be offered as though it were the thing just
+  # made: installing one is indistinguishable from the build not working.
+  local apk fresh=() stale=()
   for apk in build/app/outputs/flutter-apk/*.apk; do
     [[ -e "$apk" ]] || continue
+    if [[ "$apk" -nt "$BUILD_MARKER" ]]; then
+      fresh[${#fresh[@]}]="$apk"
+    else
+      stale[${#stale[@]}]="$apk"
+    fi
+  done
+
+  if [[ ${#fresh[@]} -eq 0 ]]; then
+    die "No APK was written by this build. The output above says why.
+
+  Anything still in build/app/outputs/flutter-apk/ is from an earlier build
+  and is not what you just asked for."
+  fi
+
+  step 'Done'
+  note "version $APP_VERSION ($BUILD_NUMBER), built $BUILD_STAMP"
+  for apk in "${fresh[@]}"; do
     printf '  %s✓%s %s %s(%s)%s\n' "$GREEN" "$RESET" "$apk" \
       "$DIM" "$(du -h "$apk" | cut -f1)" "$RESET"
   done
   echo
-  note 'install it with:  adb install -r <the file above>'
+
+  if [[ ${#fresh[@]} -eq 1 ]]; then
+    note "install it with:  adb install -r ${fresh[0]}"
+  else
+    note 'install the one for your phone, arm64-v8a on almost every phone:'
+    note "  adb install -r ${fresh[0]}"
+  fi
+  note 'if that fails with INSTALL_FAILED_UPDATE_INCOMPATIBLE, the copy on the'
+  note 'phone was signed with a different key -- a debug build where this is a'
+  note 'release one, or the other way round. Android will not replace it:'
+  note '  adb uninstall com.application.unify    (this erases its data)'
+
+  if [[ ${#stale[@]} -gt 0 ]]; then
+    echo
+    warn 'older APKs are still in that folder. Do NOT install these:'
+    for apk in "${stale[@]}"; do
+      note "$apk"
+    done
+    note 'they are from earlier builds and have none of what you just built'
+  fi
   echo
 }
 

@@ -83,6 +83,16 @@ Android versionCode 5.
   disagree about the version.
 - **`./build.sh run` was the one mode that stamped nothing into the build.**
   `--dart-define` is per invocation, and that line had been left out of it.
+- **`build.sh` offered an APK it had not just built.** "Done" listed every
+  `.apk` sitting in `build/app/outputs/flutter-apk/` and then said "install the
+  file above" — and `app-debug.apk`, left there by some earlier run and sorting
+  first, is what that pointed at. Nothing clears that folder, so the file could
+  be days old. Installing it is indistinguishable from the build not working:
+  the app comes up on the old version with none of the changes in it. It now
+  lists only what this run wrote, names the file in the install command, warns
+  about the older ones by name, and fails loudly if the build wrote nothing at
+  all. The same freshness check guards the AAB, which was uploadable to Play
+  from a previous build.
 - **Sign-in never reached the portal on iOS.** The API key arrived only through
   `--dart-define`, which reaches a `flutter build` and nothing else — so an
   Xcode Run, a Product → Archive and every cloud IPA builder produced an app
