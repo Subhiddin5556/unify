@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -43,7 +45,29 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
   /// The form appears only once the mark has finished drawing.
   bool _ready = false;
   bool _busy = false;
-  String? _error;
+
+  /// What is wrong, under the field it is wrong about. The portal says which
+  /// of the two it refused — a username it has never heard of comes back 404
+  /// and a wrong password 401 — so the screen can point at one field rather
+  /// than leaving a student to guess which half to retype.
+  String? _usernameError;
+  String? _passwordError;
+
+  /// For what is wrong with neither field: no connection, or Unify's own
+  /// problem. Sits above the button, where a message about the whole form
+  /// belongs.
+  String? _formError;
+
+  /// A last line under the spinner.
+  ///
+  /// Every layer below this one is already bounded — `PortalClient` gives
+  /// signing in a 30-second budget and does not retry a timeout — so this is
+  /// not the timeout a student normally meets. It is the guarantee that
+  /// nothing *below* the network can strand the button: a platform channel
+  /// that never answers, a keystore that hangs. Longer than the network
+  /// budget on purpose, so the layer that knows what went wrong is the one
+  /// that gets to say it.
+  static const Duration _watchdog = Duration(seconds: 35);
 
   /// On by default: the portal expires tokens on its own schedule and has no
   /// refresh call, so off means being asked to sign in again every few days.
@@ -52,61 +76,107 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
   @override
   void initState() {
     super.initState();
-    _username.addListener(_onTyping);
-    _password.addListener(_onTyping);
+    _username.addListener(_onUsernameTyped);
+    _password.addListener(_onPasswordTyped);
   }
 
   @override
   void dispose() {
     _username
-      ..removeListener(_onTyping)
+      ..removeListener(_onUsernameTyped)
       ..dispose();
     _password
-      ..removeListener(_onTyping)
+      ..removeListener(_onPasswordTyped)
       ..dispose();
     _passwordFocus.dispose();
     super.dispose();
   }
 
-  /// Clearing the error as soon as they start fixing it keeps the screen calm.
-  void _onTyping() {
-    if (_error != null) {
-      setState(() => _error = null);
-    } else {
-      setState(() {});
+  /// Each field clears its own message the moment it is touched.
+  ///
+  /// Only its own: clearing both would wipe "Incorrect password" off the
+  /// screen while somebody is correcting a username, which is the one piece
+  /// of information they still need. The form-level message goes with either,
+  /// because a connection failure is about the attempt rather than the field.
+  void _onUsernameTyped() {
+    if (_usernameError != null || _formError != null) {
+      setState(() {
+        _usernameError = null;
+        _formError = null;
+      });
     }
   }
 
-  bool get _canSubmit =>
-      !_busy && _username.text.trim().isNotEmpty && _password.text.isNotEmpty;
+  void _onPasswordTyped() {
+    if (_passwordError != null || _formError != null) {
+      setState(() {
+        _passwordError = null;
+        _formError = null;
+      });
+    }
+  }
 
   Future<void> _submit() async {
-    if (!_canSubmit) {
+    // One attempt at a time. The button is already disabled while busy; this
+    // also covers the keyboard's Go key, which can be pressed on a field the
+    // button cannot speak for.
+    if (_busy) {
       return;
     }
     // Read before the await: the words are needed on the far side of the
     // round trip, and a BuildContext must not be used across one.
     final L l10n = L.of(context);
+
+    // Checked here, before anything is sent. An empty field is not a question
+    // for the portal, and asking it costs a round trip to be told what the
+    // phone already knew.
+    final String username = _username.text.trim();
+    final String password = _password.text;
+    if (username.isEmpty || password.isEmpty) {
+      UHaptics.error();
+      setState(() {
+        _usernameError = username.isEmpty ? l10n.signInEnterUsername : null;
+        _passwordError = password.isEmpty ? l10n.signInEnterPassword : null;
+        _formError = null;
+      });
+      return;
+    }
+
+    // The keyboard goes down before the request, not during it.
+    //
+    // **This is the freeze.** The fields used to be disabled for the length of
+    // the request, while one of them held focus: disabling a focused
+    // `CupertinoTextField` tears down its text input connection, and
+    // re-enabling it does not bring the keyboard back, because the focus node
+    // never lost focus and so no focus change fires to reopen one. The error
+    // appeared, the button came back — and the boxes could not be typed into
+    // again, which from the outside is an app that has to be killed from
+    // recent apps. Letting go of focus here is a change the framework can
+    // see; the fields now stay enabled throughout.
+    FocusManager.instance.primaryFocus?.unfocus();
     UHaptics.light();
-    setState(() => _busy = true);
+    setState(() {
+      _busy = true;
+      _usernameError = null;
+      _passwordError = null;
+      _formError = null;
+    });
 
     final SignInResult result;
     try {
       result = await ref
           .read(sessionProvider.notifier)
-          .signIn(
-            username: _username.text,
-            password: _password.text,
-            staySignedIn: _stay,
-          );
+          .signIn(username: username, password: password, staySignedIn: _stay)
+          .timeout(_watchdog);
+    } on TimeoutException {
+      // Nothing below answered at all. Reads as a connection problem, because
+      // from where the student is sitting that is what it is.
+      _fail(form: l10n.signInOffline);
+      return;
     } on Object {
-      // Nothing above this catches a platform channel giving way — a keystore
-      // that refuses, a plugin that is not there. Before this, such a failure
-      // came out here as an unhandled error and left the button spinning for
-      // ever, which looks exactly like a login that never answered.
-      if (mounted) {
-        _fail(l10n.signInBlocked);
-      }
+      // A platform channel giving way — a keystore that refuses, a plugin
+      // that is not there. Unify's problem, not theirs.
+      _fail(form: l10n.signInBlocked);
       return;
     }
     if (!mounted) {
@@ -120,31 +190,59 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
         // done with — which is what makes it offer to save the login. Called
         // only on success, so a mistyped password is never what gets saved.
         TextInput.finishAutofillContext();
+        setState(() => _busy = false);
         // And this is where Android asks about notifications: one system
         // dialog, at the moment a student has just chosen to be here. There is
         // no screen of Unify's own in front of it any more.
-        await ref.read(notificationServiceProvider).askToNotify(l10n);
-        if (!mounted) {
-          return;
-        }
-        setState(() => _busy = false);
+        //
+        // Asked for, not waited on. This used to be awaited before the button
+        // was released, which made a plugin that does not answer — no
+        // notification support, a channel that goes quiet — into a sign-in
+        // the portal had already granted, stuck behind a spinner. The dialog
+        // is raised either way; the student simply meets it over the
+        // timetable rather than over this screen.
+        unawaited(_askAboutNotifications(l10n));
         widget.onSignedIn?.call();
+      case SignInUnknownUser():
+        _fail(username: l10n.signInNoSuchUser);
       case SignInRejected():
-        _fail(l10n.signInWrongDetails);
+        _fail(password: l10n.signInWrongPassword);
       case SignInUnavailable():
-        _fail(l10n.signInOffline);
+        _fail(form: l10n.signInOffline);
       case SignInBlocked():
-        _fail(l10n.signInBlocked);
+        _fail(form: l10n.signInBlocked);
       case SignInNoKey():
-        _fail(l10n.signInNoKey);
+        _fail(form: l10n.signInNoKey);
     }
   }
 
-  void _fail(String message) {
+  /// Raises the system notification prompt, and never reports a problem.
+  ///
+  /// Notifications are worth asking about once and worth nothing compared to
+  /// a sign-in that has just succeeded, so every way this can fail ends here.
+  Future<void> _askAboutNotifications(L l10n) async {
+    try {
+      await ref.read(notificationServiceProvider).askToNotify(l10n);
+    } on Object {
+      // A phone with no notification support is not a failed login.
+    }
+  }
+
+  /// Stops the spinner and says what went wrong, under the field it is about.
+  ///
+  /// Every way out of [_submit] that is not a successful sign-in comes through
+  /// here, which is what makes "the button always stops spinning" one line to
+  /// check rather than six.
+  void _fail({String? username, String? password, String? form}) {
+    if (!mounted) {
+      return;
+    }
     UHaptics.error();
     setState(() {
       _busy = false;
-      _error = message;
+      _usernameError = username;
+      _passwordError = password;
+      _formError = form;
     });
   }
 
@@ -242,13 +340,18 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
           ),
         ],
         SizedBox(height: keyboardUp ? USpace.s16 : USpace.s24),
+        // `enabled` is deliberately left alone. Disabling these two for the
+        // length of the request is what used to strand the keyboard — see
+        // [_submit]. Nothing is gained by it either: the request has already
+        // taken the text it is going to send, and typing into a field while
+        // waiting is harmless.
         UTextField(
           controller: _username,
           label: l10n.signInUsername,
           textCapitalization: TextCapitalization.none,
           keyboardType: TextInputType.text,
           textInputAction: TextInputAction.next,
-          enabled: !_busy,
+          errorText: _usernameError,
           autofillHints: const <String>[AutofillHints.username],
           onSubmitted: (_) => _passwordFocus.requestFocus(),
         ),
@@ -262,28 +365,35 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
           revealLabel: l10n.signInShowPassword,
           hideLabel: l10n.signInHidePassword,
           textInputAction: TextInputAction.go,
-          enabled: !_busy,
+          errorText: _passwordError,
           autofillHints: const <String>[AutofillHints.password],
           onSubmitted: (_) => _submit(),
         ),
         const SizedBox(height: USpace.s8),
         _staySignedIn(l10n),
-        SizedBox(
-          height: USpace.s32,
-          child: _error == null
-              ? null
-              : Padding(
-                  padding: const EdgeInsets.only(top: USpace.s12),
-                  child: Text(
-                    _error!,
-                    style: UText.footnote.copyWith(color: UColor.danger),
-                  ),
-                ),
-        ),
+        // Only for what belongs to neither field. It used to be the only
+        // error on the screen, inside a fixed 32px box that clipped anything
+        // reaching a second line — which the connection message does on a
+        // narrow phone.
+        if (_formError != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: USpace.s12),
+            child: Semantics(
+              liveRegion: true,
+              child: Text(
+                _formError!,
+                style: UText.footnote.copyWith(color: UColor.danger),
+              ),
+            ),
+          ),
         UPrimaryButton(
           label: l10n.signInAction,
           busy: _busy,
-          onPressed: _canSubmit ? _submit : null,
+          // Live whenever a request is not already in flight, empty fields
+          // included: [_submit] checks those and says which one to fill in.
+          // A button that greys itself out can only refuse silently, which
+          // leaves somebody who has missed a field with nothing to go on.
+          onPressed: _busy ? null : _submit,
         ),
       ],
     ),

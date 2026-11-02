@@ -104,6 +104,41 @@ class LEn extends L {
   String get lessonOptionalBody => 'A recitation. Attendance is not required.';
 
   @override
+  String get privacyOpen => 'Privacy policy';
+
+  @override
+  String get privacyTitle => 'Privacy';
+
+  @override
+  String get privacyLead =>
+      'Unify has no account and no server of its own. The university\'s portal is the only thing it talks to, and everything it learns about you stays on this phone.';
+
+  @override
+  String get privacyKeepsTitle => 'What it keeps';
+
+  @override
+  String get privacyKeepsBody =>
+      'Your name, student ID, group and speciality; your timetable, your attendance record and your photo — all as the portal sent them, cached so the app works without a signal. The portal\'s sign-in token is kept in the phone\'s own keystore, and your password is kept there too, but only for as long as you leave “Stay signed in” on. Your reminder settings are kept as well.';
+
+  @override
+  String get privacySendsTitle => 'Where it goes';
+
+  @override
+  String get privacySendsBody =>
+      'Nowhere. The only connection Unify makes is to portal.dii.tj, over HTTPS, with your own login — the same request the portal\'s website makes. There is no analytics, no advertising and no crash reporting in this app, no third-party service of any kind, and no server belonging to Unify. Nothing about you is shared with anybody.';
+
+  @override
+  String get privacyDeleteTitle => 'Deleting it';
+
+  @override
+  String get privacyDeleteBody =>
+      '“Sign out” deletes all of it at once — the token, the password, the cached semester and the photo. None of it is included in Android\'s cloud backup or in a phone-to-phone transfer, so uninstalling Unify removes it too.';
+
+  @override
+  String get privacyContact =>
+      'Your records belong to the university, not to Unify. To have something in them corrected — a wrong group, a missing mark — ask the registrar: Unify only shows what portal.dii.tj sends it.';
+
+  @override
   String get searchHint => 'Subject, teacher or room';
 
   @override
@@ -331,6 +366,9 @@ class LEn extends L {
   }
 
   @override
+  String get notifyOptional => 'A recitation — attendance is not required';
+
+  @override
   String notifyRoomSuffix(String room) {
     return ', $room';
   }
@@ -364,7 +402,16 @@ class LEn extends L {
   String get signInAction => 'Sign in';
 
   @override
-  String get signInWrongDetails => 'Incorrect username or password.';
+  String get signInNoSuchUser => 'No account found with this username';
+
+  @override
+  String get signInWrongPassword => 'Incorrect password';
+
+  @override
+  String get signInEnterUsername => 'Enter your username';
+
+  @override
+  String get signInEnterPassword => 'Enter your password';
 
   @override
   String get signInOffline =>
@@ -451,9 +498,6 @@ class LEn extends L {
   String get periodKindTeaching => 'Teaching';
 
   @override
-  String get marksUnavailable => 'Not available yet';
-
-  @override
   String get tabProfile => 'Profile';
 
   @override
@@ -481,9 +525,6 @@ class LEn extends L {
 
   @override
   String get updatesLinkFailed => 'That link wouldn\'t open.';
-
-  @override
-  String get profileActive => 'Active';
 
   @override
   String profileSpeciality(String value) {
@@ -581,4 +622,93 @@ class LEn extends L {
   @override
   String get absenceBarred =>
       'Critical: you are at risk of being barred from exams.';
+
+  @override
+  String get skipOpen => 'How many can I miss';
+
+  @override
+  String get skipScreenTitle => 'Absences left';
+
+  @override
+  String skipRemaining(String count) {
+    return '$count left';
+  }
+
+  @override
+  String skipRemainingOf(int limit) {
+    return 'of $limit allowed this semester';
+  }
+
+  @override
+  String get skipLimitFromPortal => 'The portal publishes this limit for you.';
+
+  @override
+  String get skipLimitStated =>
+      'The portal publishes no limit, so this is the university’s stated allowance.';
+
+  @override
+  String get skipSpent =>
+      'Nothing left. Every absence from here is past the limit.';
+
+  @override
+  String skipOverBy(String count) {
+    return 'You are $count past the limit.';
+  }
+
+  @override
+  String skipAffordableDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'That is $count more full days off',
+      one: 'That is 1 more full day off',
+      zero: 'Not one more full day off',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get skipPlanTitle => 'Days ahead';
+
+  @override
+  String get skipPlanHint => 'Tap a day to count it as missed.';
+
+  @override
+  String skipDayLessons(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lessons',
+      one: '1 lesson',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String skipWouldLeave(String used, int limit) {
+    return 'Miss those and you are at $used of $limit';
+  }
+
+  @override
+  String get skipWouldPass => 'That would put you past the limit.';
+
+  @override
+  String get skipClear => 'Clear';
+
+  @override
+  String get skipToday => 'Today';
+
+  @override
+  String get skipTomorrow => 'Tomorrow';
+
+  @override
+  String get skipNothingAhead => 'No more lessons ahead';
+
+  @override
+  String get skipNothingAheadSub =>
+      'There is nothing further on the timetable the portal has published.';
+
+  @override
+  String get settingsTestBlockedIos =>
+      'iOS is blocking notifications for Unify. Turn them on in Settings → Notifications → Unify.';
 }

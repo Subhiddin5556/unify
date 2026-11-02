@@ -4,12 +4,9 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/providers.dart';
-import '../../design/accent.dart';
 import '../../design/components/avatar.dart';
-import '../../design/components/chips.dart';
 import '../../design/components/large_title_scaffold.dart';
 import '../../design/components/refresh.dart';
-import '../../design/icons.dart';
 import '../../design/tokens.dart';
 import '../../design/typography.dart';
 import '../../domain/models.dart';
@@ -23,15 +20,18 @@ import 'profile_cards.dart';
 
 /// Who the student is, and how the semester is going.
 ///
-/// Four cards, in the order the portal's own web profile puts them: identity,
-/// attendance, GPA, grades. Read-only throughout — everything here is the
-/// portal's, and nothing in Unify can change any of it, so there is no edit
-/// button anywhere on the screen.
+/// In the order the portal's own web profile puts them: identity, attendance,
+/// GPA, marks. Read-only throughout — everything here is the portal's, and
+/// nothing in Unify can change any of it, so there is no edit button anywhere
+/// on the screen.
 ///
-/// Two of the four have nowhere to get their data from yet and say so in as
-/// many words. An empty card is indistinguishable from a student with no
-/// marks, and those are not the same thing — see `docs/portal-api.md` for what is
-/// being asked for.
+/// **Only what the portal actually said.** The two that have nowhere to get
+/// their data from are a footnote rather than two cards, and anything the
+/// portal leaves out leaves no trace: there is no row that reads "Group: —",
+/// and the badge that said "Active" is gone — it told a student something
+/// they could already tell from being signed in, and it was the one chip on a
+/// screen with no other chips. See `docs/portal-api.md` for what is being
+/// asked for.
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key, this.onSignedOut});
 
@@ -78,9 +78,16 @@ class ProfileScreen extends ConsumerWidget {
                   const SizedBox(height: USpace.s16),
                 ],
                 // Two cards once there is something to put in them, and one
-                // honest note until then: both wait on the endpoint the portal
-                // does not have, and two empty boxes stacked up is worse than
-                // one sentence saying why.
+                // quiet line until then.
+                //
+                // The line used to be a card of its own — an icon, a heading
+                // and two paragraphs, all of it to say that the portal does
+                // not publish marks. It was the largest thing on Profile that
+                // contained no information about the student, and it will stay
+                // on the screen until the portal grows an endpoint, which is
+                // not soon. Said in a footnote it is still said: a student
+                // looking for their marks finds out why they are not here,
+                // and nobody else has to scroll past a box about it.
                 if (!grades.gpa.isEmpty) ...<Widget>[
                   GpaCard(gpa: grades.gpa, l10n: l10n),
                   const SizedBox(height: USpace.s16),
@@ -88,20 +95,18 @@ class ProfileScreen extends ConsumerWidget {
                 if (grades.courses.isNotEmpty)
                   GradesCard(grades: grades.courses, l10n: l10n)
                 else if (grades.gpa.isEmpty)
-                  UProfileCard(
-                    icon: UIcons.grades,
-                    title: '${l10n.gradesCardTitle} · ${l10n.gpaTitle}',
-                    child: grades.available
-                        ? Text(
-                            l10n.gradesNoneYet,
-                            style: UText.body.copyWith(
-                              color: UColor.textSecondary,
-                            ),
-                          )
-                        : UNotAvailableYet(
-                            body: l10n.gradesGpaUnavailable,
-                            l10n: l10n,
-                          ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: USpace.s4,
+                    ),
+                    child: Text(
+                      grades.available
+                          ? l10n.gradesNoneYet
+                          : l10n.gradesGpaUnavailable,
+                      style: UText.footnote.copyWith(
+                        color: UColor.textTertiary,
+                      ),
+                    ),
                   ),
                 const SizedBox(height: USpace.s32),
                 const NotificationSettings(),
@@ -148,22 +153,23 @@ class _Identity extends ConsumerWidget {
             overflow: TextOverflow.ellipsis,
           ),
           const SizedBox(height: USpace.s4),
-          // The code they sign in with, in the accent colour and in tabular
-          // figures, so it reads as an identifier rather than as a word. The
-          // reference design puts it in pink; amber is this app's accent and
-          // the nearest thing it has to one.
+          // The code they sign in with, in tabular figures so it reads as an
+          // identifier rather than as a word.
+          //
+          // **Kept, and quieted.** It earns its line: it is what the
+          // university identifies them by, what every form and every exam
+          // hall asks for, and the only thing on the screen that says *which
+          // account* is signed in — which matters on a phone that has been
+          // handed to a friend. What it had not earned was the accent colour
+          // at semibold directly under the name, which made the loudest thing
+          // on Profile a number the student already knows. Secondary grey
+          // says the same fact without competing with their own name for it.
           Text(
             student.username,
             style: UText.subheadline
-                .copyWith(color: UAccent.color, fontWeight: FontWeight.w600)
+                .copyWith(color: UColor.textSecondary)
                 .tabular,
           ),
-          // Only when the portal says so. A badge that is always there says
-          // nothing at all.
-          if (student.isActive ?? false) ...<Widget>[
-            const SizedBox(height: USpace.s12),
-            UChip(label: l10n.profileActive, tone: UChipTone.neutral),
-          ],
           if (student.speciality case final String speciality) ...<Widget>[
             const SizedBox(height: USpace.s16),
             Text(

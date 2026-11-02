@@ -237,6 +237,66 @@ abstract class L {
   /// **'A recitation. Attendance is not required.'**
   String get lessonOptionalBody;
 
+  /// Row in the About section that opens the privacy policy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy policy'**
+  String get privacyOpen;
+
+  /// Title of the privacy policy screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy'**
+  String get privacyTitle;
+
+  /// Opening line of the privacy policy.
+  ///
+  /// In en, this message translates to:
+  /// **'Unify has no account and no server of its own. The university\'s portal is the only thing it talks to, and everything it learns about you stays on this phone.'**
+  String get privacyLead;
+
+  /// Heading: the data the app holds on the device.
+  ///
+  /// In en, this message translates to:
+  /// **'What it keeps'**
+  String get privacyKeepsTitle;
+
+  /// Body: every kind of data the app holds, and where.
+  ///
+  /// In en, this message translates to:
+  /// **'Your name, student ID, group and speciality; your timetable, your attendance record and your photo — all as the portal sent them, cached so the app works without a signal. The portal\'s sign-in token is kept in the phone\'s own keystore, and your password is kept there too, but only for as long as you leave “Stay signed in” on. Your reminder settings are kept as well.'**
+  String get privacyKeepsBody;
+
+  /// Heading: what the app transmits, and to whom.
+  ///
+  /// In en, this message translates to:
+  /// **'Where it goes'**
+  String get privacySendsTitle;
+
+  /// Body: the app transmits nothing to third parties.
+  ///
+  /// In en, this message translates to:
+  /// **'Nowhere. The only connection Unify makes is to portal.dii.tj, over HTTPS, with your own login — the same request the portal\'s website makes. There is no analytics, no advertising and no crash reporting in this app, no third-party service of any kind, and no server belonging to Unify. Nothing about you is shared with anybody.'**
+  String get privacySendsBody;
+
+  /// Heading: retention and deletion.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleting it'**
+  String get privacyDeleteTitle;
+
+  /// Body: how the student deletes everything the app holds.
+  ///
+  /// In en, this message translates to:
+  /// **'“Sign out” deletes all of it at once — the token, the password, the cached semester and the photo. None of it is included in Android\'s cloud backup or in a phone-to-phone transfer, so uninstalling Unify removes it too.'**
+  String get privacyDeleteBody;
+
+  /// Footnote: the app is not the system of record, so corrections go to the university.
+  ///
+  /// In en, this message translates to:
+  /// **'Your records belong to the university, not to Unify. To have something in them corrected — a wrong group, a missing mark — ask the registrar: Unify only shows what portal.dii.tj sends it.'**
+  String get privacyContact;
+
   /// Placeholder in the search field, naming what can be found.
   ///
   /// In en, this message translates to:
@@ -597,6 +657,12 @@ abstract class L {
   /// **'{subject} in {minutes} min'**
   String notifyBeforeClassTitle(String subject, int minutes);
 
+  /// Body of a before-class reminder for a recitation. Comes before the room, which is appended with notifyRoomSuffix. No terminal full stop: notification bodies here do not take one.
+  ///
+  /// In en, this message translates to:
+  /// **'A recitation — attendance is not required'**
+  String get notifyOptional;
+
   /// Appended to a notification body when the room is known.
   ///
   /// In en, this message translates to:
@@ -657,11 +723,29 @@ abstract class L {
   /// **'Sign in'**
   String get signInAction;
 
-  /// Shown when the portal rejects the username or password. Deliberately does not say which of the two was wrong: the portal does not say, and guessing would be worse than not saying.
+  /// Shown under the username field when the portal has no account with that username — it answers 404 for this, separately from a wrong password.
   ///
   /// In en, this message translates to:
-  /// **'Incorrect username or password.'**
-  String get signInWrongDetails;
+  /// **'No account found with this username'**
+  String get signInNoSuchUser;
+
+  /// Shown under the password field when the username exists and the password does not match it.
+  ///
+  /// In en, this message translates to:
+  /// **'Incorrect password'**
+  String get signInWrongPassword;
+
+  /// Shown under the username field when Sign in is tapped with it empty. Checked on the phone, before any request.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your username'**
+  String get signInEnterUsername;
+
+  /// Shown under the password field when Sign in is tapped with it empty. Checked on the phone, before any request.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your password'**
+  String get signInEnterPassword;
 
   /// Shown when nothing answered: no network, or the portal is unreachable.
   ///
@@ -807,12 +891,6 @@ abstract class L {
   /// **'Teaching'**
   String get periodKindTeaching;
 
-  /// Shown where marks would be, because the portal does not publish them.
-  ///
-  /// In en, this message translates to:
-  /// **'Not available yet'**
-  String get marksUnavailable;
-
   /// Bottom tab label.
   ///
   /// In en, this message translates to:
@@ -866,12 +944,6 @@ abstract class L {
   /// In en, this message translates to:
   /// **'That link wouldn\'t open.'**
   String get updatesLinkFailed;
-
-  /// Badge under the student’s name when the portal says their enrolment is active.
-  ///
-  /// In en, this message translates to:
-  /// **'Active'**
-  String get profileActive;
 
   /// The student’s speciality, code and name together.
   ///
@@ -1016,6 +1088,126 @@ abstract class L {
   /// In en, this message translates to:
   /// **'Critical: you are at risk of being barred from exams.'**
   String get absenceBarred;
+
+  /// The tappable row on the attendance card that opens the skip calculator.
+  ///
+  /// In en, this message translates to:
+  /// **'How many can I miss'**
+  String get skipOpen;
+
+  /// Title of the skip calculator screen. A noun, like every other title in the app, and deliberately not the same words as skipOpen: the row asks the question, the screen is the place that answers it.
+  ///
+  /// In en, this message translates to:
+  /// **'Absences left'**
+  String get skipScreenTitle;
+
+  /// The headline figure: absences still available before the limit.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} left'**
+  String skipRemaining(String count);
+
+  /// Sits under skipRemaining and names the denominator.
+  ///
+  /// In en, this message translates to:
+  /// **'of {limit} allowed this semester'**
+  String skipRemainingOf(int limit);
+
+  /// Footnote when the allowance is the portal’s own figure rather than the stated one.
+  ///
+  /// In en, this message translates to:
+  /// **'The portal publishes this limit for you.'**
+  String get skipLimitFromPortal;
+
+  /// Footnote when the allowance is the stated figure because no reply carried one.
+  ///
+  /// In en, this message translates to:
+  /// **'The portal publishes no limit, so this is the university’s stated allowance.'**
+  String get skipLimitStated;
+
+  /// Shown instead of a budget when the allowance is exactly used up.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing left. Every absence from here is past the limit.'**
+  String get skipSpent;
+
+  /// Shown when the register already counts more absences than the limit allows.
+  ///
+  /// In en, this message translates to:
+  /// **'You are {count} past the limit.'**
+  String skipOverBy(String count);
+
+  /// What the remaining allowance buys, counted off the real days ahead rather than an average.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Not one more full day off} =1{That is 1 more full day off} other{That is {count} more full days off}}'**
+  String skipAffordableDays(int count);
+
+  /// Header of the list of upcoming teaching days.
+  ///
+  /// In en, this message translates to:
+  /// **'Days ahead'**
+  String get skipPlanTitle;
+
+  /// Explains that the rows below are a calculator, not a record.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a day to count it as missed.'**
+  String get skipPlanHint;
+
+  /// What one day would cost against the allowance.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 lesson} other{{count} lessons}}'**
+  String skipDayLessons(int count);
+
+  /// The live total while days are selected.
+  ///
+  /// In en, this message translates to:
+  /// **'Miss those and you are at {used} of {limit}'**
+  String skipWouldLeave(String used, int limit);
+
+  /// Warning when the selected days would exceed the allowance.
+  ///
+  /// In en, this message translates to:
+  /// **'That would put you past the limit.'**
+  String get skipWouldPass;
+
+  /// Deselects every day in the calculator.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get skipClear;
+
+  /// Row label for the current date in the calculator.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get skipToday;
+
+  /// Row label for the next date in the calculator.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow'**
+  String get skipTomorrow;
+
+  /// Empty state when the published timetable has nothing left to miss.
+  ///
+  /// In en, this message translates to:
+  /// **'No more lessons ahead'**
+  String get skipNothingAhead;
+
+  /// The line under skipNothingAhead.
+  ///
+  /// In en, this message translates to:
+  /// **'There is nothing further on the timetable the portal has published.'**
+  String get skipNothingAheadSub;
+
+  /// The same as settingsTestBlocked, by the path an iPhone actually has. Naming the wrong Settings screen is worse than naming none.
+  ///
+  /// In en, this message translates to:
+  /// **'iOS is blocking notifications for Unify. Turn them on in Settings → Notifications → Unify.'**
+  String get settingsTestBlockedIos;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

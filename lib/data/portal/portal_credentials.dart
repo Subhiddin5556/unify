@@ -89,7 +89,6 @@ class KeystorePortalCredentials implements PortalCredentials {
   static const String _programmeKey = 'unify.portal.programme';
   static const String _yearKey = 'unify.portal.year';
   static const String _specialityCodeKey = 'unify.portal.speciality_code';
-  static const String _activeKey = 'unify.portal.is_active';
   static const String _studentIdKey = 'unify.portal.student_id';
 
   @override
@@ -109,11 +108,6 @@ class KeystorePortalCredentials implements PortalCredentials {
           programme: await _storage.read(key: _programmeKey),
           year: await _storage.read(key: _yearKey),
           specialityCode: await _storage.read(key: _specialityCodeKey),
-          isActive: switch (await _storage.read(key: _activeKey)) {
-            'true' => true,
-            'false' => false,
-            _ => null,
-          },
           studentId: await _storage.read(key: _studentIdKey),
         ),
         token: token,
@@ -153,7 +147,6 @@ class KeystorePortalCredentials implements PortalCredentials {
     await _write(_programmeKey, student.programme);
     await _write(_yearKey, student.year);
     await _write(_specialityCodeKey, student.specialityCode);
-    await _write(_activeKey, student.isActive?.toString());
     await _write(_studentIdKey, student.studentId);
   }
 

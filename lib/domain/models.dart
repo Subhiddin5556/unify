@@ -17,4 +17,5 @@ export 'models/grades.dart';
 export 'models/resolved_day.dart';
 export 'models/semester.dart';
 export 'models/student.dart';
+export 'skip_budget.dart';
 export 'weekday.dart';

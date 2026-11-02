@@ -28,8 +28,28 @@ sealed class PortalFailure implements Exception {
 /// The second case is the common one: a token quietly expires weeks into the
 /// semester, and the app has to sign in again from the stored credentials
 /// before it gives up and asks the student.
-final class PortalUnauthorized extends PortalFailure {
+base class PortalUnauthorized extends PortalFailure {
   const PortalUnauthorized({super.detail});
+}
+
+/// The username does not exist.
+///
+/// Its own failure because the portal answers it differently from a wrong
+/// password — `404 {"error": "Student not found"}` against a bare 401 — and
+/// because the sign-in screen has two fields and can only put the error under
+/// the right one if it is told which one is wrong. See `PortalApi.signIn` for
+/// how a 404 that means something else is kept out of this.
+///
+/// **A [PortalUnauthorized], deliberately.** Signing in is not the only place
+/// this can happen: a token renewal sends the kept password to the same call,
+/// and an account that has been removed since answers it with this 404. Every
+/// `on PortalUnauthorized` in the repository — the renewal, and the `sync`
+/// that turns a refused renewal into an ended session — has to keep catching
+/// it, or a student whose account is gone sits looking at a cached semester
+/// that will never refresh and is never asked to sign in again. Only
+/// `signIn` looks for this subtype, and it does so first.
+final class PortalNoSuchStudent extends PortalUnauthorized {
+  const PortalNoSuchStudent({super.detail});
 }
 
 /// The portal refused Unify itself, not the student — a wrong or withdrawn

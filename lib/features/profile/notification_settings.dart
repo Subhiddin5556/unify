@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -15,6 +16,7 @@ import '../../design/typography.dart';
 import '../../domain/models.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services/notifications/notification_service.dart';
+import 'privacy_screen.dart';
 
 /// What the student has asked to be told, and when — plus the build they are
 /// running.
@@ -85,7 +87,14 @@ class NotificationSettings extends ConsumerWidget {
                   context,
                   switch (result) {
                     TestNotification.sent => l10n.settingsTestSent,
-                    TestNotification.noPermission => l10n.settingsTestBlocked,
+                    // Each platform's own Settings path. Sending an iPhone to
+                    // "Settings → Apps → Unify → Notifications" is sending it
+                    // somewhere that does not exist, which reads as the app
+                    // not knowing what it is running on.
+                    TestNotification.noPermission =>
+                      defaultTargetPlatform == TargetPlatform.iOS
+                          ? l10n.settingsTestBlockedIos
+                          : l10n.settingsTestBlocked,
                     TestNotification.notReady => l10n.settingsTestFailed,
                   },
                   success: result == TestNotification.sent,
@@ -99,6 +108,15 @@ class NotificationSettings extends ConsumerWidget {
         UListSection(
           header: l10n.settingsAbout,
           children: <Widget>[
+            // Google Play's User Data policy asks for a privacy policy in the
+            // Play Console *and* "within the app itself", of every app,
+            // including one that collects nothing. This row is that second
+            // half, and it was missing. See `PrivacyScreen` for why it is the
+            // policy itself rather than a link out to a page.
+            UListRow(
+              label: l10n.privacyOpen,
+              onTap: () => openPrivacy(context),
+            ),
             UListRow(
               label: 'Unify',
               // The version *and* the build behind it. The version alone was

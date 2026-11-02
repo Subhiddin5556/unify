@@ -131,6 +131,46 @@
   "@lessonOptionalBody": {
     "description": "Explains the Optional chip in the lesson detail sheet."
   },
+  "privacyOpen": "Privacy policy",
+  "@privacyOpen": {
+    "description": "Row in the About section that opens the privacy policy."
+  },
+  "privacyTitle": "Privacy",
+  "@privacyTitle": {
+    "description": "Title of the privacy policy screen."
+  },
+  "privacyLead": "Unify has no account and no server of its own. The university's portal is the only thing it talks to, and everything it learns about you stays on this phone.",
+  "@privacyLead": {
+    "description": "Opening line of the privacy policy."
+  },
+  "privacyKeepsTitle": "What it keeps",
+  "@privacyKeepsTitle": {
+    "description": "Heading: the data the app holds on the device."
+  },
+  "privacyKeepsBody": "Your name, student ID, group and speciality; your timetable, your attendance record and your photo — all as the portal sent them, cached so the app works without a signal. The portal's sign-in token is kept in the phone's own keystore, and your password is kept there too, but only for as long as you leave “Stay signed in” on. Your reminder settings are kept as well.",
+  "@privacyKeepsBody": {
+    "description": "Body: every kind of data the app holds, and where."
+  },
+  "privacySendsTitle": "Where it goes",
+  "@privacySendsTitle": {
+    "description": "Heading: what the app transmits, and to whom."
+  },
+  "privacySendsBody": "Nowhere. The only connection Unify makes is to portal.dii.tj, over HTTPS, with your own login — the same request the portal's website makes. There is no analytics, no advertising and no crash reporting in this app, no third-party service of any kind, and no server belonging to Unify. Nothing about you is shared with anybody.",
+  "@privacySendsBody": {
+    "description": "Body: the app transmits nothing to third parties."
+  },
+  "privacyDeleteTitle": "Deleting it",
+  "@privacyDeleteTitle": {
+    "description": "Heading: retention and deletion."
+  },
+  "privacyDeleteBody": "“Sign out” deletes all of it at once — the token, the password, the cached semester and the photo. None of it is included in Android's cloud backup or in a phone-to-phone transfer, so uninstalling Unify removes it too.",
+  "@privacyDeleteBody": {
+    "description": "Body: how the student deletes everything the app holds."
+  },
+  "privacyContact": "Your records belong to the university, not to Unify. To have something in them corrected — a wrong group, a missing mark — ask the registrar: Unify only shows what portal.dii.tj sends it.",
+  "@privacyContact": {
+    "description": "Footnote: the app is not the system of record, so corrections go to the university."
+  },
   "searchHint": "Subject, teacher or room",
   "@searchHint": {
     "description": "Placeholder in the search field, naming what can be found."
@@ -488,6 +528,10 @@
       }
     }
   },
+  "notifyOptional": "A recitation — attendance is not required",
+  "@notifyOptional": {
+    "description": "Body of a before-class reminder for a recitation. Comes before the room, which is appended with notifyRoomSuffix. No terminal full stop: notification bodies here do not take one."
+  },
   "notifyRoomSuffix": ", {room}",
   "@notifyRoomSuffix": {
     "description": "Appended to a notification body when the room is known.",
@@ -534,9 +578,21 @@
   "@signInAction": {
     "description": "Primary button on the sign-in screen."
   },
-  "signInWrongDetails": "Incorrect username or password.",
-  "@signInWrongDetails": {
-    "description": "Shown when the portal rejects the username or password. Deliberately does not say which of the two was wrong: the portal does not say, and guessing would be worse than not saying."
+  "signInNoSuchUser": "No account found with this username",
+  "@signInNoSuchUser": {
+    "description": "Shown under the username field when the portal has no account with that username — it answers 404 for this, separately from a wrong password."
+  },
+  "signInWrongPassword": "Incorrect password",
+  "@signInWrongPassword": {
+    "description": "Shown under the password field when the username exists and the password does not match it."
+  },
+  "signInEnterUsername": "Enter your username",
+  "@signInEnterUsername": {
+    "description": "Shown under the username field when Sign in is tapped with it empty. Checked on the phone, before any request."
+  },
+  "signInEnterPassword": "Enter your password",
+  "@signInEnterPassword": {
+    "description": "Shown under the password field when Sign in is tapped with it empty. Checked on the phone, before any request."
   },
   "signInOffline": "No connection. Check your internet and try again.",
   "@signInOffline": {
@@ -646,10 +702,6 @@
   "@periodKindTeaching": {
     "description": "What kind of week it is."
   },
-  "marksUnavailable": "Not available yet",
-  "@marksUnavailable": {
-    "description": "Shown where marks would be, because the portal does not publish them."
-  },
   "tabProfile": "Profile",
   "@tabProfile": {
     "description": "Bottom tab label."
@@ -685,10 +737,6 @@
   "updatesLinkFailed": "That link wouldn't open.",
   "@updatesLinkFailed": {
     "description": "Shown when the phone has nothing to open a URL with."
-  },
-  "profileActive": "Active",
-  "@profileActive": {
-    "description": "Badge under the student’s name when the portal says their enrolment is active."
   },
   "profileSpeciality": "Speciality: {value}",
   "@profileSpeciality": {
@@ -842,5 +890,125 @@
   "absenceBarred": "Critical: you are at risk of being barred from exams.",
   "@absenceBarred": {
     "description": "Banner shown when absences pass three quarters of the limit."
+  },
+  "skipOpen": "How many can I miss",
+  "@skipOpen": {
+    "description": "The tappable row on the attendance card that opens the skip calculator."
+  },
+  "skipScreenTitle": "Absences left",
+  "@skipScreenTitle": {
+    "description": "Title of the skip calculator screen. A noun, like every other title in the app, and deliberately not the same words as skipOpen: the row asks the question, the screen is the place that answers it."
+  },
+  "skipRemaining": "{count} left",
+  "@skipRemaining": {
+    "description": "The headline figure: absences still available before the limit.",
+    "placeholders": {
+      "count": {
+        "type": "String",
+        "example": "18"
+      }
+    }
+  },
+  "skipRemainingOf": "of {limit} allowed this semester",
+  "@skipRemainingOf": {
+    "description": "Sits under skipRemaining and names the denominator.",
+    "placeholders": {
+      "limit": {
+        "type": "int",
+        "example": "48"
+      }
+    }
+  },
+  "skipLimitFromPortal": "The portal publishes this limit for you.",
+  "@skipLimitFromPortal": {
+    "description": "Footnote when the allowance is the portal’s own figure rather than the stated one."
+  },
+  "skipLimitStated": "The portal publishes no limit, so this is the university’s stated allowance.",
+  "@skipLimitStated": {
+    "description": "Footnote when the allowance is the stated figure because no reply carried one."
+  },
+  "skipSpent": "Nothing left. Every absence from here is past the limit.",
+  "@skipSpent": {
+    "description": "Shown instead of a budget when the allowance is exactly used up."
+  },
+  "skipOverBy": "You are {count} past the limit.",
+  "@skipOverBy": {
+    "description": "Shown when the register already counts more absences than the limit allows.",
+    "placeholders": {
+      "count": {
+        "type": "String",
+        "example": "2"
+      }
+    }
+  },
+  "skipAffordableDays": "{count, plural, =0{Not one more full day off} =1{That is 1 more full day off} other{That is {count} more full days off}}",
+  "@skipAffordableDays": {
+    "description": "What the remaining allowance buys, counted off the real days ahead rather than an average.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "skipPlanTitle": "Days ahead",
+  "@skipPlanTitle": {
+    "description": "Header of the list of upcoming teaching days."
+  },
+  "skipPlanHint": "Tap a day to count it as missed.",
+  "@skipPlanHint": {
+    "description": "Explains that the rows below are a calculator, not a record."
+  },
+  "skipDayLessons": "{count, plural, =1{1 lesson} other{{count} lessons}}",
+  "@skipDayLessons": {
+    "description": "What one day would cost against the allowance.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "4"
+      }
+    }
+  },
+  "skipWouldLeave": "Miss those and you are at {used} of {limit}",
+  "@skipWouldLeave": {
+    "description": "The live total while days are selected.",
+    "placeholders": {
+      "used": {
+        "type": "String",
+        "example": "34"
+      },
+      "limit": {
+        "type": "int",
+        "example": "48"
+      }
+    }
+  },
+  "skipWouldPass": "That would put you past the limit.",
+  "@skipWouldPass": {
+    "description": "Warning when the selected days would exceed the allowance."
+  },
+  "skipClear": "Clear",
+  "@skipClear": {
+    "description": "Deselects every day in the calculator."
+  },
+  "skipToday": "Today",
+  "@skipToday": {
+    "description": "Row label for the current date in the calculator."
+  },
+  "skipTomorrow": "Tomorrow",
+  "@skipTomorrow": {
+    "description": "Row label for the next date in the calculator."
+  },
+  "skipNothingAhead": "No more lessons ahead",
+  "@skipNothingAhead": {
+    "description": "Empty state when the published timetable has nothing left to miss."
+  },
+  "skipNothingAheadSub": "There is nothing further on the timetable the portal has published.",
+  "@skipNothingAheadSub": {
+    "description": "The line under skipNothingAhead."
+  },
+  "settingsTestBlockedIos": "iOS is blocking notifications for Unify. Turn them on in Settings → Notifications → Unify.",
+  "@settingsTestBlockedIos": {
+    "description": "The same as settingsTestBlocked, by the path an iPhone actually has. Naming the wrong Settings screen is worse than naming none."
   }
 }

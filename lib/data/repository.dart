@@ -21,10 +21,20 @@ final class SignedIn extends SignInResult {
   final StudentProfile student;
 }
 
-/// The portal said no. Wrong username, wrong password, or an account that is
-/// no longer active.
+/// The portal said no to a username it does have: the password is wrong.
+///
+/// A username it has never heard of is [SignInUnknownUser]. This one is a 401,
+/// which the portal sends when the account exists and the password does not
+/// match it.
 final class SignInRejected extends SignInResult {
   const SignInRejected();
+}
+
+/// No account has that username. The portal says so itself, with a 404 rather
+/// than the 401 a wrong password gets, so the screen can put the error under
+/// the username field instead of making the student guess which half to fix.
+final class SignInUnknownUser extends SignInResult {
+  const SignInUnknownUser();
 }
 
 /// Nothing answered: no network, or the portal is down. Worth trying again.

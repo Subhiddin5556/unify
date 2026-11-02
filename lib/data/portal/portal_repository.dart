@@ -131,6 +131,8 @@ class PortalRepository implements UnifyRepository {
       // awaited, because a sign-in must not sit on an image.
       unawaited(photo());
       return SignedIn(result.profile);
+    } on PortalNoSuchStudent {
+      return const SignInUnknownUser();
     } on PortalUnauthorized {
       return const SignInRejected();
     } on PortalUnavailable {
@@ -491,10 +493,20 @@ class PortalRepository implements UnifyRepository {
             details?.absenceHours ??
             schedule.absenceHours ??
             (details == null ? previous?.data.absenceHours : null),
+        // The limit is kept across syncs unconditionally, where the figure
+        // beside it used to be kept only when `profile/` was not asked.
+        //
+        // That distinction was wrong for this one. An allowance does not
+        // change mid-semester, and the moment the portal publishes one the app
+        // should never go back to the university's general number: a card that
+        // reads "30 / 36" on one launch and "30 / 48" on the next is telling a
+        // student two different things about whether they can sit their exams.
+        // So the only thing that replaces a portal limit is another portal
+        // limit, and signing out is what forgets it.
         absenceLimit:
             details?.absenceLimit ??
             schedule.absenceLimit ??
-            (details == null ? previous?.data.absenceLimit : null),
+            previous?.data.absenceLimit,
       ),
       changes: changesWorthKeeping(
         previous: previous?.changes ?? const <ScheduleChange>[],

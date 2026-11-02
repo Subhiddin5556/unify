@@ -95,7 +95,6 @@ abstract final class TimetableCodec {
     'group': s.group,
     'programme': s.programme,
     'speciality_code': s.specialityCode,
-    'is_active': s.isActive,
     'year': s.year,
     'student_id': s.studentId,
   };
@@ -167,7 +166,6 @@ abstract final class TimetableCodec {
         group: _text(json['group']),
         programme: _text(json['programme']),
         specialityCode: _text(json['speciality_code']),
-        isActive: json['is_active'] is bool ? json['is_active']! as bool : null,
         year: _text(json['year']),
         studentId: _text(json['student_id']),
       );

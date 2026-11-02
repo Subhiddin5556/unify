@@ -4,7 +4,6 @@ import '../../design/icons.dart';
 import '../../design/squircle.dart';
 import '../../design/tokens.dart';
 import '../../design/typography.dart';
-import '../../l10n/app_localizations.dart';
 
 /// One card on Profile: an icon, a title, and whatever the card is about.
 ///
@@ -136,26 +135,4 @@ class UCardWarning extends StatelessWidget {
       ),
     );
   }
-}
-
-/// A section that has nowhere to get its data from yet.
-///
-/// Said in as many words rather than left blank: an empty card is
-/// indistinguishable from a student with no marks, and those are not the same
-/// thing. See `docs/portal-api.md`.
-class UNotAvailableYet extends StatelessWidget {
-  const UNotAvailableYet({super.key, required this.body, required this.l10n});
-
-  final String body;
-  final L l10n;
-
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: <Widget>[
-      Text(l10n.marksUnavailable, style: UText.body),
-      const SizedBox(height: USpace.s4),
-      Text(body, style: UText.footnote.copyWith(color: UColor.textTertiary)),
-    ],
-  );
 }

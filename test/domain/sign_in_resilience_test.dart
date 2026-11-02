@@ -124,7 +124,7 @@ void main() {
   group('a student code the portal has never heard of', () {
     const String notFound = '{"error": "Student not found"}';
 
-    test('is wrong details, not an unreachable portal', () async {
+    test('is named as the username, not as an unreachable portal', () async {
       final PortalRepository repository = repositoryWith(
         InMemoryPortalCredentials(),
         body: notFound,
@@ -137,10 +137,64 @@ void main() {
           password: 'hunter2',
           staySignedIn: true,
         ),
-        isA<SignInRejected>(),
+        isA<SignInUnknownUser>(),
         reason:
-            'the portal answered; the one thing the student can fix is what '
-            'they typed, so that is what the screen has to say',
+            'the portal answered, and said which half was wrong: the screen '
+            'puts "No account found with this username" under the username '
+            'field rather than making them retype a password that is fine',
+      );
+    });
+
+    test(
+      'but a 404 from the call itself is not blamed on the username',
+      () async {
+        // The other 404. `login/` moving or being withdrawn answers Django's
+        // own `{"detail": "Not found."}`, which says nothing about a student —
+        // and telling a whole university that their usernames do not exist,
+        // while every other call 404s too, is the worse of the two mistakes.
+        // So an unrecognised 404 keeps the older, vaguer reading.
+        for (final String body in <String>[
+          '{"detail": "Not found."}',
+          '{"error": "Endpoint removed"}',
+          '{}',
+          '',
+        ]) {
+          final PortalRepository repository = repositoryWith(
+            InMemoryPortalCredentials(),
+            body: body,
+            status: 404,
+          );
+
+          expect(
+            await repository.signIn(
+              username: '210145',
+              password: 'hunter2',
+              staySignedIn: true,
+            ),
+            isA<SignInRejected>(),
+            reason: '$body names no student, so it cannot accuse one',
+          );
+        }
+      },
+    );
+
+    test('and a wrong password is the password, never the username', () async {
+      // The 401 half of the pair. Both halves are asserted here because the
+      // screen puts them under different fields, and getting them the wrong
+      // way round sends a student to reset a password that was fine.
+      final PortalRepository repository = repositoryWith(
+        InMemoryPortalCredentials(),
+        body: '{"error": "Invalid credentials"}',
+        status: 401,
+      );
+
+      expect(
+        await repository.signIn(
+          username: '210145',
+          password: 'wrong',
+          staySignedIn: true,
+        ),
+        isA<SignInRejected>(),
       );
     });
 

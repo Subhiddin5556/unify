@@ -3,9 +3,14 @@ import 'package:meta/meta.dart';
 /// Who is signed in.
 ///
 /// The portal knows far more about a student than Unify has any business
-/// keeping, so this is deliberately four fields: enough to put a name in
-/// Settings and the group on the About row, and nothing that would make the
-/// phone worth stealing. It never leaves the device.
+/// keeping, so this is deliberately a handful of fields: enough to put a name
+/// on Profile and the group under it, and nothing that would make the phone
+/// worth stealing. It never leaves the device.
+///
+/// `is_active` used to be among them, read under three spellings and shown as
+/// an "Active" badge. It is gone, and so is everything that carried it: a
+/// field nothing renders is a field that keeps being merged, cached, written
+/// to the keystore and compared, for nobody.
 @immutable
 final class StudentProfile {
   const StudentProfile({
@@ -14,7 +19,6 @@ final class StudentProfile {
     this.group,
     this.programme,
     this.specialityCode,
-    this.isActive,
     this.year,
     this.studentId,
   });
@@ -35,11 +39,6 @@ final class StudentProfile {
   /// Shown beside [programme], in tabular figures, as a code rather than as
   /// prose.
   final String? specialityCode;
-
-  /// Whether the enrolment is active. Null when the portal does not say, and
-  /// then nothing is shown: a badge that is always there says nothing, and one
-  /// that is sometimes absent because the field is missing would be worse.
-  final bool? isActive;
 
   /// Which year of it they are in — "2", or "2nd" — exactly as sent. The
   /// portal does not currently send one; the field is here so that the day it
@@ -64,7 +63,6 @@ final class StudentProfile {
     group: fresher.group ?? group,
     programme: fresher.programme ?? programme,
     specialityCode: fresher.specialityCode ?? specialityCode,
-    isActive: fresher.isActive ?? isActive,
     year: fresher.year ?? year,
     studentId: fresher.studentId ?? studentId,
   );
@@ -102,7 +100,6 @@ final class StudentProfile {
       other.group == group &&
       other.programme == programme &&
       other.specialityCode == specialityCode &&
-      other.isActive == isActive &&
       other.year == year &&
       other.studentId == studentId;
 
@@ -113,7 +110,6 @@ final class StudentProfile {
     group,
     programme,
     specialityCode,
-    isActive,
     year,
     studentId,
   ]);

@@ -35,6 +35,7 @@ class UTextField extends StatefulWidget {
     this.hideLabel,
     this.textInputAction,
     this.autofillHints,
+    this.errorText,
   });
 
   final TextEditingController controller;
@@ -80,6 +81,15 @@ class UTextField extends StatefulWidget {
   /// it in afterwards — so the app never has to be the thing that remembers.
   final List<String>? autofillHints;
 
+  /// What is wrong with what is in the field, in a few words, shown under it
+  /// in the error colour — and the field's own outline takes that colour too.
+  ///
+  /// Under the field it belongs to rather than at the bottom of the form: on
+  /// a form with more than one field, one message at the end leaves the
+  /// student to work out which box it is about. Null when there is nothing
+  /// wrong, and then nothing is drawn and nothing takes up room.
+  final String? errorText;
+
   @override
   State<UTextField> createState() => _UTextFieldState();
 }
@@ -96,6 +106,7 @@ class _UTextFieldState extends State<UTextField> {
         ? UText.body.tabular
         : UText.body;
     final bool obscured = widget.obscureText && _hidden;
+    final bool hasError = widget.errorText != null;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -115,7 +126,15 @@ class _UTextFieldState extends State<UTextField> {
         DecoratedBox(
           decoration: ShapeDecoration(
             color: UColor.surfaceRaised,
-            shape: USquircle.border(URadius.input),
+            // The same hairline the rest of the app draws, in the error
+            // colour. The fill does not change: a red box is an alarm, and
+            // this is a correction.
+            shape: USquircle.border(
+              URadius.input,
+              side: hasError
+                  ? const BorderSide(color: UColor.danger)
+                  : BorderSide.none,
+            ),
           ),
           child: CupertinoTextField(
             controller: widget.controller,
@@ -148,6 +167,19 @@ class _UTextFieldState extends State<UTextField> {
             decoration: null,
           ),
         ),
+        if (hasError)
+          Padding(
+            padding: const EdgeInsets.only(top: USpace.s8, left: USpace.s4),
+            child: Semantics(
+              // Announced when it appears, so the reason a form did not go
+              // through reaches somebody who is not looking at the field.
+              liveRegion: true,
+              child: Text(
+                widget.errorText!,
+                style: UText.footnote.copyWith(color: UColor.danger),
+              ),
+            ),
+          ),
       ],
     );
   }

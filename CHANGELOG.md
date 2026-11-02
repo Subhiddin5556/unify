@@ -11,12 +11,31 @@ Android versionCode 5.
 
 ### Added
 
+- **A privacy policy inside the app**, at Profile → About. Google Play's User
+  Data policy asks for one in Play Console *and* "within the app itself", of
+  every app, including one that collects nothing — and Unify had only the
+  first. It is the policy itself rather than a link out, because a link is
+  only as good as the page behind it and one that 404s during review is worse
+  than none: what it keeps and where (the keystore, the cache), that the only
+  connection it makes is to `portal.dii.tj` over HTTPS with the student's own
+  login, that there is no analytics, advertising or crash reporting in it, and
+  that signing out deletes all of it. A test checks every one of those claims
+  against the app rather than trusting them, so the sentence and the code
+  cannot drift apart.
+- **"How many can I miss."** A second row on the attendance card opens a
+  calculator built from the student's own timetable: how much of the allowance
+  is left, how many whole days ahead that actually covers, and a list of those
+  days with what each one costs — tick them and watch the total move. Counted
+  off the real days in order rather than divided by an average, so a part-day
+  never rounds up, and nothing it is asked to imagine is saved anywhere. The
+  card stated a figure; this answers the question a student has while reading
+  it.
 - **Which lessons.** The attendance card opens the list behind the figure:
   every lesson the register marks absent, oldest first, with the day, the hour
   and who took the class.
 - **The student's real name**, read from `GET profile/` along with the
-  speciality, the year and the Active badge. Profile no longer shows the
-  student code where a name belongs.
+  speciality and the year. Profile no longer shows the student code where a
+  name belongs.
 - An iOS build that runs on a real iPhone. `./build.sh iphone` installs a
   **release** build, because Flutter's debug build runs Dart in a JIT that a
   modern iPhone will not run — so the mode that existed before could not be
@@ -28,13 +47,47 @@ Android versionCode 5.
 
 ### Changed
 
+- **A reminder for a recitation says attendance is not required.** The
+  timetable has carried an "Optional" chip on these for a while and the lesson
+  sheet explains it, but only to a student who had opened the app — and a
+  reminder is the one place where the app speaks first. It now reads "A
+  recitation — attendance is not required" *before* the room: at twenty past
+  eight the question being asked is whether to set off at all, and the room is
+  the half of the line that can afford to be cut off. Read from the portal's
+  own `lesson_type_code`, the same field the chip comes from; a class the
+  register counts says only where it is, exactly as before.
+- **The absence limit is the university's number, and is no longer written into
+  the app.** It is a build setting — `UNIFY_ABSENCE_LIMIT` in
+  `env/portal.json`, now **48** — so the day the university changes it, the fix
+  is that line and a rebuild rather than a patch to `lib/domain/`. The portal's
+  own figure still wins outright wherever it sends one, it is now read off the
+  schedule reply by the same seventeen-spelling code that reads it off
+  `profile/` (the two disagreed, and the schedule reply is one of the two
+  places `docs/portal-api.md` asks for it), and once it has arrived it is kept
+  across syncs — a card reading "30 / 36" on one launch and "30 / 48" on the
+  next is telling a student two different things about whether they can sit
+  their exams.
+- **The card says where its limit came from**, in one line under the bar:
+  either the portal publishes it for you, or it publishes none and this is the
+  university's stated allowance. "48 of what, decided by whom" is the question
+  the figure raises, and the two answers are not worth the same.
+- **Profile carries less.** The "Active" badge is gone — it told a student
+  something they could already tell from being signed in, and it was the only
+  chip on a screen with no other chips — and so is everything that fed it, a
+  field that was merged, cached, written to the keystore and compared for
+  nobody. The student code stays, because it is what the university identifies
+  them by and the only thing on the screen that says *which account* is signed
+  in, but it is secondary grey now instead of accent amber at semibold: the
+  loudest thing on Profile should not be a number the student already knows.
+  The "Grades · GPA — Not available yet" card is one grey line, having been the
+  largest thing on the screen that said nothing about the student.
 - **The app asks the portal for far less.** Opening it syncs at most once an
   hour instead of once every fifteen minutes, and **coming back to it from
   another app sends nothing at all** unless the cache is six hours old —
   resuming is not a student asking for anything, and it happens a few times a
   lecture. Pull-to-refresh is unchanged and is the way to get changes the
   moment they exist: it always reaches the portal, and every screen has it.
-- **Absences are shown against 46 per semester**, the university's stated
+- **Absences are shown against 48 per semester**, the university's stated
   allowance, with the bar and the zones back: green while there is room, amber
   past half, red past three quarters. The portal publishes no limit, and a
   count on its own left "30" meaning nothing to the person it is about. The
@@ -70,6 +123,64 @@ Android versionCode 5.
 
 ### Fixed
 
+- **Signing in with the wrong details no longer freezes the app.** Both fields
+  were disabled for the length of the request, while one of them held focus —
+  and disabling a focused text field tears down its keyboard connection, which
+  re-enabling does not bring back, because focus never changed and so nothing
+  fires to reopen one. The error appeared and the button came back, and the
+  boxes could not be typed into again: from the outside, an app that has to be
+  killed from recent apps. **The fields are never disabled now** — only the
+  button goes busy — and the keyboard is dismissed before the request rather
+  than pulled out from under a disabled field.
+- **The spinner cannot outlive the request.** Every exit from signing in now
+  runs through one place that stops it, there is a watchdog under the whole
+  attempt for a platform channel that never answers, and the notification
+  prompt on the way out is no longer awaited — a plugin that does not come
+  back used to leave a granted sign-in sitting behind a spinner.
+- **The portal says which half was wrong, and the screen now says it too.** A
+  username nobody has comes back 404 and a wrong password 401; the app was
+  flattening both into "Incorrect username or password." It now reads "No
+  account found with this username" under the username field, or "Incorrect
+  password" under the password field — small red text under the field it is
+  about, with that field's hairline in the same colour, cleared the moment
+  that field is typed in. Empty fields are named before anything is sent, and
+  Sign in no longer greys itself out, because a button that can only refuse a
+  tap cannot say what is missing.
+- **iOS received no notifications at all, and said nothing about it.** Every
+  call in `NotificationService` resolved the Android implementation of the
+  plugin and nothing else, and on an iPhone the very first one — `initialize`,
+  handed Android settings with no `iOS` beside them — **throws**
+  `ArgumentError`. It is not a quiet no-op. The catch around it left the
+  service not ready, so from then on the whole reminder plan was dropped in
+  silence, "Send a test notification" reported a generic failure, and
+  `hasPermission` answered a flat no to a phone that had said yes. Nothing on
+  screen could say why, and nothing failed in CI, because the only platform
+  anybody ran tests on was the one that worked.
+
+  Every notification is now described for both platforms from one place
+  (`UnifyChannel.notificationDetails`), with the iOS equivalents of what
+  Android gets: the channel id as a thread identifier, so a week of reminders
+  stacks into one row in Notification Centre rather than nine; an interruption
+  level standing in for importance, so a class in ten minutes lights the screen
+  and the evening summary does not; and `presentBanner`/`presentList` set
+  explicitly, without which a reminder firing while Unify is open is delivered
+  to the app and shown to nobody — the iOS failure that looks like it works in
+  testing. The permission prompt is asked for on the same beat Android's is,
+  just after signing in, rather than during the first launch. A blocked test
+  now names iOS's own Settings path instead of sending an iPhone to
+  "Settings → Apps → Unify", which does not exist there.
+
+  The other half of it was native: `AppDelegate.swift` now sets
+  `UNUserNotificationCenter.current().delegate`, which the plugin does not do
+  for itself and its README asks for outright. Without it a reminder firing
+  while the app is on screen is shown to nobody, and tapping one never opens
+  the day it was about.
+- **A heavy week would have lost tomorrow's reminders on iOS.** iOS holds 64
+  pending notifications and refuses the rest; six days of eight lessons plus
+  the evening summaries comes to around fifty-five, so a real timetable reaches
+  it. `apply` now schedules the soonest 64, which keeps tomorrow and loses next
+  Friday — the right way round, since the next sync re-plans the window long
+  before its far end arrives.
 - **Every build called itself the same thing.** `pubspec.yaml`'s build number —
   the `+5`, which is Android's `versionCode` and iOS's `CFBundleVersion` — was
   never moved by anything, and `UnifyConfig.version` was a second hand-written

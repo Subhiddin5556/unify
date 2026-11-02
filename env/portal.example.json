@@ -1,4 +1,5 @@
 {
   "PORTAL_BASE_URL": "https://portal.dii.tj/api/mobile/",
-  "PORTAL_API_KEY": "ask-the-portal-team-for-this"
+  "PORTAL_API_KEY": "ask-the-portal-team-for-this",
+  "UNIFY_ABSENCE_LIMIT": "48"
 }

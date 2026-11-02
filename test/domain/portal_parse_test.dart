@@ -333,6 +333,39 @@ void main() {
       expect(PortalParse.lessonType('экзамен', null), LessonType.exam);
     });
 
+    test('a recitation is flagged, in either alphabet', () {
+      // What the before-class reminder now reads to decide whether to say
+      // "attendance is not required", so it is pinned here rather than left
+      // to the loose classification above: `recit` lands in
+      // `LessonType.practice`, which on its own cannot tell a recitation from
+      // a practical that is compulsory.
+      DatedLesson only(String? code, String? label) =>
+          PortalParse.schedule(<String, Object?>{
+            'entries': <Object?>[
+              <String, Object?>{
+                'date': '2026-09-01',
+                'start_time': '08:30',
+                'course': 'SS 201 \u2014 Culturology',
+                'lesson_type_code': code,
+                'lesson_type': label,
+              },
+            ],
+          }).lessons.single;
+
+      expect(only('recitation', 'Recit').isRecitation, isTrue);
+      expect(only(null, 'Recit').isRecitation, isTrue);
+      expect(
+        only(
+          '\u043a\u043e\u043d\u0441\u0443\u043b\u044c\u0442\u0430\u0446\u0438\u044f',
+          null,
+        ).isRecitation,
+        isTrue,
+      );
+      expect(only('theory', 'Th').isRecitation, isFalse);
+      expect(only('laboratory', 'Lab').isRecitation, isFalse);
+      expect(only('practice', 'Pr').isRecitation, isFalse);
+    });
+
     test('a kind nobody has seen before is not an error', () {
       expect(PortalParse.lessonType('workshop', 'Wk'), LessonType.other);
       expect(PortalParse.lessonType(null, null), LessonType.other);
@@ -430,10 +463,11 @@ void main() {
 
     test('the fields the portal really sends, as it really sends them', () {
       // Copied from a live reply, which is the only reason to trust any of
-      // these names: course_year rather than year, and status as a word
-      // rather than is_active as a boolean. Both were missed by a list of
-      // plausible spellings, and both were invisible on screen — a year that
-      // never appeared and a badge nobody ever saw.
+      // these names: course_year rather than year. It was missed by a list of
+      // plausible spellings, and it was invisible on screen — a year that
+      // never appeared. `status` is in the fixture because the portal really
+      // sends it; nothing reads it any more, which is the point of leaving it
+      // here to be ignored.
       final PortalDetails details = PortalDetailsParse.parse(<String, Object?>{
         'student_id': 62,
         'student_code': '250311024',
@@ -447,7 +481,6 @@ void main() {
       expect(details.student.displayName, 'Nizar Muhammad');
       expect(details.student.programme, 'Computer science (2025)');
       expect(details.student.year, '2');
-      expect(details.student.isActive, isTrue);
       expect(details.student.studentId, '62');
       expect(
         details.absenceHours,
@@ -457,26 +490,11 @@ void main() {
       expect(details.absenceLimit, isNull);
     });
 
-    test('a status that is not active is not a badge', () {
-      for (final String status in <String>[
-        'expelled',
-        'suspended',
-        'graduated',
-      ]) {
-        final PortalDetails details = PortalDetailsParse.parse(
-          <String, Object?>{'status': status},
-          username: '250311024',
-        );
-        expect(details.student.isActive, isFalse, reason: status);
-      }
-    });
-
     test('the student code they typed stands in when nothing is sent', () {
       final PortalDetails details = PortalDetailsParse.parse(<String, Object?>{
-        'is_active': true,
+        'status': 'active',
       }, username: '210145');
       expect(details.student.displayName, '210145');
-      expect(details.student.isActive, isTrue);
       expect(details.absenceHours, isNull);
     });
 
@@ -523,6 +541,96 @@ void main() {
         'absence_limit': 36,
       }, username: '210145');
       expect(details.absenceHours, 0);
+    });
+
+    test('a limit under any of the names it might arrive under', () {
+      // The one number the portal does not send and the app cannot derive, so
+      // every plausible spelling is read. A guess that turns out right saves a
+      // release; a guess that does not is a string in a list.
+      for (final String name in <String>[
+        'absence_limit',
+        'absence_hours_limit',
+        'max_absence_hours',
+        'max_absences',
+        'allowed_absences',
+        'absence_norm',
+        'absence_allowed',
+        'hours_limit',
+        'propusk_limit',
+      ]) {
+        final PortalDetails details = PortalDetailsParse.parse(
+          <String, Object?>{name: 36},
+          username: '210145',
+        );
+        expect(details.absenceLimit, 36, reason: 'under $name');
+      }
+    });
+
+    test('a bare limit is read only inside something about absences', () {
+      // `limit` on its own could be anything — a page size, a credit cap — and
+      // reading it as an allowance would put a wrong denominator under a
+      // warning banner. Inside a container that says it is about absences, it
+      // is unambiguous.
+      expect(
+        PortalDetailsParse.parse(<String, Object?>{
+          'limit': 20,
+        }, username: '210145').absenceLimit,
+        isNull,
+      );
+      expect(
+        PortalDetailsParse.parse(<String, Object?>{
+          'absences': <String, Object?>{'limit': 20},
+        }, username: '210145').absenceLimit,
+        20,
+      );
+    });
+  });
+
+  group('the schedule reply reads absences the same way profile/ does', () {
+    // `docs/portal-api.md` asks for the limit *either* on `profile/` or at the
+    // top of the schedule reply, so the two parsers have to be equally good at
+    // finding it. They were not: `profile/` knew seventeen spellings and this
+    // one knew three, which meant the portal could answer the request in the
+    // documented way and the app would still show the stated figure.
+    test('the limit at the top of the schedule reply', () {
+      final PortalSchedule schedule = PortalParse.schedule(<String, Object?>{
+        'date_range': <String, Object?>{
+          'first': '2026-09-01',
+          'last': '2026-12-25',
+        },
+        'absence_hours': 30,
+        'absence_norm': 36,
+        'entries': <Object?>[],
+        'attendance_summary': <Object?>[],
+      });
+
+      expect(schedule.absenceHours, 30);
+      expect(
+        schedule.absenceLimit,
+        36,
+        reason: 'absence_norm is one of the spellings profile/ already read',
+      );
+    });
+
+    test('and nested, as profile/ accepts it nested', () {
+      final PortalSchedule schedule = PortalParse.schedule(<String, Object?>{
+        'attendance': <String, Object?>{'hours': 12, 'limit': 40},
+        'entries': <Object?>[],
+        'attendance_summary': <Object?>[],
+      });
+
+      expect(schedule.absenceHours, 12);
+      expect(schedule.absenceLimit, 40);
+    });
+
+    test('and today, where the reply carries neither', () {
+      final PortalSchedule schedule = PortalParse.schedule(<String, Object?>{
+        'entries': <Object?>[],
+        'attendance_summary': <Object?>[],
+      });
+
+      expect(schedule.absenceHours, isNull);
+      expect(schedule.absenceLimit, isNull);
     });
   });
 }

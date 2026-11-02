@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:unify/design/components/buttons.dart';
 import 'package:unify/features/auth/sign_in_screen.dart';
 import 'package:unify/features/profile/profile_screen.dart';
 import 'package:unify/features/shell/student_shell.dart';
@@ -36,6 +37,20 @@ void main() {
     await _shot(tester, 'screen_sign_in');
   });
 
+  testWidgets('sign in, refused', (WidgetTester tester) async {
+    // The error state, which is the one worth looking at: small red text
+    // under the field it is about, that field's hairline in the same colour,
+    // and nothing else on the screen moved.
+    await pumpUnifyWithProviders(tester, const SignInScreen(), signedIn: false);
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.enterText(find.byType(EditableText).first, '210145');
+    await tester.enterText(find.byType(EditableText).last, 'wrong');
+    await tester.pump();
+    await tester.tap(find.byType(UPrimaryButton));
+    await tester.pumpAndSettle();
+    await _shot(tester, 'screen_sign_in_refused');
+  });
+
   testWidgets('today', (WidgetTester tester) async {
     await pumpUnifyWithProviders(tester, const TodayScreen());
     await _shot(tester, 'screen_today');
@@ -49,6 +64,16 @@ void main() {
   testWidgets('profile', (WidgetTester tester) async {
     await pumpUnifyWithProviders(tester, const ProfileScreen());
     await _shot(tester, 'screen_profile');
+  });
+
+  testWidgets('absences left', (WidgetTester tester) async {
+    // Reached the way a student reaches it, from the attendance card, so the
+    // picture shows what a real tap lands on.
+    await pumpUnifyWithProviders(tester, const ProfileScreen());
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.tap(find.text('How many can I miss'));
+    await tester.pumpAndSettle();
+    await _shot(tester, 'screen_absences_left');
   });
 
   testWidgets('shell', (WidgetTester tester) async {

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:unify/data/repository.dart';
@@ -63,14 +64,50 @@ class FakeRepository implements UnifyRepository {
   @override
   Future<StudentProfile?> signedIn() async => isSignedIn ? student : null;
 
+  /// What `signIn` should answer, whatever it is handed.
+  ///
+  /// Null keeps the shorthand below: the password `'wrong'` is refused and
+  /// anything else is accepted. Set it to drive the outcomes a phone can
+  /// produce and a fake otherwise cannot — an unknown username, an
+  /// unreachable portal, a keystore that will not have it.
+  SignInResult? signInResult;
+
+  /// How long `signIn` takes to answer. For watching the button spin.
+  Duration signInDelay = Duration.zero;
+
+  /// When true, `signIn` never answers at all.
+  ///
+  /// The shape of the failure no layer can rule out: a platform channel that
+  /// goes quiet. The sign-in screen's watchdog is the only thing standing
+  /// between it and a button that spins until the app is killed, so there has
+  /// to be a way to produce it.
+  bool signInHangs = false;
+
+  /// How many times `signIn` has been called. Double-tap protection.
+  int signIns = 0;
+
   @override
   Future<SignInResult> signIn({
     required String username,
     required String password,
     required bool staySignedIn,
   }) async {
+    signIns++;
     lastUsername = username;
     lastStaySignedIn = staySignedIn;
+    if (signInHangs) {
+      return Completer<SignInResult>().future;
+    }
+    if (signInDelay > Duration.zero) {
+      await Future<void>.delayed(signInDelay);
+    }
+    final SignInResult? forced = signInResult;
+    if (forced != null) {
+      if (forced is SignedIn) {
+        isSignedIn = true;
+      }
+      return forced;
+    }
     if (password == 'wrong') {
       return const SignInRejected();
     }

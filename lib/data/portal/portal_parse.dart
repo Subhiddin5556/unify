@@ -8,6 +8,7 @@ import '../../domain/models/dated_lesson.dart';
 import '../../domain/models/enums.dart';
 import '../../domain/models/semester.dart';
 
+import 'portal_details_parse.dart';
 import 'portal_json.dart';
 
 /// The portal's replies, turned into the app's own shapes.
@@ -39,6 +40,9 @@ abstract final class PortalParse {
         if (_courseAttendance(row) case final CourseAttendance course) course,
     ];
 
+    final ({int? hours, int? limit}) absences =
+        PortalDetailsParse.absenceFigures(json);
+
     return PortalSchedule(
       semester: _semester(json, lessons),
       lessons: List<DatedLesson>.unmodifiable(lessons),
@@ -52,16 +56,16 @@ abstract final class PortalParse {
       noData: Json.boolean(json['no_data']) || lessons.isEmpty,
       // Not sent today. The portal counts lessons, not hours, and states no
       // limit — so Profile counts absences in lessons until these arrive.
-      absenceHours: _count(json, <String>[
-        'absence_hours',
-        'absences_hours',
-        'missed_hours',
-      ]),
-      absenceLimit: _count(json, <String>[
-        'absence_limit',
-        'absence_hours_limit',
-        'max_absence_hours',
-      ]),
+      //
+      // Read by the same code that reads them off `profile/`, under the same
+      // seventeen spellings and the same nested shapes, rather than the three
+      // names this parser used to know. `docs/portal-api.md` asks for the
+      // limit *either* on `profile/` or at the top of this reply, so the two
+      // have to be equally good at finding it — otherwise the portal could
+      // answer the request in the documented way and the app would still show
+      // the university's general figure.
+      absenceHours: absences.hours,
+      absenceLimit: absences.limit,
     );
   }
 
@@ -125,21 +129,6 @@ abstract final class PortalParse {
       return LessonType.lecture;
     }
     return LessonType.other;
-  }
-
-  /// An integer the portal may not have sent at all, as opposed to one it sent
-  /// as zero — which is why this is not [Json.integer].
-  static int? _count(Map<String, Object?> json, List<String> keys) {
-    for (final String key in keys) {
-      final Object? raw = json[key];
-      if (raw is num) {
-        return raw.round();
-      }
-      if (raw is String && int.tryParse(raw.trim()) != null) {
-        return int.parse(raw.trim());
-      }
-    }
-    return null;
   }
 
   // --- one lesson ----------------------------------------------------------

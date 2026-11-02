@@ -300,8 +300,10 @@ On a real phone, inside Tajikistan, with `env/portal.json` filled in.
 **Signing in**
 - [ ] A wrong password says so, and stays on the screen.
 - [ ] The eye reveals the password, and hides it again.
-- [ ] A real student ID and password reach Today — with Android's notification
-      prompt on the way, and no screen of Unify's own in front of it.
+- [ ] A real student ID and password reach Today — with the system's
+      notification prompt on the way, and no screen of Unify's own in front of
+      it. **On an iPhone too**: that prompt is the first thing to check, since
+      an iOS build where it never appears is one where no reminder ever will.
 - [ ] The phone offers to save the login once the portal has accepted it, and
       fills both fields in on a later visit.
 - [ ] A wrong password is *not* offered for saving.
@@ -324,15 +326,32 @@ On a real phone, inside Tajikistan, with `env/portal.json` filled in.
 **Profile**
 - [ ] The photo is the student's own and survives a force-quit (it is cached).
 - [ ] An account with no photo shows initials, not a broken image.
-- [ ] The attendance counts match the portal website exactly.
-- [ ] Marks says "Not available yet" — there is no grades endpoint.
+- [ ] The attendance counts match the portal website exactly, **and so does the
+      limit they are counted against**. If the website says a number other than
+      `UNIFY_ABSENCE_LIMIT` in `env/portal.json`, that file is what to change.
+- [ ] Under the bar: "The portal publishes no limit…". If it instead says the
+      limit is the portal's own, the portal has started sending one — tell
+      whoever maintains it that section 7.3 of `portal-api.md` is answered.
+- [ ] "How many can I miss" opens, leads with what is left, and ticking the days
+      ahead moves the total. Back out and the figure on the card is unchanged:
+      it is a calculator, and nothing it is asked to imagine is saved.
+- [ ] No "Active" badge under the name. It is gone on purpose.
+- [ ] Marks is one grey line, not a card — there is no grades endpoint.
 - [ ] Sign out returns to the sign-in screen, and the next launch asks again.
 
-**Notifications**
-- [ ] Android asks once, at the end of the first sign-in, and does not ask again
-      on a phone that has already said yes.
-- [ ] "Send a test notification" arrives.
+**Notifications** — *run this whole section on an iPhone as well as on Android.
+It was Android-only code until 1.3.0, and an iPhone silently received nothing.*
+- [ ] It asks once, at the end of the first sign-in, and does not ask again on a
+      phone that has already said yes.
+- [ ] "Send a test notification" arrives. If it says it was blocked, the message
+      names *this* platform's Settings path — Settings → Notifications → Unify
+      on an iPhone, not Android's.
 - [ ] With an evening summary on, one arrives at the chosen time.
+- [ ] A before-class reminder arrives while the app is **open on screen**, not
+      only while it is closed. On iOS that is what `presentBanner` is for, and
+      it is the failure that looks like it works in testing.
+- [ ] On iOS, a week of reminders stacks into one row in Notification Centre
+      rather than filling it.
 
 
 ---
@@ -423,10 +442,24 @@ every phone made since 2017 wants.
    512×512 icon (`brand/play-store-icon-512.png` is ready), and a feature
    graphic.
 
-6. **A privacy policy.** Play requires the page to exist even when there is
-   almost nothing to say, and here there is almost nothing to say: Unify has no
-   account of its own and no server of its own. What it keeps, it keeps on the
-   phone.
+6. **A privacy policy, in two places.** Play's User Data policy asks for one
+   "in the designated field within Play Console, **and** a privacy policy link
+   or text within the app itself" — of every app, including one that collects
+   nothing. Missing the second half is the commonest reason a first upload
+   comes back.
+
+   **The in-app half is done**: Profile → About → *Privacy policy* opens
+   `PrivacyScreen`, which is the policy itself rather than a link out, so there
+   is no page to 404 during review. `test/domain/privacy_claims_test.dart`
+   checks its claims against the app — the only host in `lib/`, no analytics
+   or advertising or crash-reporting dependency, `allowBackup=false`, no
+   cleartext — so a dependency added in a hurry fails a test instead of making
+   the policy a lie.
+
+   **The Console field still needs a URL.** Host the same text on any page you
+   control; the strings are `privacy*` in `lib/l10n/app_en.arb`. Add a contact
+   line to the hosted copy if you want one — the in-app text deliberately
+   names no address.
 
 7. **Data safety form**, answered from what the app actually does:
 
@@ -442,8 +475,15 @@ every phone made since 2017 wants.
 
 8. **Exact alarms.** The app declares `USE_EXACT_ALARM`, which Play restricts to
    apps whose core function is an alarm clock or a calendar. A timetable with
-   "ten minutes before Physics" is the calendar case, and that is what to say if
-   the review asks. It is declared because from Android 14 a target of API 34 or
+   "ten minutes before Physics" is the calendar case — a calendar app
+   surfacing notifications for upcoming events, which is the wording of the
+   permitted use — and that is what to say if the review asks.
+
+   **It needs the permissions declaration form** on the App content page in
+   Play Console. Declaring a restricted permission in the manifest without the
+   matching declaration is itself a rejection, separately from whether the use
+   case qualifies, so fill it in before the first upload rather than after the
+   first refusal. It is declared because from Android 14 a target of API 34 or
    higher is not granted `SCHEDULE_EXACT_ALARM` by default, which would quietly
    turn every reminder inexact. If the declaration is ever refused, drop
    `USE_EXACT_ALARM` and the app falls back to inexact alarms on its own — late
@@ -520,3 +560,13 @@ notification" (it reports exactly which step failed), and then check the phone's
 battery settings. Xiaomi, Samsung, Huawei, Oppo/Realme and Vivo all kill
 background work aggressively, and Unify has to be allowed to run in the
 background for scheduled reminders to fire on time.
+
+**Notifications not arriving on iOS specifically** — if the test row reports
+"couldn't send it" rather than "blocked", the service never started, and the
+one way that happens is `InitializationSettings` reaching `initialize` without
+its `iOS` half: that throws `ArgumentError`, the catch in `initialise` leaves
+`_ready` false, and from then on every reminder is dropped in silence. This is
+exactly how iOS went without notifications until 1.3.0.
+`test/domain/notification_platforms_test.dart` fails if a channel loses its
+Darwin details, but the settings handed to `initialize` are not something a
+test can reach — so if iOS ever goes quiet again, read that call first.

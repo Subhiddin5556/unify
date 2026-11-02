@@ -59,7 +59,6 @@ abstract final class PortalDetailsParse {
         'major_code',
         'code',
       ]),
-      isActive: _isActive(source),
       year: Json.first(source, <String>[
         'year',
         'study_year',
@@ -162,16 +161,33 @@ abstract final class PortalDetailsParse {
   ];
 
   /// The hours allowed before a student can be barred from exams.
+  ///
+  /// Long on purpose, and it costs nothing: the portal publishes no limit
+  /// under any of these today (re-measured 31 October 2026), so every name
+  /// here is a guess at what it will be called on the day it does. A guess
+  /// that turns out right saves a release; a guess that does not is a string
+  /// in a list. The one thing that must not happen is the app reading a
+  /// number that means something else, which is why none of these is a bare
+  /// word like `limit` or `norm` — those are only read inside a container
+  /// that already says it is about absences (see [_innerLimit]).
   static const List<String> limitFields = <String>[
     'absence_limit',
     'absence_hours_limit',
     'absences_limit',
+    'absence_limit_hours',
     'max_absence_hours',
     'max_absences',
+    'max_absent_hours',
     'allowed_absence_hours',
+    'allowed_absences',
     'absence_norm',
+    'absence_norm_hours',
     'absence_max',
+    'absence_allowed',
     'hours_limit',
+    'limit_hours',
+    'propusk_limit',
+    'propuski_limit',
   ];
 
   /// A container that would hold the two of them together.
@@ -198,41 +214,33 @@ abstract final class PortalDetailsParse {
   ];
 
   static PortalDetails parse(Object? json, {required String username}) {
-    final Map<String, Object?> source = Json.map(json);
+    final ({int? hours, int? limit}) absences = absenceFigures(json);
     return PortalDetails(
       student: PortalDetailsParse.student(json, username: username),
-      absenceHours: _find(source, hourFields, _innerHours),
-      absenceLimit: _find(source, limitFields, _innerLimit),
+      absenceHours: absences.hours,
+      absenceLimit: absences.limit,
     );
   }
 
-  /// Whether the enrolment is active, however the portal words it.
+  /// The two absence numbers, out of any reply that might carry them.
   ///
-  /// It sends `status: "active"` — a string, where the app had only ever
-  /// looked for a boolean under `is_active` or `active`, so the badge never
-  /// appeared for anybody. Null when the portal says nothing, because a badge
-  /// that is sometimes missing for want of a field is worse than no badge:
-  /// the screen shows it only when the answer is a real yes.
-  static bool? _isActive(Map<String, Object?> source) {
-    for (final String key in <String>['is_active', 'active']) {
-      if (source.containsKey(key)) {
-        return Json.boolean(source[key]);
-      }
-    }
-    final String? status = Json.first(source, <String>[
-      'status',
-      'student_status',
-      'enrolment_status',
-      'enrollment_status',
-    ]);
-    if (status == null) {
-      return null;
-    }
-    final String word = status.trim().toLowerCase();
-    // Only a word the portal has actually used is read as yes. Anything else
-    // — expelled, suspended, graduated, a spelling nobody here has seen — is
-    // not an active enrolment, and is certainly not a badge.
-    return <String>['active', 'studying', 'enrolled', 'faol'].contains(word);
+  /// Public, and used by the schedule parser as well, because the question
+  /// "how does the portal spell its absence limit" has exactly one answer and
+  /// it should not be written down twice. It was: `profile/` was read under
+  /// seventeen spellings and the schedule reply under three, so a portal that
+  /// started sending `absence_norm` at the top of the schedule — the very
+  /// place `docs/portal-api.md` asks for it — would have been read by one
+  /// parser and ignored by the other.
+  ///
+  /// Both halves are optional and independent: a reply may state a limit
+  /// without a figure, which is the useful half, since the figure can be
+  /// counted off the register and the limit cannot be derived from anything.
+  static ({int? hours, int? limit}) absenceFigures(Object? json) {
+    final Map<String, Object?> source = Json.map(json);
+    return (
+      hours: _find(source, hourFields, _innerHours),
+      limit: _find(source, limitFields, _innerLimit),
+    );
   }
 
   /// A whole number under any of [names], at the top level, inside the

@@ -23,7 +23,7 @@ source of data, and a student's own login is the only way in.
 | **Today** | the class happening now or the one coming next, with a countdown, then the rest of the day as a timeline |
 | **Week** | Monday to Saturday, swipe between days or weeks. Search finds a subject, teacher or room and opens it |
 | **Updates** | announcements from the university |
-| **Profile** | your photo, name and speciality, and your attendance — how many lessons you've missed of the 46 allowed, and which ones |
+| **Profile** | your photo, name and speciality, and your attendance — how many lessons you've missed of the 48 allowed, which ones, and how many you can still afford to miss |
 
 It also caches the whole semester so a relaunch is instant and everything but
 signing in works offline, tells you when the timetable changes, schedules local

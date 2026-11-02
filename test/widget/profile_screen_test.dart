@@ -8,6 +8,15 @@ import 'package:unify/features/profile/profile_screen.dart';
 import '../support/fake_repository.dart';
 import '../support/unify_test_app.dart';
 
+/// The allowance these tests read a figure against.
+///
+/// The constant rather than the number, so a university that changes its
+/// allowance — a line in `env/portal.json`, no Dart edit — does not fail nine
+/// tests about something else. What the default *is* is pinned once, by the
+/// test named "the stated allowance is the university's own number", which is
+/// the only place it should ever need changing.
+const int _stated = TimetableData.statedAbsenceLimit;
+
 /// The Profile tab: who the student is, what they are taking, how they are
 /// doing.
 ///
@@ -95,7 +104,7 @@ void main() {
     expect(find.text('CS-2A'), findsOneWidget);
   });
 
-  testWidgets('speciality, course and Active show only when sent', (
+  testWidgets('speciality and course show only when sent', (
     WidgetTester tester,
   ) async {
     await pumpUnifyWithProviders(
@@ -109,7 +118,6 @@ void main() {
           programme: 'Computer science',
           specialityCode: '310304-BENF',
           year: '2',
-          isActive: true,
         ),
       ),
     );
@@ -117,7 +125,9 @@ void main() {
 
     expect(find.text('Sharipov Abubakr'), findsOneWidget);
     expect(find.text('250311027'), findsOneWidget);
-    expect(find.text('Active'), findsOneWidget);
+    // The badge that used to sit here is gone: it told a student something
+    // they could already tell from being signed in.
+    expect(find.text('Active'), findsNothing);
     expect(
       find.text('Speciality: 310304-BENF Computer science'),
       findsOneWidget,
@@ -142,11 +152,11 @@ void main() {
   ) async {
     await _pump(tester);
 
-    // One absence, counted by the portal's own register, against the 46 the
+    // One absence, counted by the portal's own register, against what the
     // university allows. The ratio is the whole point: "1" says nothing about
-    // whether somebody can sit an exam, and "1 / 46" says it at a glance.
+    // whether somebody can sit an exam, and "1 / 48" says it at a glance.
     expect(find.text('Absences this semester'), findsOneWidget);
-    expect(find.text('1 / 46'), findsOneWidget);
+    expect(find.text('1 / $_stated'), findsOneWidget);
     // One number and only one. A percentage beside it is a second way of
     // saying the same thing, and the two invite comparison rather than
     // answering the question.
@@ -158,13 +168,13 @@ void main() {
   testWidgets('most of the allowance gone is said out loud', (
     WidgetTester tester,
   ) async {
-    // 32 of 46 is past half and not yet past three quarters, so it warns
+    // 32 of 48 is past half and not yet past three quarters, so it warns
     // without claiming the exam is already lost. This is what the stated
     // allowance buys: the number a student is judged on, with the one thing
     // they would want told about it.
     await _pump(tester, data: _withAbsences(absent: 32));
 
-    expect(find.text('32 / 46'), findsOneWidget);
+    expect(find.text('32 / $_stated'), findsOneWidget);
     expect(find.text('Watch your attendance'), findsOneWidget);
     expect(find.textContaining('barred from exams'), findsNothing);
   });
@@ -174,7 +184,7 @@ void main() {
   ) async {
     await _pump(tester, data: _withAbsences(absent: 40));
 
-    expect(find.text('40 / 46'), findsOneWidget);
+    expect(find.text('40 / $_stated'), findsOneWidget);
     expect(find.textContaining('barred from exams'), findsOneWidget);
   });
 
@@ -185,8 +195,8 @@ void main() {
     // university about a number that decides whether somebody sits an exam.
     // One constant — kLateWeight — if the registry ever says otherwise.
     await _pump(tester, data: _withAbsences(absent: 10, late: 2));
-    expect(find.text('10 / 46'), findsOneWidget);
-    expect(find.text('12 / 46'), findsNothing);
+    expect(find.text('10 / $_stated'), findsOneWidget);
+    expect(find.text('12 / $_stated'), findsNothing);
   });
 
   testWidgets('a limit from the portal brings the zones back', (
@@ -273,15 +283,21 @@ void main() {
     );
   });
 
-  testWidgets('grades and GPA say they are not available', (
+  testWidgets('grades and GPA say they are not available, in a line', (
     WidgetTester tester,
   ) async {
     await _pump(tester);
 
-    // Not blank: an empty card reads as a student with no marks, which is a
-    // different fact. See `docs/portal-api.md`.
-    expect(find.text('Grades · GPA'), findsOneWidget);
-    expect(find.text('Not available yet'), findsOneWidget);
+    // Still said — blank would read as a student with no marks, which is a
+    // different fact (`docs/portal-api.md`) — but no longer a card of its own.
+    // It was the biggest thing on Profile that said nothing about the
+    // student, and it stays there until the portal grows an endpoint.
+    expect(
+      find.textContaining('does not publish grades or GPA'),
+      findsOneWidget,
+    );
+    expect(find.text('Grades · GPA'), findsNothing);
+    expect(find.text('Not available yet'), findsNothing);
   });
 
   group('once the portal publishes marks', () {
@@ -430,10 +446,10 @@ void main() {
       ),
     );
 
-    // Three absences of ten lessons — a 30% rate, and nowhere near the 46 a
-    // student is actually judged on. The banner follows the allowance, not
+    // Three absences of ten lessons — a 30% rate, and nowhere near the limit
+    // a student is actually judged on. The banner follows the allowance, not
     // the rate: a bad month early in a semester is not grounds for a warning.
-    expect(find.text('3 / 46'), findsOneWidget);
+    expect(find.text('3 / $_stated'), findsOneWidget);
     expect(find.text('Watch your attendance'), findsNothing);
   });
 
@@ -455,7 +471,7 @@ void main() {
       ),
     );
 
-    expect(find.text('5 / 46'), findsOneWidget);
+    expect(find.text('5 / $_stated'), findsOneWidget);
     expect(find.textContaining('barred from exams'), findsNothing);
   });
 
@@ -478,7 +494,7 @@ void main() {
 
     // A 0% would be a lie about a student who has missed nothing, and a
     // warning banner over it would be worse.
-    expect(find.text('0 / 46'), findsOneWidget);
+    expect(find.text('0 / $_stated'), findsOneWidget);
     expect(find.text('0%'), findsNothing);
     expect(find.textContaining('risk being barred'), findsNothing);
   });
@@ -491,7 +507,7 @@ void main() {
     // The student is still themselves with no semester published: photo, name,
     // and nothing pretending to be data.
     expect(find.text('Shahzod Karimov'), findsOneWidget);
-    expect(find.text('0 / 46'), findsOneWidget);
+    expect(find.text('0 / $_stated'), findsOneWidget);
     expect(find.textContaining('risk being barred'), findsNothing);
   });
 

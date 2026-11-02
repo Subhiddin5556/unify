@@ -103,11 +103,14 @@ class PortalApi {
       // portal" to a student who had simply mistyped their ID. Of the two
       // things they could have fixed, the app named the wrong one.
       //
-      // `login/` itself disappearing would land here too and now reads as
-      // wrong details — a worse message for a much rarer event, and one where
-      // every other call is answering 404 as well. The portal's own words stay
-      // in `detail` for the debug trace, which is where that difference is
-      // visible.
+      // Which of the two 404s this is decides which field the screen puts an
+      // error under, so the portal's own words are read rather than assumed.
+      // `login/` itself disappearing lands here too, and must not tell a
+      // student their username does not exist: a reply this cannot recognise
+      // keeps the older, vaguer reading.
+      if (_isNoSuchStudent(missing.detail)) {
+        throw PortalNoSuchStudent(detail: missing.detail);
+      }
       throw PortalUnauthorized(detail: missing.detail ?? 'student not found');
     }
 
@@ -125,6 +128,33 @@ class PortalApi {
       token: token,
       profile: PortalDetailsParse.student(json, username: username),
     );
+  }
+
+  /// Whether a 404 from `login/` is "no such student" or "no such call".
+  ///
+  /// The portal says `{"error": "Student not found"}`, measured against the
+  /// live server and written down in `docs/portal-api.md`. Both halves have to
+  /// match — something that names a student *and* says it is missing — so a
+  /// 404 from the call having moved, or one with an empty body, is not read as
+  /// a username nobody has heard of. Both alphabets, because the portal is
+  /// bilingual and its error strings are not translated by the app.
+  static bool _isNoSuchStudent(String? detail) {
+    final String text = (detail ?? '').toLowerCase();
+    const List<String> who = <String>[
+      'student',
+      'user',
+      'account',
+      'студент',
+      'пользовател',
+    ];
+    const List<String> missing = <String>[
+      'not found',
+      'not exist',
+      'unknown',
+      'не найден',
+      'не существует',
+    ];
+    return who.any(text.contains) && missing.any(text.contains);
   }
 
   Future<PortalSchedule> schedule(String token) async =>

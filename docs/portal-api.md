@@ -22,6 +22,7 @@ login. Everything below is what came back, not what anybody expected:
 | A lesson | **50 minutes, every one of the 480.** One academic hour |
 | A summary row's `total` | **exactly the number of entries for that subject** — 1.00, for all eight. The summary counts *lessons*, not hours, not anything else |
 | An absence limit | **nowhere.** The words `limit`, `norm`, `max`, `allow`, `barred` and `hour` do not appear in any reply |
+| Any other endpoint | **none.** Re-probed 31 October 2026: `attendance/`, `absences/`, `limits/`, `settings/`, `config/`, `norms/`, `rules/`, `semester/` all answer 404. `profile/` and `schedule/` answer 401 without a token, which is how an endpoint that exists is told from one that does not |
 
 Two things follow, and both matter.
 
@@ -35,18 +36,43 @@ are permitted before being barred — exists only on paper and in the web
 profile's own rendering. See
 [what the portal still needs to add](#what-the-portal-still-needs-to-add).
 
-The app therefore counts against **46**, the university's own stated allowance,
+The app therefore counts against **48**, the university's own stated allowance,
 held in `TimetableData.statedAbsenceLimit`. That is a figure from the
 university rather than one the app derived, which is the distinction that
 matters: a denominator computed from the lessons in a reply would read exactly
 like an allowance while being nothing of the kind, and a count with no
 denominator at all leaves "30" meaning nothing to the person it is about.
 
-The portal's own value still wins. The app reads a limit under eight spellings,
-on either endpoint, plus a nested `{"attendance": {"limit": 36}}`, so the day a
-per-student or per-faculty allowance starts arriving, the card shows that
-instead with nothing here to change. That path is tested
-(`a limit from the portal brings the zones back`).
+It is a `--dart-define` rather than a literal, because it is the university's
+number and not the app's: when the university changes it, the fix is the line
+in `env/portal.json` and a rebuild, not a patch to `lib/domain/`.
+
+```json
+{ "UNIFY_ABSENCE_LIMIT": "48" }
+```
+
+**The card says which of the two it is showing** — one quiet line under the
+bar, either "The portal publishes this limit for you" or "The portal publishes
+no limit, so this is the university's stated allowance". The question "48 of
+what, decided by whom" is the one the figure raises, and the two answers are
+not worth the same.
+
+The portal's own value still wins. The app reads a limit under seventeen
+spellings, **on either endpoint and through the same code** —
+`PortalDetailsParse.absenceFigures`, which `PortalParse.schedule` now calls as
+well — plus a nested `{"attendance": {"limit": 36}}`. That mattered: `profile/`
+knew seventeen names and the schedule parser knew three, so the portal could
+have answered the request below in the documented way and the app would still
+have shown the stated figure. A bare `limit` or `norm` is read **only** inside
+a container that already says it is about absences, because on its own it could
+be a page size or a credit cap. Both paths are tested (`a limit from the portal
+brings the zones back`, and `the schedule reply reads absences the same way
+profile/ does`).
+
+Once a limit has arrived it is kept across syncs and only ever replaced by
+another portal limit — signing out is what forgets it. A card that reads
+"30 / 36" on one launch and "30 / 48" on the next is telling a student two
+different things about whether they can sit their exams.
 
 ### Conventions
 
@@ -123,11 +149,29 @@ curl -X POST https://portal.dii.tj/api/mobile/login/ \
 
 **An unknown student code is a 404, not a 401.** Measured against the live
 portal: `404 {"error": "Student not found"}`. That is the portal rejecting the
-sign-in, and the app reads it as wrong details — the one 404 anywhere in the API
-that does not mean "no such call". `PortalApi.signIn` turns it into a
-`PortalUnauthorized` on the way past, so the screen says "That username and
-password didn't work" and a renewal with a kept password ends the session
-instead of reporting an outage.
+sign-in — the one 404 anywhere in the API that does not mean "no such call".
+
+**So the portal does say which half was wrong, and the app now says it too.**
+A username nobody has is a 404 and a password that does not match is a 401, so
+the sign-in screen puts "No account found with this username" under the
+username field and "Incorrect password" under the password field. No extra
+call, no list of users on the phone: the two answers were already different
+and the app was flattening them into one.
+
+`PortalApi.signIn` turns the 404 into a `PortalNoSuchStudent`, **but only when
+the body names a student and says it is missing** — both halves, in either
+alphabet. `login/` moving or being withdrawn answers Django's own
+`{"detail": "Not found."}`, which names nobody, and reading that as "your
+username does not exist" would tell a whole university their accounts were
+gone while every other call was 404ing too. Anything unrecognised keeps the
+older, vaguer reading of wrong details.
+
+`PortalNoSuchStudent` extends `PortalUnauthorized` rather than sitting beside
+it, because signing in is not the only call that can meet it: a token renewal
+sends the kept password to `login/`, and an account removed since then answers
+with this 404. Every `on PortalUnauthorized` in the repository has to keep
+catching it, or that student is never asked to sign in again and sits looking
+at a cached semester that will never refresh.
 
 It cost a release to find, because the reading it had before was the one every
 other call wants: "the portal has no such endpoint", which nothing above
@@ -237,6 +281,22 @@ and `семин`, practice and `практ`, theory/lecture and `лекц` — a
 showing `lesson_type` verbatim for anything it has never seen. Exams matter: the
 app reads the exam weeks out of them, since the portal publishes no year table.
 
+**A recitation is read out of the same two fields, and separately from the
+kind.** `recit` or `консульт` in either of them sets `DatedLesson.isRecitation`, which
+is what puts the "Optional" chip on the lesson row, the explanation on the
+lesson sheet, and "attendance is not required" in the before-class reminder. It
+cannot be derived from `LessonType` instead: `recit` classifies as `practice`,
+and a practical is normally compulsory, so the two have to be separate flags.
+
+Only `theory`, `laboratory` and `practice` have been seen in a reply to this
+account, so those two needles are the words the portal's website uses rather
+than ones measured off `GET schedule/`. If DII spells it some third way, what
+goes quiet is the chip and that one sentence — no lesson is lost and no count
+changes — and the fix is one more needle in `PortalParse`. **Whether a
+recitation counts against the absence limit is not known**, so nothing assumes
+it does not: the skip calculator still prices one at a full lesson, which is
+the safe direction to be wrong in.
+
 #### The percentages are not used
 
 `attendance_summary[]` gives per-subject counts of **lessons**, and `_pct` values
@@ -300,7 +360,7 @@ and a field nobody sends costs a line on a screen and nothing else.
 | `last_name`/`surname` + `first_name`/`name` + `patronymic` | assembled surname-first — `Safarbekov Osim`, which is how the portal writes a name everywhere else |
 | `major`, `speciality`, `programme`, `faculty`, … | the speciality line |
 | `year`, `study_year`, `course` | `Course: 2` |
-| `is_active` | the Active badge |
+| `is_active` | **nothing — not read any more.** It drove an "Active" badge under the student's name, which told them something they could already tell from being signed in. The field and everything that carried it are gone (`StudentProfile`) |
 | `absence_hours`, `missed_hours`, `propuski`, … | **the absence figure on Profile** |
 | `absence_limit`, `max_absence_hours`, `absence_norm`, … | what it is counted against |
 | `{"attendance": {"hours": 30, "limit": 36}}` | the same two, named by what contains them |
@@ -424,8 +484,7 @@ way.
   "group": "CS-2A",
   "speciality_code": "310304-BENF",
   "major": "Computer science",
-  "year": 2,
-  "is_active": true
+  "year": 2
 }
 ```
 
@@ -434,22 +493,25 @@ way.
 | `major` | `Speciality: 310304-BENF Computer science` | `programme`, `program`, `speciality`, `specialty`, `faculty`, `department`, `direction` |
 | `speciality_code` | the code, in tabular figures beside the name | `specialty_code`, `programme_code`, `major_code`, `code` |
 | `year` | `Course: 2` | `study_year`, `course`, `course_number`, `grade` — number or string |
-| `is_active` | an "Active" badge, shown only when true | `active` |
+
+`is_active` was on this list and is not any more: the badge it fed is gone, so
+please do not add the field for Unify's sake.
 
 Every one is optional, and the line simply does not appear without it.
 
 ### 7.3 Absence hours and the limit — two numbers
 
 **This is the one that matters most.** The portal's web profile shows "Absence
-hours this semester: 30 / 46" with a bar and a warning as it fills. The app
+hours this semester: 30 / 48" with a bar and a warning as it fills. The app
 shows the same thing: `absent` from `attendance_summary`, which is already a
-count of academic hours, against the university's stated 46.
+count of academic hours, against the university's stated 48.
 
-The 46 is in one place, `TimetableData.statedAbsenceLimit`, and it is the only
-number on that card the portal did not send. It is there because the
-alternatives are worse — a count with no denominator means nothing to the
-student it is about, and a denominator derived from the lessons in a reply
-("11 of 234") is honest arithmetic that reads exactly like an allowance.
+The 48 is in one place, `TimetableData.statedAbsenceLimit`, and it is the only
+number on that card the portal did not send — which the card now says out loud
+in a footnote. It is there because the alternatives are worse: a count with no
+denominator means nothing to the student it is about, and a denominator derived
+from the lessons in a reply ("11 of 234") is honest arithmetic that reads
+exactly like an allowance.
 
 Send `absence_limit` and it stops being needed: the app prefers the portal's
 value wherever it appears, so a per-student or per-faculty allowance replaces
@@ -476,12 +538,19 @@ existing schedule reply, beside `date_range`:
 ```
 
 Also accepted: `absences_hours`, `missed_hours`, `absent_hours`,
-`skipped_hours`, `propuski`, and `absence_hours_limit`, `max_absence_hours`,
-`absence_norm`, `hours_limit` — plus the two of them nested together under
-`absence` or `attendance`. All read as whole numbers, and zero is an answer.
-With them the card switches to the portal's own framing automatically — "30 /
-36", a bar, and a warning as it fills. If the limit varies by student or
-speciality, send that student's own limit.
+`skipped_hours`, `propuski`, and `absence_hours_limit`, `absence_limit_hours`,
+`max_absence_hours`, `max_absences`, `max_absent_hours`,
+`allowed_absence_hours`, `allowed_absences`, `absence_norm`,
+`absence_norm_hours`, `absence_max`, `absence_allowed`, `hours_limit`,
+`limit_hours`, `propusk_limit`, `propuski_limit` — plus the two of them nested
+together under `absence`, `absences`, `attendance` or `propusk`, where they may
+simply be called `limit`, `max`, `norm` or `allowed`. All read as whole
+numbers, and zero is an answer. Either endpoint is read by the same code, so it
+does not matter which one carries it. With them the card switches to the
+portal's own framing automatically — "30 / 36", a bar, a warning as it fills,
+and a footnote saying the figure is the portal's own. If the limit varies by
+student or speciality, send that student's own limit: that is the case this
+whole section exists for.
 
 ### 7.4 Marks and GPA — `GET /api/mobile/grades/`
 

@@ -1,5 +1,6 @@
 import Flutter
 import UIKit
+import UserNotifications
 import workmanager_apple
 
 @main
@@ -57,6 +58,28 @@ import workmanager_apple
     // so this is a no-op — but it is what keeps a second task working on the
     // day one is added, instead of failing the way this one did.
     WorkmanagerPlugin.registerLaunchHandlers()
+
+    // Local notifications. `flutter_local_notifications` does NOT do this for
+    // itself: it registers as an *application* delegate, and FlutterAppDelegate
+    // forwards the `UNUserNotificationCenterDelegate` callbacks on to it — but
+    // only once something has made FlutterAppDelegate the notification centre's
+    // delegate, which is this line and nothing else. The plugin's own example
+    // app has it in exactly this place, and its README asks for it in as many
+    // words.
+    //
+    // Without it iOS has no delegate at all, and two things quietly stop
+    // working: a reminder that fires while Unify is on screen is delivered to
+    // the app and shown to nobody, and tapping a notification never reaches
+    // `didReceiveNotificationResponse` — so `NotificationService.onTapped`
+    // never fires and the router never opens the day it was about. Neither
+    // fails loudly, and neither can be caught by a test on this side.
+    //
+    // It belongs here rather than in `didInitializeImplicitFlutterEngine`
+    // alongside the plugin registration: the delegate is the application's,
+    // not the engine's, and under the UIScene lifecycle this app uses, launch
+    // is the only moment guaranteed to come before the first notification can
+    // arrive.
+    UNUserNotificationCenter.current().delegate = self as UNUserNotificationCenterDelegate
 
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }

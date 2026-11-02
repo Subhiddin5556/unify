@@ -115,21 +115,28 @@ void main() {
     expect(find.byType(StudentShell), findsNothing);
   });
 
-  testWidgets('wrong details say so, and stay on the screen', (
+  testWidgets('a missing field is named rather than silently refused', (
     WidgetTester tester,
   ) async {
+    // Sign in used to grey itself out until both fields had something in
+    // them, which can only refuse a tap and never explain it. Every outcome
+    // of signing in now lives in `test/widget/sign_in_test.dart`; this is
+    // here because it is the way in, and the way in is routed for real.
     await pumpApp(tester, signedIn: false);
 
-    // Sign in stays disabled until there is something in both fields, which is
-    // the only rejection the screen can show without a portal to ask.
     await tester.enterText(find.byType(EditableText).first, '210145');
     await tester.pump();
 
     expect(
       tester.widget<UPrimaryButton>(find.byType(UPrimaryButton)).onPressed,
-      isNull,
-      reason: 'Sign in stays disabled until both fields have something in them',
+      isNotNull,
+      reason: 'a button that cannot be tapped cannot say what is missing',
     );
+
+    await tester.tap(find.widgetWithText(UPrimaryButton, 'Sign in'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Enter your password'), findsOneWidget);
     expect(find.byType(SignInScreen), findsOneWidget);
   });
 }

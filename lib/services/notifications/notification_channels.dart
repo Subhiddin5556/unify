@@ -3,11 +3,20 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import '../../design/tokens.dart';
 import '../../l10n/app_localizations.dart';
 
-/// Unify's three Android notification channels.
+/// Unify's three notification channels.
 ///
 /// `docs/development.md` names them, and the split matters: a student who finds the evening
 /// summary too much can switch that one off in Android's own settings without
 /// losing the alert that a class has moved.
+///
+/// **Both platforms, from one enum.** Android has real channels; iOS has no
+/// such thing, and the nearest equivalents are a thread identifier — which is
+/// what groups a week of reminders into one stack in Notification Centre
+/// instead of nine separate rows — and an interruption level, which is how iOS
+/// is told that a class starting in ten minutes may light the screen and the
+/// evening summary may not. Deriving both from the same three cases is what
+/// stops the two platforms drifting apart the way they had: everything below
+/// was Android-only, so an iPhone got no reminders at all.
 enum UnifyChannel {
   summary('unify_daily_summary'),
   reminders('unify_class_reminders'),
@@ -44,6 +53,20 @@ enum UnifyChannel {
     UnifyChannel.changes => Priority.high,
   };
 
+  /// iOS's version of [importance]: whether the notification may light the
+  /// screen up.
+  ///
+  /// `timeSensitive` is deliberately not used for the class reminder, tempting
+  /// as it is. It needs the Time Sensitive Notifications entitlement, and an
+  /// `active` alert already lights the screen and plays a sound — the only
+  /// thing the entitlement buys is breaking through a Focus mode, which is not
+  /// Unify's call to make for someone who has switched one on.
+  InterruptionLevel get interruptionLevel => switch (this) {
+    UnifyChannel.summary => InterruptionLevel.passive,
+    UnifyChannel.reminders => InterruptionLevel.active,
+    UnifyChannel.changes => InterruptionLevel.active,
+  };
+
   AndroidNotificationDetails details(L l10n) => AndroidNotificationDetails(
     id,
     name(l10n),
@@ -60,6 +83,33 @@ enum UnifyChannel {
     // recognisably from Unify at a glance in a crowded shade.
     largeIcon: const DrawableResourceAndroidBitmap('ic_notification_large'),
   );
+
+  /// The same notification, as iOS wants it described.
+  ///
+  /// [id] doubles as the thread identifier, so iOS stacks a week of class
+  /// reminders under one heading and keeps the evening summary out of that
+  /// stack. The sound is the system default — Unify ships no sound file, and
+  /// the summary is `passive`, which iOS delivers silently whatever this says.
+  DarwinNotificationDetails darwinDetails() => DarwinNotificationDetails(
+    threadIdentifier: id,
+    interruptionLevel: interruptionLevel,
+    // Explicit rather than inherited from the initialisation defaults: these
+    // are the three that decide whether a notification arriving while Unify is
+    // open on screen is seen at all. A reminder that only appears when the app
+    // is closed is the iOS failure nobody reports, because it looks like it
+    // works in testing.
+    presentBanner: true,
+    presentList: true,
+    presentSound: this != UnifyChannel.summary,
+    // No badge. The count means nothing here — a reminder is read and gone,
+    // and a red dot that never clears is what makes students switch an app's
+    // notifications off entirely.
+    presentBadge: false,
+  );
+
+  /// Everything one notification needs, on whichever platform it lands on.
+  NotificationDetails notificationDetails(L l10n) =>
+      NotificationDetails(android: details(l10n), iOS: darwinDetails());
 
   AndroidNotificationChannel channel(L l10n) => AndroidNotificationChannel(
     id,
