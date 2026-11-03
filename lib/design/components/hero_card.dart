@@ -29,11 +29,21 @@ final class UHeroNext extends UHeroState {
 }
 
 /// The last class is over.
+///
+/// It says that, and what the register made of the day — "3 of 3 marked
+/// present", or "1 of 3 missed". The ticks are already down the right of the
+/// timeline under it; counting them off a list is work this can do instead.
+///
+/// It used to carry tomorrow's first lesson here as well — "tomorrow, first
+/// at 08:00, Linear Algebra" — directly above a Tomorrow card that said "4
+/// classes · first at 08:00 · Linear Algebra" and could be tapped to open the
+/// day. The same sentence twice, two cards apart, and only the lower one did
+/// anything. The card kept it.
 final class UHeroDone extends UHeroState {
-  const UHeroDone({this.tomorrowFirst});
+  const UHeroDone({this.register});
 
-  /// Tomorrow's first class, when there is one.
-  final ResolvedLesson? tomorrowFirst;
+  /// What the register says about today, when there is a day to say it about.
+  final DayRegister? register;
 }
 
 /// The card at the top of Today. The subject and the time are the biggest things
@@ -52,7 +62,7 @@ class UHeroCard extends StatelessWidget {
     child: switch (state) {
       final UHeroNow s => _NowBody(lesson: s.lesson, now: now),
       final UHeroNext s => _NextBody(lesson: s.lesson, now: now),
-      final UHeroDone s => _DoneBody(tomorrowFirst: s.tomorrowFirst),
+      final UHeroDone s => _DoneBody(register: s.register),
     },
   );
 }
@@ -192,24 +202,35 @@ class _NextBody extends StatelessWidget {
 }
 
 class _DoneBody extends StatelessWidget {
-  const _DoneBody({this.tomorrowFirst});
+  const _DoneBody({this.register});
 
-  final ResolvedLesson? tomorrowFirst;
+  final DayRegister? register;
 
   @override
   Widget build(BuildContext context) {
     final L l10n = L.of(context);
+    final DayRegister? day = register;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         Text(l10n.doneForToday, style: UText.title2),
-        if (tomorrowFirst != null) ...<Widget>[
+        if (day != null && day.total > 0) ...<Widget>[
           const SizedBox(height: USpace.s8),
           Text(
-            l10n.tomorrowFirstAt(
-              tomorrowFirst!.start.format(),
-              tomorrowFirst!.subject,
-            ),
+            // Most of a day is unmarked for most of a day, so that is the
+            // ordinary line and not an error. An absence outranks the rest:
+            // it is the only one of these a student may need to act on.
+            switch (day) {
+              final DayRegister d when d.isUnmarked => l10n.todayNothingMarked,
+              final DayRegister d when d.hasMissed => l10n.todayMissedCount(
+                d.absent,
+                d.total,
+              ),
+              final DayRegister d when d.marked < d.total =>
+                l10n.todayPartlyMarked(d.marked, d.total),
+              final DayRegister d => l10n.todayAllPresent(d.attended, d.total),
+            },
             style: UText.subheadline
                 .copyWith(color: UColor.textSecondary)
                 .tabular,

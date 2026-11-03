@@ -144,18 +144,53 @@ class WeekScreenState extends ConsumerState<WeekScreen> {
           _eyebrowFor(data, locale, L.of(context)),
           tabularFigures: true,
         ),
-        trailing: Semantics(
-          button: true,
-          label: l10n.searchOpen,
-          child: UPressable(
-            onTap: _openSearch,
-            haptic: UPressHaptic.selection,
-            child: const Padding(
-              // 48dp of touch target around a 24dp icon.
-              padding: EdgeInsets.all(USpace.s12),
-              child: Icon(UIcons.search, size: 24, color: UColor.textPrimary),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            // Only while it would do something. Three weeks out, the only way
+            // back to today was swiping there — and a student who has gone
+            // looking at December has no idea how far they have come. It is
+            // absent on today itself, where it would be a button that looks
+            // tappable and is not.
+            if (!Dates.sameDay(_selected, today))
+              Semantics(
+                button: true,
+                child: UPressable(
+                  onTap: () => showDate(today),
+                  haptic: UPressHaptic.selection,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: USpace.s8,
+                      vertical: USpace.s12,
+                    ),
+                    child: Text(
+                      l10n.weekBackToToday,
+                      style: UText.subheadline.copyWith(
+                        color: UColor.now,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            Semantics(
+              button: true,
+              label: l10n.searchOpen,
+              child: UPressable(
+                onTap: _openSearch,
+                haptic: UPressHaptic.selection,
+                child: const Padding(
+                  // 48dp of touch target around a 24dp icon.
+                  padding: EdgeInsets.all(USpace.s12),
+                  child: Icon(
+                    UIcons.search,
+                    size: 24,
+                    color: UColor.textPrimary,
+                  ),
+                ),
+              ),
             ),
-          ),
+          ],
         ),
         slivers: <Widget>[
           URefreshControl(onRefresh: () => resync(ref)),
@@ -165,13 +200,13 @@ class WeekScreenState extends ConsumerState<WeekScreen> {
                 horizontal: USpace.s16,
                 vertical: USpace.s8,
               ),
-              // A PageView has to be given a height, and the strip's is driven
-              // by its two lines of text — so it scales with them. Hard-coding
-              // 72 overflowed by six pixels at 1.3x, which `docs/design-system.md` forbids.
-              // 28 is the fixed part: vertical padding, the two gaps and the
-              // change dot; 44 is the two text lines at 1.0.
+              // A PageView has to be given a height, and the strip is the
+              // only thing that knows what is inside one of these. It works
+              // its own height out from the two line heights it draws — see
+              // UDayStrip.height, and the six-pixel overflow that came of
+              // scaling a constant instead.
               child: SizedBox(
-                height: 28 + MediaQuery.textScalerOf(context).scale(44),
+                height: UDayStrip.height(context),
                 child: PageView.builder(
                   controller: _weekController,
                   onPageChanged: _onWeekChanged,

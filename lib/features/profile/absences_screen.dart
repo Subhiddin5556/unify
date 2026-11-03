@@ -69,6 +69,14 @@ class AbsencesScreen extends ConsumerWidget {
     final CourseAttendance overall = overallAttendance(timetable.subjects);
     final int official = timetable.absenceHours ?? overall.absences.round();
 
+    // The same rows that figure is summed from, worst subject first. The
+    // portal's own `attendance_summary` where it sent one, the app's count
+    // off the register where it did not — never a number written into the
+    // app, and never a mixture of the two.
+    final List<CourseAttendance> bySubject = absencesBySubject(
+      timetable.subjects,
+    );
+
     return ColoredBox(
       color: UColor.bg,
       child: ULargeTitleScaffold(
@@ -90,37 +98,56 @@ class AbsencesScreen extends ConsumerWidget {
               USpace.screenX,
               USpace.s40 + MediaQuery.paddingOf(context).bottom,
             ),
-            sliver: missed.isEmpty
+            sliver: missed.isEmpty && bySubject.isEmpty
                 ? SliverToBoxAdapter(child: _Nothing(l10n: l10n))
                 : SliverToBoxAdapter(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: <Widget>[
-                        USurface(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: USpace.s16,
-                          ),
-                          child: Column(
-                            children: <Widget>[
-                              for (
-                                int i = 0;
-                                i < missed.length;
-                                i++
-                              ) ...<Widget>[
-                                if (i > 0)
-                                  const ColoredBox(
-                                    color: UColor.hairline,
-                                    child: SizedBox(
-                                      height: 1,
-                                      width: double.infinity,
+                        // Two questions, two sections, each with its name on
+                        // it. *How many, and in what* is the one a student
+                        // asks of the figure on Profile: four in Physics is a
+                        // different semester from one in each of four. *On
+                        // which day* is the one they ask when they think a
+                        // mark is wrong, which is the commonest reason this
+                        // screen is opened at all. Neither answers the other,
+                        // and running them together as a card with a list
+                        // under it left the second looking like more of the
+                        // first.
+                        if (bySubject.isNotEmpty) ...<Widget>[
+                          _SectionHeader(l10n.absencesBySubjectTitle),
+                          _BySubject(subjects: bySubject, l10n: l10n),
+                          const SizedBox(height: USpace.s32),
+                        ],
+                        if (missed.isNotEmpty) ...<Widget>[
+                          _SectionHeader(l10n.absencesEveryOne(missed.length)),
+                          USurface(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: USpace.s16,
+                            ),
+                            child: Column(
+                              children: <Widget>[
+                                for (
+                                  int i = 0;
+                                  i < missed.length;
+                                  i++
+                                ) ...<Widget>[
+                                  if (i > 0)
+                                    const ColoredBox(
+                                      color: UColor.hairline,
+                                      child: SizedBox(
+                                        height: 1,
+                                        width: double.infinity,
+                                      ),
                                     ),
-                                  ),
-                                _Missed(lesson: missed[i]),
+                                  _Missed(lesson: missed[i]),
+                                ],
                               ],
-                            ],
+                            ),
                           ),
-                        ),
-                        if (official > missed.length) ...<Widget>[
+                        ],
+                        if (missed.isNotEmpty &&
+                            official > missed.length) ...<Widget>[
                           const SizedBox(height: USpace.s12),
                           Padding(
                             padding: const EdgeInsets.symmetric(
@@ -139,6 +166,181 @@ class AbsencesScreen extends ConsumerWidget {
                   ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// A section's name, in the same quiet grey a grouped list uses for its own.
+class _SectionHeader extends StatelessWidget {
+  const _SectionHeader(this.label);
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(left: USpace.s4, bottom: USpace.s8),
+    child: Text(
+      label,
+      style: UText.footnote.copyWith(color: UColor.textSecondary),
+    ),
+  );
+}
+
+/// Where the absences came from: one row per subject, worst first.
+///
+/// The count is the portal's own per-subject figure, so the rows add up to the
+/// figure on Profile — a breakdown that does not add up to the number it
+/// breaks down is worse than none. Beside it, how many lessons that subject
+/// has this semester, because one missed in twelve and one missed in sixty are
+/// not the same news.
+class _BySubject extends StatelessWidget {
+  const _BySubject({required this.subjects, required this.l10n});
+
+  final List<CourseAttendance> subjects;
+  final L l10n;
+
+  @override
+  Widget build(BuildContext context) => USurface(
+    padding: const EdgeInsets.symmetric(horizontal: USpace.s16),
+    child: Column(
+      children: <Widget>[
+        for (int i = 0; i < subjects.length; i++) ...<Widget>[
+          if (i > 0)
+            const ColoredBox(
+              color: UColor.hairline,
+              child: SizedBox(height: 1, width: double.infinity),
+            ),
+          _SubjectRow(subject: subjects[i], l10n: l10n),
+        ],
+      ],
+    ),
+  );
+}
+
+/// One subject, and how much of it was missed.
+class _SubjectRow extends StatelessWidget {
+  const _SubjectRow({required this.subject, required this.l10n});
+
+  final CourseAttendance subject;
+  final L l10n;
+
+  /// The 6px dot `docs/design-system.md` allows a subject's colour to be used
+  /// as — never a background, never the text.
+  static const double _dot = 6;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: USpace.s12),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        Row(
+          children: <Widget>[
+            Container(
+              width: _dot,
+              height: _dot,
+              decoration: BoxDecoration(
+                color: UColor.forSubject(subject.courseName),
+                shape: BoxShape.circle,
+              ),
+            ),
+            const SizedBox(width: USpace.s12),
+            Expanded(
+              child: Text(
+                subject.label,
+                style: UText.body,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            const SizedBox(width: USpace.s12),
+            // One figure, not a column of two.
+            //
+            // This was "4 missed" with "of 44 lessons" stacked under it,
+            // which put a second column of small grey numbers down the right
+            // of the card and made every row two lines tall for one fact. A
+            // fraction says both halves in the space of one, and tabular
+            // figures keep the slashes under each other so the column reads
+            // down.
+            Text.rich(
+              TextSpan(
+                style: UText.body.tabular,
+                children: <InlineSpan>[
+                  TextSpan(text: '${subject.absences.round()}'),
+                  if (subject.total > 0)
+                    TextSpan(
+                      text: ' / ${subject.total}',
+                      style: UText.body.tabular.copyWith(
+                        color: UColor.textTertiary,
+                      ),
+                    ),
+                ],
+              ),
+              maxLines: 1,
+            ),
+          ],
+        ),
+        // How much of *this* subject is gone.
+        //
+        // The fraction says it exactly and the bar says it at a glance, which
+        // are different jobs: four in a twelve-lesson seminar and four in a
+        // sixty-lesson lecture course read the same as numbers and are not
+        // remotely the same semester. The subject's own colour, as a 3px bar
+        // on its own row — the one use `docs/design-system.md` allows it,
+        // beside the 6px dot. Length carries the meaning; the colour is only
+        // which subject this is.
+        //
+        // No green-amber-red here: the limit a student is judged on is for
+        // the whole semester, not per subject, so a severity scale would be
+        // the app inventing a rule the university does not have.
+        if (subject.total > 0) ...<Widget>[
+          const SizedBox(height: USpace.s8),
+          Padding(
+            padding: const EdgeInsets.only(left: _dot + USpace.s12),
+            child: _Share(
+              share: subject.absences / subject.total,
+              color: UColor.forSubject(subject.courseName),
+            ),
+          ),
+        ],
+      ],
+    ),
+  );
+}
+
+/// The 3px bar under a subject: how much of it was missed.
+class _Share extends StatelessWidget {
+  const _Share({required this.share, required this.color});
+
+  /// 0–1. More than 1 is not possible: the register cannot mark more absences
+  /// than the subject has lessons.
+  final double share;
+
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final double filled = share.clamp(0.0, 1.0);
+
+    return ClipRSuperellipse(
+      borderRadius: BorderRadius.circular(2),
+      child: SizedBox(
+        height: 3,
+        child: Row(
+          children: <Widget>[
+            if (filled > 0)
+              Expanded(
+                flex: (filled * 1000).round(),
+                child: ColoredBox(color: color),
+              ),
+            if (filled < 1)
+              Expanded(
+                flex: ((1 - filled) * 1000).round(),
+                child: const ColoredBox(color: UColor.surfaceHighest),
+              ),
+          ],
+        ),
       ),
     );
   }

@@ -39,15 +39,31 @@ class ULessonRow extends StatelessWidget {
 
   static const double _barWidth = 3;
 
-  /// The same column, grown by however much the student has scaled their text.
+  /// The same column, grown by however much this text actually grew.
   ///
   /// A fixed 46 broke "08:00" over two lines at 1.3× on a narrow phone — the
   /// row read "08:0" then "0", which is worse than useless on the one part of
   /// a timetable somebody is actually looking for. Nothing threw, because
   /// wrapping is not an overflow, so the accessibility tests had nothing to
   /// catch; `timeColumnWidth` is now asserted directly.
-  static double timeColumnWidth(BuildContext context) =>
-      MediaQuery.textScalerOf(context).scale(_timeColumn);
+  ///
+  /// **And it broke again, on a real phone, with the fix in place.** Scaling
+  /// the *width* — `textScaler.scale(46)` — asks the scaler what a 46-point
+  /// font becomes, which is not what happens to a 15-point one. Android's
+  /// font scaling is a curve, not a multiplier: past a certain size it grows
+  /// text more slowly, so at the system's larger settings the column grew by
+  /// a few per cent while the time inside it grew by a third, and "08:30"
+  /// wrapped its last digit onto a second line. A test with
+  /// `TextScaler.linear` could never catch it, because a linear scaler
+  /// multiplies both by the same number.
+  ///
+  /// So ask about the size the text is really set in, and grow the column by
+  /// the same ratio.
+  static double timeColumnWidth(BuildContext context) {
+    final double size = startStyle.fontSize!;
+    final double scaled = MediaQuery.textScalerOf(context).scale(size);
+    return _timeColumn * (scaled / size);
+  }
 
   @override
   Widget build(BuildContext context) {

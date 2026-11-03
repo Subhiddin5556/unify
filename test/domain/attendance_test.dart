@@ -215,4 +215,135 @@ void main() {
       expect(summary.single.total, 1);
     });
   });
+
+  group('where the absences are', () {
+    CourseAttendance subject(
+      String code,
+      int absent, {
+      int total = 32,
+      bool fromPortal = true,
+    }) => CourseAttendance(
+      courseCode: code,
+      courseName: 'Subject $code',
+      present: total - absent,
+      absent: absent,
+      total: total,
+      fromPortal: fromPortal,
+    );
+
+    test('worst first, and nothing with a clean record', () {
+      final List<CourseAttendance> rows = absencesBySubject(<CourseAttendance>[
+        subject('A 1', 2),
+        subject('B 2', 0),
+        subject('C 3', 7),
+      ]);
+
+      expect(rows.map((CourseAttendance row) => row.courseCode), <String>[
+        'C 3',
+        'A 1',
+      ]);
+      expect(
+        rows.any((CourseAttendance row) => row.courseCode == 'B 2'),
+        isFalse,
+        reason: 'a subject with nothing missed is not news on this screen',
+      );
+    });
+
+    test('ties keep a stable order between syncs', () {
+      final List<CourseAttendance> rows = absencesBySubject(<CourseAttendance>[
+        subject('Z 9', 3),
+        subject('A 1', 3),
+      ]);
+      expect(rows.first.courseCode, 'A 1');
+    });
+
+    test('the rows add up to the figure they break down', () {
+      // The one thing a breakdown must never do is disagree with the total
+      // above it. Both read the portal's own rows, and ignore the app's own
+      // count of a subject the portal left out of its summary.
+      final List<CourseAttendance> subjects = <CourseAttendance>[
+        subject('A 1', 4),
+        subject('B 2', 1),
+        subject('C 3', 6, fromPortal: false),
+      ];
+
+      final double shown = absencesBySubject(subjects)
+          .fold(0, (double sum, CourseAttendance row) => sum + row.absences);
+      expect(shown, overallAttendance(subjects).absences);
+      expect(shown, 5);
+    });
+
+    test('with no portal rows at all, the app\'s own count is the list', () {
+      final List<CourseAttendance> rows = absencesBySubject(<CourseAttendance>[
+        subject('A 1', 2, fromPortal: false),
+        subject('B 2', 3, fromPortal: false),
+      ]);
+      expect(rows, hasLength(2));
+      expect(rows.first.courseCode, 'B 2');
+    });
+  });
+
+  group('the register for one day', () {
+    ResolvedDay dayOf(List<AttendanceStatus> marks) => ResolvedDay(
+      date: DateTime(2026, 10, 5),
+      state: DayState.classes,
+      lessons: <ResolvedLesson>[
+        for (final (int i, AttendanceStatus mark) in marks.indexed)
+          ResolvedLesson(
+            key: 'lesson-$i',
+            date: DateTime(2026, 10, 5),
+            start: LocalTime(8 + i, 0),
+            end: LocalTime(9 + i, 20),
+            subject: 'Subject $i',
+            type: LessonType.lecture,
+            courseCode: 'S $i',
+            attendance: AttendanceMark(status: mark),
+          ),
+      ],
+    );
+
+    test('counts what the teachers filled in', () {
+      final DayRegister register = registerFor(
+        dayOf(<AttendanceStatus>[
+          AttendanceStatus.present,
+          AttendanceStatus.late,
+          AttendanceStatus.absent,
+        ]),
+      );
+
+      expect(register.total, 3);
+      expect(register.marked, 3);
+      // Late is not an absence — the portal keeps the two apart and so does
+      // every figure in this app.
+      expect(register.attended, 2);
+      expect(register.absent, 1);
+      expect(register.hasMissed, isTrue);
+    });
+
+    test('a day nobody has marked is a state, not a zero', () {
+      final DayRegister register = registerFor(
+        dayOf(<AttendanceStatus>[
+          AttendanceStatus.notMarked,
+          AttendanceStatus.notMarked,
+        ]),
+      );
+
+      expect(register.isUnmarked, isTrue);
+      expect(register.hasMissed, isFalse);
+      expect(register.total, 2);
+    });
+
+    test('a half-marked day is neither', () {
+      final DayRegister register = registerFor(
+        dayOf(<AttendanceStatus>[
+          AttendanceStatus.present,
+          AttendanceStatus.notMarked,
+        ]),
+      );
+
+      expect(register.isUnmarked, isFalse);
+      expect(register.marked, 1);
+      expect(register.total, 2);
+    });
+  });
 }

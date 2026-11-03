@@ -6,10 +6,8 @@ import '../../app/providers.dart';
 import '../../design/components/large_title_scaffold.dart';
 import '../../design/components/pressable.dart';
 import '../../design/icons.dart';
-import '../../design/squircle.dart';
 import '../../design/tokens.dart';
 import '../../design/typography.dart';
-import '../../domain/dates.dart';
 import '../../domain/models.dart';
 import '../../domain/timetable_data.dart';
 import '../../l10n/app_localizations.dart';
@@ -40,24 +38,30 @@ Future<void> openSkipCalculator(
   ),
 );
 
-/// How many more lessons a student can miss, and which days that covers.
+/// How many more lessons a student can miss, and at what rate.
 ///
 /// The attendance card says how much of the allowance is gone. This answers
-/// the question a student is actually asking when they look at it — *can I
-/// miss Thursday* — and it answers it with their own timetable rather than
-/// with arithmetic they have to do themselves.
+/// the question a student is actually asking when they look at it, and it
+/// answers it with their own timetable rather than with arithmetic they have
+/// to do themselves.
 ///
-/// Two halves, and the second is the point. The first is subtraction: the
-/// limit minus what the register has already counted. The second lists the
-/// teaching days ahead with what each one costs, and lets them be ticked off,
-/// so "I have eighteen left" becomes "that is Thursday, Friday and the Monday
-/// after, and not the Tuesday". Both are facts about data already on the
-/// phone; nothing here predicts anything, and no number is rounded in the
-/// student's favour.
+/// Two halves. The first is subtraction: the limit minus what the register has
+/// already counted. The second is the one that changes a decision — **a
+/// pace**: the allowance spread over the teaching days the portal has
+/// published between now and a checkpoint, as lessons a day, or as one lesson
+/// every so many days. Two lessons a day until the midterm and one lesson
+/// every four days until December are the same eighteen absences and two
+/// completely different semesters.
 ///
-/// It is a calculator and says so. Ticking a day changes nothing anywhere —
-/// not the register, not the portal, not a reminder — and the selection is
-/// gone when the screen closes.
+/// This used to be a list of the next fortnight's days with tick boxes. It
+/// answered "can I miss Thursday" and nothing beyond it: a student had to tick
+/// their way through a list to find out what they could keep doing, the list
+/// stopped a fortnight out, and nothing it was told was ever saved. The rate
+/// says the same arithmetic in one line and keeps saying it for the rest of
+/// the semester.
+///
+/// Nothing here predicts anything: every day counted is a day the portal has
+/// put lessons on, and no number is rounded in the student's favour.
 class SkipCalculatorScreen extends ConsumerStatefulWidget {
   const SkipCalculatorScreen({super.key});
 
@@ -67,10 +71,6 @@ class SkipCalculatorScreen extends ConsumerStatefulWidget {
 }
 
 class _SkipCalculatorScreenState extends ConsumerState<SkipCalculatorScreen> {
-  /// The days being considered, by date key, so a rebuild on a new sync does
-  /// not lose the selection to a fresh `DateTime` instance.
-  final Set<String> _selected = <String>{};
-
   @override
   Widget build(BuildContext context) {
     final L l10n = L.of(context);
@@ -83,18 +83,16 @@ class _SkipCalculatorScreenState extends ConsumerState<SkipCalculatorScreen> {
       used: data.absenceHours?.toDouble() ?? overall.absences,
       limit: data.effectiveAbsenceLimit,
     );
-    final List<SkippableDay> ahead = skippableDays(data: data, from: now);
 
-    // Only days still on the list can be selected: a sync that removes a
-    // lesson must not leave a phantom day in the total.
-    final Set<String> live = <String>{
-      for (final SkippableDay day in ahead) Dates.key(day.date),
-    };
-    _selected.retainWhere(live.contains);
-
-    final int planned = ahead
-        .where((SkippableDay day) => _selected.contains(Dates.key(day.date)))
-        .fold(0, (int sum, SkippableDay day) => sum + day.cost);
+    // To the end of the semester the portal published, and no further. There
+    // was a midterm option beside it, which was two answers to one question:
+    // a student who has to ration absences is rationing them to the end, and
+    // the checkpoint in between changes the number without changing the
+    // decision.
+    final DateTime? until = data.semester?.endDate;
+    final SkipPace? pace = until == null
+        ? null
+        : skipPace(budget: budget, data: data, from: now, until: until);
 
     return ColoredBox(
       color: UColor.bg,
@@ -121,31 +119,14 @@ class _SkipCalculatorScreenState extends ConsumerState<SkipCalculatorScreen> {
               delegate: SliverChildListDelegate(<Widget>[
                 _Budget(
                   budget: budget,
-                  fromPortal: data.absenceLimitIsFromPortal,
-                  ahead: ahead,
+                  ahead: skippableDays(data: data, from: now),
                   l10n: l10n,
                 ),
-                if (ahead.isEmpty) ...<Widget>[
-                  const SizedBox(height: USpace.s24),
-                  _NothingAhead(l10n: l10n),
-                ] else ...<Widget>[
-                  const SizedBox(height: USpace.s24),
-                  _Plan(
-                    days: ahead,
-                    selected: _selected,
-                    budget: budget,
-                    planned: planned,
-                    now: now,
-                    l10n: l10n,
-                    onToggle: (SkippableDay day) => setState(() {
-                      final String key = Dates.key(day.date);
-                      if (!_selected.remove(key)) {
-                        _selected.add(key);
-                      }
-                    }),
-                    onClear: () => setState(_selected.clear),
-                  ),
-                ],
+                const SizedBox(height: USpace.s24),
+                if (pace == null || pace.isEmpty)
+                  _NothingAhead(l10n: l10n)
+                else
+                  _Pace(pace: pace, l10n: l10n),
               ]),
             ),
           ),
@@ -159,18 +140,11 @@ class _SkipCalculatorScreenState extends ConsumerState<SkipCalculatorScreen> {
 class _Budget extends StatelessWidget {
   const _Budget({
     required this.budget,
-    required this.fromPortal,
     required this.ahead,
     required this.l10n,
   });
 
   final SkipBudget budget;
-
-  /// Whether the limit is the portal's own. Said out loud: the two are not
-  /// equally trustworthy, and a student reading the number deserves to know
-  /// which one they are looking at.
-  final bool fromPortal;
-
   final List<SkippableDay> ahead;
   final L l10n;
 
@@ -216,247 +190,74 @@ class _Budget extends StatelessWidget {
               l10n.skipAffordableDays(days),
               style: UText.body.copyWith(color: UColor.textPrimary),
             ),
-          const SizedBox(height: USpace.s12),
-          Text(
-            fromPortal ? l10n.skipLimitFromPortal : l10n.skipLimitStated,
-            style: UText.footnote.copyWith(color: UColor.textTertiary),
-          ),
+          // Where the limit came from is said once, on the attendance card
+          // where the figure is first met. Repeating it here put a sentence
+          // about the university's paperwork under every answer this screen
+          // gives, and nobody arriving at a calculator is asking it.
         ],
       ),
     );
   }
 }
 
-/// The days ahead, and what ticking them would cost.
-class _Plan extends StatelessWidget {
-  const _Plan({
-    required this.days,
-    required this.selected,
-    required this.budget,
-    required this.planned,
-    required this.now,
-    required this.l10n,
-    required this.onToggle,
-    required this.onClear,
-  });
+/// The rate: what the allowance buys every day between now and the checkpoint.
+class _Pace extends StatelessWidget {
+  const _Pace({required this.pace, required this.l10n});
 
-  final List<SkippableDay> days;
-  final Set<String> selected;
-  final SkipBudget budget;
-
-  /// The lessons the ticked days come to.
-  final int planned;
-
-  final DateTime now;
+  final SkipPace pace;
   final L l10n;
-  final void Function(SkippableDay day) onToggle;
-  final VoidCallback onClear;
-
-  @override
-  Widget build(BuildContext context) {
-    final SkipBudget after = budget.plus(planned.toDouble());
-    final bool wouldPass = planned > 0 && after.used > after.limit;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        Padding(
-          padding: const EdgeInsets.only(left: USpace.s4, bottom: USpace.s8),
-          child: Row(
-            children: <Widget>[
-              Expanded(
-                child: Text(
-                  l10n.skipPlanTitle,
-                  style: UText.footnote.copyWith(color: UColor.textSecondary),
-                ),
-              ),
-              // Only once there is something to clear: a control that does
-              // nothing is a control a student has to work out.
-              if (planned > 0)
-                UPressable(
-                  onTap: onClear,
-                  haptic: UPressHaptic.selection,
-                  semanticLabel: l10n.skipClear,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: USpace.s8,
-                      vertical: USpace.s4,
-                    ),
-                    child: Text(
-                      l10n.skipClear,
-                      style: UText.footnote.copyWith(color: UColor.now),
-                    ),
-                  ),
-                ),
-            ],
-          ),
-        ),
-        USurface(
-          clip: true,
-          child: Column(
-            children: <Widget>[
-              for (int i = 0; i < days.length; i++) ...<Widget>[
-                if (i > 0)
-                  const Padding(
-                    padding: EdgeInsets.only(left: USpace.s16),
-                    child: ColoredBox(
-                      color: UColor.hairline,
-                      child: SizedBox(height: 1, width: double.infinity),
-                    ),
-                  ),
-                _DayRow(
-                  day: days[i],
-                  isSelected: selected.contains(Dates.key(days[i].date)),
-                  now: now,
-                  l10n: l10n,
-                  onTap: () => onToggle(days[i]),
-                ),
-              ],
-            ],
-          ),
-        ),
-        const SizedBox(height: USpace.s12),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: USpace.s4),
-          child: planned == 0
-              ? Text(
-                  l10n.skipPlanHint,
-                  style: UText.footnote.copyWith(color: UColor.textTertiary),
-                )
-              : Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Text(
-                      l10n.skipWouldLeave(
-                        formatAbsences(after.used),
-                        after.limit,
-                      ),
-                      style: UText.subheadline
-                          .copyWith(
-                            color: wouldPass
-                                ? UColor.danger
-                                : UColor.textPrimary,
-                          )
-                          .tabular,
-                    ),
-                    if (wouldPass) ...<Widget>[
-                      const SizedBox(height: USpace.s4),
-                      Text(
-                        l10n.skipWouldPass,
-                        style: UText.footnote.copyWith(color: UColor.danger),
-                      ),
-                    ],
-                  ],
-                ),
-        ),
-      ],
-    );
-  }
-}
-
-/// One day: when it is, what is on, and what missing it costs.
-class _DayRow extends StatelessWidget {
-  const _DayRow({
-    required this.day,
-    required this.isSelected,
-    required this.now,
-    required this.l10n,
-    required this.onTap,
-  });
-
-  final SkippableDay day;
-  final bool isSelected;
-  final DateTime now;
-  final L l10n;
-  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final String locale = Localizations.localeOf(context).toLanguageTag();
-    final int offset = Dates.between(Dates.only(now), day.date);
-    final String when = switch (offset) {
-      0 => l10n.skipToday,
-      1 => l10n.skipTomorrow,
-      _ => DateFormat('EEEE, d MMM', locale).format(day.date),
+    final String date = DateFormat('d MMMM', locale).format(pace.until);
+
+    // Four sentences, and only one of them is a rate. Someone with nothing
+    // left is not being told to pace anything, and someone whose allowance
+    // covers the whole run-in does not need to ration it by the day.
+    final String headline = switch (pace) {
+      final SkipPace p when p.isSpent => l10n.skipPaceNone,
+      final SkipPace p when p.coversEverything => l10n.skipPaceAll,
+      final SkipPace p when p.isDaily => l10n.skipPaceDaily(p.lessonsPerDay),
+      final SkipPace p when p.isNearlyDaily => l10n.skipPaceNearlyDaily,
+      final SkipPace p => l10n.skipPaceEvery(p.daysPerLesson),
     };
 
-    return UPressable(
-      onTap: onTap,
-      haptic: UPressHaptic.selection,
-      semanticLabel: when,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: USpace.s16,
-          vertical: USpace.s12,
-        ),
-        child: Row(
-          children: <Widget>[
-            // A tick rather than a switch: the row is a choice in a list, not
-            // a setting, and nothing is saved when it is tapped.
-            _Tick(isSelected: isSelected),
-            const SizedBox(width: USpace.s12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(
-                    when,
-                    style: UText.body,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    day.subjects.join('  ·  '),
-                    style: UText.footnote.copyWith(
-                      color: UColor.textTertiary,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
-              ),
+    return UProfileCard(
+      icon: UIcons.today,
+      title: l10n.skipPaceTitle,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Text(
+            headline,
+            style: UText.title2.copyWith(
+              color: pace.isSpent ? UColor.danger : UColor.textPrimary,
             ),
-            const SizedBox(width: USpace.s8),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            l10n.skipPaceUntilSemester(date),
+            style: UText.subheadline.copyWith(color: UColor.textSecondary),
+          ),
+          const SizedBox(height: USpace.s16),
+          // What the rate is spread over. Said plainly, because a rate with
+          // no denominator on screen is a number nobody can check.
+          Text(
+            l10n.skipPaceWindow(pace.lessons, pace.days),
+            style: UText.footnote.copyWith(color: UColor.textTertiary),
+          ),
+          if (!pace.isSpent && !pace.coversEverything) ...<Widget>[
+            const SizedBox(height: USpace.s4),
             Text(
-              l10n.skipDayLessons(day.cost),
-              style: UText.footnote
-                  .copyWith(
-                    color: isSelected ? UColor.now : UColor.textSecondary,
-                  )
-                  .tabular,
+              l10n.skipPaceHint,
+              style: UText.footnote.copyWith(color: UColor.textTertiary),
             ),
           ],
-        ),
+        ],
       ),
     );
   }
-}
-
-/// The selection box on a day row.
-class _Tick extends StatelessWidget {
-  const _Tick({required this.isSelected});
-
-  final bool isSelected;
-
-  static const double _size = 22;
-
-  @override
-  Widget build(BuildContext context) => AnimatedContainer(
-    duration: UMotion.quick,
-    curve: UMotion.easeOut,
-    width: _size,
-    height: _size,
-    decoration: ShapeDecoration(
-      color: isSelected ? UColor.now : UColor.surfaceHighest,
-      shape: USquircle.border(_size / 2),
-    ),
-    child: isSelected
-        ? const Center(
-            child: Icon(UIcons.check, size: 14, color: UColor.onBrand),
-          )
-        : null,
-  );
 }
 
 /// Nothing left on the timetable to miss.

@@ -76,7 +76,11 @@ class UAvatar extends StatelessWidget {
 
   /// "Shahzod Karimov" → SK; "210145" → 21. At most two characters, because
   /// three in a circle this size stops being legible.
-  String get _initials {
+  ///
+  /// Public because the photo header on Profile draws the same two letters at
+  /// display size when there is no photo, and two copies of this would be two
+  /// chances to disagree about a student with one name.
+  static String initialsFor(String name) {
     final List<String> words = name
         .trim()
         .split(RegExp(r'\s+'))
@@ -92,6 +96,8 @@ class UAvatar extends StatelessWidget {
     return (words.first.substring(0, 1) + words[1].substring(0, 1))
         .toUpperCase();
   }
+
+  String get _initials => initialsFor(name);
 
   TextStyle get _style => (size >= 48 ? UText.title3 : UText.subheadline)
       .copyWith(color: UColor.textSecondary, fontWeight: FontWeight.w600);

@@ -111,6 +111,12 @@ abstract class L {
   /// **'Week'**
   String get tabWeek;
 
+  /// Button in the Week header, shown only when the open day is not today. Jumps back to it.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get weekBackToToday;
+
   /// Eyebrow over the class happening right now. Shown uppercase.
   ///
   /// In en, this message translates to:
@@ -393,11 +399,29 @@ abstract class L {
   /// **'You\'re done for today'**
   String get doneForToday;
 
-  /// Under 'You're done for today'.
+  /// Under “done for today”: the day's own register, when nothing was missed.
   ///
   /// In en, this message translates to:
-  /// **'Tomorrow at {time} · {subject}'**
-  String tomorrowFirstAt(String time, String subject);
+  /// **'{count, plural, =1{1 of 1 marked present} other{{count} of {total} marked present}}'**
+  String todayAllPresent(int count, int total);
+
+  /// Under “done for today”, when the register marks an absence. The fact worth leading with.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 of {total} missed} other{{count} of {total} missed}}'**
+  String todayMissedCount(int count, int total);
+
+  /// Under “done for today”, when some lessons have a register entry and some do not.
+  ///
+  /// In en, this message translates to:
+  /// **'{marked} of {total} marked so far'**
+  String todayPartlyMarked(int marked, int total);
+
+  /// Under “done for today”, when no teacher has filled the register in. Most of a day looks like this.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing marked yet'**
+  String get todayNothingMarked;
 
   /// The Tomorrow card on Today.
   ///
@@ -747,16 +771,22 @@ abstract class L {
   /// **'Enter your password'**
   String get signInEnterPassword;
 
-  /// Shown when nothing answered: no network, or the portal is unreachable.
+  /// Shown when the phone could not reach the network at all — DNS never resolved. The student's own connection is the thing to look at.
   ///
   /// In en, this message translates to:
   /// **'No connection. Check your internet and try again.'**
   String get signInOffline;
 
-  /// Shown when the portal refuses the app itself, or sends a reply the app cannot read. Not the student's fault, and nothing they can act on, so it says the plain thing rather than naming a server.
+  /// Shown when the phone is online but the portal timed out or refused the connection. Says plainly that nothing the student typed is wrong, because the old wording sent them hunting for a typo.
   ///
   /// In en, this message translates to:
-  /// **'Couldn\'t sign in. Please try again.'**
+  /// **'The portal isn\'t answering. Your details are fine — try again in a minute.'**
+  String get signInPortalSilent;
+
+  /// Shown when the portal refused the app itself — a withdrawn key, or a reply the app could not read. Never the student's fault, and it has to say so: “Couldn’t sign in” reads as a wrong password.
+  ///
+  /// In en, this message translates to:
+  /// **'The portal turned Unify away, not you. Try again in a minute.'**
   String get signInBlocked;
 
   /// Shown when the app was built with an empty PORTAL_API_KEY. Unreachable in any normal build since the key has a default; it reads like any other failure rather than showing a student a build instruction.
@@ -794,12 +824,6 @@ abstract class L {
   /// In en, this message translates to:
   /// **'Sign out?'**
   String get settingsSignOutTitle;
-
-  /// Body of the sign-out confirmation sheet.
-  ///
-  /// In en, this message translates to:
-  /// **'Your timetable and marks are removed from this phone. Signing in again brings them back.'**
-  String get settingsSignOutBody;
 
   /// Chip on a lesson that was not on the timetable at the last sync.
   ///
@@ -945,17 +969,35 @@ abstract class L {
   /// **'That link wouldn\'t open.'**
   String get updatesLinkFailed;
 
-  /// The student’s speciality, code and name together.
+  /// Caption under the student's ID on Profile — what the university identifies them by, and what every form asks for. The value sits above it.
   ///
   /// In en, this message translates to:
-  /// **'Speciality: {value}'**
-  String profileSpeciality(String value);
+  /// **'Student ID'**
+  String get profileStudentId;
 
-  /// Which year of their speciality the student is in.
+  /// Caption under the student’s speciality — its code and name together — on the Profile info row.
   ///
   /// In en, this message translates to:
-  /// **'Course: {value}'**
-  String profileCourse(String value);
+  /// **'Speciality'**
+  String get profileSpeciality;
+
+  /// Caption under which year of their speciality the student is in.
+  ///
+  /// In en, this message translates to:
+  /// **'Course'**
+  String get profileCourse;
+
+  /// Toast shown after tapping an info row on Profile copies its value to the clipboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get profileCopied;
+
+  /// Screen-reader label for the student’s photo, and for the full-screen view tapping it opens.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile photo'**
+  String get profilePhoto;
 
   /// Row label on the attendance card, when the portal reports hours.
   ///
@@ -1041,10 +1083,10 @@ abstract class L {
   /// **'Absences'**
   String get absencesScreenTitle;
 
-  /// How many lessons were missed in one subject, beside the subject's name.
+  /// How many lessons were missed in one subject, on the breakdown at the top of the Absences screen. The line under it says what that is out of, so this one does not repeat the word.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 lesson} other{{count} lessons}}'**
+  /// **'{count, plural, =1{1 missed} other{{count} missed}}'**
   String absencesSubjectCount(int count);
 
   /// Shown on the Absences screen when the register has no absences against this student.
@@ -1143,53 +1185,77 @@ abstract class L {
   /// **'{count, plural, =0{Not one more full day off} =1{That is 1 more full day off} other{That is {count} more full days off}}'**
   String skipAffordableDays(int count);
 
-  /// Header of the list of upcoming teaching days.
+  /// Header over the per-subject totals at the top of the Absences screen.
   ///
   /// In en, this message translates to:
-  /// **'Days ahead'**
-  String get skipPlanTitle;
+  /// **'By subject'**
+  String get absencesBySubjectTitle;
 
-  /// Explains that the rows below are a calculator, not a record.
+  /// Header over the dated list on the Absences screen, under the per-subject totals. Says how many rows follow.
   ///
   /// In en, this message translates to:
-  /// **'Tap a day to count it as missed.'**
-  String get skipPlanHint;
+  /// **'{count, plural, =1{The one lesson} other{All {count} lessons}}'**
+  String absencesEveryOne(int count);
 
-  /// What one day would cost against the allowance.
+  /// Under a subject's absence count: how many lessons that subject has this semester, so one missed in twelve reads differently from one in sixty.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 lesson} other{{count} lessons}}'**
-  String skipDayLessons(int count);
+  /// **'of {total} lessons'**
+  String absencesSubjectOf(int total);
 
-  /// The live total while days are selected.
+  /// Title of the card that spreads the remaining allowance over the teaching days ahead.
   ///
   /// In en, this message translates to:
-  /// **'Miss those and you are at {used} of {limit}'**
-  String skipWouldLeave(String used, int limit);
+  /// **'A pace that lasts'**
+  String get skipPaceTitle;
 
-  /// Warning when the selected days would exceed the allowance.
+  /// The pace card when the allowance is already used up.
   ///
   /// In en, this message translates to:
-  /// **'That would put you past the limit.'**
-  String get skipWouldPass;
+  /// **'Nothing left to spend'**
+  String get skipPaceNone;
 
-  /// Deselects every day in the calculator.
+  /// The pace when the allowance stretches to at least one lesson on every teaching day.
   ///
   /// In en, this message translates to:
-  /// **'Clear'**
-  String get skipClear;
+  /// **'{count, plural, =1{1 lesson a day} other{{count} lessons a day}}'**
+  String skipPaceDaily(int count);
 
-  /// Row label for the current date in the calculator.
+  /// The pace when the allowance buys between half a lesson and a whole one each teaching day. Saying “1 a day” would be more than it buys and “1 every 2 days” barely half of it.
   ///
   /// In en, this message translates to:
-  /// **'Today'**
-  String get skipToday;
+  /// **'Nearly 1 lesson a day'**
+  String get skipPaceNearlyDaily;
 
-  /// Row label for the next date in the calculator.
+  /// The pace when the allowance does not stretch to one a day. Always two days or more.
   ///
   /// In en, this message translates to:
-  /// **'Tomorrow'**
-  String get skipTomorrow;
+  /// **'1 lesson every {days} teaching days'**
+  String skipPaceEvery(int days);
+
+  /// The pace when the allowance covers every lesson between now and the horizon.
+  ///
+  /// In en, this message translates to:
+  /// **'Every lesson left'**
+  String get skipPaceAll;
+
+  /// Names the horizon the pace is worked out to.
+  ///
+  /// In en, this message translates to:
+  /// **'until the semester ends on {date}'**
+  String skipPaceUntilSemester(String date);
+
+  /// What the pace is spread over: the lessons and days the portal has published between now and the horizon.
+  ///
+  /// In en, this message translates to:
+  /// **'{lessons} lessons across {days} teaching days'**
+  String skipPaceWindow(int lessons, int days);
+
+  /// Says what the pace assumes, so nobody reads it as a quota per day that resets.
+  ///
+  /// In en, this message translates to:
+  /// **'Spread evenly. Miss more than that on one day and the rest get tighter.'**
+  String get skipPaceHint;
 
   /// Empty state when the published timetable has nothing left to miss.
   ///

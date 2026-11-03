@@ -19,6 +19,9 @@ class LEn extends L {
   String get tabWeek => 'Week';
 
   @override
+  String get weekBackToToday => 'Today';
+
+  @override
   String get eyebrowNow => 'Now';
 
   @override
@@ -198,9 +201,34 @@ class LEn extends L {
   String get doneForToday => 'You\'re done for today';
 
   @override
-  String tomorrowFirstAt(String time, String subject) {
-    return 'Tomorrow at $time · $subject';
+  String todayAllPresent(int count, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count of $total marked present',
+      one: '1 of 1 marked present',
+    );
+    return '$_temp0';
   }
+
+  @override
+  String todayMissedCount(int count, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count of $total missed',
+      one: '1 of $total missed',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String todayPartlyMarked(int marked, int total) {
+    return '$marked of $total marked so far';
+  }
+
+  @override
+  String get todayNothingMarked => 'Nothing marked yet';
 
   @override
   String tomorrowSummary(int count, String time, String subject) {
@@ -418,7 +446,12 @@ class LEn extends L {
       'No connection. Check your internet and try again.';
 
   @override
-  String get signInBlocked => 'Couldn\'t sign in. Please try again.';
+  String get signInPortalSilent =>
+      'The portal isn\'t answering. Your details are fine — try again in a minute.';
+
+  @override
+  String get signInBlocked =>
+      'The portal turned Unify away, not you. Try again in a minute.';
 
   @override
   String get signInNoKey => 'Couldn\'t sign in. Please try again.';
@@ -437,10 +470,6 @@ class LEn extends L {
 
   @override
   String get settingsSignOutTitle => 'Sign out?';
-
-  @override
-  String get settingsSignOutBody =>
-      'Your timetable and marks are removed from this phone. Signing in again brings them back.';
 
   @override
   String get lessonAdded => 'Added';
@@ -527,14 +556,19 @@ class LEn extends L {
   String get updatesLinkFailed => 'That link wouldn\'t open.';
 
   @override
-  String profileSpeciality(String value) {
-    return 'Speciality: $value';
-  }
+  String get profileStudentId => 'Student ID';
 
   @override
-  String profileCourse(String value) {
-    return 'Course: $value';
-  }
+  String get profileSpeciality => 'Speciality';
+
+  @override
+  String get profileCourse => 'Course';
+
+  @override
+  String get profileCopied => 'Copied';
+
+  @override
+  String get profilePhoto => 'Profile photo';
 
   @override
   String get absenceHoursTitle => 'Absence hours this semester';
@@ -592,8 +626,8 @@ class LEn extends L {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count lessons',
-      one: '1 lesson',
+      other: '$count missed',
+      one: '1 missed',
     );
     return '$_temp0';
   }
@@ -668,38 +702,65 @@ class LEn extends L {
   }
 
   @override
-  String get skipPlanTitle => 'Days ahead';
+  String get absencesBySubjectTitle => 'By subject';
 
   @override
-  String get skipPlanHint => 'Tap a day to count it as missed.';
-
-  @override
-  String skipDayLessons(int count) {
+  String absencesEveryOne(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count lessons',
-      one: '1 lesson',
+      other: 'All $count lessons',
+      one: 'The one lesson',
     );
     return '$_temp0';
   }
 
   @override
-  String skipWouldLeave(String used, int limit) {
-    return 'Miss those and you are at $used of $limit';
+  String absencesSubjectOf(int total) {
+    return 'of $total lessons';
   }
 
   @override
-  String get skipWouldPass => 'That would put you past the limit.';
+  String get skipPaceTitle => 'A pace that lasts';
 
   @override
-  String get skipClear => 'Clear';
+  String get skipPaceNone => 'Nothing left to spend';
 
   @override
-  String get skipToday => 'Today';
+  String skipPaceDaily(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lessons a day',
+      one: '1 lesson a day',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get skipTomorrow => 'Tomorrow';
+  String get skipPaceNearlyDaily => 'Nearly 1 lesson a day';
+
+  @override
+  String skipPaceEvery(int days) {
+    return '1 lesson every $days teaching days';
+  }
+
+  @override
+  String get skipPaceAll => 'Every lesson left';
+
+  @override
+  String skipPaceUntilSemester(String date) {
+    return 'until the semester ends on $date';
+  }
+
+  @override
+  String skipPaceWindow(int lessons, int days) {
+    return '$lessons lessons across $days teaching days';
+  }
+
+  @override
+  String get skipPaceHint =>
+      'Spread evenly. Miss more than that on one day and the rest get tighter.';
 
   @override
   String get skipNothingAhead => 'No more lessons ahead';

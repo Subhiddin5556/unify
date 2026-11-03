@@ -41,6 +41,29 @@ void main() {
       );
     });
 
+    testWidgets('$name survives Android\'s text curve', (
+      WidgetTester tester,
+    ) async {
+      // Not the same test as 1.3x: a curve grows a 12-point label by a third
+      // and a 28-point title barely at all, so anything sized off the wrong
+      // one breaks here and nowhere else. Two bugs on Week were found this
+      // way — the wrapped start time and the overflowing day strip.
+      await pumpUnifyWithProviders(
+        tester,
+        screen,
+        signedIn: signedIn,
+        size: const Size(360, 640),
+        textScaler: const _CurvedScaler(),
+      );
+      await tester.pump(const Duration(milliseconds: 600));
+
+      expect(
+        tester.takeException(),
+        isNull,
+        reason: '$name overflowed under non-linear text scaling',
+      );
+    });
+
     testWidgets('$name survives a small screen', (WidgetTester tester) async {
       // A 360x640 phone is still common, and is where a layout that only ever
       // ran at 390x844 falls over.
@@ -65,6 +88,38 @@ void main() {
   // column of a timetable somebody is looking for. Measured here rather than
   // eyeballed, because the next person to pick a number for that column will
   // not know this happened.
+  testWidgets('a time fits its column under a non-linear scaler', (
+    WidgetTester tester,
+  ) async {
+    // The bug a linear scaler cannot reproduce, and the one that reached a
+    // phone. Android's font scaling is a curve: it grows small text more than
+    // large text. The column was sized by asking what a *46-point* font
+    // becomes — a few per cent — while the 15-point time inside it grew by a
+    // third, and the last digit of "08:30" wrapped onto a second line.
+    await pumpUnifyWithProviders(
+      tester,
+      const WeekScreen(),
+      size: const Size(360, 640),
+      textScaler: const _CurvedScaler(),
+    );
+    await tester.pump(const Duration(milliseconds: 600));
+
+    final BuildContext context = tester.element(find.byType(ULessonRow).first);
+    final TextPainter painter = TextPainter(
+      text: TextSpan(text: '08:30', style: ULessonRow.startStyle),
+      textDirection: TextDirection.ltr,
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: 1,
+    )..layout();
+
+    expect(
+      painter.width,
+      lessThanOrEqualTo(ULessonRow.timeColumnWidth(context)),
+      reason: 'the column has to follow the size the time is really set in',
+    );
+    painter.dispose();
+  });
+
   testWidgets('a time never wraps, however large the text', (
     WidgetTester tester,
   ) async {
@@ -131,4 +186,18 @@ void main() {
       );
     });
   }
+}
+
+/// A scaler shaped like Android's: small text grows a lot, large text barely.
+///
+/// Nothing in `TextScaler.linear` behaves this way, which is exactly why the
+/// wrapped time got through every test and onto a phone.
+class _CurvedScaler extends TextScaler {
+  const _CurvedScaler();
+
+  @override
+  double scale(double fontSize) => fontSize * (fontSize <= 20 ? 1.35 : 1.05);
+
+  @override
+  double get textScaleFactor => 1.35;
 }

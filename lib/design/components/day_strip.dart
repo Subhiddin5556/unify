@@ -31,6 +31,27 @@ class UDayStripEntry {
 /// with changes get a dot. Sunday appears only when the caller includes it,
 /// which it should do only when Sunday has lessons.
 class UDayStrip extends StatelessWidget {
+  /// How tall the strip is at the reader's text size.
+  ///
+  /// The caller has to know: a `PageView` must be given a height, and this is
+  /// the only place that knows what is inside one of these.
+  ///
+  /// **Measured off the two line heights, not off a scaled constant.** The
+  /// week screen used to ask `textScaler.scale(44)` — what a 44-point font
+  /// becomes — for a box holding a 12-point label over a 17-point number.
+  /// Android's scaling is a curve that grows small text much more than large,
+  /// so at the system's bigger settings the box grew by a twentieth while its
+  /// contents grew by a third, and the strip overflowed by six pixels.
+  static double height(BuildContext context) {
+    final TextScaler scaler = MediaQuery.textScalerOf(context);
+    double line(TextStyle style) =>
+        scaler.scale(style.fontSize!) * (style.height ?? 1);
+
+    // 8 + 8 padding, two 4px gaps, the 4px change dot, and 2 of air.
+    const double fixed = USpace.s8 * 2 + USpace.s4 * 2 + 4 + 2;
+    return fixed + line(UText.caption1) + line(UText.headline);
+  }
+
   const UDayStrip({
     super.key,
     required this.days,

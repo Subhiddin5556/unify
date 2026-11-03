@@ -299,7 +299,7 @@ void main() {
       WidgetTester tester,
     ) async {
       await pumpSignIn(tester);
-      repository.signInResult = const SignInUnavailable();
+      repository.signInResult = const SignInUnavailable(offline: true);
 
       await type(tester, username: '210145', password: 'hunter2');
       await tapSignIn(tester);
@@ -314,6 +314,28 @@ void main() {
       expect(buttonBusy(tester), isFalse);
     });
 
+    testWidgets('a silent portal does not read as a wrong password', (
+      WidgetTester tester,
+    ) async {
+      // The phone is online and the portal did not answer. Saying "check
+      // your internet" sends somebody to their wifi settings; saying nothing
+      // about their details sends them hunting for a typo. It says which it
+      // is, and says their details are fine.
+      await pumpSignIn(tester);
+      repository.signInResult = const SignInUnavailable(offline: false);
+
+      await type(tester, username: '210145', password: 'hunter2');
+      await tapSignIn(tester);
+
+      expect(errorUnder(tester, 'Username'), isNull);
+      expect(errorUnder(tester, 'Password'), isNull);
+      expect(find.textContaining("portal isn't answering"), findsOneWidget);
+      expect(
+        find.text('No connection. Check your internet and try again.'),
+        findsNothing,
+      );
+    });
+
     testWidgets('the portal refusing Unify is not blamed on the student', (
       WidgetTester tester,
     ) async {
@@ -324,14 +346,14 @@ void main() {
       await tapSignIn(tester);
 
       expect(errorUnder(tester, 'Password'), isNull);
-      expect(find.text("Couldn't sign in. Please try again."), findsOneWidget);
+      expect(find.textContaining('turned Unify away, not you'), findsOneWidget);
     });
 
     testWidgets('and typing again clears the message', (
       WidgetTester tester,
     ) async {
       await pumpSignIn(tester);
-      repository.signInResult = const SignInUnavailable();
+      repository.signInResult = const SignInUnavailable(offline: true);
 
       await type(tester, username: '210145', password: 'hunter2');
       await tapSignIn(tester);

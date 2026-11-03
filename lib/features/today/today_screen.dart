@@ -131,7 +131,7 @@ class _TodayBody extends StatelessWidget {
           if (day.hasLessons) ...<Widget>[
             // Only the hero's ring and countdown tick; the rest of the screen
             // is still.
-            _Hero(day: day, tomorrow: tomorrow, now: now),
+            _Hero(day: day, now: now),
             const SizedBox(height: USpace.s24),
             UDayTimeline(day: day, now: now, onTapLesson: onTapLesson),
           ] else
@@ -150,10 +150,9 @@ class _TodayBody extends StatelessWidget {
 }
 
 class _Hero extends StatelessWidget {
-  const _Hero({required this.day, required this.tomorrow, required this.now});
+  const _Hero({required this.day, required this.now});
 
   final ResolvedDay day;
-  final ResolvedDay tomorrow;
   final NowFn now;
 
   @override
@@ -167,7 +166,7 @@ class _Hero extends StatelessWidget {
       final UHeroState state = switch ((current, next)) {
         (final ResolvedLesson lesson?, _) => UHeroNow(lesson),
         (null, final ResolvedLesson lesson?) => UHeroNext(lesson),
-        _ => UHeroDone(tomorrowFirst: tomorrow.firstActive),
+        _ => UHeroDone(register: registerFor(day)),
       };
       return UHeroCard(state: state, now: now);
     },

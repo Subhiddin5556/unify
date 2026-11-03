@@ -60,10 +60,7 @@ void main() {
     // iOS's half of `importance`. A class starting in ten minutes earns an
     // interruption; the evening summary arrives while the phone is on a desk,
     // and waking somebody for it is the fastest way to have it switched off.
-    expect(
-      UnifyChannel.summary.interruptionLevel,
-      InterruptionLevel.passive,
-    );
+    expect(UnifyChannel.summary.interruptionLevel, InterruptionLevel.passive);
     expect(UnifyChannel.reminders.interruptionLevel, InterruptionLevel.active);
     expect(UnifyChannel.changes.interruptionLevel, InterruptionLevel.active);
 

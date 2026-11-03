@@ -1,12 +1,13 @@
 import 'dart:typed_data';
 
+import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/providers.dart';
-import '../../design/components/avatar.dart';
-import '../../design/components/large_title_scaffold.dart';
+import '../../design/components/grouped_list.dart';
 import '../../design/components/refresh.dart';
+import '../../design/components/toast.dart';
 import '../../design/tokens.dart';
 import '../../design/typography.dart';
 import '../../domain/models.dart';
@@ -16,7 +17,7 @@ import '../shared/resync.dart';
 import 'attendance_card.dart';
 import 'grades_cards.dart';
 import 'notification_settings.dart';
-import 'profile_cards.dart';
+import 'profile_header.dart';
 
 /// Who the student is, and how the semester is going.
 ///
@@ -25,13 +26,19 @@ import 'profile_cards.dart';
 /// nothing in Unify can change any of it, so there is no edit button anywhere
 /// on the screen.
 ///
-/// **Only what the portal actually said.** The two that have nowhere to get
-/// their data from are a footnote rather than two cards, and anything the
+/// **The photo leads.** A circle with the name under it, which shrinks into
+/// the top bar as the screen scrolls and stays there — see
+/// [ProfilePhotoHeader]. The facts that used to be stacked under it inside a
+/// card are a grouped list now, one fact to a row with its caption beneath it,
+/// which leaves the student's own name as the largest thing on their own
+/// screen.
+///
+/// **Only what the portal actually said.** The two cards that have nowhere to
+/// get their data from are a footnote rather than two cards, and anything the
 /// portal leaves out leaves no trace: there is no row that reads "Group: —",
-/// and the badge that said "Active" is gone — it told a student something
-/// they could already tell from being signed in, and it was the one chip on a
-/// screen with no other chips. See `docs/portal-api.md` for what is being
-/// asked for.
+/// and the badge that said "Active" is gone — it told a student something they
+/// could already tell from being signed in. See `docs/portal-api.md` for what
+/// is being asked for.
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key, this.onSignedOut});
 
@@ -48,27 +55,36 @@ class ProfileScreen extends ConsumerWidget {
     final StudentProfile? student =
         data?.student ?? ref.watch(sessionProvider).value?.student;
     final Grades grades = ref.watch(gradesProvider).value ?? const Grades();
+    final Uint8List? photo = ref.watch(studentPhotoProvider).value;
 
     return ColoredBox(
       color: UColor.bg,
-      child: ULargeTitleScaffold(
-        title: l10n.profileTitle,
+      child: CustomScrollView(
         slivers: <Widget>[
+          ProfilePhotoHeader(
+            // Before the first sync there may be no name — the tab's own word
+            // stands in rather than an empty bar.
+            name: student?.displayName ?? l10n.profileTitle,
+            subtitle: _trimmed(student?.group),
+            photo: photo,
+          ),
           URefreshControl(onRefresh: () => resync(ref)),
           SliverPadding(
             padding: EdgeInsets.fromLTRB(
               USpace.screenX,
-              USpace.s8,
+              USpace.s16,
               USpace.screenX,
               USpace.s40 + MediaQuery.paddingOf(context).bottom,
             ),
             sliver: SliverList(
               delegate: SliverChildListDelegate(<Widget>[
-                if (data != null && data.isOffline)
+                if (data != null && data.isOffline) ...<Widget>[
                   OfflineNote(
                     syncedAt: data.syncedAt,
                     now: ref.watch(nowProvider)(),
                   ),
+                  const SizedBox(height: USpace.s16),
+                ],
                 if (student != null) ...<Widget>[
                   _Identity(student: student, l10n: l10n),
                   const SizedBox(height: USpace.s16),
@@ -96,9 +112,7 @@ class ProfileScreen extends ConsumerWidget {
                   GradesCard(grades: grades.courses, l10n: l10n)
                 else if (grades.gpa.isEmpty)
                   Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: USpace.s4,
-                    ),
+                    padding: const EdgeInsets.symmetric(horizontal: USpace.s4),
                     child: Text(
                       grades.available
                           ? l10n.gradesNoneYet
@@ -124,77 +138,58 @@ class ProfileScreen extends ConsumerWidget {
   }
 }
 
-/// The photo, the name, the student code, and what they are studying.
-class _Identity extends ConsumerWidget {
+/// The value, or null when the portal said nothing worth putting on a row.
+String? _trimmed(String? value) {
+  final String text = (value ?? '').trim();
+  return text.isEmpty ? null : text;
+}
+
+/// What the portal knows about them, one fact to a row.
+///
+/// The student code earns the first row: it is what the university identifies
+/// them by, what every form and every exam hall asks for, and the only thing
+/// on the screen that says *which account* is signed in — which matters on a
+/// phone that has been handed to a friend. Tapping it copies it, because the
+/// next thing anybody does with a student code is type it into something else.
+///
+/// The group is not here: it is the line under the name on the photo, where a
+/// student recognises themselves by it. A fact shown twice on one screen is a
+/// fact the reader has to check for differences.
+class _Identity extends StatelessWidget {
   const _Identity({required this.student, required this.l10n});
 
   final StudentProfile student;
   final L l10n;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final Uint8List? photo = ref.watch(studentPhotoProvider).value;
-
-    return UProfileCard(
-      child: Column(
-        children: <Widget>[
-          UAvatar(
-            name: student.displayName,
-            photo: photo,
-            size: 120,
-            ring: true,
-          ),
-          const SizedBox(height: USpace.s16),
-          Text(
-            student.displayName,
-            style: UText.title1,
-            textAlign: TextAlign.center,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-          ),
-          const SizedBox(height: USpace.s4),
-          // The code they sign in with, in tabular figures so it reads as an
-          // identifier rather than as a word.
-          //
-          // **Kept, and quieted.** It earns its line: it is what the
-          // university identifies them by, what every form and every exam
-          // hall asks for, and the only thing on the screen that says *which
-          // account* is signed in — which matters on a phone that has been
-          // handed to a friend. What it had not earned was the accent colour
-          // at semibold directly under the name, which made the loudest thing
-          // on Profile a number the student already knows. Secondary grey
-          // says the same fact without competing with their own name for it.
-          Text(
-            student.username,
-            style: UText.subheadline
-                .copyWith(color: UColor.textSecondary)
-                .tabular,
-          ),
-          if (student.speciality case final String speciality) ...<Widget>[
-            const SizedBox(height: USpace.s16),
-            Text(
-              l10n.profileSpeciality(speciality),
-              style: UText.subheadline.copyWith(color: UColor.textSecondary),
-              textAlign: TextAlign.center,
-            ),
-          ],
-          if (student.year case final String year) ...<Widget>[
-            const SizedBox(height: 2),
-            Text(
-              l10n.profileCourse(year),
-              style: UText.subheadline.copyWith(color: UColor.textSecondary),
-              textAlign: TextAlign.center,
-            ),
-          ] else if (student.group case final String group) ...<Widget>[
-            const SizedBox(height: 2),
-            Text(
-              group,
-              style: UText.subheadline.copyWith(color: UColor.textSecondary),
-              textAlign: TextAlign.center,
-            ),
-          ],
-        ],
+  Widget build(BuildContext context) => UListSection(
+    children: <Widget>[
+      UDetailRow(
+        // The portal's own student id where it sent one, and what they signed
+        // in with where it did not — which on this portal is the same number
+        // anyway. The label is the one the university uses on every form and
+        // at every exam hall door, so the row reads as the thing a student is
+        // being asked for rather than as an app's internal name for them.
+        value: student.studentId ?? student.username,
+        caption: l10n.profileStudentId,
+        tabular: true,
+        onTap: () => _copy(context, student.studentId ?? student.username),
       ),
-    );
+      if (student.speciality case final String speciality)
+        UDetailRow(
+          value: speciality,
+          caption: l10n.profileSpeciality,
+          onTap: () => _copy(context, speciality),
+        ),
+      if (student.year case final String year)
+        UDetailRow(value: year, caption: l10n.profileCourse),
+    ],
+  );
+
+  Future<void> _copy(BuildContext context, String value) async {
+    await Clipboard.setData(ClipboardData(text: value));
+    if (context.mounted) {
+      showUToast(context, l10n.profileCopied, success: true);
+    }
   }
 }

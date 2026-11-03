@@ -61,8 +61,30 @@ final class PortalKeyRejected extends PortalFailure {
 
 /// No answer: no network, a timeout, or the portal is down. The app falls back
 /// to the cache and says "Offline".
+/// Why nothing answered.
+///
+/// The difference matters to exactly one reader — the student looking at a
+/// sign-in that failed — and it is the difference between "check your wifi"
+/// and "it is not you, try again in a minute". The client knows which it was
+/// at the moment it catches the exception and used to throw that away.
+enum PortalReach {
+  /// This phone could not get onto the network at all: DNS never resolved.
+  noNetwork,
+
+  /// The request went out and nothing came back in time, or the connection
+  /// was refused. The phone is online; the portal is not answering.
+  noAnswer,
+}
+
 final class PortalUnavailable extends PortalFailure {
-  const PortalUnavailable({super.detail, this.retryAfter});
+  const PortalUnavailable({
+    super.detail,
+    this.retryAfter,
+    this.reach = PortalReach.noAnswer,
+  });
+
+  /// Whose side of the wire the silence is on. See [PortalReach].
+  final PortalReach reach;
 
   /// What the portal asked to be waited, if it asked.
   ///
@@ -328,7 +350,18 @@ class PortalClient {
         lastFailure = const PortalUnavailable(detail: 'timed out');
         worthRetrying = false;
       } on SocketException catch (e) {
-        lastFailure = PortalUnavailable(detail: e.message);
+        // Dart writes "Failed host lookup" itself, whatever the platform
+        // underneath — so this is Dart's own wording being read back, not an
+        // OS message that changes with the phone. A name that will not
+        // resolve means this phone is not on a network; anything else here
+        // (refused, reset, unreachable) means it is, and the far end is the
+        // problem.
+        lastFailure = PortalUnavailable(
+          detail: e.message,
+          reach: e.message.contains('Failed host lookup')
+              ? PortalReach.noNetwork
+              : PortalReach.noAnswer,
+        );
       } on http.ClientException catch (e) {
         lastFailure = PortalUnavailable(detail: e.message);
       } on HandshakeException catch (e) {

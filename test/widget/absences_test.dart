@@ -34,10 +34,37 @@ void main() {
     expect(find.textContaining('Wednesday'), findsWidgets);
     expect(
       find.textContaining('MATH 201 Linear Algebra'),
-      findsOneWidget,
+      findsWidgets,
       reason: 'the subject sits under the day, with the teacher',
     );
     expect(find.textContaining('Dr. Elena Vasquez'), findsOneWidget);
+  });
+
+  testWidgets('and says which subjects they came out of', (
+    WidgetTester tester,
+  ) async {
+    // "Four" is a number; "four in Linear Algebra" is the thing a student can
+    // act on, and it is the first question anybody asks of the figure on
+    // Profile. The counts are the portal's own per-subject figures — the same
+    // rows that figure is summed from — so the breakdown adds up to it.
+    await pumpUnifyWithProviders(tester, const ProfileScreen());
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.tap(find.text('Which lessons'));
+    await tester.pumpAndSettle();
+
+    // Two sections, each saying which question it answers.
+    expect(find.text('By subject'), findsOneWidget);
+    expect(find.text('The one lesson'), findsOneWidget);
+
+    // One figure per subject, not a column of two: what was missed over what
+    // the subject has, in the space of a single line.
+    expect(
+      find.textContaining('1 / 44'),
+      findsOneWidget,
+      reason: 'the count and what it is out of, on one line',
+    );
+    expect(find.textContaining('missed'), findsNothing);
+    expect(find.textContaining('of 44 lessons'), findsNothing);
   });
 
   testWidgets('a row opens the lesson, as every other list does', (
@@ -52,7 +79,9 @@ void main() {
     await tester.tap(find.text('Which lessons'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.textContaining('MATH 201 Linear Algebra').first);
+    // The row in the list, not the subject's line in the breakdown above it:
+    // only one of the two names the teacher.
+    await tester.tap(find.textContaining('Dr. Elena Vasquez'));
     await tester.pumpAndSettle();
 
     expect(

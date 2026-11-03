@@ -12,6 +12,10 @@
   "@tabWeek": {
     "description": "Bottom tab label."
   },
+  "weekBackToToday": "Today",
+  "@weekBackToToday": {
+    "description": "Button in the Week header, shown only when the open day is not today. Jumps back to it."
+  },
   "eyebrowNow": "Now",
   "@eyebrowNow": {
     "description": "Eyebrow over the class happening right now. Shown uppercase."
@@ -274,19 +278,51 @@
   "@doneForToday": {
     "description": "Hero card after the last class."
   },
-  "tomorrowFirstAt": "Tomorrow at {time} · {subject}",
-  "@tomorrowFirstAt": {
-    "description": "Under 'You're done for today'.",
+  "todayAllPresent": "{count, plural, =1{1 of 1 marked present} other{{count} of {total} marked present}}",
+  "@todayAllPresent": {
+    "description": "Under “done for today”: the day's own register, when nothing was missed.",
     "placeholders": {
-      "time": {
-        "type": "String",
-        "example": "08:00"
+      "count": {
+        "type": "int",
+        "example": "3"
       },
-      "subject": {
-        "type": "String",
-        "example": "Linear Algebra"
+      "total": {
+        "type": "int",
+        "example": "3"
       }
     }
+  },
+  "todayMissedCount": "{count, plural, =1{1 of {total} missed} other{{count} of {total} missed}}",
+  "@todayMissedCount": {
+    "description": "Under “done for today”, when the register marks an absence. The fact worth leading with.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "1"
+      },
+      "total": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "todayPartlyMarked": "{marked} of {total} marked so far",
+  "@todayPartlyMarked": {
+    "description": "Under “done for today”, when some lessons have a register entry and some do not.",
+    "placeholders": {
+      "marked": {
+        "type": "int",
+        "example": "2"
+      },
+      "total": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "todayNothingMarked": "Nothing marked yet",
+  "@todayNothingMarked": {
+    "description": "Under “done for today”, when no teacher has filled the register in. Most of a day looks like this."
   },
   "tomorrowSummary": "{count, plural, =1{1 class · {time} · {subject}} other{{count} classes · first at {time} · {subject}}}",
   "@tomorrowSummary": {
@@ -596,15 +632,19 @@
   },
   "signInOffline": "No connection. Check your internet and try again.",
   "@signInOffline": {
-    "description": "Shown when nothing answered: no network, or the portal is unreachable."
+    "description": "Shown when the phone could not reach the network at all — DNS never resolved. The student's own connection is the thing to look at."
   },
-  "signInBlocked": "Couldn't sign in. Please try again.",
+  "signInPortalSilent": "The portal isn't answering. Your details are fine — try again in a minute.",
+  "@signInPortalSilent": {
+    "description": "Shown when the phone is online but the portal timed out or refused the connection. Says plainly that nothing the student typed is wrong, because the old wording sent them hunting for a typo."
+  },
+  "signInBlocked": "The portal turned Unify away, not you. Try again in a minute.",
   "signInNoKey": "Couldn't sign in. Please try again.",
   "@signInNoKey": {
     "description": "Shown when the app was built with an empty PORTAL_API_KEY. Unreachable in any normal build since the key has a default; it reads like any other failure rather than showing a student a build instruction."
   },
   "@signInBlocked": {
-    "description": "Shown when the portal refuses the app itself, or sends a reply the app cannot read. Not the student's fault, and nothing they can act on, so it says the plain thing rather than naming a server."
+    "description": "Shown when the portal refused the app itself — a withdrawn key, or a reply the app could not read. Never the student's fault, and it has to say so: “Couldn’t sign in” reads as a wrong password."
   },
   "signInShowPassword": "Show password",
   "@signInShowPassword": {
@@ -625,10 +665,6 @@
   "settingsSignOutTitle": "Sign out?",
   "@settingsSignOutTitle": {
     "description": "Title of the sign-out confirmation sheet."
-  },
-  "settingsSignOutBody": "Your timetable and marks are removed from this phone. Signing in again brings them back.",
-  "@settingsSignOutBody": {
-    "description": "Body of the sign-out confirmation sheet."
   },
   "lessonAdded": "Added",
   "@lessonAdded": {
@@ -738,25 +774,25 @@
   "@updatesLinkFailed": {
     "description": "Shown when the phone has nothing to open a URL with."
   },
-  "profileSpeciality": "Speciality: {value}",
-  "@profileSpeciality": {
-    "description": "The student’s speciality, code and name together.",
-    "placeholders": {
-      "value": {
-        "type": "String",
-        "example": "310304-BENF Computer science"
-      }
-    }
+  "profileStudentId": "Student ID",
+  "@profileStudentId": {
+    "description": "Caption under the student's ID on Profile — what the university identifies them by, and what every form asks for. The value sits above it."
   },
-  "profileCourse": "Course: {value}",
+  "profileSpeciality": "Speciality",
+  "@profileSpeciality": {
+    "description": "Caption under the student’s speciality — its code and name together — on the Profile info row."
+  },
+  "profileCourse": "Course",
   "@profileCourse": {
-    "description": "Which year of their speciality the student is in.",
-    "placeholders": {
-      "value": {
-        "type": "String",
-        "example": "2"
-      }
-    }
+    "description": "Caption under which year of their speciality the student is in."
+  },
+  "profileCopied": "Copied",
+  "@profileCopied": {
+    "description": "Toast shown after tapping an info row on Profile copies its value to the clipboard."
+  },
+  "profilePhoto": "Profile photo",
+  "@profilePhoto": {
+    "description": "Screen-reader label for the student’s photo, and for the full-screen view tapping it opens."
   },
   "absenceHoursTitle": "Absence hours this semester",
   "@absenceHoursTitle": {
@@ -846,9 +882,9 @@
   "@absencesScreenTitle": {
     "description": "Title of the screen listing every lesson a student was marked absent from."
   },
-  "absencesSubjectCount": "{count, plural, =1{1 lesson} other{{count} lessons}}",
+  "absencesSubjectCount": "{count, plural, =1{1 missed} other{{count} missed}}",
   "@absencesSubjectCount": {
-    "description": "How many lessons were missed in one subject, beside the subject's name.",
+    "description": "How many lessons were missed in one subject, on the breakdown at the top of the Absences screen. The line under it says what that is out of, so this one does not repeat the word.",
     "placeholders": {
       "count": {
         "type": "int"
@@ -951,53 +987,93 @@
       }
     }
   },
-  "skipPlanTitle": "Days ahead",
-  "@skipPlanTitle": {
-    "description": "Header of the list of upcoming teaching days."
+  "absencesBySubjectTitle": "By subject",
+  "@absencesBySubjectTitle": {
+    "description": "Header over the per-subject totals at the top of the Absences screen."
   },
-  "skipPlanHint": "Tap a day to count it as missed.",
-  "@skipPlanHint": {
-    "description": "Explains that the rows below are a calculator, not a record."
-  },
-  "skipDayLessons": "{count, plural, =1{1 lesson} other{{count} lessons}}",
-  "@skipDayLessons": {
-    "description": "What one day would cost against the allowance.",
+  "absencesEveryOne": "{count, plural, =1{The one lesson} other{All {count} lessons}}",
+  "@absencesEveryOne": {
+    "description": "Header over the dated list on the Absences screen, under the per-subject totals. Says how many rows follow.",
     "placeholders": {
       "count": {
         "type": "int",
-        "example": "4"
+        "example": "7"
       }
     }
   },
-  "skipWouldLeave": "Miss those and you are at {used} of {limit}",
-  "@skipWouldLeave": {
-    "description": "The live total while days are selected.",
+  "absencesSubjectOf": "of {total} lessons",
+  "@absencesSubjectOf": {
+    "description": "Under a subject's absence count: how many lessons that subject has this semester, so one missed in twelve reads differently from one in sixty.",
     "placeholders": {
-      "used": {
-        "type": "String",
-        "example": "34"
-      },
-      "limit": {
+      "total": {
         "type": "int",
-        "example": "48"
+        "example": "32"
       }
     }
   },
-  "skipWouldPass": "That would put you past the limit.",
-  "@skipWouldPass": {
-    "description": "Warning when the selected days would exceed the allowance."
+  "skipPaceTitle": "A pace that lasts",
+  "@skipPaceTitle": {
+    "description": "Title of the card that spreads the remaining allowance over the teaching days ahead."
   },
-  "skipClear": "Clear",
-  "@skipClear": {
-    "description": "Deselects every day in the calculator."
+  "skipPaceNone": "Nothing left to spend",
+  "@skipPaceNone": {
+    "description": "The pace card when the allowance is already used up."
   },
-  "skipToday": "Today",
-  "@skipToday": {
-    "description": "Row label for the current date in the calculator."
+  "skipPaceDaily": "{count, plural, =1{1 lesson a day} other{{count} lessons a day}}",
+  "@skipPaceDaily": {
+    "description": "The pace when the allowance stretches to at least one lesson on every teaching day.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
   },
-  "skipTomorrow": "Tomorrow",
-  "@skipTomorrow": {
-    "description": "Row label for the next date in the calculator."
+  "skipPaceNearlyDaily": "Nearly 1 lesson a day",
+  "@skipPaceNearlyDaily": {
+    "description": "The pace when the allowance buys between half a lesson and a whole one each teaching day. Saying “1 a day” would be more than it buys and “1 every 2 days” barely half of it."
+  },
+  "skipPaceEvery": "1 lesson every {days} teaching days",
+  "@skipPaceEvery": {
+    "description": "The pace when the allowance does not stretch to one a day. Always two days or more.",
+    "placeholders": {
+      "days": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "skipPaceAll": "Every lesson left",
+  "@skipPaceAll": {
+    "description": "The pace when the allowance covers every lesson between now and the horizon."
+  },
+  "skipPaceUntilSemester": "until the semester ends on {date}",
+  "@skipPaceUntilSemester": {
+    "description": "Names the horizon the pace is worked out to.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "20 December"
+      }
+    }
+  },
+  "skipPaceWindow": "{lessons} lessons across {days} teaching days",
+  "@skipPaceWindow": {
+    "description": "What the pace is spread over: the lessons and days the portal has published between now and the horizon.",
+    "placeholders": {
+      "lessons": {
+        "type": "int",
+        "example": "64"
+      },
+      "days": {
+        "type": "int",
+        "example": "32"
+      }
+    }
+  },
+  "skipPaceHint": "Spread evenly. Miss more than that on one day and the rest get tighter.",
+  "@skipPaceHint": {
+    "description": "Says what the pace assumes, so nobody reads it as a quota per day that resets."
   },
   "skipNothingAhead": "No more lessons ahead",
   "@skipNothingAhead": {

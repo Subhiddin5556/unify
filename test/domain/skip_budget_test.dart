@@ -228,20 +228,35 @@ void main() {
       // 6 left covers the 3 and the 2, and not the 4 — which an average of
       // three lessons a day would have called two days as well, by luck. The
       // third day is the one that shows the difference.
-      expect(affordableDays(const SkipBudget(used: 42, limit: 48), threeDays()), 2);
-      expect(affordableDays(const SkipBudget(used: 39, limit: 48), threeDays()), 3);
+      expect(
+        affordableDays(const SkipBudget(used: 42, limit: 48), threeDays()),
+        2,
+      );
+      expect(
+        affordableDays(const SkipBudget(used: 39, limit: 48), threeDays()),
+        3,
+      );
     });
 
     test('does not round a part-day up', () {
       // 4 left pays for the 3 but not the 2 that follows it. Half a day off
       // is not a day off, and rounding up is how a student ends up one over
       // on the strength of this screen.
-      expect(affordableDays(const SkipBudget(used: 44, limit: 48), threeDays()), 1);
+      expect(
+        affordableDays(const SkipBudget(used: 44, limit: 48), threeDays()),
+        1,
+      );
     });
 
     test('is none when there is nothing left', () {
-      expect(affordableDays(const SkipBudget(used: 48, limit: 48), threeDays()), 0);
-      expect(affordableDays(const SkipBudget(used: 60, limit: 48), threeDays()), 0);
+      expect(
+        affordableDays(const SkipBudget(used: 48, limit: 48), threeDays()),
+        0,
+      );
+      expect(
+        affordableDays(const SkipBudget(used: 60, limit: 48), threeDays()),
+        0,
+      );
     });
 
     test('is none when there are no days ahead', () {
@@ -273,6 +288,94 @@ void main() {
       final TimetableData sent = _data(const <DatedLesson>[], limit: 36);
       expect(sent.effectiveAbsenceLimit, 36);
       expect(sent.absenceLimitIsFromPortal, isTrue);
+    });
+  });
+
+  group('the pace that makes it last', () {
+    /// Four weeks of Mondays and Tuesdays, two lessons each.
+    List<DatedLesson> fortnightly() => <DatedLesson>[
+      for (int week = 0; week < 4; week++)
+        for (final int day in <int>[5, 6])
+          for (final int hour in <int>[8, 9])
+            _lesson(DateTime(2026, 10, day + week * 7), hour),
+    ];
+
+    SkipPace pace({required double used, int limit = 48, DateTime? until}) =>
+        skipPace(
+          budget: SkipBudget(used: used, limit: limit),
+          data: _data(fortnightly()),
+          from: DateTime(2026, 10, 5, 7),
+          until: until ?? DateTime(2026, 10, 27),
+        );
+
+    test('counts the teaching days and the lessons in them', () {
+      final SkipPace ahead = pace(used: 30);
+      // Eight teaching days, two lessons apiece.
+      expect(ahead.days, 8);
+      expect(ahead.lessons, 16);
+      expect(ahead.remaining, 18);
+    });
+
+    test('a rate per day is rounded down, never up', () {
+      // 18 left over 8 days is 2.25 a day. A student acting on "two a day"
+      // finishes inside the limit; one acting on a rounded-up three does not.
+      final SkipPace ahead = pace(used: 30);
+      expect(ahead.isDaily, isTrue);
+      expect(ahead.lessonsPerDay, 2);
+    });
+
+    test('and under one a day it becomes a gap between days', () {
+      // 1 left over 8 days is one lesson in the whole window.
+      final SkipPace ahead = pace(used: 47);
+      expect(ahead.isDaily, isFalse);
+      expect(ahead.isNearlyDaily, isFalse);
+      expect(ahead.daysPerLesson, 8);
+    });
+
+    test('between half a lesson and a whole one gets its own words', () {
+      // 7 left over 8 days is seven eighths of a lesson a day. "1 a day" is
+      // more than that buys; "1 every 2 days" is barely half of it. Flooring
+      // to two was telling a student to ration twice as hard as the
+      // arithmetic asks, which is its own kind of wrong.
+      final SkipPace tight = pace(used: 41);
+      expect(tight.isDaily, isFalse);
+      expect(tight.isNearlyDaily, isTrue);
+    });
+
+    test('and under half a lesson a day is a gap of two days or more', () {
+      // 4 left over 8 days is exactly half, which still counts as nearly
+      // daily; 3 over 8 is not, and floors to one lesson every two days.
+      expect(pace(used: 44).isNearlyDaily, isTrue);
+
+      final SkipPace sparse = pace(used: 45);
+      expect(sparse.isNearlyDaily, isFalse);
+      expect(sparse.daysPerLesson, greaterThanOrEqualTo(2));
+    });
+
+    test('an allowance bigger than what is left is not a rate', () {
+      final SkipPace ahead = pace(used: 0, limit: 5000);
+      expect(ahead.coversEverything, isTrue);
+    });
+
+    test('nothing left is nothing left, at any horizon', () {
+      final SkipPace ahead = pace(used: 48);
+      expect(ahead.isSpent, isTrue);
+      expect(ahead.lessonsPerDay, 0);
+      expect(ahead.daysPerLesson, 0);
+    });
+
+    test('a horizon with no teaching days in it says so', () {
+      // The weekend before term, or a midterm that starts tomorrow.
+      final SkipPace ahead = pace(used: 10, until: DateTime(2026, 10, 4));
+      expect(ahead.isEmpty, isTrue);
+    });
+
+    test('a shorter horizon is a tighter pace', () {
+      // The same allowance to the midterm rather than to December.
+      final SkipPace toMidterm = pace(used: 30, until: DateTime(2026, 10, 13));
+      final SkipPace toEnd = pace(used: 30);
+      expect(toMidterm.days, lessThan(toEnd.days));
+      expect(toMidterm.lessonsPerDay, greaterThan(toEnd.lessonsPerDay));
     });
   });
 }

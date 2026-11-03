@@ -137,6 +137,21 @@ abstract final class UIcons {
     fontFamily: 'Phosphor',
     matchTextDirection: true,
   );
+  static const IconData remind = IconData(
+    0xe5e8,
+    fontFamily: 'Phosphor',
+    matchTextDirection: true,
+  );
+  static const IconData send = IconData(
+    0xe398,
+    fontFamily: 'Phosphor',
+    matchTextDirection: true,
+  );
+  static const IconData privacy = IconData(
+    0xe40c,
+    fontFamily: 'Phosphor',
+    matchTextDirection: true,
+  );
   static const IconData warning = IconData(
     0xe4e2,
     fontFamily: 'Phosphor',
@@ -284,6 +299,21 @@ abstract final class UIconsFill {
   );
   static const IconData updates = IconData(
     0xe0ce,
+    fontFamily: 'PhosphorFill',
+    matchTextDirection: true,
+  );
+  static const IconData remind = IconData(
+    0xe5e8,
+    fontFamily: 'PhosphorFill',
+    matchTextDirection: true,
+  );
+  static const IconData send = IconData(
+    0xe398,
+    fontFamily: 'PhosphorFill',
+    matchTextDirection: true,
+  );
+  static const IconData privacy = IconData(
+    0xe40c,
     fontFamily: 'PhosphorFill',
     matchTextDirection: true,
   );

@@ -37,9 +37,19 @@ final class SignInUnknownUser extends SignInResult {
   const SignInUnknownUser();
 }
 
-/// Nothing answered: no network, or the portal is down. Worth trying again.
+/// Nothing answered. Worth trying again, and never the student's doing.
+///
+/// [offline] separates the two reasons, because the useful next move is not
+/// the same: a phone with no network needs the student to do something about
+/// the network, and a portal that will not answer needs them to wait. Both
+/// used to arrive as "No connection. Check your internet and try again." —
+/// which sends somebody to their wifi settings while the university's server
+/// is the thing that is down.
 final class SignInUnavailable extends SignInResult {
-  const SignInUnavailable();
+  const SignInUnavailable({required this.offline});
+
+  /// True when this phone could not reach the network at all.
+  final bool offline;
 }
 
 /// The portal refused Unify rather than the student — a withdrawn API key, or

@@ -364,11 +364,29 @@ It was Android-only code until 1.3.0, and an iPhone silently received nothing.*
 ./build.sh
 ```
 
-Lands at `build/app/outputs/flutter-apk/app-release.apk`, about 60 MB. Whoever
-installs it has to allow "install unknown apps" once, needs their own portal ID
-and password, and has to be on a network that can reach `portal.dii.tj`.
+**Send `build/share/unify-<version>+<build>.apk`** — about 60 MB. Flutter's own
+output is still at `build/app/outputs/flutter-apk/app-release.apk`; the copy in
+`build/share/` is the same file under a name that says which build it is, and
+it is the one to attach to a chat. That name is the whole point: every build
+Flutter writes is called `app-release.apk`, so last week's copy in somebody's
+Downloads is indistinguishable from today's, and installing the wrong one looks
+exactly like a build that changed nothing. The five most recent are kept and
+older ones are deleted.
 
-Most of that size is one copy of the Flutter engine per processor type. For a
+Whoever installs it has to allow "install unknown apps" once for whatever app
+the file arrived in, needs their own portal ID and password, and has to be on a
+network that can reach `portal.dii.tj`. It installs straight over the copy
+already on the phone and keeps its data — no adb, no USB debugging, nothing to
+turn on beforehand.
+
+**Checking what somebody is running:** Profile → About shows `v1.2.0 (14)`. The
+number in brackets is the build, and it matches the one in the filename.
+
+If an install fails with "App not installed", the copy on the phone was signed
+with a different key — a debug build where this is a release one. Android will
+not replace it: uninstall Unify on the phone first, which erases its data.
+
+Most of the 60 MB is one copy of the Flutter engine per processor type. For a
 much smaller file:
 
 ```bash
@@ -376,7 +394,8 @@ much smaller file:
 ```
 
 Three APKs of roughly 20 MB each. `app-arm64-v8a-release.apk` is the one almost
-every phone made since 2017 wants.
+every phone made since 2017 wants, and it is the one copied into
+`build/share/`.
 
 ### Before Google Play
 

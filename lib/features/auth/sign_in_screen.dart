@@ -10,8 +10,10 @@ import '../../design/components/buttons.dart';
 import '../../design/components/text_field.dart';
 import '../../design/components/toggle.dart';
 import '../../design/haptics.dart';
+import '../../design/icons.dart';
 import '../../design/logo.dart';
 import '../../design/motion.dart';
+import '../../design/squircle.dart';
 import '../../design/tokens.dart';
 import '../../design/typography.dart';
 import '../../l10n/app_localizations.dart';
@@ -57,6 +59,15 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
   /// problem. Sits above the button, where a message about the whole form
   /// belongs.
   String? _formError;
+
+  /// Whether [_formError] is about something the student typed.
+  ///
+  /// A wrong password is red text: it is theirs to fix, and red is how this
+  /// app says so. A portal that will not answer is not — and shown in the
+  /// same red, in the same place, it reads as one more thing they got wrong,
+  /// which is what sent people hunting for a typo during an outage. The same
+  /// sentence in a quiet tinted notice says "wait, don't retype".
+  bool _formErrorIsMine = true;
 
   /// A last line under the spinner.
   ///
@@ -207,12 +218,15 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
         _fail(username: l10n.signInNoSuchUser);
       case SignInRejected():
         _fail(password: l10n.signInWrongPassword);
-      case SignInUnavailable():
-        _fail(form: l10n.signInOffline);
+      case SignInUnavailable(offline: final bool offline):
+        _fail(
+          form: offline ? l10n.signInOffline : l10n.signInPortalSilent,
+          mine: false,
+        );
       case SignInBlocked():
-        _fail(form: l10n.signInBlocked);
+        _fail(form: l10n.signInBlocked, mine: false);
       case SignInNoKey():
-        _fail(form: l10n.signInNoKey);
+        _fail(form: l10n.signInNoKey, mine: false);
     }
   }
 
@@ -233,7 +247,12 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
   /// Every way out of [_submit] that is not a successful sign-in comes through
   /// here, which is what makes "the button always stops spinning" one line to
   /// check rather than six.
-  void _fail({String? username, String? password, String? form}) {
+  void _fail({
+    String? username,
+    String? password,
+    String? form,
+    bool mine = true,
+  }) {
     if (!mounted) {
       return;
     }
@@ -243,6 +262,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
       _usernameError = username;
       _passwordError = password;
       _formError = form;
+      _formErrorIsMine = mine;
     });
   }
 
@@ -380,10 +400,12 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
             padding: const EdgeInsets.only(bottom: USpace.s12),
             child: Semantics(
               liveRegion: true,
-              child: Text(
-                _formError!,
-                style: UText.footnote.copyWith(color: UColor.danger),
-              ),
+              child: _formErrorIsMine
+                  ? Text(
+                      _formError!,
+                      style: UText.footnote.copyWith(color: UColor.danger),
+                    )
+                  : _NotYourFault(message: _formError!),
             ),
           ),
         UPrimaryButton(
@@ -429,6 +451,42 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
             ),
           ],
         ),
+      ),
+    ),
+  );
+}
+
+/// A failure that is nobody's doing: the network, or the portal.
+///
+/// Tinted rather than red, with the offline mark beside it — the chip
+/// treatment `docs/design-system.md` describes, in the brand's blue because
+/// blue is the app's word for information. Red here would be the fourth red
+/// thing on a screen whose other three mean "you typed this wrong".
+class _NotYourFault extends StatelessWidget {
+  const _NotYourFault({required this.message});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: ShapeDecoration(
+      color: UColor.tint(UColor.next),
+      shape: USquircle.border(URadius.chip),
+    ),
+    child: Padding(
+      padding: const EdgeInsets.all(USpace.s12),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          const Icon(UIcons.offline, size: 18, color: UColor.next),
+          const SizedBox(width: USpace.s8),
+          Expanded(
+            child: Text(
+              message,
+              style: UText.footnote.copyWith(color: UColor.textPrimary),
+            ),
+          ),
+        ],
       ),
     ),
   );

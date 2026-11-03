@@ -1,5 +1,8 @@
+import 'package:meta/meta.dart';
+
 import 'models/attendance.dart';
 import 'models/dated_lesson.dart';
+import 'models/resolved_day.dart';
 
 /// Counts a semester of lessons into one entry per subject.
 ///
@@ -151,5 +154,107 @@ CourseAttendance _sum(List<CourseAttendance> subjects) {
     excused: excused,
     notMarked: notMarked,
     total: total,
+  );
+}
+
+/// What the headline figure is made of: absences per subject, worst first.
+///
+/// The number on Profile is one sum, and the question straight after it is
+/// *where* — four in one subject is a different semester from one in each of
+/// four. The portal already sends the breakdown; this is it, ordered so the
+/// subject a student needs to do something about is the first row.
+///
+/// **The same rows the figure is summed from**, by the rule in
+/// [overallAttendance]: the portal's own where it sent any, the app's count
+/// off the timetable where it sent none. Mixing the two would list subjects
+/// adding up to more than the figure above them, which is the one thing a
+/// breakdown must never do.
+///
+/// Subjects with nothing missed are left out. A list of eight subjects with
+/// "0" against six of them buries the two that matter, and "nothing missed in
+/// Biology" is not news a student is looking for here.
+List<CourseAttendance> absencesBySubject(List<CourseAttendance> subjects) {
+  final List<CourseAttendance> official = <CourseAttendance>[
+    for (final CourseAttendance subject in subjects)
+      if (subject.fromPortal) subject,
+  ];
+  final List<CourseAttendance> counted = official.isEmpty ? subjects : official;
+
+  final List<CourseAttendance> missed = <CourseAttendance>[
+    for (final CourseAttendance subject in counted)
+      if (subject.absences > 0) subject,
+  ];
+  missed.sort((CourseAttendance a, CourseAttendance b) {
+    final int byAbsences = b.absences.compareTo(a.absences);
+    // Alphabetical inside a tie, so the order never shuffles between syncs.
+    return byAbsences != 0 ? byAbsences : a.label.compareTo(b.label);
+  });
+  return List<CourseAttendance>.unmodifiable(missed);
+}
+
+/// What the register says about one day, once it is over.
+///
+/// Today's own lessons, counted. The ticks are already down the right of the
+/// timeline, and counting them off a list is work the screen can do: "3 of 3
+/// marked present" is the sentence a student wants at the end of a day, and
+/// "1 of 3 missed" is the one they need.
+@immutable
+final class DayRegister {
+  const DayRegister({
+    required this.present,
+    required this.absent,
+    required this.late,
+    required this.excused,
+    required this.total,
+  });
+
+  final int present;
+  final int absent;
+  final int late;
+  final int excused;
+
+  /// Every lesson of the day that was not cancelled.
+  final int total;
+
+  /// Lessons with a decision recorded against them.
+  int get marked => present + absent + late + excused;
+
+  /// Lessons the student was counted at. Late included: they were there.
+  int get attended => present + late;
+
+  /// Nothing has been filled in. Most of a day looks like this until the
+  /// teachers get to it, which is why it is a state and not a zero.
+  bool get isUnmarked => marked == 0;
+
+  /// The one fact worth leading with.
+  bool get hasMissed => absent > 0;
+}
+
+/// Counts [day]'s lessons. Cancelled ones are not anybody's to attend.
+DayRegister registerFor(ResolvedDay day) {
+  int present = 0;
+  int absent = 0;
+  int late = 0;
+  int excused = 0;
+  for (final ResolvedLesson lesson in day.active) {
+    switch (lesson.status) {
+      case AttendanceStatus.present:
+        present++;
+      case AttendanceStatus.absent:
+        absent++;
+      case AttendanceStatus.late:
+        late++;
+      case AttendanceStatus.excused:
+        excused++;
+      case AttendanceStatus.notMarked:
+        break;
+    }
+  }
+  return DayRegister(
+    present: present,
+    absent: absent,
+    late: late,
+    excused: excused,
+    total: day.active.length,
   );
 }

@@ -71,10 +71,7 @@ class AttendanceCard extends StatelessWidget {
           ),
           // The number is only ever half the question. The other half is
           // *which ones*, and the register has it on every lesson already.
-          _Opens(
-            label: l10n.absencesOpen,
-            onTap: () => openAbsences(context),
-          ),
+          _Opens(label: l10n.absencesOpen, onTap: () => openAbsences(context)),
           // And the question after that one, which is the only one a student
           // can still act on: what the rest of the allowance buys.
           _Opens(
@@ -191,10 +188,7 @@ class _Opens extends StatelessWidget {
         child: Row(
           children: <Widget>[
             Expanded(
-              child: Text(
-                label,
-                style: UText.body.copyWith(color: UColor.now),
-              ),
+              child: Text(label, style: UText.body.copyWith(color: UColor.now)),
             ),
             const Icon(UIcons.chevron, size: 18, color: UColor.now),
           ],

@@ -245,6 +245,25 @@ export FLUTTER_SUPPRESS_ANALYTICS=true
 
 readonly PUBSPEC='pubspec.yaml'
 
+# Can this machine even do what was asked? Asked *here*, before the version is
+# touched, because the numbering below rewrites pubspec.yaml — and a run that
+# dies two steps later has still spent a build number to find out it was on
+# the wrong operating system. `./build.sh iphone` on Linux used to cost one
+# every time somebody tried it, which is how 15 became 18 without a single
+# build being made.
+if [[ "$TARGETS_IOS" == true && "$(uname -s)" != Darwin ]]; then
+  die "iOS needs macOS.
+
+  Apple's toolchain only runs there — there is no cross-compiler, and this is
+  not a Flutter limitation to work around. The options are a Mac with Xcode, a
+  hosted Mac (Codemagic, or a macos runner on GitHub Actions), or borrowing one
+  long enough to build.
+
+  Everything else in this project works here: ./build.sh, ./build.sh test.
+
+  Nothing was changed: pubspec.yaml still reads $(grep -m1 '^version:' "$PUBSPEC")."
+fi
+
 # `test` and `doctor` build nothing, so there is nothing to number.
 case "$MODE" in
   test|doctor) readonly NUMBERS_BUILD=false ;;
@@ -302,6 +321,25 @@ BUILD_DEFINES=(
 # the file above", with a four-day-old debug APK sitting at the top of it.
 readonly BUILD_MARKER="$(mktemp -t unify-build.XXXXXX)"
 trap 'rm -f "$BUILD_MARKER"' EXIT
+
+# Where a build goes to be sent to somebody.
+#
+# `flutter build apk` always writes the same name, app-release.apk, and that
+# is what makes a copy sitting in somebody's Downloads from last week
+# indistinguishable from the one just built. The reported symptom is always
+# the same and never looks like a file problem: "I built it and nothing
+# changed" -- because the file that got tapped was the old one, and the app
+# that opened was the old one.
+#
+# So every Android build also lands here under its own version:
+# build/share/unify-1.2.0+14.apk. Two builds can sit in a chat, a Drive folder
+# or a Downloads list without either being a guess, and whoever installs one
+# can read what they are about to install off the name.
+readonly SHARE_DIR='build/share'
+
+# How many of those to keep. They are ~60 MB each, and the ones worth having
+# are the handful somebody might still be running.
+readonly SHARE_KEEP=5
 
 # --- 5. the project's own dependencies ----------------------------------------
 
@@ -453,6 +491,27 @@ built_bundle() {
   echo
 }
 
+# Copies $1 to build/share/ under this build's version. Prints the path.
+shareable() {
+  local source="$1" copy="$SHARE_DIR/unify-$APP_VERSION+$BUILD_NUMBER.apk"
+
+  mkdir -p "$SHARE_DIR" || return 1
+  # Same filesystem, so this is quick; a copy rather than a move because
+  # `flutter build` and everything downstream of it still expect the APK
+  # where Flutter put it.
+  cp -f "$source" "$copy" || return 1
+
+  # Oldest first out of the folder, newest SHARE_KEEP kept. Nothing here is
+  # precious -- build/ is rebuilt from source and is not in git -- but a
+  # folder that only grows is a folder somebody has to remember to empty.
+  local old
+  while IFS= read -r old; do
+    [[ -n "$old" ]] && rm -f "$old"
+  done < <(ls -1t "$SHARE_DIR"/unify-*.apk 2>/dev/null | tail -n "+$((SHARE_KEEP + 1))")
+
+  printf '%s' "$copy"
+}
+
 built() {
   check_kept_resources
 
@@ -476,24 +535,47 @@ built() {
   and is not what you just asked for."
   fi
 
+  # The one to send. From fresh[0] in every case: on a split build that is
+  # the arm64 APK, which is the one almost every phone takes.
+  local share
+  share="$(shareable "${fresh[0]}")" || share=''
+
   step 'Done'
   note "version $APP_VERSION ($BUILD_NUMBER), built $BUILD_STAMP"
+  if [[ -n "$share" ]]; then
+    printf '  %s✓%s %s %s(%s)%s\n' "$GREEN" "$RESET" "$share" \
+      "$DIM" "$(du -h "$share" | cut -f1)" "$RESET"
+  fi
   for apk in "${fresh[@]}"; do
-    printf '  %s✓%s %s %s(%s)%s\n' "$GREEN" "$RESET" "$apk" \
+    printf '  %s·%s %s %s(%s, what Flutter wrote)%s\n' "$DIM" "$RESET" "$apk" \
       "$DIM" "$(du -h "$apk" | cut -f1)" "$RESET"
   done
   echo
 
-  if [[ ${#fresh[@]} -eq 1 ]]; then
-    note "install it with:  adb install -r ${fresh[0]}"
-  else
-    note 'install the one for your phone, arm64-v8a on almost every phone:'
-    note "  adb install -r ${fresh[0]}"
+  if [[ -n "$share" ]]; then
+    note 'send that first file -- Telegram, Drive, a cable, anything. No adb,'
+    note 'no USB debugging, and nothing to set up on the phone beforehand.'
+    note 'the version is in its name, so a copy of last week in somebody'"'"'s'
+    note 'Downloads can never be mistaken for this one.'
+    echo
+    note 'on the phone: open the file, allow installing from whatever app it'
+    note 'arrived in when asked, then Install. It replaces the copy already'
+    note 'there and keeps its data.'
+    note 'to check what is running: Profile -> About shows'
+    note "  Unify  v$APP_VERSION ($BUILD_NUMBER)"
+    echo
   fi
-  note 'if that fails with INSTALL_FAILED_UPDATE_INCOMPATIBLE, the copy on the'
-  note 'phone was signed with a different key -- a debug build where this is a'
-  note 'release one, or the other way round. Android will not replace it:'
-  note '  adb uninstall com.application.unify    (this erases its data)'
+
+  if [[ ${#fresh[@]} -gt 1 ]]; then
+    note 'a split build: the file above is arm64-v8a, which is almost every'
+    note 'phone. The others are beside it, for the ones it is not.'
+  fi
+  note "with a cable and adb, if you ever want it:  adb install -r ${fresh[0]}"
+  note 'if an install fails with "App not installed" or'
+  note 'INSTALL_FAILED_UPDATE_INCOMPATIBLE, the copy on the phone was signed'
+  note 'with a different key -- a debug build where this is a release one, or'
+  note 'the other way round. Android will not replace it: uninstall Unify on'
+  note 'the phone first, which erases its data.'
 
   if [[ ${#stale[@]} -gt 0 ]]; then
     echo

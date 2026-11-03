@@ -77,6 +77,16 @@ TimetableData _withAbsences({
   absenceLimit: limit,
 );
 
+/// Scrolls [finder] into view.
+///
+/// Profile opens on a photo that fills the top of the display, so everything
+/// past the attendance card starts below the fold and is not built until it is
+/// scrolled to — which is also the only way a student reaches it.
+Future<void> _scrollTo(WidgetTester tester, Finder finder) async {
+  await tester.scrollUntilVisible(finder, 300);
+  await tester.pumpAndSettle();
+}
+
 Future<void> _pump(WidgetTester tester, {TimetableData? data}) async {
   await pumpUnifyWithProviders(
     tester,
@@ -128,11 +138,13 @@ void main() {
     // The badge that used to sit here is gone: it told a student something
     // they could already tell from being signed in.
     expect(find.text('Active'), findsNothing);
-    expect(
-      find.text('Speciality: 310304-BENF Computer science'),
-      findsOneWidget,
-    );
-    expect(find.text('Course: 2'), findsOneWidget);
+    // Each fact on its own row, the value above and what it is underneath —
+    // the shape Telegram's profile uses, and the one that stops a screen
+    // reader announcing "Speciality colon" at a student.
+    expect(find.text('310304-BENF Computer science'), findsOneWidget);
+    expect(find.text('Speciality'), findsOneWidget);
+    expect(find.text('2'), findsOneWidget);
+    expect(find.text('Course'), findsOneWidget);
   });
 
   testWidgets('and none of those lines appear when it does not', (
@@ -141,9 +153,10 @@ void main() {
     await _pump(tester);
 
     // A "Speciality: —" row would be the app admitting it does not know, in
-    // the one place a student looks to see themselves.
-    expect(find.textContaining('Speciality:'), findsNothing);
-    expect(find.textContaining('Course:'), findsNothing);
+    // the one place a student looks to see themselves. No value, no row —
+    // not even the caption that would have labelled it.
+    expect(find.text('Speciality'), findsNothing);
+    expect(find.text('Course'), findsNothing);
     expect(find.text('Active'), findsNothing);
   });
 
@@ -350,6 +363,7 @@ void main() {
       WidgetTester tester,
     ) async {
       await pumpWithMarks(tester);
+      await _scrollTo(tester, find.text('Culturology'));
 
       expect(find.text('Culturology'), findsOneWidget);
       expect(find.text('SS 201'), findsOneWidget);
@@ -361,6 +375,7 @@ void main() {
       WidgetTester tester,
     ) async {
       await pumpWithMarks(tester);
+      await _scrollTo(tester, find.text('48 of 100'));
 
       // Green at 80 and amber in the middle would repaint the app's
       // vocabulary — amber means *now* — and turn a list of subjects into a
@@ -379,8 +394,7 @@ void main() {
 
       expect(find.text('Midterm'), findsNothing);
 
-      await tester.ensureVisible(find.text('Culturology'));
-      await tester.pumpAndSettle();
+      await _scrollTo(tester, find.text('Culturology'));
       await tester.tap(find.text('Culturology'));
       await tester.pumpAndSettle();
 
@@ -401,8 +415,7 @@ void main() {
     ) async {
       await pumpWithMarks(tester);
 
-      await tester.ensureVisible(find.text('Organic Chemistry'));
-      await tester.pumpAndSettle();
+      await _scrollTo(tester, find.text('Organic Chemistry'));
       await tester.tap(find.text('Organic Chemistry'));
       await tester.pumpAndSettle();
       // Nothing to open, and nothing opened.

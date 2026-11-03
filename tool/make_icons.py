@@ -65,6 +65,9 @@ ICONS = {
     "calendarX": "cancelledDay",
     # Notifications, in Settings
     "bell": "updates",
+    "bellRinging": "remind",
+    "paperPlaneTilt": "send",
+    "shieldCheck": "privacy",
     # States
     "warningCircle": "warning",
     "info": "info",

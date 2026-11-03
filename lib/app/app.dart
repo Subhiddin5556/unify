@@ -18,6 +18,9 @@ class UnifyApp extends ConsumerWidget {
       title: 'Unify',
       debugShowCheckedModeBanner: false,
       theme: buildUnifyTheme(),
+      // Overscroll on both platforms: pull-to-refresh and the photo header on
+      // Profile are both built on it. See [UnifyScrollBehavior].
+      scrollBehavior: const UnifyScrollBehavior(),
       // Always dark. There is no light theme and no system-following mode.
       darkTheme: buildUnifyTheme(),
       themeMode: ThemeMode.dark,

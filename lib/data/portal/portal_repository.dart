@@ -135,8 +135,8 @@ class PortalRepository implements UnifyRepository {
       return const SignInUnknownUser();
     } on PortalUnauthorized {
       return const SignInRejected();
-    } on PortalUnavailable {
-      return const SignInUnavailable();
+    } on PortalUnavailable catch (e) {
+      return SignInUnavailable(offline: e.reach == PortalReach.noNetwork);
     } on PortalKeyRejected {
       return const SignInBlocked();
     } on PortalBadReply {

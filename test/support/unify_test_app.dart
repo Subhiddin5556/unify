@@ -75,13 +75,17 @@ Future<void> pumpUnify(
   Size size = kPhone,
   double devicePixelRatio = 2,
   double textScale = 1,
+  TextScaler? textScaler,
   Widget Function(Widget app)? wrap,
 }) async {
   tester.view.devicePixelRatio = devicePixelRatio;
   tester.view.physicalSize = size * devicePixelRatio;
   addTearDown(tester.view.reset);
 
-  final Widget app = _unifyApp(child, textScale: textScale);
+  final Widget app = _unifyApp(
+    child,
+    scaler: textScaler ?? TextScaler.linear(textScale),
+  );
   // The wrapper goes *outside* MaterialApp, where main.dart puts ProviderScope.
   // Nesting it inside as the home widget looks equivalent and is not: a pushed
   // route builds under the Navigator, above the home widget, so a screen that
@@ -90,9 +94,12 @@ Future<void> pumpUnify(
   await tester.pumpWidget(wrap == null ? app : wrap(app));
 }
 
-Widget _unifyApp(Widget child, {required double textScale}) => MaterialApp(
+Widget _unifyApp(Widget child, {required TextScaler scaler}) => MaterialApp(
   debugShowCheckedModeBanner: false,
   theme: buildUnifyTheme(),
+  // The app's own, so a test overscrolls exactly as a phone does: without it
+  // the default physics clamp, and a pull in a test moves nothing.
+  scrollBehavior: const UnifyScrollBehavior(),
   locale: const Locale('en'),
   localizationsDelegates: L.localizationsDelegates,
   supportedLocales: L.supportedLocales,
@@ -101,8 +108,9 @@ Widget _unifyApp(Widget child, {required double textScale}) => MaterialApp(
   home: child,
   builder: (BuildContext context, Widget? inner) => MediaQuery(
     // `docs/architecture.md`: system text scaling to 1.3x must never clip or overlap.
-    data: MediaQuery.of(context)
-        .copyWith(textScaler: TextScaler.linear(textScale)),
+    // A scaler rather than a factor: Android's own is a curve, and a test
+    // that can only multiply cannot reproduce what a phone does.
+    data: MediaQuery.of(context).copyWith(textScaler: scaler),
     child: DefaultTextStyle(
       style: UText.body,
       child: inner ?? const SizedBox.shrink(),
@@ -173,12 +181,14 @@ Future<void> pumpUnifyWithProviders(
   UnifyRepository? repository,
   Size size = kPhone,
   double textScale = 1,
+  TextScaler? textScaler,
 }) async {
   await pumpUnify(
     tester,
     child,
     size: size,
     textScale: textScale,
+    textScaler: textScaler,
     wrap: (Widget app) => demoScope(
       child: app,
       now: now,

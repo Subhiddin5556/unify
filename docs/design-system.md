@@ -90,6 +90,16 @@ in the app**: caption1, weight 600, +0.6 tracking, in their brand colour.
 
 System text scaling to **1.3×** must never clip or overlap.
 
+**Never scale a width or a height by `textScaler.scale(someConstant)`.** The
+scaler answers "what does a font of this size become", and Android's answer is
+a curve: a 12-point label grows by a third where a 46-point one grows by a
+twentieth. A box sized by scaling its own pixel height therefore grows far
+less than the text inside it. Scale by the ratio the *text's own* size grows
+by — `scaler.scale(style.fontSize!) / style.fontSize!` — or sum the real line
+heights. Two shipped bugs came from this (a wrapped start time, an overflowing
+day strip); `test/widget/accessibility_test.dart` pumps every screen through a
+curved scaler to catch the next one.
+
 ### 5.4 Layout, shape and depth
 
 - 4pt grid. Spacing 4 · 8 · 12 · 16 · 20 · 24 · 32 · 40 · 56. Screen side margins
@@ -105,11 +115,29 @@ System text scaling to **1.3×** must never clip or overlap.
   collapsed top bar.
 - iOS patterns: large titles that collapse into a small centred title on scroll,
   a translucent bottom tab bar, bottom sheets with a grabber, grouped inset lists.
+- **Profile is the one screen with no large title.** Its title is the student's
+  name, under a 104px circle. On the way up it is **one object, not a
+  cross-fade**: the circle shrinks to 30px and travels into the bar with the
+  name beside it, the name's style interpolated from title1 to headline so it
+  is laid out crisply at every size, and it stays pinned there. Tapping the
+  circle opens the photo full screen. No photo is a first-class state, not a
+  fallback — `UAvatar` draws initials at any size. See
+  `lib/features/profile/profile_header.dart`.
+- **Rows may carry an icon** in a 28dp tile at the chip radius, `surfaceHighest`
+  with a `textSecondary` glyph. Monochrome: a tile per hue is how Telegram does
+  it and would spend this app's whole colour vocabulary on decoration.
+- **Segmented controls** (`USegmented`) are a `surface` track with the selected
+  segment on a `surfaceHighest` pill that slides. Never coloured: a chooser
+  must not be the loudest thing on a screen. Selection tick on change.
 
 ### 5.5 Motion and haptics
 
 - Spring physics, never linear and never cartoon-bouncy. About 350ms; sheets
   about 450ms.
+- **Scrolling is iOS's on both platforms** — bouncing physics everywhere, and
+  no Material overscroll glow. Pull-to-refresh and the photo header on Profile
+  are both built on overscroll, which Android's clamping physics do not have,
+  so without this they do nothing at all on an Android phone.
 - Press feedback: scale to 0.97 with a slight dim, release with a spring. **No
   Material ripples anywhere.**
 - Page transitions `CupertinoPageTransitionsBuilder`. The Android back gesture

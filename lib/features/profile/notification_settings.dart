@@ -12,7 +12,6 @@ import '../../design/components/toast.dart';
 import '../../design/components/toggle.dart';
 import '../../design/icons.dart';
 import '../../design/tokens.dart';
-import '../../design/typography.dart';
 import '../../domain/models.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services/notifications/notification_service.dart';
@@ -45,6 +44,7 @@ class NotificationSettings extends ConsumerWidget {
           children: <Widget>[
             UListRow(
               label: l10n.settingsDailySummary,
+              icon: UIcons.updates,
               trailing: UToggle(
                 value: prefs.dailySummary,
                 onChanged: (bool on) => notify.setDailySummary(enabled: on),
@@ -53,11 +53,13 @@ class NotificationSettings extends ConsumerWidget {
             if (prefs.dailySummary)
               UListRow(
                 label: l10n.settingsSummaryTime,
+                icon: UIcons.today,
                 value: prefs.summaryTime.format(),
                 onTap: () => _pickSummaryTime(context, notify, prefs),
               ),
             UListRow(
               label: l10n.settingsBeforeClass,
+              icon: UIcons.remind,
               trailing: UToggle(
                 value: prefs.beforeClass,
                 onChanged: (bool on) => notify.setBeforeClass(enabled: on),
@@ -66,11 +68,13 @@ class NotificationSettings extends ConsumerWidget {
             if (prefs.beforeClass)
               UListRow(
                 label: l10n.settingsRemindMe,
+                icon: UIcons.late,
                 value: l10n.settingsMinutesBefore(prefs.minutesBefore),
                 onTap: () => _pickLeadTime(context, notify, prefs),
               ),
             UListRow(
               label: l10n.settingsTestNotification,
+              icon: UIcons.send,
               showChevron: false,
               onTap: () async {
                 // The service does the whole sequence and says which
@@ -115,10 +119,12 @@ class NotificationSettings extends ConsumerWidget {
             // policy itself rather than a link out to a page.
             UListRow(
               label: l10n.privacyOpen,
+              icon: UIcons.privacy,
               onTap: () => openPrivacy(context),
             ),
             UListRow(
               label: 'Unify',
+              icon: UIcons.info,
               // The version *and* the build behind it. The version alone was
               // noise of a worse kind: it reads v1.2.0 on every build ever
               // made, so nobody holding the phone — a student reporting a bug,
@@ -204,6 +210,7 @@ class SignOutSection extends ConsumerWidget {
       children: <Widget>[
         UListRow(
           label: l10n.settingsSignOut,
+          icon: UIcons.signOut,
           destructive: true,
           showChevron: false,
           onTap: () => _confirm(context, ref, l10n),
@@ -216,10 +223,14 @@ class SignOutSection extends ConsumerWidget {
       showUSheet<void>(
         context,
         title: l10n.settingsSignOutTitle,
+        // The title asks the question; the buttons answer it. The paragraph
+        // that used to sit here explained that the timetable is removed from
+        // the phone and comes back on the next sign-in — true, and not what
+        // anybody is reading at the moment they have decided to sign out.
         builder: (BuildContext sheetContext) => Padding(
           padding: const EdgeInsets.fromLTRB(
             USpace.screenX,
-            0,
+            USpace.s8,
             USpace.screenX,
             USpace.s16,
           ),
@@ -227,11 +238,6 @@ class SignOutSection extends ConsumerWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              Text(
-                l10n.settingsSignOutBody,
-                style: UText.body.copyWith(color: UColor.textSecondary),
-              ),
-              const SizedBox(height: USpace.s24),
               UPrimaryButton(
                 label: l10n.settingsSignOut,
                 destructive: true,

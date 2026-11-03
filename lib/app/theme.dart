@@ -4,6 +4,36 @@ import 'package:flutter/material.dart';
 import '../design/tokens.dart';
 import '../design/typography.dart';
 
+/// iOS scrolling, on every platform.
+///
+/// Android's default physics clamp: the list simply stops at the top, and the
+/// system draws a stretch or a glow to say so. Nothing in Unify is built for
+/// that. Pull-to-refresh is a `CupertinoSliverRefreshControl`, which only ever
+/// appears in the space an *overscroll* opens, and the photo header on Profile
+/// stretches on the same gesture — so on Android both were dead: the finger
+/// moved, the list did not, and nothing happened.
+///
+/// Bouncing physics everywhere is what `docs/design-system.md` already asks
+/// for in every other respect ("look and feel like Apple's own team designed
+/// it", down to Cupertino page transitions on Android), and it is what makes a
+/// pull mean the same thing on both phones. Material's own overscroll
+/// indicator goes with it: with bouncing physics it would be a second answer
+/// to the same gesture.
+class UnifyScrollBehavior extends MaterialScrollBehavior {
+  const UnifyScrollBehavior();
+
+  @override
+  ScrollPhysics getScrollPhysics(BuildContext context) =>
+      const BouncingScrollPhysics(parent: RangeMaintainingScrollPhysics());
+
+  @override
+  Widget buildOverscrollIndicator(
+    BuildContext context,
+    Widget child,
+    ScrollableDetails details,
+  ) => child;
+}
+
 /// Unify's theme.
 ///
 /// `MaterialApp` is used only for its plumbing — `Navigator`, `Overlay`,

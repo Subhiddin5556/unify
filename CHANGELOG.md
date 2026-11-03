@@ -11,6 +11,64 @@ Android versionCode 5.
 
 ### Added
 
+- **The profile photo travels into the top bar.** A circle with the name under
+  it, as before — but scrolling shrinks it to 30px and moves it into the bar,
+  where it stays with the name beside it while the rest of the screen scrolls
+  under. One circle the whole way: it is never faded out and replaced by a
+  second copy. Tapping it opens the photo full screen, where it pinches to
+  zoom and a flick or a tap closes it. (It was a full-bleed picture across the
+  top of the display for a version. A circle is what a student looks like in a
+  university record; 350 pixels of face is what they look like on a social
+  network.) Accounts with no photo — plenty of them —
+  get the same block with the initials at display size, so nothing jumps on
+  the day a picture arrives. What used to be stacked under a 120px avatar in a
+  card is a grouped list under the photo now: the student code, the speciality
+  and the course, one fact to a row with its caption beneath it, and a tap on
+  the code copies it.
+- **A share bar under each subject** on the Absences breakdown: how much of
+  *that* subject is gone, in its own colour, as the 3px bar the design system
+  allows a subject's colour to be. Four in a twelve-lesson seminar and four in
+  a sixty-lesson lecture course read identically as numbers and are not
+  remotely the same semester. No green-amber-red: the limit is for the whole
+  semester, not per subject, and a severity scale would be the app inventing a
+  rule the university does not have.
+- **Today says what the register made of the day**, once the day is over —
+  "3 of 3 marked present", "1 of 3 missed", or "Nothing marked yet", which is
+  what most of a day looks like until the teachers get to it. The ticks were
+  already down the timeline; counting them off a list is work the screen can
+  do.
+- **A Today button on Week**, while the open day is not today. Swiping three
+  weeks out was easy and swiping back was the only way home. It is absent on
+  today itself, where it would be a control that looks tappable and does
+  nothing.
+- **A sign-in that fails says whose fault it is.** "No connection. Check your
+  internet and try again." was shown for both a phone with no network *and* a
+  portal that would not answer — so an outage at the university sent students
+  to their wifi settings, and the red text under the button read like one more
+  thing they had typed wrong. The two are now told apart at the point the
+  request fails (a name that will not resolve is this phone; a timeout or a
+  refusal is the far end), and a failure that is nobody's doing is drawn as a
+  quiet blue notice with the offline mark rather than in the red this app uses
+  for "you typed this wrong". The portal turning Unify away says that too, in
+  those words.
+- **Where the absences are.** The Absences screen opens with a breakdown by
+  subject — what was missed in each, over how many lessons that subject has —
+  above the list of which days they were. Four in one subject is a different
+  semester from one in each of four, and that was the first question anybody
+  asked of the figure on Profile. The counts are the portal's own
+  `attendance_summary` rows, the same ones the figure is summed from, so the
+  breakdown always adds up to the number it breaks down; where the portal
+  sends no summary it is the app's count off the register, and never a mixture
+  of the two.
+- **A pace, in the skip calculator.** Instead of a fortnight of days with tick
+  boxes, the screen now spreads what is left over every teaching day the
+  portal has published between now and the end of the semester, and says it as
+  a rate: "2 lessons a day", "Nearly 1 lesson a day", or "1 lesson every 3
+  teaching days", with the lessons and days it is spread over under it.
+  Eighteen left until the midterm and eighteen left until December are the
+  same number and two completely different semesters, and the day-picker could
+  not tell them apart: it answered "can I miss Thursday" and stopped a
+  fortnight out. Rounded down throughout, so the error is always the safe one.
 - **A privacy policy inside the app**, at Profile → About. Google Play's User
   Data policy asks for one in Play Console *and* "within the app itself", of
   every app, including one that collects nothing — and Unify had only the
@@ -47,6 +105,63 @@ Android versionCode 5.
 
 ### Changed
 
+- **The absences screen is two named sections**, not a card with a list under
+  it: "By subject" — how many, and in what — then "All 7 lessons", the dated
+  register entries. They answer different questions. *How many in Physics* is
+  what a student asks of the figure on Profile; *which Tuesday* is what they
+  ask when they think a mark is wrong, which is the commonest reason the
+  screen is opened at all.
+- **The first row on Profile is the student ID**, labelled as such — the
+  portal's own `student_id` where it sends one, and the sign-in name where it
+  does not. "Student code" was the app's own word for it; every form and every
+  exam hall says ID.
+
+- **A time no longer wraps on a phone with larger text.** "08:30" broke its
+  last digit onto a second line, and the day strip above it overflowed by six
+  pixels, on exactly the setting most likely to be switched on by someone who
+  needs it. Both came from the same mistake: a width and a height were scaled
+  by asking what a *46-point* font becomes. Android's text scaling is a curve
+  that grows small text far more than large, so the boxes grew by a twentieth
+  while the 12- and 15-point text inside them grew by a third. Both now follow
+  the size the text is really set in, and every screen is tested against a
+  curved scaler as well as a linear one — which is what found the second bug.
+- **Tomorrow is said once on Today.** After the last class the hero said "done
+  for today" and named tomorrow's first lesson, two cards above a Tomorrow
+  card naming the same lesson again — and only the lower one could be tapped
+  to open the day. The hero now says it is over and stops.
+- **Signing out asks the question and nothing else.** The sheet explained that
+  the timetable is removed from the phone and comes back on the next sign-in.
+  True, and not what anybody is reading at the moment they have decided to
+  sign out.
+- **The absence breakdown is one line a subject** — `MATH 201 Linear Algebra
+  … 4 / 44` — instead of a count with "of 44 lessons" stacked under it, which
+  put a second column of small grey numbers down the card and made every row
+  two lines tall for one fact.
+- **"The portal publishes no limit…" is gone from the skip calculator.** It is
+  still on the attendance card, where the figure is first met and the question
+  is actually asked.
+
+- **A build you can send.** Every Android build now also lands in
+  `build/share/` named after its version — `unify-1.2.0+14.apk` — and the
+  script's last words are about that file rather than about `adb`. Flutter
+  names every build it writes `app-release.apk`, which makes a copy from last
+  week in somebody's Downloads indistinguishable from the one just built: the
+  install does nothing visible and the build gets blamed. The version in the
+  name cannot be misread, and Profile → About shows the same number to confirm
+  what is actually running.
+- **Pulling works on Android.** Scroll physics are now iOS's on both platforms.
+  Android's clamp it at the top instead of letting it overscroll, and
+  everything Unify builds on a pull needs that overscroll to exist: the
+  pull-to-refresh control on Today, Week, Updates and Profile never once fired
+  on an Android phone, and the new photo header had nothing to zoom on. The
+  app already uses iOS page transitions and iOS large titles on Android; this
+  is the same decision applied to the one gesture it had missed, and Material's
+  own overscroll glow goes with it.
+- **Settings rows carry an icon**, in a small rounded tile at the head of the
+  row — Telegram's shape, in this app's colours. Telegram gives every tile its
+  own hue; `docs/design-system.md` gives colour one job each, so these are a
+  surface step with a grey glyph, and the one coloured tile on the screen is
+  the red on "Sign out".
 - **A reminder for a recitation says attendance is not required.** The
   timetable has carried an "Optional" chip on these for a while and the lesson
   sheet explains it, but only to a student who had opened the app — and a
@@ -242,6 +357,14 @@ Android versionCode 5.
 - **"08:00" wrapped** to two lines in the time column at large text sizes.
 - The app no longer re-fetches the whole semester every time it is resumed, or
   asks for calls the portal does not have on every launch.
+
+### Removed
+
+- **The day picker in the skip calculator.** Ticking days to add them up was a
+  calculator somebody had to operate to learn anything; the pace says the same
+  arithmetic without being asked, and keeps saying it past the fortnight the
+  list could reach.
+
 
 ## 1.2.0 — 19 October 2026
 
