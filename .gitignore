@@ -11,8 +11,23 @@ coverage/
 /pubspec_overrides.yaml
 
 # Secrets — never commit these.
-# env/dev.json held the Supabase keys. There is no Supabase any more, but a
-# machine that worked on that version still has the file, so it stays ignored.
+#
+# env/portal.json is COMMITTED, deliberately. It holds the key that identifies
+# Unify to the portal — not a student — it is the same key for everybody, and it
+# ships inside every binary anyway, so a phone with the app already has it. This
+# repository is private and shared with named people, every one of whom needs
+# the file to build anything that works, and a key nobody can get is a key that
+# gets pasted into a chat instead.
+#
+# Two things follow, and neither is optional: if this repository is ever made
+# public the key has to be rotated first, and nobody gets read access who should
+# not have the key.
+#
+# What stays out is anything personal. env/test-login.json holds one student's
+# own password, which is a different kind of thing entirely — and env/dev.json
+# holds Supabase keys for a backend this app no longer has, so there is nothing
+# to commit there but a dead secret.
+env/test-login.json
 env/dev.json
 android/key.properties
 # Signing and certificate material, under any name. The upload key is what
@@ -41,6 +56,12 @@ app/build/
 *.aab
 *.apks
 captures/
+# What a store upload is built from. ios/.gitignore covers the rest of Xcode's
+# droppings; these are the ones that land outside it.
+*.ipa
+*.xcarchive
+xcuserdata/
+*.xcuserstate
 *.hprof
 android/.cxx/
 /android/app/debug
@@ -75,21 +96,9 @@ test/preview/out/
 # LibreOffice lock files, if a doc is opened from the repo
 .~lock.*#
 
-# Credentials for the university portal.
-#
-# env/portal.json — the shared API key — is COMMITTED, deliberately: this
-# repository is private, every collaborator needs it to build anything that
-# works, and the key ships inside every APK anyway, so a student's phone has
-# it already. Two things follow from that and neither is optional: if this
-# repository is ever made public the key has to be rotated first, and nobody
-# gets read access who should not have the key.
-#
-# test-login.json is a different thing and stays out: it holds one student's
-# own password. api.md is gone — its contents are in README §6, minus the key
-# — but the rule stays as a tripwire, because that filename has held a real
-# login before.
+# A tripwire. `api.md` is gone and its contents are in the README, minus the
+# key — but the rule stays, because that filename has held a real login before.
 api.md
-env/test-login.json
 
 # Python bytecode and virtualenvs from the tools in tool/. The ones build.sh
 # makes live under .tooling/, which is ignored above; these catch one made by

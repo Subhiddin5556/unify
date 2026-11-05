@@ -434,7 +434,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
       behavior: HitTestBehavior.opaque,
       onTap: _busy ? null : () => setState(() => _stay = !_stay),
       child: SizedBox(
-        // A 48dp target, as `docs/design-system.md` asks, around a switch that is shorter.
+        // A 48dp target, as the design system asks, around a switch that is shorter.
         height: 48,
         child: Row(
           children: <Widget>[
@@ -459,7 +459,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
 /// A failure that is nobody's doing: the network, or the portal.
 ///
 /// Tinted rather than red, with the offline mark beside it — the chip
-/// treatment `docs/design-system.md` describes, in the brand's blue because
+/// treatment the design system describes, in the brand's blue because
 /// blue is the app's word for information. Red here would be the fourth red
 /// thing on a screen whose other three mean "you typed this wrong".
 class _NotYourFault extends StatelessWidget {

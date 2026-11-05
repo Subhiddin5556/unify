@@ -16,7 +16,7 @@ import 'router.dart';
 ///
 /// It is read through `home_widget` rather than through Flutter's deep
 /// linking, which is switched off for this app in `AndroidManifest.xml` and
-/// `Info.plist`. `docs/architecture.md` says why in full; the short version is
+/// `Info.plist`. The house style says why in full; the short version is
 /// that deep linking hands the router whatever URI happens to be on the launch
 /// intent, and on Android that is not always a URI anybody wrote.
 ///
@@ -50,10 +50,7 @@ class _WidgetLaunchState extends ConsumerState<WidgetLaunch> {
     // `onError` rather than nothing: the plugin's event channel is the only
     // thing on it, but a stream that throws and is never caught takes the
     // zone's error handler with it, and a widget tap is not worth that.
-    _clicks = HomeWidget.widgetClicked.listen(
-      _open,
-      onError: (Object _) {},
-    );
+    _clicks = HomeWidget.widgetClicked.listen(_open, onError: (Object _) {});
   }
 
   @override
@@ -102,7 +99,8 @@ class _WidgetLaunchState extends ConsumerState<WidgetLaunch> {
 /// instead of a string — opens the home screen.
 @visibleForTesting
 String routeForWidgetUri(Uri uri) {
-  if (uri.scheme != WidgetLaunchUri.scheme || uri.host != WidgetLaunchUri.host) {
+  if (uri.scheme != WidgetLaunchUri.scheme ||
+      uri.host != WidgetLaunchUri.host) {
     return Routes.home;
   }
   return switch (uri.path) {

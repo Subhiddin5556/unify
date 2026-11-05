@@ -107,7 +107,7 @@ Widget _unifyApp(Widget child, {required TextScaler scaler}) => MaterialApp(
   // to come from here or Flutter uses its yellow-underlined error style.
   home: child,
   builder: (BuildContext context, Widget? inner) => MediaQuery(
-    // `docs/architecture.md`: system text scaling to 1.3x must never clip or overlap.
+    // system text scaling to 1.3x must never clip or overlap.
     // A scaler rather than a factor: Android's own is a curve, and a test
     // that can only multiply cannot reproduce what a phone does.
     data: MediaQuery.of(context).copyWith(textScaler: scaler),

@@ -12,7 +12,7 @@ import 'widget_data.dart';
 
 /// Hands the home screen widgets their timetable.
 ///
-/// `docs/architecture.md`: there are two widgets on each platform — *Current
+/// there are two widgets on each platform — *Current
 /// Lesson*, which is the ring and the countdown, and *Today's Lessons*, which
 /// is the day as a list — and all four are fed from here, from one payload.
 /// They are given the next week's lessons with absolute start and end
@@ -56,7 +56,7 @@ class WidgetBridge {
   /// this group's `UserDefaults`. It must match `com.apple.security.application-groups`
   /// in **both** `Runner.entitlements` and `UnifyWidget.entitlements`, and it
   /// must exist on the Apple Developer account the build is signed with — see
-  /// `docs/development.md`, because a free personal team cannot create one and
+  /// the README, because a free personal team cannot create one and
   /// the failure arrives as a provisioning error rather than as anything about
   /// widgets.
   static const String appGroupId = 'group.com.application.unify';
@@ -81,14 +81,8 @@ class WidgetBridge {
       // receiver and reloads a single WidgetKit kind, so two widgets are two
       // calls. Awaited separately so a failure on one — an Android build whose
       // second receiver is not installed yet, say — cannot stop the other.
-      await _update(
-        androidName: androidNowReceiver,
-        iOSName: iOSNowKind,
-      );
-      await _update(
-        androidName: androidTodayReceiver,
-        iOSName: iOSTodayKind,
-      );
+      await _update(androidName: androidNowReceiver, iOSName: iOSNowKind);
+      await _update(androidName: androidTodayReceiver, iOSName: iOSTodayKind);
     } on Object {
       // No widget, no home screen access, an older Android, or an iOS build
       // whose App Group was never provisioned.
@@ -100,10 +94,7 @@ class WidgetBridge {
     required String iOSName,
   }) async {
     try {
-      await HomeWidget.updateWidget(
-        androidName: androidName,
-        iOSName: iOSName,
-      );
+      await HomeWidget.updateWidget(androidName: androidName, iOSName: iOSName);
     } on Object {
       // See above.
     }

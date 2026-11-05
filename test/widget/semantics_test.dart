@@ -10,7 +10,7 @@ import 'package:unify/features/today/today_screen.dart';
 
 import '../support/unify_test_app.dart';
 
-/// `docs/portal-api.md`: TalkBack has to be able to read the app.
+/// TalkBack has to be able to read the app.
 ///
 /// A screen reader does not see colour, size or position — only the semantics
 /// tree. These check that the things a student acts on are actually in it, with

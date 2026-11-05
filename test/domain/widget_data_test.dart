@@ -67,10 +67,15 @@ WidgetSnapshot build({
       lesson.room == null ? null : 'Room ${lesson.room}',
   kindOf: (ResolvedLesson lesson) =>
       lesson.type == LessonType.lecture ? null : lesson.type.name,
-  dayLabel: (DateTime date) =>
-      const <String>['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'][date
-          .weekday -
-      1],
+  dayLabel: (DateTime date) => const <String>[
+    'Mon',
+    'Tue',
+    'Wed',
+    'Thu',
+    'Fri',
+    'Sat',
+    'Sun',
+  ][date.weekday - 1],
   accentOf: (ResolvedLesson lesson) => 0xFFFFB547,
   horizonDays: horizonDays,
 );
@@ -213,16 +218,19 @@ void main() {
     expect(snapshot.words.nothingComing, 'Nothing coming up');
   });
 
-  test('the kind of lesson is published when it is not an ordinary lecture', () {
-    final WidgetSnapshot snapshot = build(
-      now: DateTime(2026, 10, 5, 7),
-      lessons: <DatedLesson>[
-        _lesson('l1', DateTime.monday, 8, 'Chemistry', type: LessonType.lab),
-      ],
-    );
+  test(
+    'the kind of lesson is published when it is not an ordinary lecture',
+    () {
+      final WidgetSnapshot snapshot = build(
+        now: DateTime(2026, 10, 5, 7),
+        lessons: <DatedLesson>[
+          _lesson('l1', DateTime.monday, 8, 'Chemistry', type: LessonType.lab),
+        ],
+      );
 
-    expect(snapshot.lessons.single.kind, 'lab');
-  });
+      expect(snapshot.lessons.single.kind, 'lab');
+    },
+  );
 
   test('a room the portal did not send is left out rather than faked', () {
     final WidgetSnapshot snapshot = build(
@@ -233,25 +241,34 @@ void main() {
     );
 
     expect(snapshot.lessons.single.room, isNull);
-    expect(jsonDecode(jsonEncode(snapshot.toJson())), isA<Map<String, Object?>>());
-  });
-
-  test('an empty week is a publishable payload, which is what a sign-out sends', () {
-    // `ReminderSync` publishes this when nobody is signed in. It has to carry
-    // the words — they are all the widgets have left to say — and it has to
-    // have no lessons in it, because the point of sending it is that the home
-    // screen stops showing the last student's timetable.
-    const WidgetSnapshot empty = WidgetSnapshot(
-      lessons: <WidgetLesson>[],
-      words: _words,
-      generatedAt: 0,
+    expect(
+      jsonDecode(jsonEncode(snapshot.toJson())),
+      isA<Map<String, Object?>>(),
     );
-
-    expect(empty.isEmpty, isTrue);
-    final Map<String, Object?> json = empty.toJson();
-    expect(json['lessons'], isEmpty);
-    expect((json['words']! as Map<String, Object?>)['nothingComing'], 'Nothing coming up');
   });
+
+  test(
+    'an empty week is a publishable payload, which is what a sign-out sends',
+    () {
+      // `ReminderSync` publishes this when nobody is signed in. It has to carry
+      // the words — they are all the widgets have left to say — and it has to
+      // have no lessons in it, because the point of sending it is that the home
+      // screen stops showing the last student's timetable.
+      const WidgetSnapshot empty = WidgetSnapshot(
+        lessons: <WidgetLesson>[],
+        words: _words,
+        generatedAt: 0,
+      );
+
+      expect(empty.isEmpty, isTrue);
+      final Map<String, Object?> json = empty.toJson();
+      expect(json['lessons'], isEmpty);
+      expect(
+        (json['words']! as Map<String, Object?>)['nothingComing'],
+        'Nothing coming up',
+      );
+    },
+  );
 
   group('the payload', () {
     test('carries its version, and the moment it was made', () {

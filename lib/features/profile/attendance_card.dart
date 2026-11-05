@@ -28,8 +28,7 @@ import 'skip_calculator_screen.dart';
 /// allowance, settable per build rather than written into the domain — and a
 /// footnote says which of the two is on screen, because they are not equally
 /// trustworthy. The count itself is absences in lessons, which is absences in
-/// academic hours: the portal's lessons are 50 minutes each, one hour apiece
-/// (`docs/portal-api.md`).
+/// academic hours: the portal's lessons are 50 minutes each, one hour apiece.
 ///
 /// Two ways out of the card, and they are different questions: *which lessons*
 /// opens the register, and *how many can I miss* opens the calculator. A

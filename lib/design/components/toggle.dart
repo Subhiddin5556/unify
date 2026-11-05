@@ -6,7 +6,7 @@ import '../tokens.dart';
 
 /// A switch.
 ///
-/// `docs/architecture.md` forbids the Material `Switch`; `CupertinoSwitch` themed to our
+/// The house style forbids the Material `Switch`; `CupertinoSwitch` themed to our
 /// colours is the sanctioned alternative. On means amber, and off is a plain
 /// raised surface.
 class UToggle extends StatelessWidget {

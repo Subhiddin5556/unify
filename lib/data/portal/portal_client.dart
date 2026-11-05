@@ -11,7 +11,7 @@ import '../../app/config.dart';
 /// Why a call to the portal did not produce data.
 ///
 /// Four cases, because the app says something different about each and nothing
-/// else about any of them: `docs/design-system.md` forbids showing a student a raw error.
+/// else about any of them: the design system forbids showing a student a raw error.
 /// The [detail] the server sent is kept for the log and never for the screen.
 sealed class PortalFailure implements Exception {
   const PortalFailure({this.detail});
@@ -98,7 +98,7 @@ final class PortalUnavailable extends PortalFailure {
 ///
 /// Not an error and not an empty answer. `photo/` 404s for an account with no
 /// photograph, and `grades/` and `updates/` 404 because the portal does not
-/// publish them yet (`docs/portal-api.md`) — three ordinary states that each have their
+/// publish them yet — three ordinary states that each have their
 /// own honest thing to say on screen. Kept apart from [PortalBadReply] so the
 /// app can also stop asking for a call that is not there.
 final class PortalMissing extends PortalFailure {
@@ -274,8 +274,8 @@ class PortalClient {
   /// and a student it does not accept comes back as a 401 as well. The status
   /// alone cannot tell them apart, so the body has to, and getting it wrong is
   /// not a cosmetic matter: it told every student on a wrongly-built app that
-  /// their own password was refused, which is the one thing `docs/portal-api.md`
-  /// says must never happen. [PortalKeyRejected] exists for exactly this and
+  /// their own password was refused, which is the one thing that
+  /// must never happen. [PortalKeyRejected] exists for exactly this and
   /// was unreachable while only a 403 could produce it.
   ///
   /// Anything else keeps the old reading, so an unrecognised 401 is still the

@@ -7,7 +7,7 @@ typedef NowFn = DateTime Function();
 
 /// Rebuilds [builder] on a tick, and nothing else.
 ///
-/// `docs/architecture.md`: keep per-second clock updates inside the small widgets that need
+/// keep per-second clock updates inside the small widgets that need
 /// them, never whole screens. So a countdown or a progress ring wraps *itself*
 /// in one of these — the Today screen around it does not rebuild.
 ///

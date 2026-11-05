@@ -9,7 +9,7 @@ import '../typography.dart';
 
 /// A text field.
 ///
-/// `docs/architecture.md` rules out Material's `TextField`; `CupertinoTextField` themed to
+/// The house style rules out Material's `TextField`; `CupertinoTextField` themed to
 /// this system is the sanctioned alternative, and it brings selection handles
 /// and the paste toolbar with it. Everything visible is ours: a raised surface,
 /// a 14px continuous corner, and an amber or blue cursor depending on mode.
@@ -184,7 +184,7 @@ class _UTextFieldState extends State<UTextField> {
     );
   }
 
-  /// 48dp of touch target inside a 56dp field, as `docs/design-system.md` requires.
+  /// 48dp of touch target inside a 56dp field, as the design system requires.
   Widget _reveal(Color accent) => Semantics(
     button: true,
     label: _hidden ? widget.revealLabel : widget.hideLabel,

@@ -1,6 +1,7 @@
 /// A real reply from `GET /api/mobile/schedule/`, trimmed in the middle.
 ///
-/// Copied from `docs/portal-api.md` rather than invented, because the point of a parser test
+/// Copied from a real reply rather than invented, because the point of a
+/// parser test
 /// is to run against what the portal actually sends — including the parts that
 /// look like mistakes. `BIO 108` really does report 17 present out of 96 with
 /// 79 not marked, which is what the attendance screen has to make sense of.

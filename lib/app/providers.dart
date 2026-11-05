@@ -131,7 +131,7 @@ final class StudentContext {
 
 /// The signed-in student's semester — from disk first, then from the portal.
 ///
-/// `docs/architecture.md`: "render from cache immediately, sync behind it". A stream,
+/// "render from cache immediately, sync behind it". A stream,
 /// because there are two answers: the one that is already here, and the one
 /// that is correct. The first frame paints from the cache; the sync replaces it
 /// a moment later.

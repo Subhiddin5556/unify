@@ -87,7 +87,7 @@ abstract final class SyncPolicy {
 
   /// How often a call that answered 404 is tried again.
   ///
-  /// `grades/` and `updates/` do not exist yet (`docs/portal-api.md`) and answering them
+  /// `grades/` and `updates/` do not exist yet and answering them
   /// costs the portal a request each per launch for every student in the
   /// university. A day is short enough that the morning after the portal team
   /// ships one, every phone has found it.

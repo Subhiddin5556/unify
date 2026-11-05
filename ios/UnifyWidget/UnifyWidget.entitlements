@@ -10,7 +10,7 @@
 	     It must match `WidgetBridge.appGroupId` in Dart and the same key in
 	     `Runner/Runner.entitlements`. A free personal Apple team cannot create
 	     an App Group, and the build then fails to provision rather than
-	     failing to show a widget — `docs/development.md` says so out loud,
+	     failing to show a widget — the README says so out loud,
 	     because the error message does not. -->
 	<key>com.apple.security.application-groups</key>
 	<array>

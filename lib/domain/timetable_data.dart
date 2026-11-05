@@ -43,7 +43,7 @@ final class TimetableData {
   /// Both null today: `attendance_summary` counts lessons, not hours, and
   /// nothing in the portal's replies states the limit. Profile falls back to
   /// counting absences in lessons, against [statedAbsenceLimit], until they
-  /// arrive — see `docs/portal-api.md`.
+  /// arrive.
   final int? absenceHours;
   final int? absenceLimit;
 
@@ -61,7 +61,7 @@ final class TimetableData {
   /// Re-measured against the live portal on 31 October 2026: `login/`,
   /// `profile/`, `schedule/` and `photo/` are the only calls that exist, and
   /// none of the three returning JSON carries a limit under any spelling
-  /// (`docs/portal-api.md`). Until one does, this is what the count is shown
+  ///. Until one does, this is what the count is shown
   /// against, because a student is judged on the ratio and not on the count:
   /// "30" means nothing without it, and the whole point of the card is to say
   /// how close they are.

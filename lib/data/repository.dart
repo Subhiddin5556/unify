@@ -9,7 +9,7 @@ import '../domain/timetable_data.dart';
 /// What happened when a student typed their portal details.
 ///
 /// Four outcomes, because the sign-in screen says something different about
-/// each. `docs/architecture.md` does not allow a raw error on screen, so the failure a
+/// each. The house style does not allow a raw error on screen, so the failure a
 /// repository saw is turned into one of these and the words are chosen above.
 @immutable
 sealed class SignInResult {
@@ -150,7 +150,7 @@ abstract interface class UnifyRepository {
 
   /// What is already on this device, without touching the network.
   ///
-  /// `docs/architecture.md` asks the app to render from cache immediately and sync behind
+  /// The house style asks the app to render from cache immediately and sync behind
   /// it. Null when this device has never synced — a first sign-in, where
   /// waiting is the only honest thing to do.
   Future<StudentSnapshot?> cached();

@@ -10,7 +10,7 @@ import com.application.unify.R
 /**
  * **Today's Lessons** — the day as a list.
  *
- * `docs/architecture.md`. The width of the screen, so a row is a time, a
+ * The width of the screen, so a row is a time, a
  * subject and a room on one line. The lesson that is on is picked out in amber
  * and set in the heavier face, the ones behind you are dimmed to 40% — the same
  * fade `UColor.pastOpacity` gives the app's own rows — and the ones ahead are
@@ -70,7 +70,7 @@ class UnifyTodayReceiver : AppWidgetProvider() {
         val views = RemoteViews(context.packageName, R.layout.unify_widget)
         views.setImageViewBitmap(
             R.id.unify_canvas,
-            UnifyCanvas.today(context, state, UnifyWidgetSizes.measure(manager, id)),
+            UnifyCanvas.today(context, state, UnifyWidgetSizes.measure(context, manager, id)),
         )
         views.setContentDescription(R.id.unify_canvas, describe(state))
         views.setOnClickPendingIntent(

@@ -10,7 +10,7 @@ import '../typography.dart';
 /// Plenty of portal accounts have no photo, and a phone that has never been
 /// online has not fetched the one it does have — so initials are a first-class
 /// state here rather than a failure. There is no silhouette placeholder: a grey
-/// stranger is the stock-art look `docs/design-system.md` rules out.
+/// stranger is the stock-art look the design system rules out.
 class UAvatar extends StatelessWidget {
   const UAvatar({
     super.key,
@@ -31,7 +31,7 @@ class UAvatar extends StatelessWidget {
 
   /// A 1px hairline around it, for the hero on Profile.
   ///
-  /// Not a shadow: `docs/design-system.md` has no drop shadows anywhere, and depth here
+  /// Not a shadow: the design system has no drop shadows anywhere, and depth here
   /// comes from the ring plus the surface step the photo sits on. A glow or a
   /// soft shadow would be the one thing on the screen breaking that rule, and
   /// it would look it.

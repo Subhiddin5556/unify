@@ -146,7 +146,7 @@ void main() {
         date: kMonday,
         lessons: <DatedLesson>[lesson(isCancelled: true)],
       );
-      // `docs/portal-api.md`: a cancelled lesson stays on the day, struck through. A class
+      // a cancelled lesson stays on the day, struck through. A class
       // that quietly disappears is the one thing a student must not have to
       // notice for themselves.
       expect(day.lessons, hasLength(1));
@@ -233,7 +233,7 @@ void main() {
     });
 
     test('a Saturday with lessons is a teaching day', () {
-      // `docs/development.md`: Saturday is always shown, because it is taught.
+      // Saturday is always shown, because it is taught.
       final ResolvedDay saturday = resolve(
         date: DateTime(2026, 9, 19),
         lessons: <DatedLesson>[lesson(date: DateTime(2026, 9, 19))],

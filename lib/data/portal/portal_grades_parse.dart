@@ -2,7 +2,7 @@ import '../../domain/course_label.dart';
 import '../../domain/models/grades.dart';
 import 'portal_json.dart';
 
-/// `GET grades/`, to the shape asked for in `docs/portal-api.md`.
+/// `GET grades/`, to the shape this side asked the portal team for.
 ///
 /// **No such endpoint exists yet.** This is written to the contract the app
 /// published rather than to a guess — an earlier version of this file *was* a

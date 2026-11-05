@@ -107,7 +107,7 @@ data class UnifyWords(
 /**
  * Which of the five states the *Current Lesson* widget is in.
  *
- * `docs/architecture.md` lists them in the order a Tuesday meets them. The
+ * The house style lists them in the order a Tuesday meets them. The
  * widget decides this for itself, from the day's lessons and the device's own
  * clock, with the app long since killed — so the names matter more than usual:
  * they are the specification `UnifySchedule.swift` is written against too.
@@ -159,7 +159,7 @@ data class UnifyNowState(
      *
      * Android draws the figure itself, once a minute — a widget cannot be set
      * in the app's own typeface and tick by the second at the same time, and
-     * `docs/architecture.md` says which way that went and why. The instant is
+     * The house style says which way that went and why. The instant is
      * published all the same, because iOS *can* have both: WidgetKit's
      * `Text(timerInterval:)` is drawn by the system, in Inter, every second.
      */

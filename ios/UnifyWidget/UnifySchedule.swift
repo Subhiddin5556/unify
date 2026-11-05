@@ -120,7 +120,7 @@ struct UnifyWords: Equatable {
 
 /// Which of the five states the *Current Lesson* widget is in.
 ///
-/// `docs/architecture.md` lists them in the order a Tuesday meets them, and
+/// The house style lists them in the order a Tuesday meets them, and
 /// `UnifyPhase` in `UnifyWidgetData.kt` is the same list for the same reason:
 /// the two sides are meant to reach the same answer from the same payload.
 enum UnifyPhase: Equatable {
@@ -235,7 +235,7 @@ struct UnifySchedule: Equatable {
     /// entitlement on both targets. When it does not, this returns
     /// [`empty`](UnifySchedule/empty) and the widgets say so rather than
     /// failing — which is also what an iPhone signed by a team with no App
-    /// Group gets, and why `docs/development.md` says so out loud.
+    /// Group gets, and why the README says so out loud.
     static let appGroupId = "group.com.application.unify"
 
     /// The key Dart writes under.

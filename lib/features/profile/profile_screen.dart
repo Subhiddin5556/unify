@@ -37,8 +37,7 @@ import 'profile_header.dart';
 /// get their data from are a footnote rather than two cards, and anything the
 /// portal leaves out leaves no trace: there is no row that reads "Group: —",
 /// and the badge that said "Active" is gone — it told a student something they
-/// could already tell from being signed in. See `docs/portal-api.md` for what
-/// is being asked for.
+/// could already tell from being signed in.
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key, this.onSignedOut});
 

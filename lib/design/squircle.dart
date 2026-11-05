@@ -6,7 +6,7 @@ import 'tokens.dart';
 ///
 /// Flutter 3.47 ships [RoundedSuperellipseBorder] and [ClipRSuperellipse]
 /// natively, drawing true continuous curvature — the shape Apple uses. That
-/// makes the `figma_squircle` fallback named in `docs/design-system.md` unnecessary, so we
+/// makes the `figma_squircle` fallback named in the design system unnecessary, so we
 /// carry one fewer dependency.
 abstract final class USquircle {
   static ShapeBorder border(

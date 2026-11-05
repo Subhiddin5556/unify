@@ -13,7 +13,7 @@ import '../design/typography.dart';
 /// stretches on the same gesture — so on Android both were dead: the finger
 /// moved, the list did not, and nothing happened.
 ///
-/// Bouncing physics everywhere is what `docs/design-system.md` already asks
+/// Bouncing physics everywhere is what the design system already asks
 /// for in every other respect ("look and feel like Apple's own team designed
 /// it", down to Cupertino page transitions on Android), and it is what makes a
 /// pull mean the same thing on both phones. Material's own overscroll

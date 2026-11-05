@@ -225,7 +225,7 @@ class _SubjectRow extends StatelessWidget {
   final CourseAttendance subject;
   final L l10n;
 
-  /// The 6px dot `docs/design-system.md` allows a subject's colour to be used
+  /// The 6px dot the design system allows a subject's colour to be used
   /// as — never a background, never the text.
   static const double _dot = 6;
 
@@ -287,7 +287,7 @@ class _SubjectRow extends StatelessWidget {
         // are different jobs: four in a twelve-lesson seminar and four in a
         // sixty-lesson lecture course read the same as numbers and are not
         // remotely the same semester. The subject's own colour, as a 3px bar
-        // on its own row — the one use `docs/design-system.md` allows it,
+        // on its own row — the one use the design system allows it,
         // beside the 6px dot. Length carries the meaning; the colour is only
         // which subject this is.
         //

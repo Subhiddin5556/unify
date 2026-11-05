@@ -25,7 +25,8 @@ void main() {
 
   setUpAll(() {
     payload = _samplePayload();
-    lesson = (payload['lessons']! as List<Object?>).first! as Map<String, Object?>;
+    lesson =
+        (payload['lessons']! as List<Object?>).first! as Map<String, Object?>;
     words = payload['words']! as Map<String, Object?>;
   });
 
@@ -57,7 +58,8 @@ void main() {
       expect(
         keys.difference(published),
         isEmpty,
-        reason: 'the Android widget reads a key the payload has not had since '
+        reason:
+            'the Android widget reads a key the payload has not had since '
             'somebody renamed it',
       );
     });
@@ -237,7 +239,10 @@ Set<String> _swiftPayloadKeys(File file) {
     // The properties come first; the computed `var` that maps them into the
     // widget's own types ends the list.
     final int end = source.indexOf('var ', start);
-    final String body = source.substring(start, end == -1 ? source.length : end);
+    final String body = source.substring(
+      start,
+      end == -1 ? source.length : end,
+    );
     for (final RegExpMatch property in RegExp(
       r'^\s*let (\w+):',
       multiLine: true,

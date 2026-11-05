@@ -10,7 +10,7 @@ import com.application.unify.R
 /**
  * **Current Lesson** — the ring, and how long is left of what you are in.
  *
- * `docs/architecture.md`. The width of the screen: the ring on the left, at up
+ * The width of the screen: the ring on the left, at up
  * to 132dp, and on the right what is on, where it is, and what follows. Drag it
  * taller and the subject gets a second line and a footnote appears under a
  * rule; drag it shorter and the supporting lines go before the subject does.
@@ -80,7 +80,7 @@ class UnifyWidgetReceiver : AppWidgetProvider() {
         val views = RemoteViews(context.packageName, R.layout.unify_widget)
         views.setImageViewBitmap(
             R.id.unify_canvas,
-            UnifyCanvas.now(context, state, UnifyWidgetSizes.measure(manager, id)),
+            UnifyCanvas.now(context, state, UnifyWidgetSizes.measure(context, manager, id)),
         )
         // A picture says nothing to a screen reader, so the state says it
         // instead — the same words, in the order they are drawn in.

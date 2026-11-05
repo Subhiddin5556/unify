@@ -1,121 +1,105 @@
 # Unify
 
-**Know what's now. Know what's next.**
-
 A timetable app for students at [DII](https://dii.tj). Sign in with the same ID
-and password as `portal.dii.tj`, and your semester is on your phone: every
-lesson on its own date, your attendance register, your exams — offline, and up
-to date whenever there's a signal.
+and password as `portal.dii.tj`, and the semester is on your phone: every lesson
+on its own date, the attendance register, the exams — offline, and up to date
+whenever there is a signal. Two home screen widgets show what is on now and the
+rest of the day.
 
-<p align="center">
-  <img src="brand/preview.png" alt="The Unify app icon at several sizes and under the three Android launcher mask shapes" width="640">
-</p>
+The university portal is the only source of data and a student's own login is
+the only way in: no Unify account, no sign-up, and nothing about a student
+leaves the phone. Flutter, with native widgets on both platforms.
 
-There's no Unify account and no sign-up. The university portal is the only
-source of data, and a student's own login is the only way in.
-
----
-
-## Screens
-
-| | |
-|---|---|
-| **Today** | the class happening now or the one coming next, with a countdown, then the rest of the day as a timeline |
-| **Week** | Monday to Saturday, swipe between days or weeks. Search finds a subject, teacher or room and opens it |
-| **Updates** | announcements from the university |
-| **Profile** | your photo, name and speciality, and your attendance — how many lessons you've missed of the 48 allowed, which ones, and how many you can still afford to miss |
-
-It also caches the whole semester so a relaunch is instant and everything but
-signing in works offline, tells you when the timetable changes, schedules local
-reminders, and feeds two home screen widgets on both platforms — how many minutes
-are left of the lesson you are in, and what you have after it.
-
-Nothing about a student leaves the phone: no analytics, no crash reporter, no
-backend of ours.
+The portal only answers from inside Tajikistan. Everywhere else the app builds
+and runs, but sign-in does not.
 
 ---
 
-## Built with
+## Setup
 
-Flutter · Riverpod · go_router · Hive, plus `RemoteViews` and WidgetKit for
-the home screen widgets. No Firebase and no third-party SDKs.
-
-Android is the main platform; iOS runs on a real iPhone as a release build.
-
----
-
-## Running it
-
-You need [Flutter](https://docs.flutter.dev/get-started/install) (stable), and
-Android Studio for the Android SDK.
+[Flutter](https://docs.flutter.dev/get-started/install) on the stable channel,
+Android Studio for the Android SDK, and — for iOS only — a Mac with Xcode.
 
 ```bash
 git clone https://github.com/obarotov/unify.git
 cd unify
+./build.sh doctor      # checks the toolchain and says what is missing
 ```
 
-**Android** — `build.sh` checks the toolchain, fetches packages, generates the
-translations and builds:
+Nothing to configure: `env/portal.json` is in the repository and holds the
+portal's API key. If this repository is ever made public, have the portal team
+rotate that key first.
+
+## Android
 
 ```bash
-./build.sh run      # on a connected phone or emulator
-./build.sh          # a signed release APK
-./build.sh test     # the analyser and the test suite
+./build.sh run        # on a connected phone or emulator
+./build.sh debug      # a debug APK
+./build.sh            # a signed release APK
+./build.sh bundle     # an AAB, which is what Google Play takes
+./build.sh test       # the analyser, the tests, and the widgets' Kotlin tests
 ```
 
-**iOS** — plain Flutter, on a Mac with Xcode. It must be a release build:
-Flutter's debug mode needs a JIT that a modern iPhone won't run.
+| | where it lands |
+|---|---|
+| `./build.sh debug` | `build/app/outputs/flutter-apk/app-debug.apk` |
+| `./build.sh` | `build/app/outputs/flutter-apk/app-release.apk` |
+| `./build.sh bundle` | `build/app/outputs/bundle/release/app-release.aab` → upload to Play |
+
+A release needs `android/key.properties` and the upload keystore it points at —
+copy `android/key.properties.example` and fill it in. Without it a release
+*stops*, rather than quietly producing a debug-signed file Play will reject.
+
+## iOS
+
+On a Mac, once:
+
+1. `./build.sh xcode` opens the project.
+2. Signing & Capabilities → pick a team on **both** targets, `Runner` **and**
+   `UnifyWidgetExtension`. Forgetting the second fails the whole build.
+3. On the iPhone: Settings → Privacy & Security → **Developer Mode** → on.
 
 ```bash
-flutter run --release        # on a connected iPhone
-flutter build ipa            # an archive to upload
+./build.sh iphone     # a release build onto a connected iPhone
+./build.sh ios        # an archive and an .ipa, to upload to the App Store
 ```
 
-First time, open `ios/Runner.xcworkspace` once and set a signing team, and
-turn on Developer Mode on the phone (Settings → Privacy & Security).
+`./build.sh iphone` installs straight onto the phone and leaves no file behind.
+Release, not debug: Flutter's debug mode needs a JIT a modern iPhone will not
+run.
 
-Nothing needs configuring — the portal's API key has a default in
-`lib/app/config.dart` and also lives in `env/portal.json`. The portal only
-accepts connections from inside Tajikistan; elsewhere the app builds and runs
-but can't sign in.
-
----
-
-## Documentation
+`./build.sh ios` writes two things:
 
 | | |
 |---|---|
-| [docs/development.md](docs/development.md) | setup, commands, testing, releasing, troubleshooting |
-| [docs/architecture.md](docs/architecture.md) | how it's put together |
-| [docs/design-system.md](docs/design-system.md) | colour, type, layout, motion |
-| [docs/portal-api.md](docs/portal-api.md) | every call the app makes |
-| [CONTRIBUTING.md](CONTRIBUTING.md) | house rules and what CI checks |
-| [CHANGELOG.md](CHANGELOG.md) | what changed in each version |
+| `build/ios/archive/Runner.xcarchive` | the archive |
+| `build/ios/ipa/*.ipa` | one `.ipa` beside it |
 
-```
-lib/app/       router, theme, providers, build config
-lib/design/    tokens, typography, components
-lib/domain/    models and pure logic — no Flutter import
-lib/data/      the portal client, parsers, repository, caches
-lib/features/  the screens
-lib/services/  notifications, background sync, widget bridge
-lib/l10n/      every user-facing string
-android/  ios/  the native projects
-tool/          icon, splash and preview generators
-test/          unit, widget and preview tests
-```
+To upload, either **double-click the `.xcarchive`** — that opens it in Xcode and
+puts it in Window → Organizer, where Distribute App is — or drag the `.ipa` into
+[Transporter](https://apps.apple.com/app/transporter/id1450874784). The archive
+does *not* appear in Organizer on its own: `flutter build ipa` writes it into
+`build/`, not into Xcode's own archive folder.
+
+The widgets need an **App Group** (`group.com.application.unify`), which a free
+Apple team cannot create — without a paid Developer Program account the build
+fails to *provision*, with an error about entitlements that says nothing about
+widgets. And if you archive from Xcode rather than through `build.sh`, run
+`flutter build ios --config-only --dart-define-from-file=env/portal.json` first,
+or the app ships with no portal key.
+
+## Version numbers
+
+`version: 1.2.0+28` in `pubspec.yaml` is the whole of it. Before the `+` is the
+version a student reads; after it is the build number — Android's `versionCode`,
+iOS's `CFBundleVersion`.
+
+Only `./build.sh bundle` and `./build.sh ios` add one to it, so it counts
+releases rather than builds and testing on a phone is free. Commit
+`pubspec.yaml` with the release: a store refuses an upload whose number it has
+already seen. The version itself is yours — edit that line, and the same string
+in `lib/app/config.dart`.
 
 ---
 
-## Status
-
-Working against the live portal: sign-in, the semester, attendance, the photo
-and the student's own details. Waiting on the portal: announcements, marks and
-GPA. Pull requests welcome — see
-[CONTRIBUTING.md](CONTRIBUTING.md).
-
----
-
-## Licence
-
-Not yet decided. All rights reserved for now — please ask before reusing.
+All rights reserved. Not yet licensed; please ask before reusing.

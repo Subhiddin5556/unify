@@ -7,7 +7,7 @@ import '../../l10n/app_localizations.dart';
 
 /// "Offline · updated 2 h ago".
 ///
-/// `docs/architecture.md` asks for this to be quiet, and it is: tertiary text, no colour, no
+/// The house style asks for this to be quiet, and it is: tertiary text, no colour, no
 /// banner, no dismiss button. Being offline is not an error — the timetable on
 /// screen is still almost certainly right.
 class OfflineNote extends StatelessWidget {

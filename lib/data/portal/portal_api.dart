@@ -29,7 +29,6 @@ class PortalApi {
   static const String loginPath = 'login/';
 
   /// `GET` — the whole semester, with the register attached to every lesson.
-  /// Documented in `docs/portal-api.md`.
   static const String schedulePath = 'schedule/';
 
   /// `GET` — the student's photo, as JPEG bytes.
@@ -39,7 +38,8 @@ class PortalApi {
   ///
   /// This is where a real name and surname come from, instead of the student
   /// code they signed in with, and where the absence hours the dean's office
-  /// counts come from. `docs/portal-api.md` asked for either this call or the same
+  /// counts come from. This side asked the portal team for either this call or
+  /// the same
   /// fields on the login reply; the portal has this one, so the app reads it
   /// and still reads the login reply the same way.
   ///
@@ -93,8 +93,8 @@ class PortalApi {
     } on PortalMissing catch (missing) {
       // A student code the portal has never heard of. It answers
       // `404 {"error": "Student not found"}` rather than the 401 a wrong
-      // password gets — measured against the live portal, and written down in
-      // `docs/portal-api.md` so the next person does not have to find it out.
+      // password gets — measured against the live portal, and written down
+      // here so the next person does not have to find it out.
       //
       // Everywhere else a 404 means "the portal has no such call" and the app
       // stops asking for it. Here that reading was the bug: nothing on the way
@@ -133,7 +133,7 @@ class PortalApi {
   /// Whether a 404 from `login/` is "no such student" or "no such call".
   ///
   /// The portal says `{"error": "Student not found"}`, measured against the
-  /// live server and written down in `docs/portal-api.md`. Both halves have to
+  /// live server. Both halves have to
   /// match — something that names a student *and* says it is missing — so a
   /// 404 from the call having moved, or one with an empty body, is not read as
   /// a username nobody has heard of. Both alphabets, because the portal is

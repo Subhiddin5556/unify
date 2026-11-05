@@ -302,7 +302,7 @@ void main() {
     await _pump(tester);
 
     // Still said — blank would read as a student with no marks, which is a
-    // different fact (`docs/portal-api.md`) — but no longer a card of its own.
+    // different fact — but no longer a card of its own.
     // It was the biggest thing on Profile that said nothing about the
     // student, and it stays there until the portal grows an endpoint.
     expect(

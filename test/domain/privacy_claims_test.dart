@@ -102,8 +102,8 @@ void main() {
       // Each of these needs a declaration form, a demo video, or a permitted
       // use case Unify does not have — and none of them is anything a
       // timetable does. `USE_EXACT_ALARM` is the one restricted permission
-      // the app does declare, deliberately: see the manifest, and
-      // `docs/development.md` for what to tell a reviewer who asks.
+      // the app does declare, deliberately: the manifest says why, in as
+      // many words as a reviewer who asks will want.
       const List<String> restricted = <String>[
         'QUERY_ALL_PACKAGES',
         'REQUEST_INSTALL_PACKAGES',

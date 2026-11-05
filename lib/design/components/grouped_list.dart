@@ -93,7 +93,7 @@ class UListRow extends StatelessWidget {
   /// have.
   ///
   /// **Monochrome, deliberately.** Telegram gives every tile its own colour;
-  /// `docs/design-system.md` gives colour one job each — amber is *now*, blue is *next* —
+  /// The design system gives colour one job each — amber is *now*, blue is *next* —
   /// and a row of eight hues would spend the app's whole vocabulary on
   /// decoration. The tile is a surface step with a grey glyph: it does the
   /// work a colour tile does, which is to make a row scannable by shape, and

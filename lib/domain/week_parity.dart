@@ -3,7 +3,7 @@ import 'models/semester.dart';
 
 /// Which week of the semester a date falls in.
 ///
-/// `docs/portal-api.md`: week 1 is the Monday–Sunday week containing the semester start
+/// week 1 is the Monday–Sunday week containing the semester start
 /// date. The portal anchors that start date, so "week 7" means the same thing
 /// on Today, in Week's header and in a notification.
 ///

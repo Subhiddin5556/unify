@@ -58,7 +58,7 @@ enum TestNotification {
 
 /// Everything local notifications, on both platforms.
 ///
-/// `docs/development.md`: on every sync the whole plan is cancelled and rebuilt from the
+/// on every sync the whole plan is cancelled and rebuilt from the
 /// latest data, so a reminder can never outlive the lesson it was about. The
 /// deciding is [planReminders]'s job; this only puts the result on the clock.
 ///

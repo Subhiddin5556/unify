@@ -15,7 +15,7 @@ import 'providers.dart';
 /// Keeps the scheduled reminders, the home screen widget and "what changed" in
 /// step with the timetable, invisibly.
 ///
-/// `docs/development.md`: re-plan on every sync — app open, app resume, or the background
+/// re-plan on every sync — app open, app resume, or the background
 /// task. This covers the first two by watching the data the screens already
 /// watch, so there is no separate notion of "synced" that could drift from
 /// what the student is looking at.
@@ -177,16 +177,11 @@ class _ReminderSyncState extends ConsumerState<ReminderSync>
       l10n: l10n,
     );
 
-    // `docs/architecture.md`: the home screen widgets are re-fed after every
+    // the home screen widgets are re-fed after every
     // sync, with the week ahead rather than with a rendering of this minute.
     // The minute is theirs to keep — see `WidgetBridge`.
     await const WidgetBridge().publish(
-      widgetSnapshotFor(
-        data: data.data,
-        now: now,
-        l10n: l10n,
-        locale: locale,
-      ),
+      widgetSnapshotFor(data: data.data, now: now, l10n: l10n, locale: locale),
     );
 
     await _tellAboutChanges(data.changes, l10n);

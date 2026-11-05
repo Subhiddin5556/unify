@@ -14,9 +14,10 @@
 #   ./build.sh test       analyze and run the tests
 #   ./build.sh doctor     only check the requirements, build nothing
 #
-# Every build adds one to the build number in pubspec.yaml, so the app can say
-# which build it is: Settings > About reads "v1.2.0 (6)". UNIFY_NO_BUMP=1 leaves
-# it alone. The version itself -- the 1.2.0 -- is yours to change.
+# The build number in pubspec.yaml moves for `bundle` and `ios` only -- the two
+# things a store takes -- so it counts releases rather than builds. Testing on a
+# phone costs nothing. The version itself -- the 1.2.0 -- is yours to change.
+# UNIFY_NO_BUMP=1 leaves even a store build alone.
 #
 # It never needs sudo and never installs system packages. Anything it cannot
 # fix itself, it explains.
@@ -230,19 +231,33 @@ export FLUTTER_SUPPRESS_ANALYTICS=true
 # --- 4c. which build this is --------------------------------------------------
 #
 # `pubspec.yaml` holds `version: 1.2.0+5` -- the version a student reads, and
-# the build number behind it. The number is the half that is supposed to move:
-# it is Android's versionCode and iOS's CFBundleVersion, and it is the only
-# thing that tells two builds of one version apart. Nothing here was moving it,
-# so every APK this script ever made called itself 1.2.0, Settings -> About
-# said so, and "I installed it and the fix isn't there" could not be answered
-# without going looking for the fix.
+# the build number behind it. The number is Android's versionCode and iOS's
+# CFBundleVersion, and the one rule either store has about it is that an upload
+# must carry a higher one than the upload before.
 #
-# So: add one, write it back, and hand both halves to the app. About reads
-# "v1.2.0 (6)", this script prints the same number, and the phone and the
-# terminal can be compared.
+# So it moves for `bundle` and `ios`, and for nothing else.
 #
-# The version itself is left alone. 1.2 -> 1.3 is a decision about what a
-# release contains and belongs to a person: edit pubspec.yaml and this follows.
+# It used to move for every mode, which sounds harmless and is not. Installing
+# a test build on a phone spent a number. Three afternoons of that and
+# pubspec.yaml said +28 while Play had +22 -- six numbers that never existed,
+# the version in Settings -> About meaning nothing anybody could look up, and no
+# way to answer "which build is live" except by opening the Play console. Worse,
+# `./build.sh iphone` on Linux spent one on its way to being told it needs a
+# Mac, which is how 15 became 18 without a single build being made.
+#
+# Counting releases instead, the number is a fact with one meaning: +29 is the
+# twenty-ninth thing uploaded to a store, it is what Play lists, and it is what
+# About shows. Testing is free.
+#
+# Two things follow, and the script says both out loud when it bumps:
+#
+#   * commit pubspec.yaml with the release. The bump is a change to a tracked
+#     file, and a bump that is not committed is a bump the next machine does not
+#     have -- which is the one way to get a store rejecting a number it has
+#     already seen.
+#   * the version itself is left alone. 1.2 -> 1.3 is a decision about what a
+#     release contains and belongs to a person: edit pubspec.yaml and this
+#     follows.
 
 readonly PUBSPEC='pubspec.yaml'
 
@@ -269,11 +284,10 @@ die_unknown_mode() {
 }
 
 # Can this machine even do what was asked? Asked *here*, before the version is
-# touched, because the numbering below rewrites pubspec.yaml — and a run that
-# dies two steps later has still spent a build number to find out it was on
-# the wrong operating system. `./build.sh iphone` on Linux used to cost one
-# every time somebody tried it, which is how 15 became 18 without a single
-# build being made.
+# touched: the numbering below rewrites pubspec.yaml, and a run that dies two
+# steps later should not have spent a release number finding out it was on the
+# wrong operating system. Only `ios` numbers anything now, so this matters for
+# one mode rather than for all of them — and it is still the right order.
 if [[ "$TARGETS_IOS" == true && "$(uname -s)" != Darwin ]]; then
   die "iOS needs macOS.
 
@@ -296,10 +310,13 @@ case "$MODE" in
   *) die_unknown_mode ;;
 esac
 
-# `test` and `doctor` build nothing, so there is nothing to number.
+# The two a store takes, and nothing else. `test` and `doctor` build nothing;
+# `debug`, `run`, `iphone` and `xcode` build something that goes straight onto
+# a phone in front of you, where a number nobody is counting is a number that
+# does not need to move.
 case "$MODE" in
-  test|doctor) readonly NUMBERS_BUILD=false ;;
-  *)           readonly NUMBERS_BUILD=true ;;
+  bundle|ios) readonly NUMBERS_BUILD=true ;;
+  *)          readonly NUMBERS_BUILD=false ;;
 esac
 
 APP_VERSION="$(sed -n 's/^version:[[:space:]]*\([^[:space:]+]*\).*/\1/p' \
@@ -325,8 +342,10 @@ if [[ "$NUMBERS_BUILD" == true && "${UNIFY_NO_BUMP:-}" != 1 ]]; then
     !changed && /^version:/ { print line; changed = 1; next }
     { print }
   ' "$PUBSPEC" > "$PUBSPEC.numbered" && mv "$PUBSPEC.numbered" "$PUBSPEC"
-  ok "$APP_VERSION ($BUILD_NUMBER)"
-  note "$PUBSPEC now reads $APP_VERSION+$BUILD_NUMBER -- commit it with the build"
+  ok "$APP_VERSION ($BUILD_NUMBER) -- release number $BUILD_NUMBER"
+  warn "commit $PUBSPEC with this release"
+  note "it now reads $APP_VERSION+$BUILD_NUMBER, and the store will refuse a"
+  note 'second upload carrying the same number'
   note 'UNIFY_NO_BUMP=1 builds without touching it'
 fi
 
@@ -390,12 +409,18 @@ needs_portal() {
   if [[ ! -f "$ENV_FILE" ]]; then
     die "$MODE builds against the university portal, but $ENV_FILE doesn't exist.
 
-  Create it:
-      cp env/portal.example.json env/portal.json
+  env/ is gitignored, so a fresh clone never has one. Make it:
 
-  then paste in the portal's API key. docs/development.md says where it comes
-  from. The file is normally committed, so a fresh clone already has one —
-  if it is missing, something deleted it."
+      mkdir -p env && cat > env/portal.json <<'JSON'
+      {
+        \"PORTAL_BASE_URL\": \"https://portal.dii.tj/api/mobile/\",
+        \"PORTAL_API_KEY\": \"<the key>\",
+        \"UNIFY_ABSENCE_LIMIT\": \"48\"
+      }
+      JSON
+
+  The key identifies Unify to the portal, not a student, and it is the same one
+  for everybody — ask whoever gave you this repository. README section 2."
   fi
 }
 

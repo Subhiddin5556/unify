@@ -363,10 +363,10 @@ void main() {
     test('a build nobody passed a key to still has one', () {
       // The iOS bug, as one assertion. `--dart-define` reaches a `flutter
       // build` and nothing else, so an Xcode Run, a Product → Archive or a
-      // cloud builder that does not invoke `build.sh` used to produce an app
-      // with no key at all — and `PortalRepository.signIn` will not send a
-      // login it knows the portal must refuse, so sign-in never reached the
-      // portal. Android never showed it, because `build.sh` is the only way an
+      // cloud builder that does not invoke `build.sh` would otherwise produce
+      // an app with no key at all — and `PortalRepository.signIn` will not send
+      // a login it knows the portal must refuse, so sign-in never reaches the
+      // portal. Android never shows it, because `build.sh` is the only way an
       // APK gets made here.
       //
       // This test runs with no dart-defines, exactly like such a build.

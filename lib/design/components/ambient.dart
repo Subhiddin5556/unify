@@ -4,7 +4,7 @@ import '../tokens.dart';
 
 /// The very soft glow behind the Today header.
 ///
-/// `docs/architecture.md`: Today only, at most 18% opacity, amber from 06:00 to 17:59 and
+/// Today only, at most 18% opacity, amber from 06:00 to 17:59 and
 /// blue from 18:00 to 05:59. It is the one piece of atmosphere in the app, so
 /// it stays below the threshold of noticing.
 class UAmbientGlow extends StatelessWidget {

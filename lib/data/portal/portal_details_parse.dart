@@ -18,7 +18,7 @@ import 'portal_json.dart';
 ///   "Absence hours this semester: 30 / 46", and that is the number a student
 ///   is judged on. The app counted lessons instead, because nothing in any
 ///   reply carried hours — which is true but is not the dean's office's
-///   figure, so the two disagreed. `docs/portal-api.md`.
+///   figure, so the two disagreed.
 ///
 /// The shape of this reply has not been seen from outside Tajikistan, so
 /// nothing here insists on a spelling: every field is looked for under every
@@ -229,7 +229,7 @@ abstract final class PortalDetailsParse {
   /// it should not be written down twice. It was: `profile/` was read under
   /// seventeen spellings and the schedule reply under three, so a portal that
   /// started sending `absence_norm` at the top of the schedule — the very
-  /// place `docs/portal-api.md` asks for it — would have been read by one
+  /// place a stated limit would most naturally go — would have been read by one
   /// parser and ignored by the other.
   ///
   /// Both halves are optional and independent: a reply may state a limit

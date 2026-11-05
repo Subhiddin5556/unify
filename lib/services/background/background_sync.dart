@@ -13,7 +13,7 @@ import '../widget/widget_bridge.dart';
 /// The name Android knows the periodic task by.
 const String kSyncTaskName = 'unify.sync';
 
-/// Roughly every six hours, as `docs/architecture.md` asks.
+/// Roughly every six hours, as the house style asks.
 ///
 /// Android treats this as a floor, not a promise — it batches work to save
 /// battery — which is exactly why reminders are planned a whole week ahead
@@ -69,12 +69,8 @@ Future<void> _replanFromCache() async {
 
   final DateTime now = DateTime.now();
 
-  await ReminderScheduler(notifications).reschedule(
-    data: cached.data,
-    prefs: prefs,
-    now: now,
-    l10n: l10n,
-  );
+  await ReminderScheduler(notifications)
+      .reschedule(data: cached.data, prefs: prefs, now: now, l10n: l10n);
 
   // And the home screen widgets, which are the other thing holding a window
   // on the week. They keep working without this — they are given seven days
@@ -85,12 +81,7 @@ Future<void> _replanFromCache() async {
   // 'en' because there is no `BuildContext` out here to ask, which is the same
   // locale the words above were loaded in.
   await const WidgetBridge().publish(
-    widgetSnapshotFor(
-      data: cached.data,
-      now: now,
-      l10n: l10n,
-      locale: 'en',
-    ),
+    widgetSnapshotFor(data: cached.data, now: now, l10n: l10n, locale: 'en'),
   );
 }
 

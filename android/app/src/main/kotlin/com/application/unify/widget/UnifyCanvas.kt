@@ -32,9 +32,9 @@ import kotlin.math.roundToInt
  *
  * What that costs is the `Chronometer`: a picture cannot tick. So the figure in
  * the ring is minutes rather than minutes and seconds, redrawn once a minute by
- * `UnifyWidgetTick` — which is what the app's own Today ring shows anyway, and
- * `docs/architecture.md` has the whole trade in writing. iOS keeps both,
- * because a WidgetKit extension can load its own fonts.
+ * `UnifyWidgetTick` — which is what the app's own Today ring shows anyway, so
+ * it is the parity worth having. iOS keeps both, because a WidgetKit
+ * extension can load its own fonts.
  *
  * What it buys, besides Inter: the ring is the app's ring, by the same
  * arithmetic as `UProgressRing` — a stroke 6/64 of the diameter, a round cap,
@@ -56,17 +56,22 @@ object UnifyCanvas {
         val pen = Pen(context, size)
         val pad = pen.dp(if (pen.h > pen.dp(120f)) 18f else 12f)
 
-        // Generous, and then held back twice: by the height, which is what makes
-        // it a circle rather than an oval, and by what the subject needs. A
-        // four-cell widget is usually about 340dp and the ring gets its full
-        // third of that; where a launcher gives only Android's nominal 250, the
-        // ring gives way instead, because a ring with "Linear Alg…" beside it
-        // is a worse widget than a smaller ring with the subject in one piece.
+        // Generous, and then held back twice: by the height, which is what
+        // makes it a circle rather than an oval, and by what the subject needs.
+        //
+        // The second is the one that matters, and it used to be a flat 132dp —
+        // two density independent pixels under what "Data Structures" needs at
+        // nineteen point, which is how a launcher reporting 250dp came to clip
+        // it. The column is a share of the width now and the floor is lower, so
+        // on a narrow widget the ring gives way rather than the subject: a
+        // smaller ring beside a whole subject is a better widget than a big one
+        // beside "Linear Alg…".
         val gap = pen.dp(16f)
+        val column = max(pen.w * 0.42f, pen.dp(120f))
         val ring = min(
             min(pen.h - pad * 2f, pen.w * 0.34f),
-            pen.w - pad * 2f - gap - pen.dp(132f),
-        ).coerceIn(pen.dp(48f), pen.dp(132f))
+            pen.w - pad * 2f - gap - column,
+        ).coerceIn(pen.dp(44f), pen.dp(132f))
         val cx = pad + ring / 2f
         val cy = pen.h / 2f
 
@@ -312,15 +317,33 @@ object UnifyCanvas {
             centreY: Float,
         ) {
             val tall = h >= dp(150f)
-            val subject = pen(if (tall) 19f else 16f, TEXT_PRIMARY, semibold = true)
             val footnote = pen(11f, TEXT_TERTIARY, tabular = true)
+
+            // While the ring is counting, it is the counter — and the eyebrow
+            // is said by the arc as well as by the word: a filled one is NOW, an
+            // empty one is waiting. So neither is drawn, because "NOW" over
+            // "23 min left" beside a ring reading 23 is the widget saying one
+            // thing three times. They come back for the states the ring cannot
+            // speak for: the day being over, a free day, a lesson hours away.
+            val ringIsCounting = state.dialUnit.isNotEmpty()
 
             // Every line that could be said, each with how readily it can be
             // given up. Nothing is dropped on a widget with room; a one-row
             // widget has room for one line, and this is which one it keeps.
             val candidates = mutableListOf<Line>()
             if (state.subject.isNotEmpty()) {
-                val wrapped = wrap(state.subject, subject, width, if (tall) 2 else 1)
+                // The size is chosen rather than fixed: the largest from the
+                // ideal down to a floor at which the whole name still fits. A
+                // subject two points smaller reads perfectly; a subject with
+                // its tail cut off is the one thing on this widget that cannot
+                // be read at all.
+                val (subject, wrapped) = fitted(
+                    state.subject,
+                    width,
+                    maxLines = if (tall) 2 else 1,
+                    ideal = if (tall) 19f else 16f,
+                    floor = if (tall) 14f else 13f,
+                )
                 wrapped.forEachIndexed { index, line ->
                     // The first line of the subject is the one thing this
                     // widget is for, so it is never given up. The second is
@@ -329,7 +352,7 @@ object UnifyCanvas {
                     candidates += Line(line, subject, order = 20 + index, rank = if (index == 0) KEEP else 3)
                 }
             }
-            if (state.message.isNotEmpty()) {
+            if (state.message.isNotEmpty() && !ringIsCounting) {
                 candidates += Line(
                     state.message,
                     pen(if (tall) 13f else 12f, ACCENT, semibold = true, tabular = true),
@@ -341,13 +364,13 @@ object UnifyCanvas {
                 val support = pen(if (tall) 12f else 11f, TEXT_SECONDARY, tabular = true)
                 candidates += Line(fit(state.support, support, width), support, order = 30, rank = 2)
             }
-            if (state.eyebrow.isNotEmpty()) {
+            if (state.eyebrow.isNotEmpty() && !ringIsCounting) {
                 candidates += Line(
                     state.eyebrow.uppercase(),
                     pen(10f, ACCENT, semibold = true, tracking = 0.08f),
                     order = 0,
-                    // First to go: NOW and NEXT are the one thing the colour of
-                    // everything else beside them is already saying.
+                    // First to go when room runs short, as well: TOMORROW is
+                    // worth less than the subject it is above.
                     rank = 4,
                 )
             }
@@ -436,14 +459,45 @@ object UnifyCanvas {
             val rowHeight = max(subject.lineHeight(), time.lineHeight()) + dp(11f)
             val capacity = ((h - pad - y) / rowHeight).toInt().coerceIn(0, 12)
 
-            // Every time range is the same width in tabular figures, so one
-            // measurement sets the column for all of them.
-            val timeWidth = time.measureText("00:00–00:00")
             val bar = dp(3f)
             val gap = dp(9f)
+            val rows = state.visibleRows(capacity)
+
+            // What the widest subject on screen needs, so the columns beside it
+            // can be given up in the right order rather than all at once.
+            val wanted = rows.maxOfOrNull { subject.measureText(it.lesson.subject) } ?: 0f
+            val roomWanted = rows.maxOfOrNull {
+                val text = it.lesson.room.orEmpty()
+                if (text.isEmpty()) 0f else room.measureText(text) + gap
+            } ?: 0f
+
+            // Every time is the same width in tabular figures, so one
+            // measurement sets the column for all of them. Two measurements,
+            // rather: the range, and the start on its own.
+            //
+            // A four-cell widget is usually about 340dp and has room for all
+            // three columns. Below roughly 325 it does not, and a subject is
+            // worth more than a room and more than an end time — so those go,
+            // in that order, rather than the name being clipped. This is the
+            // same clipping the ring widget had and from the same cause: a
+            // launcher that reports the nominal 250dp for a cell nearer 340.
+            val rangeWidth = time.measureText("00:00–00:00")
+            val startWidth = time.measureText("00:00")
+            fun columnFor(timeWidth: Float, withRoom: Float): Float =
+                w - pad - withRoom - (pad + bar + gap + timeWidth + gap)
+
+            var showRoom = roomWanted > 0f
+            var timeWidth = rangeWidth
+            if (columnFor(timeWidth, if (showRoom) roomWanted else 0f) < wanted) {
+                showRoom = false
+                if (columnFor(timeWidth, 0f) < wanted) {
+                    timeWidth = startWidth
+                }
+            }
+            val startOnly = timeWidth == startWidth
             val subjectLeft = pad + bar + gap + timeWidth + gap
 
-            for (row in state.visibleRows(capacity)) {
+            for (row in rows) {
                 val lesson = row.lesson
                 val mid = y + rowHeight / 2f
 
@@ -470,16 +524,16 @@ object UnifyCanvas {
                 subject.typeface = inter(semibold = row.isNow)
 
                 canvas.drawText(
-                    lesson.timeRange(),
+                    if (startOnly) lesson.startText else lesson.timeRange(),
                     pad + bar + gap,
                     mid - (time.ascent() + time.descent()) / 2f,
                     time,
                 )
 
-                val roomText = lesson.room.orEmpty()
-                val roomWidth = if (roomText.isEmpty()) 0f else room.measureText(roomText) + gap
+                val roomText = if (showRoom) lesson.room.orEmpty() else ""
                 val subjectWidth =
-                    (w - pad - roomWidth - subjectLeft).coerceAtLeast(dp(24f))
+                    (w - pad - (if (showRoom) roomWanted else 0f) - subjectLeft)
+                        .coerceAtLeast(dp(24f))
                 canvas.drawText(
                     fit(lesson.subject, subject, subjectWidth),
                     subjectLeft,
@@ -501,6 +555,38 @@ object UnifyCanvas {
                 }
                 y += rowHeight
             }
+        }
+
+        /**
+         * [text] at the largest size from [ideal] down to [floor] that holds
+         * all of it in [width] over at most [maxLines], and the lines it breaks
+         * into.
+         *
+         * Stepping a point at a time rather than scaling continuously, so a
+         * subject and the subject beside it on another widget are set in one of
+         * a handful of sizes rather than in whatever each happened to need.
+         * When even [floor] is not enough — a very long name on a very narrow
+         * widget — the last line is ellipsised, which is the honest answer and
+         * the only one left.
+         */
+        fun fitted(
+            text: String,
+            width: Float,
+            maxLines: Int,
+            ideal: Float,
+            floor: Float,
+        ): Pair<TextPaint, List<String>> {
+            var size = ideal
+            while (size >= floor) {
+                val paint = pen(size, TEXT_PRIMARY, semibold = true)
+                val lines = wrap(text, paint, width, maxLines)
+                if (lines.none { it.contains(ELLIPSIS) }) {
+                    return paint to lines
+                }
+                size -= 1f
+            }
+            val paint = pen(floor, TEXT_PRIMARY, semibold = true)
+            return paint to wrap(text, paint, width, maxLines)
         }
 
         /**
@@ -554,6 +640,13 @@ object UnifyCanvas {
         private companion object {
             /** A line that is drawn however little room there is. */
             const val KEEP = -1
+
+            /**
+             * What `TextUtils.ellipsize` leaves behind, and so how [fitted]
+             * knows a size was too big: the one character in a drawn line that
+             * was never in the subject.
+             */
+            const val ELLIPSIS = '\u2026'
 
             /**
              * The app's palette, from `lib/design/tokens.dart`.

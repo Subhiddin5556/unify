@@ -163,7 +163,7 @@ class _LessonSheetBody extends StatelessWidget {
   }
 }
 
-/// The register, in the app's words rather than the portal's: `docs/design-system.md` puts
+/// The register, in the app's words rather than the portal's: the design system puts
 /// every string a student reads in the ARB files, including the ones a server
 /// was kind enough to send already worded.
 String _statusLabel(AttendanceStatus status, L l10n) => switch (status) {

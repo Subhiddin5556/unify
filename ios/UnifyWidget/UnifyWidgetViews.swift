@@ -43,7 +43,7 @@ extension Color {
 /// Inter, as the widget has it.
 ///
 /// The files are the app's own, added to this target and listed in
-/// `UIAppFonts` — see `docs/development.md`, because an extension does not
+/// `UIAppFonts` — which is not optional, because an extension does not
 /// inherit the host app's fonts and the failure is silent: `Font.custom` falls
 /// back to the system face and the widget merely looks slightly wrong.
 ///
@@ -220,19 +220,24 @@ private struct NowWords: View {
     let stacked: Bool
     let large: Bool
 
+    /// While the ring is counting, it is the counter — and the eyebrow is said
+    /// by the arc as well as by the word: a filled one is NOW, an empty one is
+    /// waiting. So neither is drawn, because "NOW" over "23 min left" beside a
+    /// ring reading 23:41 is the widget saying one thing three times. They come
+    /// back for the states the ring cannot speak for: the day being over, a
+    /// free day, a lesson hours away. `UnifyCanvas` does the same on Android.
+    private var ringIsCounting: Bool { !state.dialUnit.isEmpty }
+
     var body: some View {
         VStack(alignment: stacked ? .center : .leading, spacing: 0) {
-            if !state.eyebrow.isEmpty {
+            if !state.eyebrow.isEmpty, !ringIsCounting {
                 Text(verbatim: state.eyebrow.uppercased())
                     .font(UnifyFont.strong(10))
                     .kerning(0.8)
                     .foregroundColor(UnifyColor.now)
             }
 
-            // Empty while a lesson runs: the ring is already saying how long is
-            // left, and a second copy of it in words would be the widget
-            // talking over itself.
-            if !state.message.isEmpty {
+            if !state.message.isEmpty, !ringIsCounting {
                 Text(verbatim: state.message)
                     .font(UnifyFont.numeric(large ? 13 : 12))
                     .foregroundColor(UnifyColor.now)

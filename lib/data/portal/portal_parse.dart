@@ -59,8 +59,8 @@ abstract final class PortalParse {
       //
       // Read by the same code that reads them off `profile/`, under the same
       // seventeen spellings and the same nested shapes, rather than the three
-      // names this parser used to know. `docs/portal-api.md` asks for the
-      // limit *either* on `profile/` or at the top of this reply, so the two
+      // names this parser used to know. A stated limit may arrive *either*
+      // on `profile/` or at the top of this reply, so the two
       // have to be equally good at finding it — otherwise the portal could
       // answer the request in the documented way and the app would still show
       // the university's general figure.

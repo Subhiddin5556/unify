@@ -5,7 +5,7 @@ import '../domain/local_time.dart';
 
 /// What a student has asked to be told, and when.
 ///
-/// `docs/development.md`: the evening summary defaults to 20:00 and the before-class
+/// the evening summary defaults to 20:00 and the before-class
 /// reminder to 10 minutes. Both are local notifications, so these settings are
 /// the whole of the configuration — there is nothing to sync.
 @immutable

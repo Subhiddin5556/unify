@@ -14,28 +14,27 @@ abstract final class UnifyConfig {
 
   /// The shared key that identifies Unify itself to the portal.
   ///
-  /// `env/portal.json` is still where it is maintained, and
-  /// `--dart-define-from-file=env/portal.json` still wins over this, so
-  /// rotating the key is still one file. What changed is that there is now a
-  /// default, for the same reason the base URL has one: **the app has to work
-  /// however it was built.**
+  /// `env/portal.json` is where it is maintained, and
+  /// `--dart-define-from-file=env/portal.json` wins over this, so rotating the
+  /// key is still one file. The default is here for the same reason the base
+  /// URL has one: **the app has to work however it was built.**
   ///
-  /// Without one, a build made by anything other than `build.sh` carried no
+  /// Without one, a build made by anything other than `build.sh` carries no
   /// key, and `PortalRepository.signIn` will not send a login it knows the
-  /// portal must refuse — so sign-in never reached the portal at all. On
-  /// Android that never showed, because `build.sh` is the only way an APK gets
+  /// portal must refuse — so sign-in never reaches the portal at all. On
+  /// Android that never shows, because `build.sh` is the only way an APK gets
   /// made here. On iOS it is the normal case: `--dart-define` reaches a
   /// `flutter build` and nothing else, so an Xcode Run, a Product → Archive,
-  /// or any cloud builder that does not invoke `build.sh` produced an app whose
-  /// sign-in screen could not talk to the portal. A release build says so, but
+  /// or any cloud builder that does not invoke `build.sh` produces an app whose
+  /// sign-in screen cannot talk to the portal. A release build says so, but
   /// quietly, and a release build is all iOS allows on a modern phone without
-  /// a paid team — so it looked like iOS could not reach the API.
+  /// a paid team — so it looks like iOS cannot reach the API.
   ///
-  /// This exposes nothing. `env/portal.json` is committed on purpose — the note
-  /// in `.gitignore` gives the reasoning — and the key ships inside every
-  /// binary regardless, so any installed copy of the app already contains it.
-  /// The condition attached to that decision is unchanged and is not optional:
-  /// **if this repository is ever made public, rotate the key first.**
+  /// This exposes nothing that is not exposed already. `env/portal.json` is
+  /// committed on purpose — the note in `.gitignore` gives the reasoning — and
+  /// the key ships inside every binary regardless, so any installed copy of the
+  /// app already contains it. The condition attached to that decision is not
+  /// optional: **if this repository is ever made public, rotate the key first.**
   static const String portalApiKey = String.fromEnvironment(
     'PORTAL_API_KEY',
     defaultValue: 'dii-mobile-2026',

@@ -587,7 +587,7 @@ void main() {
   });
 
   group('the schedule reply reads absences the same way profile/ does', () {
-    // `docs/portal-api.md` asks for the limit *either* on `profile/` or at the
+    // A stated limit may arrive *either* on `profile/` or at the
     // top of the schedule reply, so the two parsers have to be equally good at
     // finding it. They were not: `profile/` knew seventeen spellings and this
     // one knew three, which meant the portal could answer the request in the

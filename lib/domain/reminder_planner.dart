@@ -92,7 +92,7 @@ final class ReminderPreferences {
 
 /// Works out every local notification that should exist right now.
 ///
-/// `docs/development.md`: on every sync the app cancels and re-plans all local
+/// on every sync the app cancels and re-plans all local
 /// notifications for the next seven days from the latest data. This is the pure
 /// function that decides what those are — built on [resolveDay], so a reminder
 /// can never mention a class that has been cancelled, moved or removed.

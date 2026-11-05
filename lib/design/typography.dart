@@ -30,8 +30,9 @@ double _displayTracking(double size) => trackingFor(size) / 2;
 /// these, so a ticking clock doesn't shuffle the layout around it.
 const List<FontFeature> _tabular = <FontFeature>[FontFeature.tabularFigures()];
 
-/// The type scale. Sizes and line heights are written as `lineHeight / size`
-/// so they read the same here as in `docs/design-system.md`.
+/// The type scale. Sizes and line heights are written as `lineHeight / size`,
+/// so a style reads the way it was specified rather than the way Flutter
+/// wants it.
 ///
 /// Every style sets `inherit: false`, so it is complete on its own and merges
 /// with nothing. That matters here: Unify's screens deliberately have no

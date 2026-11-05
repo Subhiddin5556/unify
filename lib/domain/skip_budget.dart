@@ -63,7 +63,7 @@ final class SkippableDay {
   final DateTime date;
 
   /// How many lessons are on that day — which is what missing it costs, since
-  /// a portal lesson is one academic hour (`docs/portal-api.md`).
+  /// a portal lesson is one academic hour.
   final int lessons;
 
   /// What would be missed, in the order it is first taught, for the subtitle
