@@ -38,22 +38,74 @@
               android:name="io.flutter.embedding.android.NormalTheme"
               android:resource="@style/NormalTheme"
               />
+            <!-- Flutter's implicit deep linking, off.
+
+                 It defaults to ON — `FlutterActivityLaunchConfigs.deepLinkEnabled`
+                 answers true when this flag is absent — and what it does is
+                 hand `getIntent().getData()` to the router as a location, both
+                 on a cold start and again through `onNewIntent`. Unify has no
+                 app links, no custom scheme and no auth callback, so the only
+                 thing that ever arrived that way was the launch intent of a
+                 home screen widget, and go_router answered it with
+                 "Page not found": Jetpack Glance used to put a synthetic
+                 `glance-action:CALLBACK?appWidgetId=…` URI on any widget
+                 intent that had no data of its own, to keep its PendingIntents
+                 distinct.
+
+                 Both widgets now carry a URI somebody wrote — see
+                 `UnifyLaunch.kt` — and the app reads it through `home_widget`
+                 and maps it to a route itself (`WidgetLaunch` in
+                 `lib/app/widget_launch.dart`), which is explicit, works the
+                 same on both platforms, and cannot be handed a location
+                 nobody registered. Turn this back on the day Unify really does
+                 want app links, and give the router a route for each of them. -->
+            <meta-data
+              android:name="flutter_deeplinking_enabled"
+              android:value="false"
+              />
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
-        <!-- The home screen widget. -->
+        <!-- The two home screen widgets.
+
+             `UnifyWidgetReceiver` keeps the name it has always had, so a
+             widget already on somebody's home screen survives the update and
+             becomes the new Current Lesson rather than vanishing. The names
+             are matched by `WidgetBridge.androidNowReceiver` and
+             `androidTodayReceiver` in Dart, which is what asks for a redraw. -->
         <receiver
             android:name=".widget.UnifyWidgetReceiver"
             android:exported="false"
-            android:label="@string/widget_name">
+            android:label="@string/widget_now_name">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/unify_widget_info"/>
+        </receiver>
+        <receiver
+            android:name=".widget.UnifyTodayReceiver"
+            android:exported="false"
+            android:label="@string/widget_today_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/unify_today_info"/>
+        </receiver>
+
+        <!-- Where the widgets' own redraw alarm lands. Not exported: it is
+             fired by a PendingIntent this app created and by nothing else. -->
+        <receiver
+            android:name=".widget.UnifyTickReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.application.unify.widget.TICK"/>
+            </intent-filter>
         </receiver>
 
         <!-- Re-plans reminders after a reboot, and after an app update, since

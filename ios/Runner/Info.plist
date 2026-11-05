@@ -89,6 +89,42 @@
 		<!-- kSyncTaskName in lib/services/background/background_sync.dart. -->
 		<string>unify.sync</string>
 	</array>
+	<!-- Flutter's implicit deep linking, off. It defaults to ON — iOS's
+	     `FlutterSharedApplication.isFlutterDeepLinkingEnabled` answers YES when
+	     this key is absent — and what it does is hand any URL the app is opened
+	     with to go_router as a location.
+
+	     Unify has no universal links and no auth callback, so the only URL it
+	     is ever opened with is one of its own widgets' (`unify://widget/…`,
+	     below). Those are read through `home_widget` and mapped to a route
+	     explicitly, in `lib/app/widget_launch.dart`, which is the same path the
+	     Android side takes and cannot hand the router a location nobody
+	     registered. `AndroidManifest.xml` carries the same decision and the
+	     long version of why. -->
+	<key>FlutterDeepLinkingEnabled</key>
+	<false/>
+	<!-- The scheme the two widgets' `widgetURL`s are written in.
+
+	     WidgetKit hands a widget's URL to its own containing app, so this is
+	     belt and braces rather than the mechanism — but it costs nothing and it
+	     makes the behaviour the same on a device as it is in the simulator.
+	     Nothing can be done with it from outside: with deep linking off, a URL
+	     without `home_widget`'s own `homeWidget` query parameter is read by
+	     nobody, and the one route it can reach is a screen of the student's own
+	     timetable. `WidgetLaunchUri` in Dart is where the strings live. -->
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLName</key>
+			<string>com.application.unify.widget</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>unify</string>
+			</array>
+		</dict>
+	</array>
 	<!-- Answered here so App Store Connect stops asking on every upload. The
 	     app uses HTTPS and the system keychain and nothing else: no bespoke
 	     cryptography, which is what the exemption is about. -->

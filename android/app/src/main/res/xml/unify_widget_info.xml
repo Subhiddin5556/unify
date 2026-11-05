@@ -1,21 +1,38 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  The home screen widget, as the launcher's picker sees it.
+  Current Lesson, as the launcher's picker sees it.
 
-  `docs/portal-api.md` asks for two sizes: a 2x1 showing what's now or next, and a 4x2
-  showing the next three. One resizable widget covers both, so there is only one
-  thing to keep correct.
+  **The width of the screen, and three rows tall.** A widget this is a ring and
+  a sentence wants the room: the ring sits on the left at up to 132dp and the
+  subject, where it is and what follows get the rest of the line. `minWidth`
+  and `minResizeWidth` are the same number on purpose — it can be made shorter
+  but not narrower, because a narrow one has no column for a subject to live in
+  and would be a ring with three letters beside it.
+
+  The numbers are Android's own grid — a widget n cells across is `70n-30` dp —
+  so four cells is 250 and three rows are 180. Most launchers give a four-cell
+  widget rather more than 250dp, and nothing here assumes otherwise:
+  `UnifyCanvas` is handed the size the launcher actually reports and places
+  everything from that.
+
+  `updatePeriodMillis` is the backstop and nothing more. Half an hour is the
+  shortest Android allows, and half an hour is most of a lesson — the minute by
+  minute redraw is `UnifyWidgetTick`'s. This is what restarts that chain after
+  a reboot, which drops scheduled alarms.
 -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
-    android:description="@string/widget_description"
-    android:minWidth="180dp"
-    android:minHeight="50dp"
+    android:description="@string/widget_now_description"
+    android:minWidth="250dp"
+    android:minHeight="180dp"
     android:targetCellWidth="4"
-    android:targetCellHeight="2"
-    android:minResizeWidth="110dp"
-    android:minResizeHeight="40dp"
+    android:targetCellHeight="3"
+    android:minResizeWidth="250dp"
+    android:minResizeHeight="70dp"
+    android:maxResizeWidth="500dp"
+    android:maxResizeHeight="400dp"
     android:resizeMode="horizontal|vertical"
     android:widgetCategory="home_screen"
-    android:initialLayout="@layout/glance_default_loading_layout"
+    android:initialLayout="@layout/unify_widget"
+    android:previewLayout="@layout/unify_widget_preview"
     android:previewImage="@mipmap/ic_launcher"
     android:updatePeriodMillis="1800000" />

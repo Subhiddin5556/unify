@@ -10,6 +10,7 @@
 #   ./build.sh run        run on a connected phone or emulator
 #   ./build.sh iphone     a release build on a connected iPhone (macOS only)
 #   ./build.sh ios        an iOS archive to upload (macOS only)
+#   ./build.sh xcode      open the project in Xcode, ready to build (macOS only)
 #   ./build.sh test       analyze and run the tests
 #   ./build.sh doctor     only check the requirements, build nothing
 #
@@ -30,8 +31,8 @@ readonly MODE="${1:-portal}"
 # that has Xcode and nothing else — which is a perfectly good machine for
 # building this.
 case "$MODE" in
-  iphone|iphone-debug|ios) readonly TARGETS_IOS=true ;;
-  *)                       readonly TARGETS_IOS=false ;;
+  iphone|iphone-debug|ios|xcode) readonly TARGETS_IOS=true ;;
+  *)                             readonly TARGETS_IOS=false ;;
 esac
 
 # --- how it talks -------------------------------------------------------------
@@ -245,6 +246,28 @@ export FLUTTER_SUPPRESS_ANALYTICS=true
 
 readonly PUBSPEC='pubspec.yaml'
 
+# Said in one place, because two things need to say it: the guard below, and
+# the end of the `case` that actually dispatches.
+die_unknown_mode() {
+  die "I don't know '$MODE'.
+
+  Try one of:
+      ./build.sh                a release APK against the university portal
+      ./build.sh portal         the same thing, named
+      ./build.sh bundle         an AAB, which is what Google Play takes
+      ./build.sh split          smaller APKs, one per processor
+      ./build.sh debug          a debug APK
+      ./build.sh iphone         a release build on a connected iPhone (macOS)
+      ./build.sh iphone-debug   the same, debug, with hot reload (macOS)
+      ./build.sh ios            an iOS archive to upload (macOS only)
+      ./build.sh xcode          open the project in Xcode (macOS only)
+      ./build.sh run            run on a connected phone or emulator
+      ./build.sh test           analyze and run the tests
+      ./build.sh doctor         only check the requirements
+
+  Nothing was changed: pubspec.yaml still reads $(grep -m1 '^version:' "$PUBSPEC")."
+}
+
 # Can this machine even do what was asked? Asked *here*, before the version is
 # touched, because the numbering below rewrites pubspec.yaml — and a run that
 # dies two steps later has still spent a build number to find out it was on
@@ -263,6 +286,15 @@ if [[ "$TARGETS_IOS" == true && "$(uname -s)" != Darwin ]]; then
 
   Nothing was changed: pubspec.yaml still reads $(grep -m1 '^version:' "$PUBSPEC")."
 fi
+
+# And a mode this script does not have, for the same reason and at the same
+# cost. The `case` that knows the modes is at the bottom of the file and the
+# numbering is right here, so until now a typo — `./build.sh iphonee` — spent
+# a build number on its way to being told it was a typo.
+case "$MODE" in
+  portal|bundle|split|debug|run|iphone|iphone-debug|ios|xcode|test|doctor) ;;
+  *) die_unknown_mode ;;
+esac
 
 # `test` and `doctor` build nothing, so there is nothing to number.
 case "$MODE" in
@@ -379,18 +411,108 @@ needs_macos() {
   long enough to build.
 
   Everything else in this project works here: ./build.sh, ./build.sh test."
-  command -v pod >/dev/null 2>&1 || die "CocoaPods is not installed.
-
-  Every Flutter plugin in this app arrives through it. Install it with:
-      brew install cocoapods
-  or, without Homebrew:
-      sudo gem install cocoapods"
+  # CocoaPods is NOT required, and asking for it used to stop a Mac that had
+  # everything it needed. This project's plugins arrive through Swift Package
+  # Manager — there is no Podfile anywhere in it, and
+  # `ios/Flutter/ephemeral/Packages/FlutterGeneratedPluginSwiftPackage` is what
+  # Flutter generates in its place. A machine with Xcode and no CocoaPods can
+  # build this app, and was being turned away at the door.
+  command -v pod >/dev/null 2>&1 \
+    || note 'no CocoaPods, and none needed: the plugins come through Swift Package Manager'
 
   command -v xcodebuild >/dev/null 2>&1 || die "Xcode is not installed.
 
   Install it from the App Store, then once:
       sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
       sudo xcodebuild -runFirstLaunch"
+}
+
+# --- finding the iPhone -------------------------------------------------------
+
+# Flutter's own list, which is the one `flutter run -d <id>` will agree with.
+#
+# python3 when there is one, because the reply is JSON and occasionally has a
+# warning printed in front of it. Without python3 the same two fields come out
+# with sed instead of the script giving up: a Mac with Xcode and no python3 is
+# a perfectly good machine for building this, and it used to be a dead end.
+ios_device_from_flutter() {
+  local json
+  json=$(flutter devices --machine --device-timeout "${1:-20}" 2>/dev/null) || return 0
+
+  if command -v python3 >/dev/null 2>&1; then
+    printf '%s' "$json" | python3 -c '
+import json, sys
+
+raw = sys.stdin.read()
+# The array is what matters, so start at it rather than giving up on a reply
+# with a warning printed in front of it.
+start = raw.find("[")
+try:
+    devices = json.loads(raw[start:]) if start >= 0 else []
+except ValueError:
+    devices = []
+for device in devices:
+    platform = str(device.get("targetPlatform", ""))
+    if platform.startswith("ios") and not device.get("emulator", False):
+        print(device["id"])
+        break
+' 2>/dev/null
+    return 0
+  fi
+
+  # One object per line, then the two fields that decide it. Device ids have no
+  # spaces in them, which is what makes stripping the whitespace safe.
+  printf '%s' "$json" \
+    | tr -d ' \t\n' \
+    | sed 's/},{/}\
+{/g' \
+    | grep '"targetPlatform":"ios"' \
+    | grep -v '"emulator":true' \
+    | sed -n 's/.*"id":"\([^"]*\)".*/\1/p' \
+    | head -1
+}
+
+# Xcode's own list — and the reason this exists.
+#
+# `./build.sh iphone` used to work when Xcode happened to be open on this
+# project and fail when it was not, which is not a coincidence: a phone has to
+# be *prepared* before anything can build for it, pairing and symbol-fetching
+# and all, and it is Xcode that does that. Flutter's device list is empty until
+# it has, so a script that only ever asked Flutter would report "no iPhone
+# found" about a phone that was plugged in, unlocked and trusted.
+#
+# `xctrace` reads the same list Xcode's Devices window does, and `devicectl`
+# asking for it is what starts CoreDevice discovery. The id in the last
+# brackets is the UDID, which is exactly what `flutter run -d` takes.
+ios_device_from_xcode() {
+  # Wakes CoreDevice up. Its own identifiers are not UDIDs, so the output is
+  # thrown away and only the side effect is wanted.
+  xcrun devicectl list devices >/dev/null 2>&1 || true
+
+  # Only the Devices block, so neither the offline devices listed under it nor
+  # the simulators under those can be picked — a release build is for the
+  # phone on the desk.
+  #
+  # And only lines shaped `Name (18.1) (<udid>)`. That version in the middle
+  # is what tells a phone from the Mac it is plugged into: the host is listed
+  # in the same block, without one, and on an Apple Silicon Mac its id has
+  # exactly the same shape as a phone's — so matching on the id alone hands
+  # `flutter run -d` the laptop. The shape is still checked afterwards, so an
+  # xctrace that reformats its output leaves this empty rather than confident
+  # and wrong.
+  xcrun xctrace list devices 2>/dev/null \
+    | sed -n '/^== Devices ==/,/^== /{s/.*(\([^()]*\)) (\([0-9A-Fa-f][0-9A-Fa-f-]*\))[[:space:]]*$/\2/p;}' \
+    | grep -E '^[0-9A-Fa-f]{40}$|^[0-9A-Fa-f]{8}-[0-9A-Fa-f]{16}$' \
+    | head -1
+}
+
+# Opens the workspace in Xcode, in the background, to prepare the phone.
+#
+# This is the step somebody was doing by hand without knowing it was the step.
+# `-g` leaves the terminal in front: nothing here wants the IDE, only what it
+# does to a connected device on the way up.
+nudge_xcode() {
+  open -g -a Xcode "$PWD/ios/Runner.xcworkspace" >/dev/null 2>&1 || return 0
 }
 
 needs_release_key() {
@@ -604,6 +726,26 @@ case "$MODE" in
     ok 'no issues'
     step 'Testing'
     flutter test
+
+    # And the home screen widget's clock, which `flutter test` cannot reach:
+    # how many minutes are left of a lesson, what to call the one after it and
+    # when to redraw next are all worked out natively, because they have to go
+    # on being worked out with the app killed. The cases are Kotlin, in
+    # `android/app/src/test`, and they run on the JVM — no emulator.
+    #
+    # `ios/UnifyWidget/UnifySchedule.swift` does the same arithmetic again for
+    # WidgetKit and has no equivalent here: testing Swift needs Xcode, so what
+    # guards that side from this one is
+    # `test/domain/widget_payload_test.dart`, which reads both native files and
+    # checks they expect the payload Dart actually publishes.
+    if [[ -n "${ANDROID_HOME:-}" ]] || [[ -f android/local.properties ]]; then
+      step 'Testing the home screen widget'
+      (cd android && ./gradlew --console=plain --quiet :app:testDebugUnitTest)
+      ok 'the widget can tell the time'
+    else
+      warn 'no Android SDK, so the widget tests were skipped'
+      note 'they are Kotlin: android/app/src/test'
+    fi
     ;;
 
   run)
@@ -625,94 +767,74 @@ case "$MODE" in
     fi
 
     # The plugged-in phone, by id, so nothing stops to ask which device —
-    # `-d ios` matches simulators too, and a prompt in the middle of a build
-    # is the opposite of fast.
+    # `-d ios` matches simulators too, and a prompt in the middle of a build is
+    # the opposite of fast.
     #
     # An id given on the command line wins, so a detection that goes wrong is
     # never a dead end:
     #     ./build.sh iphone 00008030-001A2C3D4E5F001E
     device="${2:-}"
 
-    if [[ -z "$device" ]]; then
-      # Said out loud rather than swallowed. This used to be one pipeline with
-      # `2>/dev/null`, an `except ValueError` and a `|| true` on the end, so a
-      # phone with Developer Mode off, a Mac with no python3 and a JSON reply
-      # with a warning printed in front of it all came out as the same four
-      # words — "No iPhone found" — with nothing to act on.
-      if ! command -v python3 >/dev/null 2>&1; then
-        die "python3 is what picks the phone out of the device list, and it is not on PATH.
-
-  On macOS it comes with the Xcode command line tools:
-      xcode-select --install
-
-  Or skip it entirely and name the phone yourself:
-      flutter devices
-      ./build.sh $MODE <the id it prints>"
-      fi
-
-      # --device-timeout, because the default is 10 seconds and finding an
-      # iPhone over USB can take longer than that — the first time after a
-      # reboot, or while Xcode is still preparing the device. A phone that is
-      # plugged in, unlocked and trusted and still "not found" is often just
-      # this.
-      device=$(flutter devices --machine --device-timeout 30 2>/dev/null | python3 -c '
-import json, sys
-
-raw = sys.stdin.read()
-# Flutter prints the occasional warning before the JSON. The array is what
-# matters, so start at it rather than giving up on the whole reply.
-start = raw.find("[")
-try:
-    devices = json.loads(raw[start:]) if start >= 0 else []
-except ValueError:
-    devices = []
-for device in devices:
-    platform = str(device.get("targetPlatform", ""))
-    if platform.startswith("ios") and not device.get("emulator", False):
-        print(device["id"])
-        break
-') || true
+    # Flutter first, because its answer is the one `flutter run` will agree
+    # with. Then Xcode, which is the half that was missing: a phone Xcode has
+    # not prepared is a phone Flutter cannot see, and this script used to stop
+    # there and blame the cable.
+    if [ -z "$device" ]; then
+      device=$(ios_device_from_flutter 20) || true
     fi
 
-    if [[ -z "$device" ]]; then
-      warn 'no physical iPhone in the device list'
-      note 'this is everything Flutter can see, after waiting 30s for it:'
-      echo
-      flutter devices --device-timeout 30 || true
-      echo
-      die "No iPhone found, and a release build has nowhere else to go.
-
-  Three things keep a connected phone out of that list, in the order they
-  catch people out:
-
-  1. Developer Mode is off. iOS 16 and later require it and it is NOT on by
-     default, which is the usual answer to 'but it is plugged in and
-     trusted'. On the phone: Settings > Privacy & Security > Developer Mode,
-     turn it on, and let it restart. The switch only appears once the phone
-     has been plugged into a Mac with Xcode.
-  2. The Mac is not trusted yet. Unlock the phone and tap Trust, then unplug
-     and plug the cable back in.
-  3. Xcode has not finished preparing it. Open Xcode > Window > Devices and
-     Simulators and wait until it stops saying so. First time on a new iOS
-     version this takes a few minutes.
-
-  Then check:
-      flutter devices
-
-  If the phone is listed there and this still cannot see it, name it:
-      ./build.sh $MODE <the id from flutter devices>
-
-  And if Xcode can see the phone when Flutter cannot, build from Xcode and
-  skip this script's device picking altogether:
-      flutter build ios --release --dart-define-from-file=$ENV_FILE
-      open ios/Runner.xcworkspace
-  then Product > Scheme > Edit Scheme > Run > Build Configuration: Release,
-  and press Run. The configuration matters: a Debug scheme needs a JIT the
-  phone will not run."
+    if [ -z "$device" ]; then
+      note "not in Flutter's list yet — asking Xcode, which is what prepares the phone"
+      device=$(ios_device_from_xcode) || true
     fi
 
-    ok "iPhone $device"
-    note 'first run only: open ios/Runner.xcworkspace once and set a signing team'
+    if [ -z "$device" ]; then
+      note 'opening ios/Runner.xcworkspace in Xcode to let it find and prepare the device'
+      nudge_xcode
+      # Xcode takes a few seconds to enumerate; longer the first time it sees
+      # a phone, or a new iOS on one. Asking both lists each time round, since
+      # either may answer first.
+      for _ in 1 2 3 4 5 6; do
+        sleep 5
+        device=$(ios_device_from_xcode) || true
+        if [ -n "$device" ]; then break; fi
+        device=$(ios_device_from_flutter 5) || true
+        if [ -n "$device" ]; then break; fi
+      done
+    fi
+
+    # And if all three came back empty, the build still goes ahead with
+    # `-d ios` and lets Flutter and Xcode settle it between them. That is what
+    # this mode used to do, and it is better than what replaced it: a student
+    # with a phone in their hand got a wall of advice and no build, when the
+    # tools below could often find the phone perfectly well on their own.
+    if [ -z "$device" ]; then
+      warn 'no iPhone in either list — handing the search to Flutter and Xcode'
+      note 'if this picks the wrong thing, or stops to ask, name the phone:'
+      note "    ./build.sh $MODE <the id from flutter devices>"
+      echo
+      note 'and these are the three things that keep a connected phone out of'
+      note 'both lists, in the order they catch people out:'
+      note '  1. Developer Mode is off. iOS 16 and later require it and it is'
+      note '     NOT on by default: Settings > Privacy & Security > Developer'
+      note '     Mode, turn it on, let it restart.'
+      note '  2. The Mac is not trusted yet. Unlock the phone, tap Trust, then'
+      note '     unplug the cable and plug it back in.'
+      note '  3. Xcode has not finished preparing it. Its window is open now —'
+      note '     Window > Devices and Simulators says so while it is working.'
+      echo
+      readonly IOS_TARGET=ios
+    else
+      readonly IOS_TARGET="$device"
+    fi
+
+    ok "iPhone $IOS_TARGET"
+    # Two targets need the team now, not one: the app and the widget
+    # extension. Xcode sets both from the same picker, but it has to be told
+    # twice, and the one that is forgotten fails the build rather than the
+    # widget. `./build.sh xcode` opens the right window.
+    note 'first run only: ./build.sh xcode, then set a signing team on Runner'
+    note 'and on UnifyWidgetExtension'
 
     # Release, not debug, and that is the whole point of this mode.
     #
@@ -731,9 +853,10 @@ for device in devices:
     else
       note 'no hot reload in a release build — ./build.sh iphone-debug has it'
     fi
-    # The same patience here: the id was found a moment ago, but `flutter run`
-    # looks the phone up again and has the same ten-second default.
-    flutter run "$IOS_MODE" -d "$device" --device-timeout 30 \
+    # The same patience here: the phone was found a moment ago, but
+    # `flutter run` looks it up again and has a ten-second default — and Xcode
+    # may still be finishing with it.
+    flutter run "$IOS_MODE" -d "$IOS_TARGET" --device-timeout 60 \
       --dart-define-from-file="$ENV_FILE" "${BUILD_DEFINES[@]}"
     ;;
 
@@ -749,6 +872,26 @@ for device in devices:
     echo
     ok 'build/ios/archive/Runner.xcarchive'
     note 'open it in Xcode > Organizer to upload, or find the .ipa beside it'
+    ;;
+
+  xcode)
+    needs_macos
+    needs_portal
+    step 'Opening the project in Xcode'
+    # The xcconfig Xcode builds from is written by Flutter, not by Xcode: a
+    # workspace opened on a fresh checkout has no FLUTTER_ROOT, no build
+    # number and no Dart, and the first thing it does is fail. `--config-only`
+    # writes all of that and builds nothing, which takes seconds.
+    flutter build ios --config-only --release \
+      --dart-define-from-file="$ENV_FILE" "${BUILD_DEFINES[@]}"
+    open ios/Runner.xcworkspace
+    echo
+    ok 'ios/Runner.xcworkspace'
+    note 'this is the window that sets the signing team — on Runner, and again'
+    note 'on UnifyWidgetExtension, which is the home screen widget'
+    note 'to run from here: Product > Scheme > Edit Scheme > Run >'
+    note 'Build Configuration: Release, then press Run. A Debug scheme needs a'
+    note 'JIT the phone will not run.'
     ;;
 
   debug)
@@ -789,19 +932,9 @@ for device in devices:
     ;;
 
   *)
-    die "I don't know '$MODE'.
-
-  Try one of:
-      ./build.sh                a release APK against the university portal
-      ./build.sh portal         the same thing, named
-      ./build.sh bundle         an AAB, which is what Google Play takes
-      ./build.sh split          smaller APKs, one per processor
-      ./build.sh debug          a debug APK
-      ./build.sh iphone         a release build on a connected iPhone (macOS)
-      ./build.sh iphone-debug   the same, debug, with hot reload (macOS)
-      ./build.sh ios            an iOS archive to upload (macOS only)
-      ./build.sh run            run on a connected phone or emulator
-      ./build.sh test           analyze and run the tests
-      ./build.sh doctor         only check the requirements"
+    # Unreachable, now that the mode is checked before the build number is
+    # touched. Here so that a mode added to that list and not to this `case`
+    # says so rather than falling off the end silently.
+    die_unknown_mode
     ;;
 esac

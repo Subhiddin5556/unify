@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Type for the two picker previews, and for nothing else.
+
+  The placed widgets are drawn by `UnifyCanvas`, in Inter, and reference none of
+  this. A `previewLayout` has to be a real layout, though, and a real layout is
+  inflated in the launcher's process — where the platform will not load a font
+  resource: `TextView` only reads an `android:fontFamily` resource when
+  `context.canLoadUnsafeResources()`, which is false for every app widget ever
+  written. So the previews are set in the platform's closest face. They are seen
+  for a moment in the picker and never on a home screen.
+
+  `fontFeatureSettings="tnum"` all the same: Roboto has tabular figures, and a
+  preview with a time in it should not look loose.
+-->
+<resources>
+    <!-- The root of the dotted names below. AAPT reads `UnifyWidget.Eyebrow` as
+         "the style Eyebrow, whose parent is the style UnifyWidget", so this has
+         to exist even though it sets nothing. -->
+    <style name="UnifyWidget" parent=""/>
+
+    <!-- NOW, TODAY. The only uppercase text on either widget. -->
+    <style name="UnifyWidget.Eyebrow">
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textSize">10sp</item>
+        <item name="android:textColor">@color/widget_accent</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:letterSpacing">0.08</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+    </style>
+
+    <!-- The subject. -->
+    <style name="UnifyWidget.Subject">
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textSize">17sp</item>
+        <item name="android:textColor">@color/widget_text_primary</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+    </style>
+
+    <!-- "until 11:20 · Room 204". -->
+    <style name="UnifyWidget.Support">
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:fontFeatureSettings">tnum</item>
+        <item name="android:textSize">11sp</item>
+        <item name="android:textColor">@color/widget_text_secondary</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+    </style>
+
+    <!-- The figure in the middle of the ring. -->
+    <style name="UnifyWidget.Dial">
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:fontFeatureSettings">tnum</item>
+        <item name="android:textSize">20sp</item>
+        <item name="android:textColor">@color/widget_text_primary</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:gravity">center</item>
+    </style>
+
+    <!-- A lesson's time range in the day's list. -->
+    <style name="UnifyWidget.RowTime">
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:fontFeatureSettings">tnum</item>
+        <item name="android:textSize">11sp</item>
+        <item name="android:textColor">@color/widget_text_secondary</item>
+        <item name="android:maxLines">1</item>
+    </style>
+
+    <!-- And its subject. -->
+    <style name="UnifyWidget.RowSubject">
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textColor">@color/widget_text_primary</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+    </style>
+</resources>

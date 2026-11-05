@@ -179,12 +179,12 @@ class _Budget extends StatelessWidget {
           UAbsenceBar(used: budget.used, limit: budget.limit, tone: tone),
           const SizedBox(height: USpace.s16),
           if (budget.isOver)
-            UCardWarning(
-              critical: true,
+            UCardNote(
+              tone: UColor.danger,
               text: l10n.skipOverBy(formatAbsences(budget.over)),
             )
           else if (budget.isSpent)
-            UCardWarning(critical: true, text: l10n.skipSpent)
+            UCardNote(tone: UColor.danger, text: l10n.skipSpent)
           else
             Text(
               l10n.skipAffordableDays(days),
@@ -240,20 +240,12 @@ class _Pace extends StatelessWidget {
             l10n.skipPaceUntilSemester(date),
             style: UText.subheadline.copyWith(color: UColor.textSecondary),
           ),
-          const SizedBox(height: USpace.s16),
-          // What the rate is spread over. Said plainly, because a rate with
-          // no denominator on screen is a number nobody can check.
-          Text(
-            l10n.skipPaceWindow(pace.lessons, pace.days),
-            style: UText.footnote.copyWith(color: UColor.textTertiary),
-          ),
-          if (!pace.isSpent && !pace.coversEverything) ...<Widget>[
-            const SizedBox(height: USpace.s4),
-            Text(
-              l10n.skipPaceHint,
-              style: UText.footnote.copyWith(color: UColor.textTertiary),
-            ),
-          ],
+          // The lessons and days behind the rate used to be spelled out
+          // here, with a line explaining that it assumes an even spread.
+          // Both were true and neither was read: somebody who has opened a
+          // calculator wants the answer, and the arithmetic underneath it is
+          // the sort of thing that reassures the person who wrote the screen
+          // rather than the person using it.
         ],
       ),
     );

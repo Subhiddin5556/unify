@@ -2,7 +2,6 @@ import java.util.Properties
 
 plugins {
     id("com.android.application")
-    id("org.jetbrains.kotlin.plugin.compose")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
@@ -74,10 +73,13 @@ android {
         versionName = flutter.versionName
     }
 
-    buildFeatures {
-        // For the home screen widget only. The app itself is Flutter; Compose
-        // never renders a single screen of it.
-        compose = true
+    testOptions {
+        // The widgets' clock — `UnifyWidgetData.nowStateAt`, `todayStateAt`
+        // and the two `next*Redraw` — is plain Kotlin and java.time, so it runs
+        // on the JVM without an emulator. This keeps an accidental call into an
+        // android.jar stub answering a default instead of throwing "Stub!" from
+        // the middle of a test that is really about minutes.
+        unitTests.isReturnDefaultValues = true
     }
 
     signingConfigs {
@@ -138,9 +140,20 @@ dependencies {
     // Back-ports java.time and friends for the desugaring switched on above.
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
 
-    // The home screen widget. Readme §6.4 asks for Jetpack Glance.
-    implementation("androidx.glance:glance-appwidget:1.1.1")
-    implementation("androidx.glance:glance-material3:1.1.1")
+    // The home screen widgets need no dependency at all.
+    //
+    // They were Jetpack Glance, which is Compose, which is a compiler plugin
+    // and two AndroidX artifacts. They are now plain `RemoteViews`, which is
+    // in the platform — because of `Chronometer`: `setChronometerCountDown`
+    // leaves a countdown ticking inside the launcher's own process with this
+    // app not running, and Glance has no composable that can do that. See
+    // `UnifyWidgetReceiver`.
+
+    // For the widgets' clock, which is the one piece of app logic that is not
+    // in Dart and so cannot be covered by `flutter test`:
+    // `./gradlew -p android :app:testDebugUnitTest`, and `./build.sh test`
+    // runs it when a JDK and the Android SDK are both present.
+    testImplementation("junit:junit:4.13.2")
 }
 
 flutter {

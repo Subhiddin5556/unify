@@ -1,7 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Shown in Android's own widget picker, which Flutter's localisations
-         cannot reach — so it lives here. -->
-    <string name="widget_name">Unify</string>
-    <string name="widget_description">What\'s now, and what\'s next.</string>
+         cannot reach — so these live here. -->
+    <string name="widget_now_name">Unify · Current lesson</string>
+    <string name="widget_now_description">The ring counts the lesson down. What\'s on, where, and what\'s next.</string>
+
+    <string name="widget_today_name">Unify · Today\'s lessons</string>
+    <string name="widget_today_description">The whole day, with the lesson you\'re in picked out and the ones behind you dimmed.</string>
+
+    <!-- Read by a screen reader, which is the one audience for whom a ring
+         and a tick say nothing at all. -->
+    <string name="widget_ring_description">How much of the lesson is left</string>
+    <string name="widget_done_description">Done for today</string>
+
+    <!-- Sample text, and the only hardcoded words in either widget: they
+         appear in the picker's previews, where there is no timetable to read
+         and no student to read it for. Everything a placed widget draws comes
+         from `app_en.arb` by way of the payload. -->
+    <string name="widget_preview_eyebrow">Now</string>
+    <string name="widget_preview_countdown">23:41</string>
+    <string name="widget_preview_subject">Linear Algebra</string>
+    <string name="widget_preview_support">until 11:20 · Room 204</string>
+    <string name="widget_preview_today">Today</string>
+    <string name="widget_preview_row_one_time">10:00–11:20</string>
+    <string name="widget_preview_row_two_time">11:50–13:10</string>
+    <string name="widget_preview_row_two_subject">Data Structures</string>
 </resources>

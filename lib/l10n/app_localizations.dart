@@ -705,7 +705,91 @@ abstract class L {
   /// **'This is what a reminder looks like.'**
   String get notifyTestBody;
 
-  /// Shown on the home screen widget when there are no classes today or tomorrow.
+  /// Eyebrow over the lessons after the next one, on the larger home screen widgets. Shown uppercase.
+  ///
+  /// In en, this message translates to:
+  /// **'Then'**
+  String get widgetThen;
+
+  /// Header over today's lessons on the Today's Lessons home screen widget. Shown uppercase.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get widgetToday;
+
+  /// Home screen widget countdown, with one minute of the lesson to go. The widgets count the minutes down themselves, from the device clock, so both forms of this plural are handed over and the native side picks one — which is also why %d is a bare format specifier here rather than an ICU placeholder: gen-l10n must leave this string whole.
+  ///
+  /// In en, this message translates to:
+  /// **'1 min left'**
+  String get widgetMinutesLeftOne;
+
+  /// Home screen widget countdown: how much of the running lesson is left. %d is the number of minutes, substituted by the widget itself. See widgetMinutesLeftOne.
+  ///
+  /// In en, this message translates to:
+  /// **'%d min left'**
+  String get widgetMinutesLeftMany;
+
+  /// Home screen widget: the lesson's last few seconds, where a count of minutes would read zero.
+  ///
+  /// In en, this message translates to:
+  /// **'Ending now'**
+  String get widgetEndingNow;
+
+  /// Home screen widget: when the running lesson ends, under the countdown. %s is a time the app has already formatted, like 11:20.
+  ///
+  /// In en, this message translates to:
+  /// **'until %s'**
+  String get widgetUntilTime;
+
+  /// Home screen widget, before anything has started today: the first lesson begins within a minute. See widgetMinutesLeftOne for why this is a pair rather than an ICU plural.
+  ///
+  /// In en, this message translates to:
+  /// **'First lesson in 1 min'**
+  String get widgetFirstLessonOne;
+
+  /// Home screen widget, before anything has started today: how long until the first lesson. %d is the number of minutes, substituted by the widget itself.
+  ///
+  /// In en, this message translates to:
+  /// **'First lesson in %d min'**
+  String get widgetFirstLessonMany;
+
+  /// Home screen widget, when the first lesson is more than an hour away and a count of minutes has stopped being useful. %s is a start time the app has already formatted, like 08:00.
+  ///
+  /// In en, this message translates to:
+  /// **'First lesson at %s'**
+  String get widgetFirstLessonAt;
+
+  /// Home screen widget, between two of today's lessons, with a minute of the break left. See widgetMinutesLeftOne for why this is a pair.
+  ///
+  /// In en, this message translates to:
+  /// **'Break · 1 min'**
+  String get widgetBreakOne;
+
+  /// Home screen widget, between two of today's lessons: how much of the break is left. %d is the number of minutes, substituted by the widget itself.
+  ///
+  /// In en, this message translates to:
+  /// **'Break · %d min'**
+  String get widgetBreakMany;
+
+  /// Home screen widget: the lesson after the one on screen. %s is the subject, substituted by the widget itself, which then joins a start time on with a middle dot.
+  ///
+  /// In en, this message translates to:
+  /// **'Next: %s'**
+  String get widgetNextUp;
+
+  /// Home screen widget: every lesson today has finished.
+  ///
+  /// In en, this message translates to:
+  /// **'Done for today 🎉'**
+  String get widgetDoneForToday;
+
+  /// Home screen widget: today has no lessons at all — a weekend, or a holiday.
+  ///
+  /// In en, this message translates to:
+  /// **'No lessons today'**
+  String get widgetNoLessonsToday;
+
+  /// Shown on the home screen widget when there is nothing left in the week ahead.
   ///
   /// In en, this message translates to:
   /// **'Nothing coming up'**
@@ -1125,6 +1209,18 @@ abstract class L {
   /// **'Watch your attendance'**
   String get absenceWatch;
 
+  /// Shown on the attendance card while absences are under half the allowance. The card says where a student stands in every zone, not only the bad ones.
+  ///
+  /// In en, this message translates to:
+  /// **'Good attendance — keep it up.'**
+  String get absenceGood;
+
+  /// Shown when the register counts more absences than the allowance permits. Past it is not a risk any more, so it does not get the sentence about risk.
+  ///
+  /// In en, this message translates to:
+  /// **'You are over the limit.'**
+  String get absenceExceeded;
+
   /// Banner shown when absences pass three quarters of the limit.
   ///
   /// In en, this message translates to:
@@ -1154,18 +1250,6 @@ abstract class L {
   /// In en, this message translates to:
   /// **'of {limit} allowed this semester'**
   String skipRemainingOf(int limit);
-
-  /// Footnote when the allowance is the portal’s own figure rather than the stated one.
-  ///
-  /// In en, this message translates to:
-  /// **'The portal publishes this limit for you.'**
-  String get skipLimitFromPortal;
-
-  /// Footnote when the allowance is the stated figure because no reply carried one.
-  ///
-  /// In en, this message translates to:
-  /// **'The portal publishes no limit, so this is the university’s stated allowance.'**
-  String get skipLimitStated;
 
   /// Shown instead of a budget when the allowance is exactly used up.
   ///
@@ -1244,18 +1328,6 @@ abstract class L {
   /// In en, this message translates to:
   /// **'until the semester ends on {date}'**
   String skipPaceUntilSemester(String date);
-
-  /// What the pace is spread over: the lessons and days the portal has published between now and the horizon.
-  ///
-  /// In en, this message translates to:
-  /// **'{lessons} lessons across {days} teaching days'**
-  String skipPaceWindow(int lessons, int days);
-
-  /// Says what the pace assumes, so nobody reads it as a quota per day that resets.
-  ///
-  /// In en, this message translates to:
-  /// **'Spread evenly. Miss more than that on one day and the rest get tighter.'**
-  String get skipPaceHint;
 
   /// Empty state when the published timetable has nothing left to miss.
   ///

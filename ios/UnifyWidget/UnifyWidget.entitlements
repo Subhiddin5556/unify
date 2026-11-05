@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- The one piece of shared ground between the app and this extension.
+	     They are separate processes with separate containers; the timetable
+	     crosses from one to the other through this group's UserDefaults and
+	     nowhere else.
+
+	     It must match `WidgetBridge.appGroupId` in Dart and the same key in
+	     `Runner/Runner.entitlements`. A free personal Apple team cannot create
+	     an App Group, and the build then fails to provision rather than
+	     failing to show a widget — `docs/development.md` says so out loud,
+	     because the error message does not. -->
+	<key>com.apple.security.application-groups</key>
+	<array>
+		<string>group.com.application.unify</string>
+	</array>
+</dict>
+</plist>

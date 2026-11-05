@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The palette the two picker previews are drawn with.
+
+  `lib/design/tokens.dart` is where these are decided. The placed widgets never
+  read this file: they are drawn by `UnifyCanvas`, in our own process, which
+  holds the same values as Kotlin constants — a `Canvas` cannot ask the resource
+  table for a colour it was handed by a launcher. These are the ones a real
+  layout still needs, which is the previews and nothing else.
+
+  There is no `values-night` beside this on purpose. Unify is always dark —
+  `ThemeMode.dark` in `app.dart`, `UIUserInterfaceStyle` in `Info.plist`, and
+  `tokens.dart` says so in as many words — so a widget that went white in the
+  morning would be the one surface of the app that did not match the app.
+-->
+<resources>
+    <!-- UColor.bg. True black, for the OLED panels most phones ship with. -->
+    <color name="widget_bg">#FF000000</color>
+
+    <!-- UColor.now. What is happening now: the ring, the eyebrow, the
+         highlight on the lesson that is on. -->
+    <color name="widget_accent">#FFFFB547</color>
+
+    <!-- UColor.textPrimary / textSecondary. -->
+    <color name="widget_text_primary">#FFF5F5F7</color>
+    <color name="widget_text_secondary">#99EBEBF5</color>
+</resources>

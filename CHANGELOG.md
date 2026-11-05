@@ -11,6 +11,34 @@ Android versionCode 5.
 
 ### Added
 
+- **Two home screen widgets, rebuilt.** *Current Lesson* is a ring in the app's
+  amber that fills as the lesson runs, with the time left counting down in the
+  middle of it, the subject and the room beside it, and — where there is room —
+  what follows. It knows five states and handles all of them without the app:
+  *First lesson in 25 min* before anything starts, the ring while a lesson is
+  on, *Break · 8 min* between two of them, *Done for today* with tomorrow's
+  first lesson under it, and *No lessons today* on a weekend, naming the next
+  school day. *Today's Lessons* is the day as a list — the lesson you are in
+  picked out, the ones behind you dimmed, the ones ahead ordinary — and it
+  becomes tomorrow's list the moment the last one ends, with a header to say
+  so. Both resize from a single row to a full square; both are set in Inter,
+  the app's own typeface, with tabular figures so a ticking countdown does not
+  shuffle the words beside it.
+- **Both widgets are the width of the screen** and land three rows tall, which
+  is the shape a ring and a sentence side by side want. They drag taller for
+  more of the day and shorter down to a single lesson.
+- **They are set in Inter**, the typeface the app is set in, rather than in the
+  system's. That takes drawing them rather than laying them out on Android: the
+  platform refuses to load a font resource inside the launcher's process,
+  whatever the resource table says, so the card, the ring and every word are now
+  drawn in our own process and handed over as a picture. The ring is the app's
+  own ring while we are at it — the same stroke, the same round cap, the same
+  figure and `min` under it as the Today screen.
+- **On iOS the countdown ticks by the second**, with the app closed: WidgetKit
+  draws `Text(timerInterval:)` and a circular `ProgressView(timerInterval:)`
+  itself. Android counts in whole minutes, because a drawn picture cannot tick
+  and Inter was worth more than the seconds.
+
 - **The profile photo travels into the top bar.** A circle with the name under
   it, as before — but scrolling shrinks it to 30px and moves it into the bar,
   where it stays with the name beside it while the rest of the screen scrolls
@@ -102,8 +130,52 @@ Android versionCode 5.
   [docs/development.md](docs/development.md#on-an-iphone).
 - Continuous integration: the analyser, the formatter, the generated
   translations and the full suite on every push and pull request.
+- **A home screen widget that counts the lesson down, on both platforms.** It
+  answers the two questions a timetable is actually opened for — how much
+  longer is this, and what have I got after it — without opening anything:
+  "NOW · 23 min left", the subject, "until 11:20 · Room 204", a bar filling
+  across the bottom, and the next lesson under it. Android is Jetpack Glance,
+  iOS is a new WidgetKit extension in Swift, and both draw the same thing.
+  **Dragging it bigger adds more of the day rather than bigger text**: 2×1 is
+  the countdown and the subject, 4×1 adds the room, 4×2 adds the progress bar
+  and what follows, 4×3 adds the three lessons after that. On iOS the three
+  sizes map to small, medium and large, and on iOS 16 and later it also goes
+  on the **lock screen** as a rectangle, a circular gauge or an inline line —
+  where the minutes left of a lecture can be read without unlocking anything.
+  Once today is done it switches to tomorrow, and past tomorrow it names the
+  weekday, so a Sunday evening shows Monday's first class. (The widget before
+  this one was handed a finished picture — "Room 204 · 10:30" — worked out by
+  the app at the moment it last synced. A countdown cannot be drawn that way:
+  the app is not running at 10:37 to redraw it. So the widgets are now given
+  the **week ahead** instead, with absolute start and end instants and every
+  word they can draw, and each platform works out the minute for itself:
+  Android schedules its own next redraw with `AlarmManager`, iOS words the
+  minutes ahead as a WidgetKit timeline. Which lessons exist, which were
+  cancelled and how a room is worded are all still decided in Dart, on the
+  same `resolveDay` the screens use, so a widget still cannot show a class the
+  app does not.)
+- **`./build.sh xcode`** — opens the project in Xcode with the generated
+  config already written, which is also the window that sets the signing team
+  on the two targets that now need one.
 
 ### Changed
+
+- **The attendance card says where you stand, in every zone.** Under the
+  figure was a footnote explaining that 48 is the university's stated
+  allowance rather than the portal's own — the card answering a question about
+  its own provenance, in the one place a student looks to find out whether
+  they are all right. In its place is the standing itself, in the colour the
+  figure and the bar are already in: "Good attendance — keep it up" under half
+  the allowance, "Watch your attendance" past half, the sentence about being
+  barred past three quarters, and "You are over the limit" past it — because
+  being barred stops being a risk once it has happened.
+- **The pace card is the answer and the date it runs to.** The lessons-and-
+  days line under it, and the note about spreading evenly, were both true and
+  neither was read: somebody who opens a calculator wants the figure, not the
+  arithmetic behind it.
+- **The ID on Profile is the login username again.** It briefly preferred the
+  portal's own `student_id`; where the two differ, the one worth showing is
+  the one a student can check against their own login.
 
 - **The absences screen is two named sections**, not a card with a list under
   it: "By subject" — how many, and in what — then "All 7 lessons", the dated
@@ -238,6 +310,44 @@ Android versionCode 5.
 
 ### Fixed
 
+- **The widget stopped working when it was dragged taller.** The tall layout
+  used a bare `<View>` as a divider, `android.view.View` is not annotated
+  `@RemoteView`, and `RemoteViews` refuses to inflate anything that is not — so
+  the widget was fine at two rows and showed "problem loading widget" at three.
+  There is one layout now and it is a single `ImageView`, so there is nothing
+  left to refuse.
+- **Tapping a home screen widget opened "Page not found".** It opens Today.
+  Jetpack Glance put a synthetic `glance-action:CALLBACK?appWidgetId=…` URI on
+  the widget's launch intent — to keep two widgets' pending intents distinct —
+  and Flutter's deep linking, which defaults to on, handed that string to the
+  router as a page to open. Each widget now carries a URI the app wrote and
+  reads back deliberately, the router answers anything it has never heard of by
+  going home rather than by showing an error, and Flutter's implicit deep
+  linking is switched off: Unify has no app links and no auth callback, so
+  nothing else was using it.
+
+- **`./build.sh iphone` finds the phone again.** It had come to ask Flutter and
+  nobody else, and a phone Xcode has not finished *preparing* — paired,
+  symbols fetched — is a phone Flutter cannot see. So the script worked when
+  Xcode happened to be open on the project and stopped dead when it was not,
+  which is exactly how it looked from the outside: the same build, the same
+  cable, the same phone, and "No iPhone found". It now asks Flutter, then
+  Xcode's own device list, then **opens the workspace in Xcode** to let it
+  prepare the device and asks both again — and if all of that comes back
+  empty it still hands the build to `flutter run -d ios` rather than stopping,
+  because Flutter and Xcode between them can often find what the script
+  could not. The three reasons a connected phone stays invisible (Developer
+  Mode off, an untapped Trust prompt, Xcode still working) are printed as
+  advice next to a build that is already running, instead of as a wall in
+  front of one that is not.
+- **An iOS build no longer demands CocoaPods.** `needs_macos` stopped with
+  "CocoaPods is not installed" on a Mac that had everything it needed: this
+  project's plugins arrive through Swift Package Manager and there is no
+  Podfile anywhere in it. A machine with Xcode and nothing else was being
+  turned away at the door.
+- **A Mac without python3 can run `./build.sh iphone`.** Picking the phone out
+  of `flutter devices --machine` used to require it and `die` without it; the
+  same two fields now come out with `sed` when python3 is missing.
 - **Signing in with the wrong details no longer freezes the app.** Both fields
   were disabled for the length of the request, while one of them held focus —
   and disabling a focused text field tears down its keyboard connection, which
@@ -359,6 +469,15 @@ Android versionCode 5.
   asks for calls the portal does not have on every launch.
 
 ### Removed
+
+- **The duplicated font files.** `res/font/` held a second copy of two Inter
+  faces, 840 KB of APK, for an `android:fontFamily` the platform was never going
+  to read. The widgets load the one copy Flutter already bundles.
+- **Jetpack Glance**, and with it Compose from the Android build. The home
+  screen widgets are `RemoteViews` now, which is in the platform — the reason
+  being `Chronometer`, which Glance has no composable for and which is the only
+  thing on Android that keeps a countdown ticking with the app out of memory.
+  Two AndroidX artifacts and a Kotlin compiler plugin left the build with it.
 
 - **The day picker in the skip calculator.** Ticking days to add them up was a
   calculator somebody had to operate to learn anything; the pace says the same

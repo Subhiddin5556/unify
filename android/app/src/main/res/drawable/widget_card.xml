@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The widgets' own card: true black, with the app's 22dp card corner
+  (`URadius.card`). Both widgets use it, and the launcher rounds it again on
+  Android 12 and later, which is why the radius is the app's rather than the
+  platform's.
+-->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="@color/widget_bg"/>
+    <corners android:radius="22dp"/>
+</shape>

@@ -94,14 +94,25 @@ an `Info.plist` that pins the app dark, portrait, and declares the background
 task. Apple's toolchain runs on macOS only: there is no cross-compiler and no
 way round it, so everything below has to happen on a Mac with Xcode.
 
-**Use plain Flutter for iOS.** `build.sh` is the Android path — it checks for a
-JDK and an Android SDK that a Mac with only Xcode has no reason to have, and
-its iOS modes were one more thing to go wrong between a phone and a build.
-Nothing in the app needs it any more: the API key has a default in
+**`./build.sh iphone` is the path, and plain Flutter is the fallback.** The
+script asks for neither a JDK nor an Android SDK in its iOS modes, and it does
+not ask for CocoaPods at all — this project's plugins come through Swift
+Package Manager, and there is no Podfile in it. What it adds over a bare
+`flutter run` is the build number and the stamp (`v1.2.0 (6)` in Settings →
+About, where a hand-built copy says only `v1.2.0`, so two of them cannot be
+told apart) and finding the phone, which is the part that is worth having:
+
+```bash
+./build.sh iphone            # release, on the connected iPhone
+./build.sh iphone-debug      # the same, debug, hot reload where it will run
+./build.sh iphone <udid>     # when you want to name it yourself
+./build.sh xcode             # open the project in Xcode, ready to build
+./build.sh ios               # an archive to upload
+```
+
+Nothing in the app needs the script, though: the API key has a default in
 `lib/app/config.dart`, so a bare `flutter run` signs in exactly as a scripted
-build does. What `build.sh` adds is the build number and the stamp — a plain
-`flutter run` shows `v1.2.0` where a scripted build shows `v1.2.0 (6)`, so two
-hand-built copies cannot be told apart in Settings → About.
+build does.
 
 ```bash
 git clone https://github.com/obarotov/unify.git && cd unify
@@ -123,8 +134,23 @@ installed on the phone — which is a convincing way to believe a fix did not
 work. The iOS targets are `flutter build ios`, `flutter build ipa`, or
 `flutter run --release`.
 
-`./build.sh iphone` still exists and still works if you want it; it adds device
-detection and the build stamp. It is not the documented path.
+**How `./build.sh iphone` finds the phone**, because it used to be the thing
+that went wrong. It asks three sources in order, and stops at the first answer:
+
+1. `flutter devices`, whose answer is the one `flutter run -d` will agree with.
+2. Xcode's own list (`xcrun xctrace list devices`, after an `xcrun devicectl
+   list devices` to start CoreDevice discovery). A phone Xcode has not
+   *prepared* — paired, symbols fetched — is a phone Flutter cannot see, and
+   this is the step that was missing: the script worked when Xcode happened to
+   be open on the project and failed when it was not.
+3. Opening `ios/Runner.xcworkspace` in Xcode in the background, which is what
+   prepares a connected device, then asking both lists again for half a minute.
+
+If all three come back empty it **still builds**, with `-d ios`, and lets
+Flutter and Xcode settle it between them — which they often can. The previous
+version stopped at step 1 and printed a wall of advice instead of a build,
+which is the worst outcome available: a student with a phone in their hand and
+no app on it.
 
 Before the first run, once:
 
@@ -132,12 +158,33 @@ Before the first run, once:
 2. Runner → Signing & Capabilities → tick **Automatically manage signing** and
    pick a team. A free Apple ID works and installs for seven days at a time;
    the $99/year Developer Program is needed for TestFlight or the App Store.
-3. On the iPhone: **Settings → Privacy & Security → Developer Mode → on**, and
+3. Do the same for the **UnifyWidgetExtension** target — the home screen
+   widgets are a second target with its own bundle id
+   (`com.application.unify.UnifyWidget`) and its own signing. Forgetting it
+   fails the whole build, not just the widgets. `./build.sh xcode` opens the
+   window that sets both.
+
+   Everything else about that target is already in
+   `ios/Runner.xcodeproj/project.pbxproj` and needs no clicking: the five Swift
+   files, the App Group entitlement, and the two Inter faces — referenced
+   straight out of `assets/fonts/`, so there is one copy of each in the
+   repository — built into the extension and declared in its own `UIAppFonts`.
+   An extension does not inherit the host app's fonts, and the failure is
+   silent: `Font.custom` falls back to the system face and the widget merely
+   looks slightly wrong. If the countdown ever looks like San Francisco rather
+   than Inter, that list is the first place to look.
+
+   Android needs none of this and cannot use it: a widget there is drawn, not
+   laid out, because the platform will not load a font resource in the
+   launcher's process. See *The home screen widgets* in
+   `docs/architecture.md`, which is also the answer to "why is the Android ring
+   counting minutes when the iPhone's counts seconds".
+4. On the iPhone: **Settings → Privacy & Security → Developer Mode → on**, and
    let it restart. iOS 16 and later will not run your own builds without it,
    it is off by default, and the switch only appears once the phone has been
    plugged into a Mac with Xcode. This is the usual answer to "it is plugged
    in and trusted and nothing can find it".
-4. On the iPhone: trust the Mac, and afterwards Settings → General → VPN &
+5. On the iPhone: trust the Mac, and afterwards Settings → General → VPN &
    Device Management → trust the developer certificate.
 
 **"No devices found"** is answered by `flutter devices`. If the phone is not in
@@ -191,10 +238,28 @@ store which still refuses costs a sign-in on the next launch and nothing else.
 
 **What will not work on the first run, and is not a bug:**
 
-- **The home screen widget.** It is Kotlin and Jetpack Glance. iOS needs a
-  WidgetKit extension in Swift plus an App Group — a rewrite, not a port. The
-  bridge already swallows its own failures (`ReminderSync._reschedule` catches
-  everything), so the app runs without it.
+- **The home screen widgets need an App Group, and a free Apple team cannot
+  make one.** The WidgetKit extension exists (`ios/UnifyWidget/`), declares
+  both widgets, and is built and embedded by every iOS build — but the app and
+  the extension are separate processes: the timetable crosses between them
+  through
+  `group.com.application.unify`, declared in `Runner.entitlements` and
+  `UnifyWidget.entitlements`. That group has to exist on the Apple Developer
+  account the build is signed with, and the Developer Program ($99/year) is
+  what can create one. On a free personal team the build fails to *provision*,
+  with an error about entitlements that says nothing about widgets — if that
+  is where you are, the honest options are the paid account or deleting the
+  `com.apple.security.application-groups` key from both entitlements files and
+  the `UnifyWidgetExtension` target from the project. The app itself does not
+  care either way: `WidgetBridge.publish` swallows its own failures, as does
+  `ReminderSync._reschedule` around it.
+- **A widget tap can only be tested on a device or a simulator**, because it is
+  a launch URL and there is nothing to launch in a test. It goes to
+  `/schedule/today`; what to check is that the app lands on Today from a cold
+  start and from a warm one, and that it never shows "Page not found" — see
+  *Tapping a widget* in `docs/architecture.md` for why that was the old
+  behaviour. `test/app/widget_launch_test.dart` covers everything below the
+  platform channel, including the URI Glance used to send.
 - **Background sync** is `workmanager`. The identifier is declared in
   `Info.plist`, but iOS decides when a background task runs and frequently
   decides never. The seven-day reminder window is planned ahead precisely so
@@ -263,15 +328,52 @@ a commit — after every piece of work, not at the end of several.
 # Testing
 
 ```bash
-./build.sh test     # flutter analyze, then flutter test
+./build.sh test     # analyze, flutter test, then the widgets' Kotlin tests
 ```
 
-277 tests, all passing, and `flutter analyze` must be clean before any commit.
+477 Dart tests and 19 Kotlin ones, all passing, and `flutter analyze` must be
+clean before any commit.
 
 **Unit tests** cover the pure domain: `resolveDay` across semester edges,
 `scheduleDiff`, exam periods, the reminder planner, local time, weekdays, search,
 course labels, attendance maths, the widget payload, and every portal parser
 against recorded replies.
+
+**The home screen widgets are tested on four sides**, because they are the one
+feature whose logic does not all live in Dart:
+
+- `test/domain/widget_data_test.dart` — what Dart publishes: the whole day
+  including the lessons already behind you, nothing from yesterday, no
+  cancelled class, seven days and not the eighth.
+- `android/app/src/test/.../UnifyWidgetDataTest.kt` — the clock, which is
+  Kotlin. Thirty-two cases: each of the five states and how it words itself,
+  "Ending now" in the last seconds, a break told from a morning, a gap of hours
+  that is neither, the figure in the ring and its unit, the day's list dimming
+  and highlighting as the clock moves, a Friday evening showing Monday under
+  Monday's own name, and when each widget asks to be redrawn next. JVM only, no
+  emulator, run by `./build.sh test` when there is an Android SDK.
+
+  What it does **not** cover is the drawing. `UnifyCanvas` needs a real
+  `Canvas`, a real `Typeface` and a real screen density, none of which exist in
+  a JVM unit test — so its arithmetic has been checked by hand against Inter's
+  own metrics at every size the providers allow, and the thing itself has to be
+  looked at on a phone. If a widget ever comes out with text over the edge of
+  the card, that is where it will have happened, and the sizes to try are a
+  one-row 4×1 and a 4×3 on a launcher that gives a four-cell widget only
+  Android's nominal 250dp.
+- `test/app/widget_launch_test.dart` — where a tap lands: the two widgets' URIs
+  map to `/schedule/today`, anything unrecognised opens the home screen rather
+  than an error, and a stranger still gets the sign-in screen. The
+  `glance-action:CALLBACK?appWidgetId=…` URI that used to open "Page not found"
+  is in there by name.
+- `test/domain/widget_payload_test.dart` — the contract between Dart and the
+  two native sides. It reads `UnifyWidgetData.kt` and `UnifySchedule.swift` as
+  text, pulls out every JSON key they expect, and fails if Dart no longer
+  publishes one — or if Dart publishes one neither of them draws. Nothing else
+  can catch that: a renamed field compiles everywhere and shows up as a blank
+  line on a home screen. Swift's own half of the arithmetic has no test here,
+  because testing Swift needs Xcode; the cases in the Kotlin file are the
+  specification it is written against.
 
 **Portal tests** go further than parsing. `test/domain/portal_request_test.dart`
 captures a real request through a `MockClient` and asserts the finished URL and

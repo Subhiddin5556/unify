@@ -408,6 +408,48 @@ class LEn extends L {
   String get notifyTestBody => 'This is what a reminder looks like.';
 
   @override
+  String get widgetThen => 'Then';
+
+  @override
+  String get widgetToday => 'Today';
+
+  @override
+  String get widgetMinutesLeftOne => '1 min left';
+
+  @override
+  String get widgetMinutesLeftMany => '%d min left';
+
+  @override
+  String get widgetEndingNow => 'Ending now';
+
+  @override
+  String get widgetUntilTime => 'until %s';
+
+  @override
+  String get widgetFirstLessonOne => 'First lesson in 1 min';
+
+  @override
+  String get widgetFirstLessonMany => 'First lesson in %d min';
+
+  @override
+  String get widgetFirstLessonAt => 'First lesson at %s';
+
+  @override
+  String get widgetBreakOne => 'Break · 1 min';
+
+  @override
+  String get widgetBreakMany => 'Break · %d min';
+
+  @override
+  String get widgetNextUp => 'Next: %s';
+
+  @override
+  String get widgetDoneForToday => 'Done for today 🎉';
+
+  @override
+  String get widgetNoLessonsToday => 'No lessons today';
+
+  @override
   String get widgetNothingComing => 'Nothing coming up';
 
   @override
@@ -654,6 +696,12 @@ class LEn extends L {
   String get absenceWatch => 'Watch your attendance';
 
   @override
+  String get absenceGood => 'Good attendance — keep it up.';
+
+  @override
+  String get absenceExceeded => 'You are over the limit.';
+
+  @override
   String get absenceBarred =>
       'Critical: you are at risk of being barred from exams.';
 
@@ -672,13 +720,6 @@ class LEn extends L {
   String skipRemainingOf(int limit) {
     return 'of $limit allowed this semester';
   }
-
-  @override
-  String get skipLimitFromPortal => 'The portal publishes this limit for you.';
-
-  @override
-  String get skipLimitStated =>
-      'The portal publishes no limit, so this is the university’s stated allowance.';
 
   @override
   String get skipSpent =>
@@ -752,15 +793,6 @@ class LEn extends L {
   String skipPaceUntilSemester(String date) {
     return 'until the semester ends on $date';
   }
-
-  @override
-  String skipPaceWindow(int lessons, int days) {
-    return '$lessons lessons across $days teaching days';
-  }
-
-  @override
-  String get skipPaceHint =>
-      'Spread evenly. Miss more than that on one day and the rest get tighter.';
 
   @override
   String get skipNothingAhead => 'No more lessons ahead';

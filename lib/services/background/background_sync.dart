@@ -8,6 +8,7 @@ import '../../data/repository.dart';
 import '../../l10n/app_localizations.dart';
 import '../notifications/notification_service.dart';
 import '../notifications/reminder_scheduler.dart';
+import '../widget/widget_bridge.dart';
 
 /// The name Android knows the periodic task by.
 const String kSyncTaskName = 'unify.sync';
@@ -66,11 +67,30 @@ Future<void> _replanFromCache() async {
   final NotificationService notifications = NotificationService();
   await notifications.initialise(l10n);
 
+  final DateTime now = DateTime.now();
+
   await ReminderScheduler(notifications).reschedule(
     data: cached.data,
     prefs: prefs,
-    now: DateTime.now(),
+    now: now,
     l10n: l10n,
+  );
+
+  // And the home screen widgets, which are the other thing holding a window
+  // on the week. They keep working without this — they are given seven days
+  // of lessons and read the clock themselves — but this is what rolls that
+  // window forward on a phone whose owner has not opened the app since
+  // Friday, and what drops the lessons already behind them.
+  //
+  // 'en' because there is no `BuildContext` out here to ask, which is the same
+  // locale the words above were loaded in.
+  await const WidgetBridge().publish(
+    widgetSnapshotFor(
+      data: cached.data,
+      now: now,
+      l10n: l10n,
+      locale: 'en',
+    ),
   );
 }
 

@@ -14,5 +14,22 @@
 	<array>
 		<string>$(AppIdentifierPrefix)com.application.unify</string>
 	</array>
+
+	<!-- And the one piece of ground the home screen widget shares with the app.
+	     The WidgetKit extension is a separate process with its own container:
+	     the timetable crosses to it through this group's UserDefaults, which is
+	     what `WidgetBridge.publish` writes to and `UnifySchedule.load` reads.
+	     The same string lives in `WidgetBridge.appGroupId` and in
+	     `UnifyWidget/UnifyWidget.entitlements`.
+
+	     Unlike the keychain group above, this one is NOT free: an App Group has
+	     to exist on the Apple Developer account the build is signed with, and a
+	     free personal team cannot create one. On such a team the build fails to
+	     provision — with an error about entitlements, never about widgets —
+	     and `docs/development.md` says what to do about it. -->
+	<key>com.apple.security.application-groups</key>
+	<array>
+		<string>group.com.application.unify</string>
+	</array>
 </dict>
 </plist>

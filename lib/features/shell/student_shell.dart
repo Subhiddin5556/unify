@@ -20,7 +20,19 @@ import '../week/week_screen.dart';
 /// Content scrolls behind the translucent tab bar, which is why the bar is
 /// blurred rather than solid.
 class StudentShell extends ConsumerStatefulWidget {
-  const StudentShell({super.key, this.onSignedOut});
+  const StudentShell({super.key, this.initialTab, this.onSignedOut});
+
+  /// Today, and the tab both home screen widgets open.
+  static const int todayTab = 0;
+  static const int weekTab = 1;
+
+  /// Which tab to start on, or null for [todayTab].
+  ///
+  /// Only `/schedule/today` passes one, and it passes [todayTab] — which is
+  /// where the shell starts anyway. It is passed all the same, so that the
+  /// route a home screen widget opens says where it lands rather than relying
+  /// on a default staying what it is.
+  final int? initialTab;
 
   final VoidCallback? onSignedOut;
 
@@ -29,10 +41,7 @@ class StudentShell extends ConsumerStatefulWidget {
 }
 
 class _StudentShellState extends ConsumerState<StudentShell> {
-  static const int _todayTab = 0;
-  static const int _weekTab = 1;
-
-  int _index = _todayTab;
+  late int _index = widget.initialTab ?? StudentShell.todayTab;
 
   /// One per tab, so tapping the tab you are already on goes back to the top.
   ///
@@ -68,7 +77,7 @@ class _StudentShellState extends ConsumerState<StudentShell> {
   }
 
   void _openDay(DateTime date) {
-    setState(() => _index = _weekTab);
+    setState(() => _index = StudentShell.weekTab);
     // After the tab is built, so the week controller exists.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _weekKey.currentState?.showDate(date);

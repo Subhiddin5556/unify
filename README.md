@@ -27,7 +27,8 @@ source of data, and a student's own login is the only way in.
 
 It also caches the whole semester so a relaunch is instant and everything but
 signing in works offline, tells you when the timetable changes, schedules local
-reminders, and feeds a home screen widget.
+reminders, and feeds two home screen widgets on both platforms — how many minutes
+are left of the lesson you are in, and what you have after it.
 
 Nothing about a student leaves the phone: no analytics, no crash reporter, no
 backend of ours.
@@ -36,8 +37,8 @@ backend of ours.
 
 ## Built with
 
-Flutter · Riverpod · go_router · Hive, plus Jetpack Glance for the Android
-widget. No Firebase and no third-party SDKs.
+Flutter · Riverpod · go_router · Hive, plus `RemoteViews` and WidgetKit for
+the home screen widgets. No Firebase and no third-party SDKs.
 
 Android is the main platform; iOS runs on a real iPhone as a release build.
 

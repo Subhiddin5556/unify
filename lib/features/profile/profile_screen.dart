@@ -165,15 +165,15 @@ class _Identity extends StatelessWidget {
   Widget build(BuildContext context) => UListSection(
     children: <Widget>[
       UDetailRow(
-        // The portal's own student id where it sent one, and what they signed
-        // in with where it did not — which on this portal is the same number
-        // anyway. The label is the one the university uses on every form and
-        // at every exam hall door, so the row reads as the thing a student is
-        // being asked for rather than as an app's internal name for them.
-        value: student.studentId ?? student.username,
+        // What they sign in with, which is the number the university knows
+        // them by. The portal also sends a `student_id` of its own and this
+        // used to prefer it — on a real account the two agree, and where they
+        // do not, the one worth showing is the one the student can check
+        // against their own login.
+        value: student.username,
         caption: l10n.profileStudentId,
         tabular: true,
-        onTap: () => _copy(context, student.studentId ?? student.username),
+        onTap: () => _copy(context, student.username),
       ),
       if (student.speciality case final String speciality)
         UDetailRow(

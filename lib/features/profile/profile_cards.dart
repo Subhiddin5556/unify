@@ -97,21 +97,33 @@ class UAbsenceBar extends StatelessWidget {
   }
 }
 
-/// The banner inside the attendance card.
+/// A line inside a card, tinted in the colour of whatever it is reporting.
 ///
-/// Tinted rather than filled — the brand colour at 14% behind its own text,
-/// which is the chip treatment `docs/design-system.md` describes — so it reads as part of
-/// the card rather than an alert pasted onto it.
-class UCardWarning extends StatelessWidget {
-  const UCardWarning({super.key, required this.text, required this.critical});
+/// Tinted rather than filled — the colour at 14% behind its own text, which
+/// is the chip treatment `docs/design-system.md` describes — so it reads as
+/// part of the card rather than an alert pasted onto it.
+///
+/// It was `UCardWarning`, and only ever amber or red. The attendance card now
+/// states where a student stands whether or not there is anything wrong, and
+/// a widget called Warning saying "good attendance" is a widget that will be
+/// used wrongly by the next person who reads only its name.
+class UCardNote extends StatelessWidget {
+  const UCardNote({
+    super.key,
+    required this.text,
+    required this.tone,
+    this.icon = UIcons.warning,
+  });
 
   final String text;
-  final bool critical;
+
+  /// Green, amber or red — the zone this is reporting. See [AbsenceStanding].
+  final Color tone;
+
+  final IconData icon;
 
   @override
   Widget build(BuildContext context) {
-    final Color tone = critical ? UColor.danger : UColor.now;
-
     return DecoratedBox(
       decoration: ShapeDecoration(
         color: tone.withValues(alpha: 0.14),
@@ -122,7 +134,7 @@ class UCardWarning extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            Icon(UIcons.warning, size: 18, color: tone),
+            Icon(icon, size: 18, color: tone),
             const SizedBox(width: USpace.s8),
             Expanded(
               child: Text(

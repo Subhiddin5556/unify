@@ -83,13 +83,13 @@ void main() {
     );
   });
 
-  testWidgets('where the limit came from is not repeated here', (
+  testWidgets('the card says where you stand, not where the limit came from', (
     WidgetTester tester,
   ) async {
-    // "48 of what, decided by whom" is a fair question, and the attendance
-    // card answers it where the figure is first met. Under every answer this
-    // screen gives, it was a sentence about the university's paperwork that
-    // nobody arriving at a calculator is asking.
+    // "48 of what, decided by whom" is a fair question and it used to be
+    // answered in a footnote under the figure — in the one place a student
+    // looks to find out whether they are all right. The card states the
+    // standing instead, in every zone, and the calculator repeats neither.
     await pumpUnifyWithProviders(
       tester,
       const ProfileScreen(),
@@ -99,13 +99,14 @@ void main() {
       ),
     );
     await tester.pump(const Duration(milliseconds: 600));
-    expect(find.textContaining('publishes no limit'), findsOneWidget);
+    expect(find.textContaining('publishes no limit'), findsNothing);
+    expect(find.text('Good attendance — keep it up.'), findsOneWidget);
 
     await tester.tap(find.text('How many can I miss'));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('publishes no limit'), findsNothing);
-    expect(find.textContaining('publishes this limit'), findsNothing);
+    expect(find.textContaining('publishes'), findsNothing);
+    expect(find.text('Good attendance — keep it up.'), findsNothing);
   });
 
   testWidgets('the portal\'s own limit still drives the figures', (
@@ -141,11 +142,6 @@ void main() {
       findsOneWidget,
       reason: 'a rate with no horizon on it means nothing',
     );
-    expect(
-      find.textContaining('teaching days'),
-      findsWidgets,
-      reason: 'the denominator is on screen, so the figure can be checked',
-    );
   });
 
   testWidgets('the day picker is gone', (WidgetTester tester) async {
@@ -180,9 +176,11 @@ void main() {
     await _open(tester, data: _withAbsences(absent: 0, limit: 5000));
 
     expect(find.text('Every lesson left'), findsOneWidget);
-    // The window is still stated — what "everything" is, in lessons.
-    expect(find.textContaining('teaching days'), findsWidgets);
-    // And the line about pacing is not, because there is nothing to pace.
+    expect(find.textContaining('until the semester ends on'), findsOneWidget);
+    // The arithmetic under the answer is gone: the lessons-and-days line and
+    // the one about spreading evenly reassured whoever wrote the screen, not
+    // whoever opened it.
+    expect(find.textContaining('lessons across'), findsNothing);
     expect(find.textContaining('Spread evenly'), findsNothing);
   });
 

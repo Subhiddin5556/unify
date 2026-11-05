@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDisplayName</key>
+	<string>Unify</string>
+	<key>CFBundleName</key>
+	<string>$(PRODUCT_NAME)</string>
+	<key>CFBundleIdentifier</key>
+	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<key>CFBundleExecutable</key>
+	<string>$(EXECUTABLE_NAME)</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<!-- XPC!, which is what an app extension is, spelled out rather than taken
+	     from $(PRODUCT_BUNDLE_PACKAGE_TYPE): the app's own Info.plist hardcodes
+	     APPL beside it, and a bundle whose package type comes out empty does
+	     not load with an error about package types. -->
+	<key>CFBundlePackageType</key>
+	<string>XPC!</string>
+	<!-- Both read from pubspec.yaml by way of Flutter's generated xcconfig, so
+	     the widget is stamped with the same version and build number as the app
+	     it ships inside. iOS refuses an app whose extension disagrees. -->
+	<key>CFBundleShortVersionString</key>
+	<string>$(FLUTTER_BUILD_NAME)</string>
+	<key>CFBundleVersion</key>
+	<string>$(FLUTTER_BUILD_NUMBER)</string>
+	<!-- Inter, the app's own typeface.
+
+	     An app extension does not inherit the host app's fonts: it is a
+	     separate bundle, and the files have to be in it and declared here or
+	     `Font.custom` quietly falls back to the system face and the widget
+	     merely looks slightly wrong. The two files are referenced into this
+	     target from `assets/fonts/`, where Flutter already bundles them, so
+	     there is one copy in the repository and no second one to keep in step.
+
+	     The names here are filenames in the built bundle. The names
+	     `UnifyFont` asks for are the fonts' PostScript names, which for these
+	     files are `Inter-Medium` and `Inter-SemiBold` — the same strings, which
+	     is a coincidence worth not relying on if a weight is ever added. -->
+	<key>UIAppFonts</key>
+	<array>
+		<string>Inter-Medium.ttf</string>
+		<string>Inter-SemiBold.ttf</string>
+	</array>
+	<key>NSExtension</key>
+	<dict>
+		<!-- No principal class: the `@main` WidgetBundle is the entry point,
+		     and declaring one as well is how a widget extension ends up
+		     loading nothing. -->
+		<key>NSExtensionPointIdentifier</key>
+		<string>com.apple.widgetkit-extension</string>
+	</dict>
+</dict>
+</plist>

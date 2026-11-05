@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Today's Lessons, as the launcher's picker sees it.
+
+  The width of the screen and three rows tall, like the other one, and for the
+  same reason: a lesson row is a time, a subject and a room, and all three want
+  to be on one line. It can be dragged taller for more of the day — up to
+  twelve rows — and shorter down to a single lesson, but not narrower.
+
+  It counts nothing down, so it is redrawn only when a lesson starts or ends and
+  once at midnight, when the header changes word. See
+  `UnifyWidgetData.nextTodayRedraw`.
+-->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:description="@string/widget_today_description"
+    android:minWidth="250dp"
+    android:minHeight="180dp"
+    android:targetCellWidth="4"
+    android:targetCellHeight="3"
+    android:minResizeWidth="250dp"
+    android:minResizeHeight="70dp"
+    android:maxResizeWidth="500dp"
+    android:maxResizeHeight="520dp"
+    android:resizeMode="horizontal|vertical"
+    android:widgetCategory="home_screen"
+    android:initialLayout="@layout/unify_widget"
+    android:previewLayout="@layout/unify_today_preview"
+    android:previewImage="@mipmap/ic_launcher"
+    android:updatePeriodMillis="1800000" />

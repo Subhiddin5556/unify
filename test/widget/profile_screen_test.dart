@@ -532,4 +532,44 @@ void main() {
     await tester.scrollUntilVisible(find.text('Sign out'), 400);
     expect(find.text('Sign out'), findsOneWidget);
   });
+
+  group('where you stand is said in every zone', () {
+    testWidgets('well inside the allowance, and said so', (
+      WidgetTester tester,
+    ) async {
+      await _pump(tester, data: _withAbsences(absent: 2));
+
+      expect(find.text('Good attendance — keep it up.'), findsOneWidget);
+      // And not the footnote about whose figure 48 is, which is what a
+      // student used to get in the place this sentence is in.
+      expect(find.textContaining('stated allowance'), findsNothing);
+    });
+
+    testWidgets('past half, it stops encouraging', (WidgetTester tester) async {
+      await _pump(tester, data: _withAbsences(absent: 30));
+
+      expect(find.text('Watch your attendance'), findsOneWidget);
+      expect(find.text('Good attendance — keep it up.'), findsNothing);
+    });
+
+    testWidgets('past three quarters, it names the consequence', (
+      WidgetTester tester,
+    ) async {
+      await _pump(tester, data: _withAbsences(absent: 40));
+
+      expect(find.textContaining('barred from exams'), findsOneWidget);
+      expect(find.text('You are over the limit.'), findsNothing);
+    });
+
+    testWidgets('and past the limit it stops talking about risk', (
+      WidgetTester tester,
+    ) async {
+      // Being barred is a risk until it is not. Someone at 52 of 48 is not
+      // at risk of anything; they are over, and the sentence says that.
+      await _pump(tester, data: _withAbsences(absent: 52));
+
+      expect(find.text('You are over the limit.'), findsOneWidget);
+      expect(find.textContaining('at risk'), findsNothing);
+    });
+  });
 }

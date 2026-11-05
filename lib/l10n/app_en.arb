@@ -586,9 +586,65 @@
   "@notifyTestBody": {
     "description": "Body of the test notification."
   },
+  "widgetThen": "Then",
+  "@widgetThen": {
+    "description": "Eyebrow over the lessons after the next one, on the larger home screen widgets. Shown uppercase."
+  },
+  "widgetToday": "Today",
+  "@widgetToday": {
+    "description": "Header over today's lessons on the Today's Lessons home screen widget. Shown uppercase."
+  },
+  "widgetMinutesLeftOne": "1 min left",
+  "@widgetMinutesLeftOne": {
+    "description": "Home screen widget countdown, with one minute of the lesson to go. The widgets count the minutes down themselves, from the device clock, so both forms of this plural are handed over and the native side picks one \u2014 which is also why %d is a bare format specifier here rather than an ICU placeholder: gen-l10n must leave this string whole."
+  },
+  "widgetMinutesLeftMany": "%d min left",
+  "@widgetMinutesLeftMany": {
+    "description": "Home screen widget countdown: how much of the running lesson is left. %d is the number of minutes, substituted by the widget itself. See widgetMinutesLeftOne."
+  },
+  "widgetEndingNow": "Ending now",
+  "@widgetEndingNow": {
+    "description": "Home screen widget: the lesson's last few seconds, where a count of minutes would read zero."
+  },
+  "widgetUntilTime": "until %s",
+  "@widgetUntilTime": {
+    "description": "Home screen widget: when the running lesson ends, under the countdown. %s is a time the app has already formatted, like 11:20."
+  },
+  "widgetFirstLessonOne": "First lesson in 1 min",
+  "@widgetFirstLessonOne": {
+    "description": "Home screen widget, before anything has started today: the first lesson begins within a minute. See widgetMinutesLeftOne for why this is a pair rather than an ICU plural."
+  },
+  "widgetFirstLessonMany": "First lesson in %d min",
+  "@widgetFirstLessonMany": {
+    "description": "Home screen widget, before anything has started today: how long until the first lesson. %d is the number of minutes, substituted by the widget itself."
+  },
+  "widgetFirstLessonAt": "First lesson at %s",
+  "@widgetFirstLessonAt": {
+    "description": "Home screen widget, when the first lesson is more than an hour away and a count of minutes has stopped being useful. %s is a start time the app has already formatted, like 08:00."
+  },
+  "widgetBreakOne": "Break \u00b7 1 min",
+  "@widgetBreakOne": {
+    "description": "Home screen widget, between two of today's lessons, with a minute of the break left. See widgetMinutesLeftOne for why this is a pair."
+  },
+  "widgetBreakMany": "Break \u00b7 %d min",
+  "@widgetBreakMany": {
+    "description": "Home screen widget, between two of today's lessons: how much of the break is left. %d is the number of minutes, substituted by the widget itself."
+  },
+  "widgetNextUp": "Next: %s",
+  "@widgetNextUp": {
+    "description": "Home screen widget: the lesson after the one on screen. %s is the subject, substituted by the widget itself, which then joins a start time on with a middle dot."
+  },
+  "widgetDoneForToday": "Done for today \ud83c\udf89",
+  "@widgetDoneForToday": {
+    "description": "Home screen widget: every lesson today has finished."
+  },
+  "widgetNoLessonsToday": "No lessons today",
+  "@widgetNoLessonsToday": {
+    "description": "Home screen widget: today has no lessons at all \u2014 a weekend, or a holiday."
+  },
   "widgetNothingComing": "Nothing coming up",
   "@widgetNothingComing": {
-    "description": "Shown on the home screen widget when there are no classes today or tomorrow."
+    "description": "Shown on the home screen widget when there is nothing left in the week ahead."
   },
   "typeExam": "Exam",
   "@typeExam": {
@@ -923,6 +979,14 @@
   "@absenceWatch": {
     "description": "Banner shown when absences pass half the limit."
   },
+  "absenceGood": "Good attendance — keep it up.",
+  "@absenceGood": {
+    "description": "Shown on the attendance card while absences are under half the allowance. The card says where a student stands in every zone, not only the bad ones."
+  },
+  "absenceExceeded": "You are over the limit.",
+  "@absenceExceeded": {
+    "description": "Shown when the register counts more absences than the allowance permits. Past it is not a risk any more, so it does not get the sentence about risk."
+  },
   "absenceBarred": "Critical: you are at risk of being barred from exams.",
   "@absenceBarred": {
     "description": "Banner shown when absences pass three quarters of the limit."
@@ -954,14 +1018,6 @@
         "example": "48"
       }
     }
-  },
-  "skipLimitFromPortal": "The portal publishes this limit for you.",
-  "@skipLimitFromPortal": {
-    "description": "Footnote when the allowance is the portal’s own figure rather than the stated one."
-  },
-  "skipLimitStated": "The portal publishes no limit, so this is the university’s stated allowance.",
-  "@skipLimitStated": {
-    "description": "Footnote when the allowance is the stated figure because no reply carried one."
   },
   "skipSpent": "Nothing left. Every absence from here is past the limit.",
   "@skipSpent": {
@@ -1056,24 +1112,6 @@
         "example": "20 December"
       }
     }
-  },
-  "skipPaceWindow": "{lessons} lessons across {days} teaching days",
-  "@skipPaceWindow": {
-    "description": "What the pace is spread over: the lessons and days the portal has published between now and the horizon.",
-    "placeholders": {
-      "lessons": {
-        "type": "int",
-        "example": "64"
-      },
-      "days": {
-        "type": "int",
-        "example": "32"
-      }
-    }
-  },
-  "skipPaceHint": "Spread evenly. Miss more than that on one day and the rest get tighter.",
-  "@skipPaceHint": {
-    "description": "Says what the pace assumes, so nobody reads it as a quota per day that resets."
   },
   "skipNothingAhead": "No more lessons ahead",
   "@skipNothingAhead": {

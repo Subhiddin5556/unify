@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Both widgets, at every size.
+
+  One `ImageView`, and `UnifyCanvas` draws the whole thing into it: the card,
+  the ring, and every word. There used to be six layouts of nested
+  `LinearLayout`s here and they are gone, because a `RemoteViews` `TextView`
+  cannot be set in the app's own typeface — the platform refuses to load a font
+  *resource* in the launcher's process, whatever the resource table says. See
+  `UnifyCanvas`, which has the whole of why.
+
+  What that leaves here is almost nothing, which is the point: no view the
+  launcher has to be allowed to inflate (a bare `<View>` is not on the
+  `@RemoteView` list, and one used to be, which is why dragging the widget
+  taller used to break it), no styles, no resource qualifiers, and no layout to
+  disagree with the drawing.
+
+  `fitXY` rather than `fitCenter`: the bitmap is drawn at the size the launcher
+  reported, so the aspect ratio already matches and there is nothing to letterbox
+  — and while a resize is in flight it is better for the old picture to stretch
+  to the new frame than to float in the middle of it.
+-->
+<ImageView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/unify_canvas"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:scaleType="fitXY"/>

@@ -63,7 +63,6 @@ class AttendanceCard extends StatelessWidget {
           _AgainstLimit(
             used: used,
             limit: limit,
-            fromPortal: data.absenceLimitIsFromPortal,
             title: data.absenceHours != null
                 ? l10n.absenceHoursTitle
                 : l10n.absencesTitle,
@@ -89,7 +88,6 @@ class _AgainstLimit extends StatelessWidget {
   const _AgainstLimit({
     required this.used,
     required this.limit,
-    required this.fromPortal,
     required this.l10n,
     required this.title,
   });
@@ -97,9 +95,6 @@ class _AgainstLimit extends StatelessWidget {
   /// May exceed [limit]: someone over it needs to see by how much.
   final double used;
   final int limit;
-
-  /// Whether [limit] is the portal's own number rather than the stated one.
-  final bool fromPortal;
 
   final L l10n;
   final String title;
@@ -134,27 +129,30 @@ class _AgainstLimit extends StatelessWidget {
         ),
         const SizedBox(height: USpace.s12),
         UAbsenceBar(used: used, limit: limit, tone: tone),
-        // The warning first, against the bar it is about. Anything quieter
-        // between the two would be something to read on the way to the thing
-        // that matters.
-        if (standing.needsSaying) ...<Widget>[
-          const SizedBox(height: USpace.s12),
-          UCardWarning(
-            critical: standing == AbsenceStanding.critical,
-            text: standing == AbsenceStanding.critical
-                ? l10n.absenceBarred
-                : l10n.absenceWatch,
-          ),
-        ],
-        // Then where the denominator came from. One quiet line, because
-        // "30 / 48" raises the question "48 of what, decided by whom" and the
-        // card is the only place that can answer it — and the two possible
-        // answers, the registry's own figure and the university's general
-        // one, are not worth the same.
-        const SizedBox(height: USpace.s8),
-        Text(
-          fromPortal ? l10n.skipLimitFromPortal : l10n.skipLimitStated,
-          style: UText.footnote.copyWith(color: UColor.textTertiary),
+        // Where they stand, in the colour the figure and the bar are already
+        // in — and said in every zone, not only the bad ones.
+        //
+        // This line used to appear at half the allowance and say nothing
+        // before it, under a footnote explaining that 48 is the university's
+        // stated figure rather than the portal's. That footnote was the card
+        // answering a question about its own provenance, in the one place a
+        // student looks to find out whether they are all right; a card that
+        // only speaks when something is wrong leaves them reading a bar and
+        // guessing which side of it they are on.
+        const SizedBox(height: USpace.s12),
+        UCardNote(
+          tone: tone,
+          icon: standing == AbsenceStanding.safe
+              ? UIcons.check
+              : UIcons.warning,
+          text: switch (standing) {
+            // Past it is not a risk any more, so it does not get the sentence
+            // about risk.
+            _ when used > limit => l10n.absenceExceeded,
+            AbsenceStanding.critical => l10n.absenceBarred,
+            AbsenceStanding.warning => l10n.absenceWatch,
+            AbsenceStanding.safe => l10n.absenceGood,
+          },
         ),
       ],
     );

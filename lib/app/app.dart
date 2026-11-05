@@ -7,6 +7,7 @@ import '../l10n/app_localizations.dart';
 import 'reminder_sync.dart';
 import 'router.dart';
 import 'theme.dart';
+import 'widget_launch.dart';
 
 /// The root of the app.
 class UnifyApp extends ConsumerWidget {
@@ -34,9 +35,12 @@ class UnifyApp extends ConsumerWidget {
         style: UText.body,
         child: ColoredBox(
           color: UColor.bg,
-          // Inside the builder, so it sits under Localizations and can read the
-          // words the notifications are written in.
-          child: ReminderSync(child: child ?? const SizedBox.shrink()),
+          // Both inside the builder, so they sit under Localizations — one so
+          // it can read the words the notifications are written in, the other
+          // so a widget tap has a router to navigate with.
+          child: WidgetLaunch(
+            child: ReminderSync(child: child ?? const SizedBox.shrink()),
+          ),
         ),
       ),
     );

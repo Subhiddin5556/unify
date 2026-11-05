@@ -4,7 +4,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/notification_preferences.dart';
 import '../data/sync_policy.dart';
-import '../domain/models.dart';
 import '../domain/schedule_diff.dart';
 import '../l10n/app_localizations.dart';
 import '../services/notifications/notification_service.dart';
@@ -137,20 +136,39 @@ class _ReminderSyncState extends ConsumerState<ReminderSync>
       return;
     }
     final L l10n = L.of(context);
+    // Captured here with the words, and for the same reason: both are read on
+    // the far side of an await, by which time this widget may be gone.
+    final String locale = Localizations.localeOf(context).toLanguageTag();
 
     final StudentContext? data = ref.read(studentContextProvider).value;
     final ReminderScheduler scheduler = ref.read(reminderSchedulerProvider);
+    final DateTime now = ref.read(nowProvider)();
 
     if (data == null) {
-      // Nobody signed in: nothing to be reminded about.
+      // Nobody signed in: nothing to be reminded about, and nothing the home
+      // screen may go on showing either.
+      //
+      // The widgets hold a week of lessons and draw from it without the app,
+      // so a sign-out that only cleared the reminders would leave the last
+      // student's timetable on the home screen for seven days — readable
+      // without unlocking anything, on a phone that has just been handed
+      // over. That is the leak the username-keyed cache exists to prevent, on
+      // the one surface that does not need the app open to be read. So an
+      // empty week goes over, and both widgets fall back to saying there is
+      // nothing coming up.
       await scheduler.clear();
+      await const WidgetBridge().publish(
+        WidgetSnapshot(
+          lessons: const <WidgetLesson>[],
+          words: widgetWordsFrom(l10n),
+          generatedAt: now.millisecondsSinceEpoch,
+        ),
+      );
       return;
     }
 
     final NotificationPrefs prefs =
         ref.read(notificationPrefsProvider).value ?? NotificationPrefs.defaults;
-
-    final DateTime now = ref.read(nowProvider)();
 
     await scheduler.reschedule(
       data: data.data,
@@ -159,17 +177,16 @@ class _ReminderSyncState extends ConsumerState<ReminderSync>
       l10n: l10n,
     );
 
-    // `docs/portal-api.md`: the widget refreshes after every sync. It is fed the already
-    // worded result rather than the raw timetable, so it cannot disagree with
-    // the screens about which class is next.
+    // `docs/architecture.md`: the home screen widgets are re-fed after every
+    // sync, with the week ahead rather than with a rendering of this minute.
+    // The minute is theirs to keep — see `WidgetBridge`.
     await const WidgetBridge().publish(
-      buildWidgetData(
+      widgetSnapshotFor(
         data: data.data,
         now: now,
-        describe: (ResolvedLesson lesson) => _describe(lesson, l10n),
-        emptyMessage: l10n.widgetNothingComing,
+        l10n: l10n,
+        locale: locale,
       ),
-      l10n,
     );
 
     await _tellAboutChanges(data.changes, l10n);
@@ -224,18 +241,6 @@ class _ReminderSyncState extends ConsumerState<ReminderSync>
       ScheduleChangeKind.moved => l10n.changeMoved,
     };
     return '${change.lesson.subject} · $what';
-  }
-
-  /// "Room 204 · 10:30" — the same shape the lesson rows use.
-  String _describe(ResolvedLesson lesson, L l10n) {
-    final String? room = lesson.room;
-    final String time = lesson.start.format();
-    if (room == null || room.isEmpty) {
-      return time;
-    }
-    final bool isBareNumber =
-        !room.contains(' ') && room.contains(RegExp('[0-9]'));
-    return '${isBareNumber ? l10n.roomNumber(room) : room} · $time';
   }
 
   @override

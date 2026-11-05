@@ -18,6 +18,7 @@ lib/features/  auth, today, week, updates, profile, search, shell, shared
 lib/services/  notifications, background, widget bridge
 lib/l10n/      every user-facing string
 android/       the Android app and the Glance home screen widget (Kotlin)
+ios/           the iOS app and the WidgetKit home screen widget (Swift)
 brand/         logo, icons, previews
 env/           portal.example.json; portal.json is gitignored
 test/          unit, widget and preview tests
@@ -241,16 +242,171 @@ it will.
 `UHaptics` returns void and swallows its own failures — awaiting one took a
 sign-in down on a device with no vibrator.
 
-### The home screen widget
+### The home screen widgets
 
-Native Android (Kotlin + Jetpack Glance), fed from Flutter through `home_widget`.
-Small (2×1) shows the NOW/NEXT eyebrow, the subject and "Room 204 · 10:30";
-medium (4×2) shows the next three lessons, or tomorrow's first once today is
-done. Black background, continuous corners, the same colours — but the system
-sans-serif, because widgets generally cannot use bundled fonts. It refreshes
-after every sync, and it is fed the already-worded result rather than the raw
-timetable, so it cannot disagree with the screens about which class is next.
+Two of them on each platform, from one payload.
 
+- **Current Lesson** — a ring that counts the lesson down, with the minutes in
+  the middle of it, the subject beside it, and what follows underneath.
+- **Today's Lessons** — the day as a list: the lesson that is on picked out in
+  amber, the ones behind you dimmed, the ones ahead ordinary. When the last one
+  ends the whole thing becomes tomorrow, with a header to say so.
+
+Both tap targets open `/schedule/today`. See *Tapping a widget*, below, which is
+its own small story.
+
+Both are the **width of the screen** and land three rows tall. That is the
+shape the ring wants: a circle on the left and a sentence beside it needs the
+line, and a two-cell version would have had to stack them and set the subject at
+thirteen point. They resize taller for more of the day and shorter down to a
+single lesson, but not narrower — `minResizeWidth` equals `minWidth` in both
+providers.
+
+- **Android** — Kotlin, `RemoteViews`, and one `ImageView`
+  (`android/.../widget/`). `UnifyCanvas` draws the whole widget — the card, the
+  ring, every word — into a single bitmap, sized from whatever the launcher
+  reports and redrawn on `onAppWidgetOptionsChanged` when it is dragged.
+- **iOS** — Swift and WidgetKit (`ios/UnifyWidget/`). Medium and large for each,
+  and on iOS 16 and later the lock-screen accessory families as well, where a
+  countdown to the end of a lecture needs no unlock to read.
+
+**Android draws its widgets rather than laying them out, and the reason is the
+font.** A widget is inflated inside the launcher's process, and `TextView` only
+loads an `android:fontFamily` *resource* when `context.canLoadUnsafeResources()`
+— which compares the resource package against the calling package, and so
+answers false for every app widget ever written. `res/font` plus a `values-v26`
+override links perfectly, puts `@font/inter_semibold` in the resource table, and
+is ignored at runtime: the platform is refusing on purpose, and the widget comes
+out in Roboto. A `Typeface` *can* be loaded in our own process, where the
+provider runs, so the text is drawn there with it and the launcher is handed a
+picture.
+
+What that costs is the `Chronometer`. `setChronometerCountDown` is the only thing
+on Android that keeps a countdown ticking inside the launcher with this app out
+of memory — and a picture cannot tick. So the figure in the middle of the ring is
+**minutes**, rounded up, redrawn once a minute, with `min` under it: which is
+exactly what the app's own Today ring shows, and the parity worth having. iOS
+keeps both, because a WidgetKit extension can load its own fonts and
+`Text(timerInterval:countsDown:)` and `ProgressView(timerInterval:)` are drawn by
+the system. The one place the two platforms differ is seconds.
+
+Drawing has paid for itself twice over besides. The ring is the app's ring, by
+the same arithmetic as `UProgressRing`. Text is measured before it is placed, so
+a lesson row appears only when a whole one fits, and the block beside the ring
+drops its least important line — the eyebrow first, then the rest of a wrapped
+subject, then the supporting line — rather than overflowing a one-row widget.
+And there is no layout left to go wrong: the one that remains is a single
+`ImageView`, where there used to be six files of nested `LinearLayout`s, one of
+which contained a bare `<View>` as a divider. `android.view.View` is not
+annotated `@RemoteView`, `RemoteViews` refuses to inflate anything that is not,
+and that view was in the tall layout only — so the widget worked until it was
+dragged taller, and then showed "problem loading widget".
+
+Both platforms are fed by `WidgetBridge` through `home_widget`, and all four
+widgets are given the **same payload: the next seven days of lessons, from
+midnight this morning**, each with its absolute start and end instant, plus
+every word any of them can draw. They are not given a rendering.
+
+**That split is the whole design.** Dart decides everything that needs the
+timetable — which lessons exist, which were cancelled, how a room is worded,
+what colour a subject is — on top of the same `resolveDay` the screens use, so a
+widget still cannot show a class the app does not. Each native side decides
+everything that needs the clock: which of five states the day is in, how many
+minutes are left, what to call the one after it. It has to, because it is still
+drawing hours after the app that fed it was killed, and a pre-worded
+"23 min left" is wrong sixty seconds later.
+
+The day's *finished* lessons are in the payload too, which they did not used to
+be. The list widget draws the whole day and dims what is behind you, and a
+payload that dropped the morning would have made it disappear off the home
+screen one lesson at a time. The ring ignores them, except to tell "nothing has
+started yet" from "the day is over" — which is the difference between its first
+state and its fourth.
+
+The five states, in the order a Tuesday meets them:
+
+| | ring | the middle of it | and it says |
+|---|---|---|---|
+| **Before** | empty | `25` over `min` | *First lesson in 25 min* |
+| **During** | amber arc | `23` over `min` | the subject, the room, what's next |
+| **Break** | empty | `8` over `min` | *Break · 8 min* |
+| **Done** | full | a tick | *Done for today*, and tomorrow's first |
+| **Free** | empty | the next school day's start | *No lessons today* |
+
+A wait of more than an hour drops the count and puts the clock time in the ring
+instead, with no unit under it: `184 min` is not an answer anybody wanted. On
+iOS 16 and later the figure is a live `Text(timerInterval:)` while anything is
+counting, so it reads `23:41` and moves every second.
+
+Keeping them true costs something different on each platform:
+
+- Android schedules its own next redraw, one at a time, with `AlarmManager`
+  (`UnifyWidgetTick`) — the next minute while anything is counting, a lesson
+  boundary when one comes sooner, midnight when nothing else is pending, and
+  nothing at all once the week has run out. Each redraw arms the next, so the
+  chain is self-healing and stops dead when the last widget leaves the home
+  screen. It is armed only for the widgets actually placed, so a phone with just
+  the list wakes at boundaries rather than once a minute.
+  `updatePeriodMillis` is the backstop that restarts the chain after a reboot.
+  Since the figure is minutes, a minute is also exactly as often as the picture
+  can change — there is nothing being approximated.
+- iOS words the minutes ahead of time: `getTimeline` asks the same
+  "when does this change next?" question over and over and hands WidgetKit one
+  entry per answer, which iOS then flips between with the extension asleep.
+
+The arithmetic is therefore written twice — `UnifyWidgetData.nowStateAt` and
+`todayStateAt` in Kotlin, `UnifySchedule.nowState(at:)` and `todayState(at:)` in
+Swift — and the two are kept honest by `android/app/src/test` (thirty-two cases,
+run by `./build.sh test`) and by `test/domain/widget_payload_test.dart`, which
+reads both native files and fails if either expects a payload key Dart no longer
+publishes, or stops reading one it does.
+
+Black background in both system appearances, the app's 22dp card corner, the
+app's own colours, and the 3dp subject bar in the subject's own colour. The type
+is Inter, the app's own, from the one copy Flutter already bundles in
+`assets/fonts/` — read as a `Typeface` on Android (`HomeWidgetFonts`) and built
+into the extension on iOS, where `UIAppFonts` in its own `Info.plist` is what
+makes it visible, because an extension does not inherit its host app's fonts.
+Inter's figures are *proportional* by default — its `1` is two thirds the width
+of its `0` — so every digit is asked for `tnum`, `fontFeatureSettings` on
+Android and a font descriptor on iOS, or a countdown would shuffle the text
+beside it every time it changed.
+
+The two picker previews are the exception, and have to be: a `previewLayout` is
+a real layout, inflated by the launcher, so it cannot have Inter either. They
+are set in the platform's closest face and are seen for a moment in the picker
+and never on a home screen.
+
+### Tapping a widget
+
+It opens `/schedule/today`, a route that exists for exactly this.
+
+It used to open "Page not found". Glance stamps a synthetic
+`glance-action:CALLBACK?appWidgetId=13&viewId=…` URI on any activity intent that
+has no data of its own — it keeps two widgets' `PendingIntent`s from comparing
+equal, since `filterEquals` reads the data and ignores the extras — and Flutter's
+implicit deep linking, which **defaults to on**, handed that string straight to
+go_router as a location. Nothing matched it.
+
+Three things changed, and any one of them would have hidden the symptom:
+
+1. Each widget carries a URI somebody wrote: `unify://widget/schedule/today?homeWidget=…`,
+   in `UnifyLaunch.kt`, `UnifyLaunch.swift` and `WidgetLaunchUri` in Dart. The
+   query parameter is not decoration — `home_widget`'s iOS plugin only
+   recognises a launch URL as its own when one is present — and its value says
+   which widget was tapped, which is what keeps the two Android intents distinct.
+2. The app reads that URI explicitly, through `home_widget`:
+   `initiallyLaunchedFromHomeWidget()` for a cold start and the `widgetClicked`
+   stream for a warm one, both in `WidgetLaunch`. Flutter's own deep linking is
+   switched off in `AndroidManifest.xml` and `Info.plist`, which it can be
+   because Unify has no app links, no universal links and no auth callback: the
+   portal sign-in is a form, not a redirect.
+3. The router answers a location it has never heard of by going home —
+   `onException`, which keeps the current page and navigates, so there is no
+   error screen to see even for a moment.
+
+`test/app/widget_launch_test.dart` holds the regression, with the real
+`glance-action:` URI in it.
 
 ---
 
