@@ -1,0 +1,137 @@
+# Codemagic — the iOS half of the build, which cannot be done here.
+#
+# `./build.sh ios` is the real documentation for this: everything below is that
+# command, run on a Mac that is not this one. Where the two disagree, build.sh
+# is right and this file is stale.
+#
+# Before the first run, in the Codemagic UI:
+#
+#   1. Teams → Integrations → App Store Connect → add an API key, and name it
+#      `unify-asc-key` (or change the name under `integrations:` below).
+#   2. Nothing else. There is no `env/` to upload: `env/portal.json` is
+#      committed, which `UnifyConfig` explains and `.gitignore` reasons about.
+#
+# And once, in the Apple Developer portal — Codemagic cannot do these for you,
+# and the failure arrives as a provisioning error that says nothing about
+# widgets:
+#
+#   * An **App Group** `group.com.application.unify` has to exist, and be
+#     enabled on **both** App IDs — `com.application.unify` and
+#     `com.application.unify.UnifyWidget`. This is the one capability a free
+#     team cannot create at all; see the README.
+#   * Both App IDs have to exist. `--create` below makes them if they do not,
+#     but it cannot add the App Group to them.
+
+workflows:
+  ios-release:
+    name: iOS release — .ipa for App Store Connect
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+
+    integrations:
+      # The name of the App Store Connect API key added in the Codemagic UI.
+      app_store_connect: unify-asc-key
+
+    environment:
+      flutter: stable
+      xcode: latest
+      cocoapods: default
+      vars:
+        # Both of them, because there are two targets to sign. Forgetting the
+        # second is the single most common way this build fails, which is why
+        # the README says so about Xcode too.
+        BUNDLE_ID: "com.application.unify"
+        WIDGET_BUNDLE_ID: "com.application.unify.UnifyWidget"
+        # `--dart-define-from-file`. Committed, so the checkout already has it.
+        PORTAL_ENV: "env/portal.json"
+
+    scripts:
+      - name: Portal configuration is present
+        # Fail here, with a sentence, rather than three minutes later inside
+        # `flutter build` with "Could not find file".
+        script: |
+          set -e
+          if [ ! -f "$PORTAL_ENV" ]; then
+            echo "$PORTAL_ENV is missing from the checkout."
+            echo "It is committed on purpose — see UnifyConfig.portalApiKey."
+            exit 1
+          fi
+          cat "$PORTAL_ENV"
+
+      - name: Packages
+        script: flutter pub get
+
+      - name: Analyser and tests
+        # The cheap checks first: a twenty-minute signed build is a slow way to
+        # find out about a typo, and this is the same pair `.github/workflows/
+        # ci.yml` runs on every push.
+        script: |
+            set -e
+            flutter analyze
+            flutter test --reporter=expanded
+
+      - name: Code signing — both targets
+        # The app and the widget extension are separately signed bundles, and
+        # an archive is rejected if either profile is missing. `use-profiles`
+        # then writes them into the Xcode project for every target it can match.
+        script: |
+          set -e
+          keychain initialize
+          app-store-connect fetch-signing-files "$BUNDLE_ID" \
+            --type IOS_APP_STORE --create
+          app-store-connect fetch-signing-files "$WIDGET_BUNDLE_ID" \
+            --type IOS_APP_STORE --create
+          keychain add-certificates
+          xcode-project use-profiles
+
+      - name: Pods
+        # `ios/Podfile` is committed, so this installs from a file that was
+        # reviewed rather than one `flutter build` generates mid-build.
+        script: |
+          set -e
+          find . -name "Podfile" -execdir pod install \;
+
+      - name: Build the .ipa
+        # The same command and the same defines as `./build.sh ios`. Release is
+        # the default for `build ipa` and is said out loud for the same reason
+        # build.sh says it: a debug build will not run on a modern iPhone.
+        #
+        # The build number comes from `version:` in pubspec.yaml, which is how
+        # this project counts releases — see "Version numbers" in the README.
+        # **Bump it before each upload**: App Store Connect refuses a build
+        # number it has already seen. To let Codemagic own the counter instead,
+        # add `--build-number=$(($(app-store-connect get-latest-app-store-build-number "$APP_STORE_APP_ID") + 1))`.
+        script: |
+          set -e
+          VERSION=$(sed -n 's/^version:[[:space:]]*\([^[:space:]+]*\).*/\1/p' pubspec.yaml | head -1)
+          BUILD=$(sed -n 's/^version:[[:space:]]*[^+]*+\([0-9]\{1,\}\).*/\1/p' pubspec.yaml | head -1)
+          echo "Building Unify $VERSION ($BUILD)"
+          flutter build ipa --release \
+            --dart-define-from-file="$PORTAL_ENV" \
+            --dart-define=UNIFY_VERSION="$VERSION" \
+            --dart-define=UNIFY_BUILD_NUMBER="$BUILD" \
+            --dart-define=UNIFY_BUILD="$(date '+%-d %b %H:%M')"
+
+    artifacts:
+      - build/ios/ipa/*.ipa
+      # Kept because it is what Xcode's Organizer opens, and it carries the
+      # dSYMs a crash report needs symbolising with.
+      - build/ios/archive/Runner.xcarchive
+      - /tmp/xcodebuild_logs/*.log
+      - flutter_drive.log
+
+    publishing:
+      # Nothing is published by default. Uncomment once the app exists in App
+      # Store Connect and the first build has been uploaded by hand — an
+      # automatic upload of a build that cannot yet be processed is a confusing
+      # first failure.
+      #
+      # app_store_connect:
+      #   auth: integration
+      #   submit_to_testflight: true
+      email:
+        recipients:
+          - barotovotabek2008@gmail.com
+        notify:
+          success: true
+          failure: true

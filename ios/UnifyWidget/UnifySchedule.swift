@@ -290,13 +290,23 @@ struct UnifySchedule: Equatable {
         // was ever anything: a finished Tuesday and an empty Sunday are not the
         // same news.
         let done = !todays.isEmpty
-        guard let ahead = upcoming.first else {
+
+        // **A finished day says one thing and stops.** The tick in a full ring
+        // and "You're done for today", with nothing beside it — no TOMORROW
+        // eyebrow, no next subject, no start time.
+        //
+        // It used to name tomorrow's first lesson here, which made the one
+        // moment in the day that is genuinely finished read as another
+        // countdown: the day is over and the widget was already pulling the
+        // student into the next one. Tomorrow is a tap away in the app, on a
+        // screen built for it, and the *Today's Lessons* widget rolls over to
+        // the next day by itself with its own header saying which day that is.
+        // `UnifyWidgetData.nowState` on Android ends the day identically.
+        if done {
             return UnifyNowState(
-                phase: done ? .done : .free,
+                phase: .done,
                 eyebrow: "",
-                message: lessons.isEmpty
-                    ? words.nothingComing
-                    : (done ? words.doneForToday : words.noLessonsToday),
+                message: words.doneForToday,
                 subject: "",
                 support: "",
                 footnote: "",
@@ -306,30 +316,47 @@ struct UnifySchedule: Equatable {
                 countdownTo: nil,
                 dialValue: "",
                 dialUnit: "",
-                isDone: done
+                isDone: true
+            )
+        }
+
+        // A free day is not a finished one, so it still points at the next
+        // thing: nothing has happened today and nothing will, which on its own
+        // tells a student nothing they can use.
+        guard let ahead = upcoming.first else {
+            return UnifyNowState(
+                phase: .free,
+                eyebrow: "",
+                message: lessons.isEmpty ? words.nothingComing : words.noLessonsToday,
+                subject: "",
+                support: "",
+                footnote: "",
+                accent: 0,
+                progress: nil,
+                span: nil,
+                countdownTo: nil,
+                dialValue: "",
+                dialUnit: "",
+                isDone: false
             )
         }
 
         return UnifyNowState(
-            phase: done ? .done : .free,
+            phase: .free,
             eyebrow: dayEyebrow(for: ahead, now: now, calendar: calendar),
-            message: done ? words.doneForToday : words.noLessonsToday,
+            message: words.noLessonsToday,
             subject: ahead.subject,
-            // A finished day puts a tick in the middle of the ring, so the
-            // start time has nowhere else to be and leads this line. A free one
-            // puts the time itself in there, and a line that repeated it would
-            // be the widget saying 08:00 twice.
-            support: done ? Self.join(ahead.startText, ahead.detail) : ahead.detail,
+            // The clock time is in the middle of the ring, and a line that
+            // repeated it would be the widget saying 08:00 twice.
+            support: ahead.detail,
             footnote: "",
             accent: ahead.accent,
             progress: nil,
             span: nil,
             countdownTo: nil,
-            // A finished day gets the tick in the middle of a full ring, so the
-            // start time has to live in the supporting line instead.
-            dialValue: done ? "" : ahead.startText,
+            dialValue: ahead.startText,
             dialUnit: "",
-            isDone: done
+            isDone: false
         )
     }
 
@@ -351,8 +378,13 @@ struct UnifySchedule: Equatable {
             message: minutes <= 0 ? words.endingNow : words.minutesLeft(minutes),
             subject: running.subject,
             support: Self.join(words.until(running.endText), running.detail),
-            dialValue: String(Self.minutesUp(running.endsAt.timeIntervalSince(now))),
-            dialUnit: words.minutesShort,
+            // Declaration order, not reading order: Swift's memberwise
+            // initialiser takes its arguments in the order the properties are
+            // declared, and `dialValue`/`dialUnit` sitting above `footnote`
+            // here was a compile error — `argument 'footnote' must precede
+            // argument 'dialValue'`. It failed the widget target, and with it
+            // the whole archive, because the Kotlin this was ported from takes
+            // named arguments in any order and nothing on Linux compiles Swift.
             footnote: after.map {
                 Self.join(words.nextUpLine($0.subject), nextTime(for: $0, now: now, calendar: calendar))
             } ?? "",
@@ -360,6 +392,8 @@ struct UnifySchedule: Equatable {
             progress: running.progress(at: now),
             span: running.span,
             countdownTo: running.endsAt,
+            dialValue: String(Self.minutesUp(running.endsAt.timeIntervalSince(now))),
+            dialUnit: words.minutesShort,
             isDone: false
         )
     }
@@ -395,15 +429,16 @@ struct UnifySchedule: Equatable {
             // The start time moves out of the supporting line when the ring or
             // the message above has already said it.
             support: counting ? Self.join(lesson.startText, lesson.detail) : lesson.detail,
-            // Counting: the figure and its unit. Otherwise the clock time,
-            // which is a time and takes no unit.
-            dialValue: counting ? String(minutes) : lesson.startText,
-            dialUnit: counting ? words.minutesShort : "",
             footnote: "",
             accent: lesson.accent,
             progress: nil,
             span: nil,
             countdownTo: counting ? lesson.startsAt : nil,
+            // Counting: the figure and its unit. Otherwise the clock time,
+            // which is a time and takes no unit. Declared after `countdownTo`,
+            // so passed after it — see `during` above.
+            dialValue: counting ? String(minutes) : lesson.startText,
+            dialUnit: counting ? words.minutesShort : "",
             isDone: false
         )
     }

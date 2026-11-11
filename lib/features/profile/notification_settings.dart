@@ -15,6 +15,7 @@ import '../../design/tokens.dart';
 import '../../domain/models.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services/notifications/notification_service.dart';
+import 'contact_developer.dart';
 import 'privacy_screen.dart';
 
 /// What the student has asked to be told, and when — plus the build they are
@@ -112,6 +113,26 @@ class NotificationSettings extends ConsumerWidget {
         UListSection(
           header: l10n.settingsAbout,
           children: <Widget>[
+            // The one row on this screen a student might actually need, so it
+            // leads: the app has no feedback form, no support site and nobody
+            // behind a ticket queue, and until now a bug nobody could report
+            // was a bug nobody heard about. It opens the phone's own mail app
+            // with the address, a subject and the build already filled in —
+            // see `contactDeveloper`.
+            UListRow(
+              label: l10n.settingsContact,
+              icon: UIcons.send,
+              // The chevron means "another screen in this app". This leaves
+              // for the mail app, which is what `openExternal` says on every
+              // other row in Unify that does the same thing.
+              showChevron: false,
+              trailing: const Icon(
+                UIcons.openExternal,
+                size: 16,
+                color: UColor.textTertiary,
+              ),
+              onTap: () => contactDeveloper(context),
+            ),
             // Google Play's User Data policy asks for a privacy policy in the
             // Play Console *and* "within the app itself", of every app,
             // including one that collects nothing. This row is that second

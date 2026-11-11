@@ -353,12 +353,43 @@ object UnifyCanvas {
                 }
             }
             if (state.message.isNotEmpty() && !ringIsCounting) {
-                candidates += Line(
-                    state.message,
-                    pen(if (tall) 13f else 12f, ACCENT, semibold = true, tabular = true),
-                    order = 10,
-                    rank = 1,
-                )
+                // **The message is the only thing being said, so it is said at
+                // full size.** Three states name no lesson: the day is over,
+                // the day had none, and the payload is empty. In all three the
+                // message *is* the headline — there is no subject under it for
+                // the eye to land on — and drawn in the secondary slot it came
+                // out as one quiet twelve-point line beside a ring most of the
+                // widget tall, which reads as a widget that failed to load
+                // rather than one with good news.
+                //
+                // It matters more since the finished day stopped naming
+                // tomorrow's first lesson: that subject used to fill this
+                // space. `NowWords.messageIsHeadline` in
+                // `UnifyWidgetViews.swift` is the same rule on iOS.
+                if (state.subject.isEmpty()) {
+                    val (headline, wrapped) = fitted(
+                        state.message,
+                        width,
+                        maxLines = if (tall) 2 else 1,
+                        ideal = if (tall) 19f else 16f,
+                        floor = if (tall) 14f else 13f,
+                    )
+                    wrapped.forEachIndexed { index, line ->
+                        candidates += Line(
+                            line,
+                            headline,
+                            order = 10 + index,
+                            rank = if (index == 0) KEEP else 3,
+                        )
+                    }
+                } else {
+                    candidates += Line(
+                        state.message,
+                        pen(if (tall) 13f else 12f, ACCENT, semibold = true, tabular = true),
+                        order = 10,
+                        rank = 1,
+                    )
+                }
             }
             if (state.support.isNotEmpty()) {
                 val support = pen(if (tall) 12f else 11f, TEXT_SECONDARY, tabular = true)

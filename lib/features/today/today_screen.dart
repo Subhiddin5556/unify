@@ -136,11 +136,12 @@ class _TodayBody extends StatelessWidget {
             UDayTimeline(day: day, now: now, onTapLesson: onTapLesson),
           ] else
             DayEmptyState(day: day),
-          const SizedBox(height: USpace.s24),
           if (day.state != DayState.beforeSemester &&
               day.state != DayState.afterSemester)
-            _TomorrowCard(
-              day: tomorrow,
+            _TomorrowSlot(
+              today: day,
+              tomorrow: tomorrow,
+              now: now,
               onTap: onOpenDay == null ? null : () => onOpenDay!(tomorrowDate),
             ),
         ]),
@@ -169,6 +170,59 @@ class _Hero extends StatelessWidget {
         _ => UHeroDone(register: registerFor(day)),
       };
       return UHeroCard(state: state, now: now);
+    },
+  );
+}
+
+/// The Tomorrow card, for as long as today still has something to come.
+///
+/// **Gone from the moment the last lesson ends.** The hero above it then says
+/// "You're done for today" and what the register made of the day, and that is
+/// the whole of what the screen has to say: a day that is finished is finished,
+/// and a card underneath already naming tomorrow's 08:00 turned the one moment
+/// a student has nothing left to do back into a countdown. Tomorrow is still a
+/// swipe away on Week, and the card is back the next morning.
+///
+/// A day with no lessons at all is a different thing and keeps its card — a
+/// weekend, or a holiday, is not a day anybody finished, and "no classes
+/// tomorrow. Sleep in." is the most useful line on a Saturday.
+///
+/// It is inside its own [UClock] because the answer changes on a lesson
+/// boundary rather than on a rebuild, on the same twenty seconds the hero
+/// switches state on — so the card leaves the screen when the day ends rather
+/// than at the next sync.
+class _TomorrowSlot extends StatelessWidget {
+  const _TomorrowSlot({
+    required this.today,
+    required this.tomorrow,
+    required this.now,
+    this.onTap,
+  });
+
+  final ResolvedDay today;
+  final ResolvedDay tomorrow;
+  final NowFn now;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) => UClock(
+    interval: const Duration(seconds: 20),
+    now: now,
+    builder: (BuildContext context, DateTime at) {
+      // The same three-way the hero resolves: a day is over once it had
+      // lessons and none of them is running or still ahead.
+      final bool dayIsOver =
+          today.hasLessons &&
+          today.currentAt(at) == null &&
+          today.nextAfter(at) == null;
+      if (dayIsOver) {
+        return const SizedBox.shrink();
+      }
+      // The gap belongs to the card, so it goes when the card does.
+      return Padding(
+        padding: const EdgeInsets.only(top: USpace.s24),
+        child: _TomorrowCard(day: tomorrow, onTap: onTap),
+      );
     },
   );
 }

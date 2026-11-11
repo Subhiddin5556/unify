@@ -83,12 +83,27 @@ void main() {
   });
 
   test('no string is empty, and none has a stray newline', () {
+    // The rule is about **labels**: a heading that wraps onto two lines wraps
+    // because of the width it was given, which is the layout's decision and
+    // not something a translator should be making in a string.
+    //
+    // These are not labels. They are the body of a message the app composes
+    // and hands to another app, where the line breaks are the content: they
+    // are what leaves a student room to type above the build footer, and what
+    // keeps the footer off the end of their first sentence. Nothing lays this
+    // out — `mailto:` carries it verbatim, `%0A` and all — so there is no
+    // layout to defer to. `contactDeveloperUri` is tested on exactly this.
+    const Set<String> composedMessages = <String>{'contactBody'};
+
     for (final MapEntry<String, Object?> entry in arb.entries) {
       if (entry.key.startsWith('@') || entry.value is! String) {
         continue;
       }
       final String value = entry.value! as String;
       expect(value.trim(), isNotEmpty, reason: '${entry.key} is empty');
+      if (composedMessages.contains(entry.key)) {
+        continue;
+      }
       expect(
         value,
         isNot(contains('\n')),

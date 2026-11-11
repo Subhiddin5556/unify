@@ -262,32 +262,43 @@ data class UnifyWidgetData(
         // Nothing more today. What the widget says now depends on whether
         // there was ever anything: a finished Tuesday and an empty Sunday are
         // not the same news.
-        val ahead = upcoming.firstOrNull()
-            ?: return empty(
-                if (todays.isEmpty()) UnifyPhase.Free else UnifyPhase.Done,
-                if (todays.isEmpty()) words.noLessonsToday else words.doneForToday,
-            )
 
-        val done = todays.isNotEmpty()
+        // **A finished day says one thing and stops.** The tick in a full ring
+        // and "You're done for today", with nothing beside it — no TOMORROW
+        // eyebrow, no next subject, no start time.
+        //
+        // It used to name tomorrow's first lesson here, which made the one
+        // moment in the day that is genuinely finished read as another
+        // countdown: the day is over and the widget was already pulling the
+        // student into the next one. Tomorrow is a tap away in the app, on a
+        // screen built for it, and the *Today's Lessons* widget rolls over to
+        // the next day by itself with its own header saying which day that is.
+        // `UnifySchedule.nowState` on iOS ends the day identically.
+        if (todays.isNotEmpty()) {
+            return empty(UnifyPhase.Done, words.doneForToday)
+        }
+
+        // A free day is not a finished one, so it still points at the next
+        // thing: nothing has happened today and nothing will, which on its own
+        // tells a student nothing they can use.
+        val ahead = upcoming.firstOrNull()
+            ?: return empty(UnifyPhase.Free, words.noLessonsToday)
+
         return UnifyNowState(
-            phase = if (done) UnifyPhase.Done else UnifyPhase.Free,
+            phase = UnifyPhase.Free,
             eyebrow = dayEyebrow(ahead, now, zone),
-            message = if (done) words.doneForToday else words.noLessonsToday,
+            message = words.noLessonsToday,
             subject = ahead.subject,
-            // A finished day puts a tick in the middle of the ring, so the
-            // start time has nowhere else to be and leads this line. A free one
-            // puts the time itself in there, and a line that repeated it would
-            // be the widget saying 08:00 twice.
-            support = if (done) join(ahead.startText, ahead.detail()) else ahead.detail(),
+            // The clock time is in the middle of the ring, and a line that
+            // repeated it would be the widget saying 08:00 twice.
+            support = ahead.detail(),
             footnote = "",
             accent = ahead.accent,
             progress = null,
             countdownTo = null,
-            // A finished day gets the tick in the middle of a full ring, so the
-            // start time has to live in the supporting line instead.
-            dialValue = if (done) "" else ahead.startText,
+            dialValue = ahead.startText,
             dialUnit = "",
-            isDone = done,
+            isDone = false,
         )
     }
 

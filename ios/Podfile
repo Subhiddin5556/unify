@@ -1,0 +1,65 @@
+# The CocoaPods half of the iOS build.
+#
+# It was missing, and that was survivable rather than fine: `flutter build ipa`
+# writes a Podfile from its own template when it does not find one, so a build
+# on a Mac worked — but it worked from a file nobody had read, generated after
+# the build had already started. A cloud builder that runs `pod install` as its
+# own step (Codemagic does, and caches the result) finds nothing to install and
+# the step passes having done nothing, which is the kind of green that hides
+# things. Checked in, the pods are resolved from the same file every time and
+# `Podfile.lock` can pin the versions.
+#
+# This is Flutter's own template with two changes, both noted below.
+
+# Set, rather than left commented out as the template has it: both targets
+# build against iOS 15 (`IPHONEOS_DEPLOYMENT_TARGET` in `project.pbxproj`), and
+# a Podfile that says nothing lets CocoaPods pick its own floor for the pods.
+# Several of this app's plugins require 13 or later, and the warnings that
+# follow are the only sign that the two disagree.
+platform :ios, '15.0'
+
+# CocoaPods analytics sends network stats synchronously affecting flutter build latency.
+ENV['COCOAPODS_DISABLE_STATS'] = 'true'
+
+project 'Runner', {
+  'Debug' => :debug,
+  'Profile' => :release,
+  'Release' => :release,
+}
+
+def flutter_root
+  generated_xcode_build_settings_path = File.expand_path(File.join('..', 'Flutter', 'Generated.xcconfig'), __FILE__)
+  unless File.exist?(generated_xcode_build_settings_path)
+    raise "#{generated_xcode_build_settings_path} must exist. If you're running pod install manually, make sure flutter pub get is executed first"
+  end
+
+  File.foreach(generated_xcode_build_settings_path) do |line|
+    matches = line.match(/FLUTTER_ROOT\=(.*)/)
+    return matches[1].strip if matches
+  end
+  raise "FLUTTER_ROOT not found in #{generated_xcode_build_settings_path}. Try deleting Generated.xcconfig, then run flutter pub get"
+end
+
+require File.expand_path(File.join('packages', 'flutter_tools', 'bin', 'podhelper'), flutter_root)
+
+flutter_ios_podfile_setup
+
+# `Runner` only, and deliberately: `UnifyWidgetExtension` has no pods and must
+# not be given any. A WidgetKit extension that links the Flutter engine is an
+# extension that will not load — and the widgets need nothing from it, because
+# they read the timetable out of the App Group's UserDefaults and do their own
+# arithmetic. See `UnifySchedule.load`.
+target 'Runner' do
+  use_frameworks!
+
+  flutter_install_all_ios_pods File.dirname(File.realpath(__FILE__))
+  target 'RunnerTests' do
+    inherit! :search_paths
+  end
+end
+
+post_install do |installer|
+  installer.pods_project.targets.each do |target|
+    flutter_additional_ios_build_settings(target)
+  end
+end

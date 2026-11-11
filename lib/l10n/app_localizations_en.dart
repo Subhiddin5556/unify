@@ -322,6 +322,21 @@ class LEn extends L {
   String get settingsAbout => 'About';
 
   @override
+  String get settingsContact => 'Contact developer';
+
+  @override
+  String get contactSubject => 'Unify feedback';
+
+  @override
+  String contactBody(String version, String platform) {
+    return 'Hi,\n\n\n—\nUnify $version · $platform';
+  }
+
+  @override
+  String get contactNoMailApp =>
+      'No mail app set up. The address is on your clipboard.';
+
+  @override
   String get actionCancel => 'Cancel';
 
   @override

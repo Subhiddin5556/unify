@@ -228,6 +228,19 @@ private struct NowWords: View {
     /// free day, a lesson hours away. `UnifyCanvas` does the same on Android.
     private var ringIsCounting: Bool { !state.dialUnit.isEmpty }
 
+    /// The message is the only thing being said, so it is said at full size.
+    ///
+    /// Three states name no lesson: the day is over, the day had none, and the
+    /// payload is empty. In all three the message *is* the headline — there is
+    /// no subject underneath it for the eye to land on — and drawn in the
+    /// secondary slot it came out as one quiet twelve-point line beside a
+    /// ninety-six-point ring, which reads as a widget that failed to load
+    /// rather than one with good news.
+    ///
+    /// It matters more since the finished day stopped naming tomorrow's first
+    /// lesson: that subject used to fill this space.
+    private var messageIsHeadline: Bool { state.subject.isEmpty }
+
     var body: some View {
         VStack(alignment: stacked ? .center : .leading, spacing: 0) {
             if !state.eyebrow.isEmpty, !ringIsCounting {
@@ -239,9 +252,17 @@ private struct NowWords: View {
 
             if !state.message.isEmpty, !ringIsCounting {
                 Text(verbatim: state.message)
-                    .font(UnifyFont.numeric(large ? 13 : 12))
-                    .foregroundColor(UnifyColor.now)
-                    .lineLimit(1)
+                    .font(
+                        messageIsHeadline
+                            ? UnifyFont.strong(large ? 21 : 18)
+                            : UnifyFont.numeric(large ? 13 : 12)
+                    )
+                    .foregroundColor(
+                        messageIsHeadline ? UnifyColor.textPrimary : UnifyColor.now
+                    )
+                    .lineLimit(messageIsHeadline ? 2 : 1)
+                    .minimumScaleFactor(messageIsHeadline ? 0.85 : 1)
+                    .multilineTextAlignment(stacked ? .center : .leading)
                     .padding(.top, 2)
             }
 
@@ -483,8 +504,19 @@ private struct UnifyAccessoryView: View {
             ))
 
         case .accessoryCircular:
-            if let span = entry.state.span, let target = entry.state.countdownTo {
-                ZStack {
+            // `AccessoryWidgetBackground` is the dimmed disc every circular
+            // widget on the lock screen sits on — the one behind the battery
+            // ring and the activity rings. It is the system's, so it tracks
+            // whatever wallpaper is under it and whatever tint the student has
+            // set, and without it a ring and two digits float on the wallpaper
+            // with nothing holding them: legible on a dark photo, invisible on
+            // a bright one. It is not drawn for us: `containerBackground` is
+            // `Color.clear` on the accessory families, which is correct for
+            // the other two and is why this one has to ask.
+            ZStack {
+                AccessoryWidgetBackground()
+
+                if let span = entry.state.span, let target = entry.state.countdownTo {
                     ProgressView(timerInterval: span, countsDown: false) {
                         EmptyView()
                     } currentValueLabel: {
@@ -493,16 +525,18 @@ private struct UnifyAccessoryView: View {
                     .progressViewStyle(.circular)
                     Text(timerInterval: entry.date...target, countsDown: true, showsHours: false)
                         .font(.system(size: 12, weight: .semibold).monospacedDigit())
+                } else if !entry.state.dialValue.isEmpty {
+                    VStack(spacing: 0) {
+                        Text(verbatim: entry.state.eyebrow.uppercased())
+                            .font(.system(size: 9, weight: .semibold))
+                        Text(verbatim: entry.state.dialValue)
+                            .font(.system(size: 13, weight: .semibold).monospacedDigit())
+                    }
+                } else {
+                    // The finished day, and the day with nothing on it. A tick
+                    // is the whole of what a 58-point circle can say.
+                    Image(systemName: entry.state.isDone ? "checkmark" : "calendar")
                 }
-            } else if !entry.state.dialValue.isEmpty {
-                VStack(spacing: 0) {
-                    Text(verbatim: entry.state.eyebrow.uppercased())
-                        .font(.system(size: 9, weight: .semibold))
-                    Text(verbatim: entry.state.dialValue)
-                        .font(.system(size: 13, weight: .semibold).monospacedDigit())
-                }
-            } else {
-                Image(systemName: entry.state.isDone ? "checkmark" : "calendar")
             }
 
         default:

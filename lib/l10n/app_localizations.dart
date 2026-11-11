@@ -579,6 +579,30 @@ abstract class L {
   /// **'About'**
   String get settingsAbout;
 
+  /// Row in the About section that opens the phone's mail app with a message to the developer already addressed.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact developer'**
+  String get settingsContact;
+
+  /// Subject line of the email the Contact developer row composes. Short, because a subject is read in a list.
+  ///
+  /// In en, this message translates to:
+  /// **'Unify feedback'**
+  String get contactSubject;
+
+  /// Body the mail app opens with. A greeting, room to type, and the build it was sent from — so a bug report says which version it is about without anybody having to ask.
+  ///
+  /// In en, this message translates to:
+  /// **'Hi,\n\n\n—\nUnify {version} · {platform}'**
+  String contactBody(String version, String platform);
+
+  /// Toast when the phone has no mail account, so there is nothing for a mailto: link to open. The address is copied instead, which is the only useful thing left to do.
+  ///
+  /// In en, this message translates to:
+  /// **'No mail app set up. The address is on your clipboard.'**
+  String get contactNoMailApp;
+
   /// Dismisses a confirmation.
   ///
   /// In en, this message translates to:

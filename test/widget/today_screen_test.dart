@@ -87,7 +87,7 @@ void main() {
     expect(find.text('in 5 min'), findsOneWidget);
   });
 
-  testWidgets('after the last class: done, with tomorrow', (
+  testWidgets('after the last class: done, and nothing about what is next', (
     WidgetTester tester,
   ) async {
     await _pumpToday(tester, now: DateTime(2026, 10, 5, 13));
@@ -95,8 +95,36 @@ void main() {
     expect(find.text("You're done for today"), findsOneWidget);
     expect(find.text('NOW'), findsNothing);
     expect(find.text('NEXT'), findsNothing);
+    // And no Tomorrow card either. The day is finished, and a card under
+    // "You're done for today" naming tomorrow's first lesson turned the one
+    // moment a student has nothing left to do back into a countdown. See
+    // `_TomorrowSlot`.
+    expect(find.text('TOMORROW'), findsNothing);
+    expect(find.text('No classes tomorrow. Sleep in.'), findsNothing);
     // The day's lessons are still listed, all of them in the past.
     expect(find.text('Linear Algebra'), findsOneWidget);
+  });
+
+  testWidgets('while the day is still running, tomorrow is on the screen', (
+    WidgetTester tester,
+  ) async {
+    // 10:00, in the middle of Data Structures. The other half of the test
+    // above: the card goes when the day ends, not when the app is built.
+    await _pumpToday(tester, now: DateTime(2026, 10, 5, 10));
+
+    expect(find.text('TOMORROW'), findsOneWidget);
+  });
+
+  testWidgets('a day with no lessons at all keeps its Tomorrow card', (
+    WidgetTester tester,
+  ) async {
+    // Tuesday — nothing on it, so nothing was finished. A weekend or a
+    // holiday is not a day anybody got to the end of, and "No classes
+    // tomorrow. Sleep in." is the most useful line on it.
+    await _pumpToday(tester, now: DateTime(2026, 10, 6, 10));
+
+    expect(find.text("You're done for today"), findsNothing);
+    expect(find.text('TOMORROW'), findsOneWidget);
   });
 
   testWidgets('a day the portal published nothing for is a day off', (

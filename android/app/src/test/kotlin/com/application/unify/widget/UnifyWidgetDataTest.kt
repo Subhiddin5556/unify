@@ -220,7 +220,7 @@ class UnifyWidgetDataTest {
     // --- 4. the day is over -------------------------------------------------
 
     @Test
-    fun `when the day is done it says so and previews tomorrow`() {
+    fun `when the day is done it says so and says nothing else`() {
         val state = data(
             lesson("Linear Algebra", 8, 9),
             lesson("Physics", 8, 9, day = 6, dayLabel = "Tue", room = "Room 301"),
@@ -228,11 +228,14 @@ class UnifyWidgetDataTest {
 
         assertEquals(UnifyPhase.Done, state.phase)
         assertEquals("Done for today", state.message)
-        assertEquals("Tomorrow", state.eyebrow)
-        assertEquals("Physics", state.subject)
-        assertEquals("08:00 · Room 301", state.support)
-        // A full ring with a tick in it, so the start time lives in the
-        // supporting line rather than in the middle.
+        // Tomorrow's Physics is in the payload and is deliberately not drawn:
+        // the end of the day is the one moment that is finished, and naming
+        // the next lesson turned it back into a countdown. The *Today's
+        // Lessons* widget is what rolls over to tomorrow.
+        assertEquals("", state.eyebrow)
+        assertEquals("", state.subject)
+        assertEquals("", state.support)
+        // A full ring with a tick in it, and nothing in the middle.
         assertTrue(state.isDone)
         assertEquals("", state.dialValue)
         assertNull(state.progress)
@@ -413,7 +416,7 @@ class UnifyWidgetDataTest {
         val data = data(lesson("Physics", 8, 9, day = 6, dayLabel = "Tue"))
 
         // Midnight is when it becomes today's lesson, the phase changes from
-        // Done to Before, and the eyebrow stops saying TOMORROW.
+        // Free to Before, and the eyebrow stops saying TOMORROW.
         assertEquals(at(0, 0, day = 6), data.nextNowRedraw(at(20, 0), zone))
     }
 

@@ -448,6 +448,32 @@
   "@settingsAbout": {
     "description": "Settings section header."
   },
+  "settingsContact": "Contact developer",
+  "@settingsContact": {
+    "description": "Row in the About section that opens the phone's mail app with a message to the developer already addressed."
+  },
+  "contactSubject": "Unify feedback",
+  "@contactSubject": {
+    "description": "Subject line of the email the Contact developer row composes. Short, because a subject is read in a list."
+  },
+  "contactBody": "Hi,\n\n\n—\nUnify {version} · {platform}",
+  "@contactBody": {
+    "description": "Body the mail app opens with. A greeting, room to type, and the build it was sent from — so a bug report says which version it is about without anybody having to ask.",
+    "placeholders": {
+      "version": {
+        "type": "String",
+        "example": "1.2.0 (29)"
+      },
+      "platform": {
+        "type": "String",
+        "example": "iOS"
+      }
+    }
+  },
+  "contactNoMailApp": "No mail app set up. The address is on your clipboard.",
+  "@contactNoMailApp": {
+    "description": "Toast when the phone has no mail account, so there is nothing for a mailto: link to open. The address is copied instead, which is the only useful thing left to do."
+  },
   "actionCancel": "Cancel",
   "@actionCancel": {
     "description": "Dismisses a confirmation."
