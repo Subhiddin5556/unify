@@ -163,6 +163,22 @@ void main() {
     await _shot(tester, 'screen_absences');
   });
 
+  testWidgets('signing out, the question', (WidgetTester tester) async {
+    // The one destructive thing a student can do in Unify, and the sheet that
+    // asks before it happens. Worth a picture because the question wraps onto
+    // two lines and the whole sheet has to still read as a question rather
+    // than as a wall with a red button at the bottom of it.
+    await pumpUnifyWithProviders(tester, const ProfileScreen());
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.scrollUntilVisible(find.text('Sign out'), 400);
+    await tester.ensureVisible(find.text('Sign out'));
+    await tester.pumpAndSettle();
+    // The row — the only "Sign out" on screen until the sheet adds its own.
+    await tester.tap(find.text('Sign out'));
+    await tester.pumpAndSettle();
+    await _shot(tester, 'screen_sign_out');
+  });
+
   testWidgets('sign in, portal silent', (WidgetTester tester) async {
     // The failure that is nobody's doing, said in a way that does not read as
     // a fourth red thing the student typed wrong.

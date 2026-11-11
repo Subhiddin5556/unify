@@ -927,11 +927,17 @@ abstract class L {
   /// **'Sign out'**
   String get settingsSignOut;
 
-  /// Title of the sign-out confirmation sheet.
+  /// Title of the sign-out confirmation sheet. A whole question, because the sheet's job is to ask one — “Sign out?” over a button reading “Sign out” was the same two words twice and read as a label rather than a question.
   ///
   /// In en, this message translates to:
-  /// **'Sign out?'**
+  /// **'Are you sure you want to sign out?'**
   String get settingsSignOutTitle;
+
+  /// Under the sign-out question. The one consequence that could change the answer: signing out clears the kept password, so “Stay signed in” stops standing in for remembering it.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ll need your student ID and password to sign back in.'**
+  String get settingsSignOutBody;
 
   /// Chip on a lesson that was not on the timetable at the last sync.
   ///

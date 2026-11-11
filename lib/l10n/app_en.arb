@@ -744,9 +744,13 @@
   "@settingsSignOut": {
     "description": "Destructive row in Settings."
   },
-  "settingsSignOutTitle": "Sign out?",
+  "settingsSignOutTitle": "Are you sure you want to sign out?",
   "@settingsSignOutTitle": {
-    "description": "Title of the sign-out confirmation sheet."
+    "description": "Title of the sign-out confirmation sheet. A whole question, because the sheet's job is to ask one — “Sign out?” over a button reading “Sign out” was the same two words twice and read as a label rather than a question."
+  },
+  "settingsSignOutBody": "You'll need your student ID and password to sign back in.",
+  "@settingsSignOutBody": {
+    "description": "Under the sign-out question. The one consequence that could change the answer: signing out clears the kept password, so “Stay signed in” stops standing in for remembering it."
   },
   "lessonAdded": "Added",
   "@lessonAdded": {

@@ -66,7 +66,16 @@ class _USheet extends StatelessWidget {
                     USpace.s20,
                     USpace.s16,
                   ),
-                  child: Text(title!, style: UText.title2),
+                  // Centred, which is invisible on the one-line titles the
+                  // pickers use and is the whole difference on a title that
+                  // wraps: the sign-out question is two lines, and two
+                  // left-aligned lines inside a centred block read as a
+                  // mistake.
+                  child: Text(
+                    title!,
+                    style: UText.title2,
+                    textAlign: TextAlign.center,
+                  ),
                 ),
               ],
               Flexible(child: child),

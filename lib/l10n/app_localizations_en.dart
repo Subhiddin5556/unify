@@ -526,7 +526,11 @@ class LEn extends L {
   String get settingsSignOut => 'Sign out';
 
   @override
-  String get settingsSignOutTitle => 'Sign out?';
+  String get settingsSignOutTitle => 'Are you sure you want to sign out?';
+
+  @override
+  String get settingsSignOutBody =>
+      'You\'ll need your student ID and password to sign back in.';
 
   @override
   String get lessonAdded => 'Added';

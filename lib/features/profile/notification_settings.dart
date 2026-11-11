@@ -12,6 +12,7 @@ import '../../design/components/toast.dart';
 import '../../design/components/toggle.dart';
 import '../../design/icons.dart';
 import '../../design/tokens.dart';
+import '../../design/typography.dart';
 import '../../domain/models.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services/notifications/notification_service.dart';
@@ -243,11 +244,13 @@ class SignOutSection extends ConsumerWidget {
   Future<void> _confirm(BuildContext context, WidgetRef ref, L l10n) =>
       showUSheet<void>(
         context,
+        // The title is the question in full — "Are you sure you want to sign
+        // out?" — and the buttons answer it. It used to read "Sign out?" over
+        // a button reading "Sign out", which is the same two words twice: a
+        // sheet that looked like a label with a confirm on it rather than one
+        // asking anything, and a student tapping through it at speed had been
+        // asked nothing.
         title: l10n.settingsSignOutTitle,
-        // The title asks the question; the buttons answer it. The paragraph
-        // that used to sit here explained that the timetable is removed from
-        // the phone and comes back on the next sign-in — true, and not what
-        // anybody is reading at the moment they have decided to sign out.
         builder: (BuildContext sheetContext) => Padding(
           padding: const EdgeInsets.fromLTRB(
             USpace.screenX,
@@ -259,6 +262,18 @@ class SignOutSection extends ConsumerWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
+              // One line, and only because it is the one that could change
+              // the answer: signing out clears the password "Stay signed in"
+              // kept, so coming back needs it typed again. The paragraph that
+              // used to sit here said the timetable comes off the phone and
+              // returns on the next sign-in — true, and not something anybody
+              // reads at the moment they have decided to leave.
+              Text(
+                l10n.settingsSignOutBody,
+                style: UText.subheadline.copyWith(color: UColor.textSecondary),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: USpace.s20),
               UPrimaryButton(
                 label: l10n.settingsSignOut,
                 destructive: true,

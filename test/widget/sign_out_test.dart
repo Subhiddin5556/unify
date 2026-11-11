@@ -100,7 +100,15 @@ void main() {
     await tester.tap(find.text('Sign out'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Sign out?'), findsOneWidget);
+    // A question, in full, and the consequence under it. "Sign out?" over a
+    // button reading "Sign out" asked nothing anybody had to read.
+    expect(find.text('Are you sure you want to sign out?'), findsOneWidget);
+    expect(
+      find.text("You'll need your student ID and password to sign back in."),
+      findsOneWidget,
+    );
+    // And a way to say no, which is the point of asking.
+    expect(find.widgetWithText(UTextButton, 'Cancel'), findsOneWidget);
 
     // The confirmation sheet's own button. Nothing Material here: the house
     // style forbids it, so this is UPrimaryButton.
