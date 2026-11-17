@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:unify/data/portal/portal_details_parse.dart';
 import 'package:unify/data/portal/portal_parse.dart';
+import 'package:unify/domain/app_update.dart';
 import 'package:unify/domain/models.dart';
 
 import '../support/portal_reply.dart';
@@ -32,6 +33,18 @@ void main() {
       expect(first.teacher, 'Safarbekov Osim');
       expect(first.isShared, isTrue);
       expect(parsed.lessons[2].isShared, isFalse);
+    });
+
+    test('reads the recitation flag the portal now sends', () {
+      // `SS 207` is the row that matters: `Pr` / `practice`, like any
+      // compulsory practical, and a recitation all the same. Nothing but the
+      // flag can tell them apart.
+      expect(parsed.lessons.last.isRecitation, isTrue);
+      expect(parsed.lessons.last.type, LessonType.practice);
+      expect(
+        parsed.lessons.take(3).every((DatedLesson l) => l.isRecitation),
+        isFalse,
+      );
     });
 
     test('maps the portal lesson kinds onto the app\'s own', () {
@@ -366,9 +379,184 @@ void main() {
       expect(only('practice', 'Pr').isRecitation, isFalse);
     });
 
+    test('the flag wins over the label, and the label stands in for it', () {
+      // `is_recitation` arrived on 17 November 2026. Until it did, the label
+      // was the only thing to go on, and it is not enough: half the
+      // recitations in the semester are typed `Pr` like every compulsory
+      // practical, so they read as compulsory and a student was told to turn
+      // up to a class nobody was taking a register at.
+      //
+      // So the flag is the answer wherever it is sent, in both directions —
+      // and the label is still read where it is not, because that is what an
+      // older deployment of the portal sends and those recitations are
+      // recognised today.
+      DatedLesson row(Map<String, Object?> fields) =>
+          PortalParse.schedule(<String, Object?>{
+            'entries': <Object?>[
+              <String, Object?>{
+                'date': '2026-09-01',
+                'start_time': '08:30',
+                'course': 'SS 207 — Ethics and Aesthetics',
+                ...fields,
+              },
+            ],
+          }).lessons.single;
+
+      // The pairing from the live reply: a practical that is a recitation.
+      expect(
+        row(<String, Object?>{
+          'lesson_type_code': 'practice',
+          'lesson_type': 'Pr',
+          'is_recitation': true,
+        }).isRecitation,
+        isTrue,
+      );
+      // And the other way: the registry says no, whatever it is called.
+      expect(
+        row(<String, Object?>{
+          'lesson_type_code': 'recitation',
+          'lesson_type': 'Recit',
+          'is_recitation': false,
+        }).isRecitation,
+        isFalse,
+      );
+      // Sent the way a Django API sometimes sends a boolean.
+      expect(
+        row(<String, Object?>{'is_recitation': 'true'}).isRecitation,
+        isTrue,
+      );
+      expect(row(<String, Object?>{'is_recitation': 1}).isRecitation, isTrue);
+
+      // Absent, null, or a word the app cannot read: back to the label.
+      expect(
+        row(<String, Object?>{
+          'lesson_type_code': 'practice',
+          'lesson_type': 'Pr',
+        }).isRecitation,
+        isFalse,
+      );
+      expect(
+        row(<String, Object?>{
+          'lesson_type_code': 'recitation',
+          'lesson_type': 'Recit',
+        }).isRecitation,
+        isTrue,
+      );
+      expect(
+        row(<String, Object?>{
+          'lesson_type_code': 'recitation',
+          'is_recitation': null,
+        }).isRecitation,
+        isTrue,
+      );
+      expect(
+        row(<String, Object?>{
+          'lesson_type_code': 'recitation',
+          'is_recitation': 'perhaps',
+        }).isRecitation,
+        isTrue,
+      );
+    });
+
     test('a kind nobody has seen before is not an error', () {
       expect(PortalParse.lessonType('workshop', 'Wk'), LessonType.other);
       expect(PortalParse.lessonType(null, null), LessonType.other);
+    });
+  });
+
+  group('what the portal says about the app', () {
+    AppRelease release(Map<String, Object?> json) => PortalParse.schedule(
+      <String, Object?>{'entries': const <Object?>[], ...json},
+    ).release;
+
+    test('nothing, which is what every reply says today', () {
+      // The field does not exist yet. Until it does, every launch reads an
+      // empty block and the app says nothing about versions — so this is the
+      // case that has to be right, and the one every student is in.
+      expect(release(const <String, Object?>{}), AppRelease.none);
+      expect(
+        PortalParse.schedule(jsonDecode(kScheduleReply)).release.isEmpty,
+        isTrue,
+      );
+    });
+
+    test('the block, in the shape to ask the portal team for', () {
+      final AppRelease published = release(<String, Object?>{
+        'app': <String, Object?>{
+          'minimum': '1.3.0',
+          'latest': '1.4.0',
+          'message': 'The register moved.',
+          'android_url': 'play',
+          'ios_url': 'store',
+        },
+      });
+      expect(published.minimum, '1.3.0');
+      expect(published.latest, '1.4.0');
+      expect(published.message, 'The register moved.');
+      expect(published.androidUrl, 'play');
+      expect(published.iosUrl, 'store');
+    });
+
+    test('under whichever of the plausible names it arrives', () {
+      // Read the way every other field here is read, because the shape is not
+      // ours to choose: whoever adds it will call it whatever their codebase
+      // calls things, and finding out it was `min_version` should not be a
+      // release of the app.
+      expect(
+        release(<String, Object?>{
+          'mobile_app': <String, Object?>{'min_version': '2.0.0'},
+        }).minimum,
+        '2.0.0',
+      );
+      expect(
+        release(<String, Object?>{
+          'client': <String, Object?>{'required': '2.0.0'},
+        }).minimum,
+        '2.0.0',
+      );
+      expect(
+        release(<String, Object?>{
+          'app': <String, Object?>{'newest': '2.1.0'},
+        }).latest,
+        '2.1.0',
+      );
+    });
+
+    test('or flat at the top, under a name that could only mean this', () {
+      // A bare `minimum` at the root of a timetable reply could mean anything
+      // at all, so only the prefixed spellings are read there.
+      expect(
+        release(<String, Object?>{'min_app_version': '1.3.0'}).minimum,
+        '1.3.0',
+      );
+      expect(
+        release(<String, Object?>{'latest_app_version': '1.4.0'}).latest,
+        '1.4.0',
+      );
+      expect(release(<String, Object?>{'minimum': '1.3.0'}).minimum, isNull);
+    });
+
+    test('with the links nested, as an API that groups them would send', () {
+      expect(
+        release(<String, Object?>{
+          'app': <String, Object?>{
+            'minimum': '1.3.0',
+            'urls': <String, Object?>{'android': 'play', 'ios': 'store'},
+          },
+        }).androidUrl,
+        'play',
+      );
+    });
+
+    test('and a block that is there but empty is still nothing', () {
+      expect(
+        release(<String, Object?>{'app': const <String, Object?>{}}),
+        AppRelease.none,
+      );
+      expect(
+        release(<String, Object?>{'app': 'not an object'}),
+        AppRelease.none,
+      );
     });
   });
 

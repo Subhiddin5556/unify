@@ -142,6 +142,10 @@ abstract final class TimetableCodec {
   static Map<String, Object?> _change(ScheduleChange c) => <String, Object?>{
     'kind': c.kind.name,
     'lesson': _lesson(c.lesson),
+    // The day it was published. No version bump for it: a cache written
+    // before this reads as null, which is the one change `changesWorthKeeping`
+    // never ages out, and the next sync stamps everything it finds.
+    'published_on': c.publishedOn?.toIso8601String(),
   };
 
   // --- read ----------------------------------------------------------------
@@ -236,6 +240,10 @@ abstract final class TimetableCodec {
     if (kind == null || json['lesson'] == null) {
       return null;
     }
-    return ScheduleChange(kind: kind, lesson: _readLesson(json['lesson']));
+    return ScheduleChange(
+      kind: kind,
+      lesson: _readLesson(json['lesson']),
+      publishedOn: DateTime.tryParse(json['published_on']?.toString() ?? ''),
+    );
   }
 }

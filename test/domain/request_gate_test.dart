@@ -118,14 +118,90 @@ void main() {
     expect(gate.tooSoon(force: false), isFalse);
   });
 
+  test('a Retry-After of zero does not switch the backoff off', () {
+    // `Retry-After: 0` is legal and some proxies send it. It used to be put
+    // straight into the ladder, and `backoffAfter` doubles what it is given:
+    // zero doubled is zero, so one such header left every later failure with
+    // no wait at all for the rest of the session — at a portal that was
+    // already failing, from every phone that got the header.
+    gate.failed(
+      const PortalUnavailable(detail: 'nothing', retryAfter: Duration.zero),
+    );
+    expect(
+      gate.tooSoon(force: false),
+      isFalse,
+      reason: 'zero is what the portal asked for, and it governs this wait',
+    );
+
+    // But the next failure is the app's own second strike, not another zero.
+    now = now.add(SyncPolicy.freshFor + const Duration(minutes: 1));
+    gate.failed(const PortalUnavailable(detail: 'still nothing'));
+    expect(gate.tooSoon(force: false), isTrue);
+
+    now = now.add(SyncPolicy.firstBackoff);
+    expect(
+      gate.tooSoon(force: false),
+      isTrue,
+      reason: 'the ladder counted the first failure even though it was zero',
+    );
+    now = now.add(SyncPolicy.firstBackoff);
+    expect(gate.tooSoon(force: false), isFalse);
+  });
+
+  test('and a Retry-After still governs the wait it came with', () {
+    // The half that must not change: a portal that says ten minutes is left
+    // alone for ten minutes, whatever the app's own ladder is up to.
+    gate.failed(const PortalUnavailable(detail: 'down'));
+    now = now.add(SyncPolicy.firstBackoff);
+    gate.failed(
+      const PortalUnavailable(
+        detail: 'rate limited',
+        retryAfter: Duration(minutes: 10),
+      ),
+    );
+
+    now = now.add(const Duration(minutes: 9));
+    expect(gate.tooSoon(force: false), isTrue);
+    now = now.add(const Duration(minutes: 2));
+    expect(gate.tooSoon(force: false), isFalse);
+  });
+
   test('a pull reaches a portal that is being left alone', () {
     gate.failed(const PortalUnavailable(detail: 'down'));
+    now = now.add(SyncPolicy.pullFloor);
 
     expect(
       gate.tooSoon(force: true),
       isFalse,
       reason: 'a student watching "Offline" is allowed to try',
     );
+    expect(
+      gate.tooSoon(force: false),
+      isTrue,
+      reason: 'the backoff is what the pull went through, and it still stands',
+    );
+  });
+
+  test('but not twice at a portal that is refusing straight away', () {
+    // The floor is measured from the last attempt rather than the last
+    // answer, and this is why. Measured from the last answer it does not
+    // exist at all while the portal is failing: `_lastSyncedAt` stops moving,
+    // every pull reads as the first one in hours, and a thumb on the refresh
+    // gesture becomes a request per failure — from every phone that noticed,
+    // at a server that is already having a bad afternoon.
+    gate.failed(const PortalUnavailable(detail: 'refused'));
+    now = now.add(const Duration(seconds: 1));
+
+    expect(gate.tooSoon(force: true), isTrue);
+
+    now = now.add(SyncPolicy.pullFloor);
+    expect(gate.tooSoon(force: true), isFalse);
+  });
+
+  test('and the floor holds from the first attempt this app ever made', () {
+    // Nothing succeeded, so there is no success to measure from.
+    gate.failed(const PortalUnavailable(detail: 'down'));
+    expect(gate.tooSoon(force: true), isTrue);
   });
 
   test('success clears the backoff, so the next failure starts over', () {

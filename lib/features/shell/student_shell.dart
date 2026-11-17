@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../app/providers.dart';
 import '../../app/reminder_sync.dart';
 import '../../design/components/tab_bar.dart';
 import '../../design/haptics.dart';
@@ -102,9 +103,37 @@ class _StudentShellState extends ConsumerState<StudentShell> {
     );
   }
 
+  /// Shows [tab], and clears anything a student had opened on top of it.
+  ///
+  /// Both halves matter for a home screen widget. Switching the tab behind an
+  /// open lesson sheet, or behind the absences list pushed over Profile, lands
+  /// them on exactly the screen they were already looking at — which is the
+  /// thing a widget tap is meant to get them out of.
+  void _showTab(int tab) {
+    final NavigatorState navigator = Navigator.of(context);
+    if (navigator.canPop()) {
+      navigator.popUntil((Route<dynamic> route) => route.isFirst);
+    }
+    if (tab != _index) {
+      setState(() => _index = tab);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final L l10n = L.of(context);
+
+    // A home screen widget asking for a tab. Listened to rather than passed
+    // in: see `tabRequestProvider` for why the route this arrives on cannot
+    // carry it.
+    ref.listen<TabRequest?>(tabRequestProvider, (
+      TabRequest? _,
+      TabRequest? next,
+    ) {
+      if (next != null && mounted) {
+        _showTab(next.tab);
+      }
+    });
 
     return ColoredBox(
       color: UColor.bg,

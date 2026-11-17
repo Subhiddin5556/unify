@@ -30,6 +30,31 @@ List<CourseAttendance> summariseAttendance(List<DatedLesson> lessons) {
   return List<CourseAttendance>.unmodifiable(summary);
 }
 
+/// The portal's own rows, with a counted row added for every subject it left
+/// out.
+///
+/// A subject that is on the timetable but missing from `attendance_summary`
+/// still has to appear on the Courses screen, so its counts are worked out
+/// from the lessons themselves. The portal's own summary wins wherever it
+/// exists — it can see lessons outside the window the app was given.
+///
+/// In the domain rather than in the parser because it is wanted twice: once
+/// over the reply, and once over the timetable the sync actually ended up
+/// with, which is no longer the same list. See `PortalRepository`.
+List<CourseAttendance> withDerivedSubjects(
+  List<CourseAttendance> summary,
+  List<DatedLesson> lessons,
+) => <CourseAttendance>[
+  ...summary,
+  for (final CourseAttendance derived in summariseAttendance(lessons))
+    // Matched on the code, or on the name when either side has none — see
+    // [sameSubject]. Comparing the printed label instead counted a subject
+    // twice whenever the two replies spelled it differently, and every
+    // absence in it with it.
+    if (!summary.any((CourseAttendance known) => sameSubject(known, derived)))
+      derived,
+];
+
 /// How a lesson and an attendance row name the same subject.
 String subjectLabelOf(DatedLesson lesson) => lesson.courseCode == null
     ? lesson.subject

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:unify/app/providers.dart';
 import 'package:unify/app/router.dart';
 import 'package:unify/app/theme.dart';
 import 'package:unify/app/widget_launch.dart';
@@ -130,6 +131,57 @@ void main() {
       expect(find.byType(StudentShell), findsOne);
       expect(_selectedTab(tester), StudentShell.todayTab);
       expect(find.textContaining('no routes for location'), findsNothing);
+    });
+
+    testWidgets('and lands on Today again however often it is tapped', (
+      WidgetTester tester,
+    ) async {
+      // The bug as reported: "when you click countdown it should direct you to
+      // the today screen no matter where you left off".
+      //
+      // The first tap worked and every one after it did nothing, because the
+      // router was already sitting at `/schedule/today` and a `go` to the
+      // location you are already at changes no location, rebuilds no page and
+      // leaves the shell's `State` — which is the thing that remembers the tab
+      // — exactly as the student left it.
+      final GoRouter router = await _pumpRouter(tester);
+
+      // Exactly the two calls `WidgetLaunch._open` makes. Driving the plugin
+      // itself would mean standing up its event channel; what is under test
+      // here is the shell's answer, not the channel.
+      final ProviderContainer container = ProviderScope.containerOf(
+        tester.element(find.byType(StudentShell)),
+        listen: false,
+      );
+      Future<void> tapTheWidget() async {
+        router.go(Routes.scheduleToday);
+        container.read(tabRequestProvider.notifier).ask(StudentShell.todayTab);
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 400));
+      }
+
+      await tapTheWidget();
+      expect(_selectedTab(tester), StudentShell.todayTab);
+
+      // The student wanders off to Profile, as they do.
+      await tester.tap(find.text('Profile'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(_selectedTab(tester), isNot(StudentShell.todayTab));
+
+      await tapTheWidget();
+      expect(
+        _selectedTab(tester),
+        StudentShell.todayTab,
+        reason: 'the second tap has to land as squarely as the first',
+      );
+
+      // And a third, from the Week tab, because once is not a pattern.
+      await tester.tap(find.text('Week'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      await tapTheWidget();
+      expect(_selectedTab(tester), StudentShell.todayTab);
     });
 
     testWidgets('answers a location it has never heard of by going home', (

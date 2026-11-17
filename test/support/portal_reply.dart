@@ -5,6 +5,13 @@
 /// is to run against what the portal actually sends — including the parts that
 /// look like mistakes. `BIO 108` really does report 17 present out of 96 with
 /// 79 not marked, which is what the attendance screen has to make sense of.
+///
+/// `is_recitation` was added to the call on 17 November 2026, and `SS 207`
+/// carries it here exactly as the live reply does: a `Pr` / `practice` slot
+/// that is a recitation, with nothing in the label to say so. That pairing is
+/// the whole reason the flag had to be read — see `PortalParse`. A reply
+/// without the field at all is the shape an older deployment sends, and is
+/// covered in `portal_parse_test.dart` rather than here.
 const String kScheduleReply = '''
 {
     "date_range": { "first": "2026-09-01", "last": "2026-12-25" },
@@ -21,6 +28,7 @@ const String kScheduleReply = '''
             "teacher": "Safarbekov Osim",
             "room": "404 CS 2",
             "is_locked": true,
+            "is_recitation": false,
             "attendance": { "status": "present", "label": "Present", "note": "" }
         },
         {
@@ -34,6 +42,7 @@ const String kScheduleReply = '''
             "teacher": "Safarbekov Osim",
             "room": "404 CS 2",
             "is_locked": true,
+            "is_recitation": false,
             "attendance": { "status": "absent", "label": "Absent", "note": "Told the dean" }
         },
         {
@@ -47,6 +56,7 @@ const String kScheduleReply = '''
             "teacher": "Nazarova Firuza",
             "room": "212",
             "is_locked": false,
+            "is_recitation": false,
             "attendance": { "status": null, "label": "Not marked", "note": "" }
         },
         {
@@ -55,11 +65,12 @@ const String kScheduleReply = '''
             "start_time": "14:00",
             "end_time": "14:50",
             "course": "SS 207 — Ethics and Aesthetics",
-            "lesson_type": "Th",
-            "lesson_type_code": "theory",
+            "lesson_type": "Pr",
+            "lesson_type_code": "practice",
             "teacher": "Berdyyev Yazgeldi",
             "room": "404 CS 2",
             "is_locked": true,
+            "is_recitation": true,
             "attendance": { "status": null, "label": "Not marked", "note": "" }
         }
     ],

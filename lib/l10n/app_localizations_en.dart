@@ -823,4 +823,36 @@ class LEn extends L {
   @override
   String get settingsTestBlockedIos =>
       'iOS is blocking notifications for Unify. Turn them on in Settings → Notifications → Unify.';
+
+  @override
+  String get updateBlockedTitle => 'Unify needs updating';
+
+  @override
+  String get updateBlockedBody =>
+      'This version can no longer read your timetable correctly. Updating takes a moment and nothing of yours is lost.';
+
+  @override
+  String updateVersions(String installed, String needed) {
+    return 'You have $installed. Unify needs $needed.';
+  }
+
+  @override
+  String get updateAction => 'Update Unify';
+
+  @override
+  String get updateHintAndroid => 'Open Google Play and update Unify.';
+
+  @override
+  String get updateHintIos => 'Open the App Store and update Unify.';
+
+  @override
+  String get updateAvailableTitle => 'Update available';
+
+  @override
+  String updateAvailableBody(String version) {
+    return 'Unify $version is out.';
+  }
+
+  @override
+  String get updateLater => 'Later';
 }

@@ -24,6 +24,7 @@ import '../shared/day_empty_state.dart';
 import '../shared/day_timeline.dart';
 import '../shared/offline_note.dart';
 import '../shared/resync.dart';
+import '../shared/update_card.dart';
 
 /// What's now, what's next, and what the rest of today looks like.
 class TodayScreen extends ConsumerWidget {
@@ -79,7 +80,7 @@ class TodayScreen extends ConsumerWidget {
   }
 }
 
-class _TodayBody extends StatelessWidget {
+class _TodayBody extends ConsumerWidget {
   const _TodayBody({
     required this.data,
     required this.today,
@@ -98,7 +99,8 @@ class _TodayBody extends StatelessWidget {
       resolveDay(date: date, data: data.data);
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final AppUpdate? update = ref.watch(appUpdateProvider).value;
     final ResolvedDay day = _resolve(today);
     final DateTime tomorrowDate = Dates.addDays(today, 1);
     final ResolvedDay tomorrow = _resolve(tomorrowDate);
@@ -114,6 +116,13 @@ class _TodayBody extends StatelessWidget {
       sliver: SliverList(
         delegate: SliverChildListDelegate(<Widget>[
           if (data.isOffline) OfflineNote(syncedAt: data.syncedAt, now: now()),
+          // Below the offline note and above everything else. A newer release
+          // is worth one line; it is not worth outranking "you are looking at
+          // yesterday's timetable".
+          if (update != null && update.isWorthOffering) ...<Widget>[
+            UpdateCard(update: update),
+            const SizedBox(height: USpace.s24),
+          ],
           // What the last sync moved under them. Above the lessons, because a
           // class that has been dropped outranks the ones that have not, and
           // gone entirely once the days it affected are past.

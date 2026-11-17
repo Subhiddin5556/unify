@@ -21,6 +21,16 @@ class RequestGate {
   final DateTime Function() _now;
 
   DateTime? _lastSyncedAt;
+
+  /// When a request last *went out*, whether or not it worked.
+  ///
+  /// Separate from [_lastSyncedAt], which only moves when the portal answers.
+  /// The pull floor has to be measured from this one: measured from the last
+  /// success, it does not exist at all for a portal that is failing — which is
+  /// the one moment it matters, because that is when every phone that noticed
+  /// is pulling at a server that is already struggling.
+  DateTime? _lastTriedAt;
+
   bool _isOffline = false;
   DateTime? _quietUntil;
   Duration? _backoff;
@@ -36,7 +46,12 @@ class RequestGate {
   /// Taken only if nothing better is known: a semester read off the disk is
   /// evidence of when the portal last answered, and it is what stops a
   /// relaunch two minutes after a sync from asking all over again.
-  void rememberCached(DateTime? syncedAt) => _lastSyncedAt ??= syncedAt;
+  void rememberCached(DateTime? syncedAt) {
+    _lastSyncedAt ??= syncedAt;
+    // And it counts as an attempt, so a relaunch two seconds after a sync
+    // cannot pull its way straight back out to the portal.
+    _lastTriedAt ??= syncedAt;
+  }
 
   /// Whether a sync now would be asking the portal for what it just said.
   ///
@@ -47,15 +62,20 @@ class RequestGate {
   /// next, and reaches a portal that is in its backoff window too.
   bool tooSoon({required bool force}) {
     final DateTime at = _now();
-    final DateTime? last = _lastSyncedAt;
-    final Duration floor = force ? SyncPolicy.pullFloor : SyncPolicy.freshFor;
-    // Absolute, so a phone whose clock jumped backwards syncs rather than
-    // going quiet until the clock catches up.
-    if (last != null && at.difference(last).abs() < floor) {
-      return true;
-    }
+    // Absolute throughout, so a phone whose clock jumped backwards syncs
+    // rather than going quiet until the clock catches up.
     if (force) {
-      return false;
+      // The last attempt, not the last answer. A pull clears the backoff
+      // window — somebody is standing there watching "Offline" and is allowed
+      // to try — but not the few seconds between one pull and the next, and
+      // against a portal that is refusing fast those are the only thing
+      // between a student's thumb and a request every time it lands.
+      final DateTime? tried = _lastTriedAt;
+      return tried != null && at.difference(tried).abs() < SyncPolicy.pullFloor;
+    }
+    final DateTime? last = _lastSyncedAt;
+    if (last != null && at.difference(last).abs() < SyncPolicy.freshFor) {
+      return true;
     }
     final DateTime? quiet = _quietUntil;
     return quiet != null && at.isBefore(quiet);
@@ -65,6 +85,7 @@ class RequestGate {
   /// is over.
   void succeeded(DateTime at) {
     _lastSyncedAt = at;
+    _lastTriedAt = at;
     _isOffline = false;
     _quietUntil = null;
     _backoff = null;
@@ -74,20 +95,33 @@ class RequestGate {
   ///
   /// A portal having a bad afternoon must not be held under by every phone
   /// that noticed. Its own `Retry-After` beats any interval this app could
-  /// pick; failing that the wait doubles, up to [SyncPolicy.maxBackoff].
+  /// pick for *this* wait; failing that the wait doubles, up to
+  /// [SyncPolicy.maxBackoff].
+  ///
+  /// **The ladder is only ever seeded by the app's own numbers.** It used to
+  /// be set to whatever the portal asked for, which quietly switched the
+  /// backoff off for the rest of the session the first time a server said
+  /// `Retry-After: 0` — a legal answer, and one some proxies give. Zero went
+  /// into [SyncPolicy.backoffAfter], which doubles it, and zero doubled is
+  /// zero: every failure after that was answered with no wait at all, from
+  /// every phone that got the header, at a portal already having a bad
+  /// afternoon. The header governs one response; how many times in a row this
+  /// has failed is the app's own count, and only success resets it.
   void failed(PortalFailure failure) {
     _isOffline = true;
+    _lastTriedAt = _now();
     final Duration? asked = failure is PortalUnavailable
         ? failure.retryAfter
         : null;
-    final Duration wait = asked ?? SyncPolicy.backoffAfter(_backoff);
-    _backoff = wait;
-    _quietUntil = _now().add(wait);
+    final Duration ladder = SyncPolicy.backoffAfter(_backoff);
+    _backoff = ladder;
+    _quietUntil = _now().add(asked ?? ladder);
   }
 
   /// Signing out: nothing here is true of the next student.
   void reset() {
     _lastSyncedAt = null;
+    _lastTriedAt = null;
     _isOffline = false;
     _quietUntil = null;
     _backoff = null;

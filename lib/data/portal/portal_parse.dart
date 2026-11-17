@@ -1,5 +1,6 @@
 import 'package:meta/meta.dart';
 
+import '../../domain/app_update.dart';
 import '../../domain/attendance_summary.dart';
 import '../../domain/course_label.dart';
 import '../../domain/local_time.dart';
@@ -47,7 +48,7 @@ abstract final class PortalParse {
       semester: _semester(json, lessons),
       lessons: List<DatedLesson>.unmodifiable(lessons),
       attendance: List<CourseAttendance>.unmodifiable(
-        _withDerivedSubjects(summary, lessons),
+        withDerivedSubjects(summary, lessons),
       ),
       // `no_data` is the portal's own word for "this student has no semester" —
       // a first-year in August, an account with nothing published against it.
@@ -66,7 +67,106 @@ abstract final class PortalParse {
       // the university's general figure.
       absenceHours: absences.hours,
       absenceLimit: absences.limit,
+      // What the portal says about the app itself, when it says anything.
+      release: _release(json),
     );
+  }
+
+  /// What the portal publishes about the app, or [AppRelease.none].
+  ///
+  /// Nothing sends this today — it is the shape to ask the portal team for,
+  /// and until one of them adds it every launch reads an empty block and the
+  /// app says nothing about versions. Put on `schedule/` on purpose: it is the
+  /// call that goes out when a student signs in and every time they refresh,
+  /// which is exactly when a floor needs to arrive.
+  ///
+  /// ```json
+  /// "app": {
+  ///   "minimum": "1.3.0",
+  ///   "latest": "1.4.0",
+  ///   "message": "The register moved. Older versions read it wrong.",
+  ///   "android_url": "<the Play listing>",
+  ///   "ios_url": "<the App Store listing>"
+  /// }
+  /// ```
+  ///
+  /// The two links are written as placeholders rather than as real addresses
+  /// on purpose. `privacy_claims_test.dart` reads every URL in `lib/` and
+  /// holds the app to the policy's promise that `portal.dii.tj` is the only
+  /// host it ever talks to — and the test is deliberately too blunt to tell a
+  /// comment from code, which is the right trade: a store address spelled out
+  /// here would have to be waved through, and the next one after it would be a
+  /// real connection nobody noticed. Unify never holds these addresses; the
+  /// portal sends them, the phone opens them.
+  ///
+  /// Read under every spelling the field might arrive under, like everything
+  /// else here, and from the top of the reply as `min_app_version` /
+  /// `latest_app_version` for a portal that would rather not nest it. The
+  /// top-level names are deliberately the prefixed ones: a bare `minimum` at
+  /// the root of a timetable reply could mean anything.
+  static AppRelease _release(Map<String, Object?> json) {
+    final Map<String, Object?> block = _firstMap(json, <String>[
+      'app',
+      'app_version',
+      'mobile_app',
+      'client',
+    ]);
+    final Map<String, Object?> stores = _firstMap(block, <String>[
+      'urls',
+      'links',
+      'store',
+      'stores',
+    ]);
+
+    String? read(List<String> nested, List<String> root) =>
+        Json.first(block, nested) ??
+        Json.first(stores, nested) ??
+        Json.first(json, root);
+
+    return AppRelease(
+      minimum: read(
+        <String>[
+          'minimum',
+          'min',
+          'min_version',
+          'minimum_version',
+          'min_supported',
+          'required',
+        ],
+        <String>['min_app_version', 'minimum_app_version', 'app_min_version'],
+      ),
+      latest: read(
+        <String>['latest', 'current', 'newest', 'version', 'latest_version'],
+        <String>['latest_app_version', 'app_latest_version'],
+      ),
+      message: read(
+        <String>['message', 'note', 'reason', 'detail'],
+        <String>['app_message'],
+      ),
+      androidUrl: read(
+        <String>['android_url', 'android', 'play_url', 'play'],
+        <String>['app_android_url'],
+      ),
+      iosUrl: read(
+        <String>['ios_url', 'ios', 'app_store_url', 'appstore'],
+        <String>['app_ios_url'],
+      ),
+    );
+  }
+
+  /// The first of [keys] that holds an object. `Json.map` on its own cannot do
+  /// this: it takes one value, and the field has four plausible names.
+  static Map<String, Object?> _firstMap(
+    Map<String, Object?> source,
+    List<String> keys,
+  ) {
+    for (final String key in keys) {
+      final Object? value = source[key];
+      if (value is Map<String, Object?>) {
+        return value;
+      }
+    }
+    return const <String, Object?>{};
   }
 
   /// The sign-in reply. Tolerant about what the token field is called, because
@@ -162,13 +262,31 @@ abstract final class PortalParse {
       room: Json.string(row['room']),
       teacher: Json.string(row['teacher']),
       isShared: Json.boolean(row['is_locked']),
-      isRecitation: _matches(_vocabulary(code, label), <String>[
-        'recit',
-        'консульт',
-      ]),
+      isRecitation: _isRecitation(row, code, label),
       attendance: _mark(row['attendance']),
     );
   }
+
+  /// Whether attending is optional.
+  ///
+  /// `is_recitation` arrived on the schedule call on 17 November 2026, and it
+  /// is the answer wherever the portal sends it: it is the registry's own
+  /// flag, and it is the only thing that can tell the two apart. The label
+  /// cannot — the portal writes `Pr` / `practice` for a recitation and for a
+  /// compulsory practical alike, so every recitation not spelled out as one
+  /// read as compulsory, and a student was told to turn up to a class nobody
+  /// was taking a register at.
+  ///
+  /// The label is still read when the field is absent, which is what an older
+  /// deployment of the portal sends. Dropping that reading would trade the
+  /// recitations the app already recognises for the ones it does not.
+  static bool _isRecitation(
+    Map<String, Object?> row,
+    String? code,
+    String? label,
+  ) =>
+      Json.flag(row['is_recitation']) ??
+      _matches(_vocabulary(code, label), <String>['recit', 'консульт']);
 
   static AttendanceMark? _mark(Object? raw) {
     if (raw is! Map<String, Object?>) {
@@ -206,24 +324,6 @@ abstract final class PortalParse {
       // `summariseAttendance`.
     );
   }
-
-  /// A subject that is on the timetable but missing from the summary still has
-  /// to appear on the Courses screen, so its counts are worked out from the
-  /// lessons themselves. The portal's own summary wins wherever it exists — it
-  /// can see lessons outside the window the app was given.
-  static List<CourseAttendance> _withDerivedSubjects(
-    List<CourseAttendance> summary,
-    List<DatedLesson> lessons,
-  ) => <CourseAttendance>[
-    ...summary,
-    for (final CourseAttendance derived in summariseAttendance(lessons))
-      // Matched on the code, or on the name when either side has none — see
-      // [sameSubject]. Comparing the printed label instead counted a subject
-      // twice whenever the two replies spelled it differently, and every
-      // absence in it with it.
-      if (!summary.any((CourseAttendance known) => sameSubject(known, derived)))
-        derived,
-  ];
 
   // --- the semester itself -------------------------------------------------
 
@@ -283,6 +383,7 @@ final class PortalSchedule {
     this.noData = false,
     this.absenceHours,
     this.absenceLimit,
+    this.release = AppRelease.none,
   });
 
   final Semester? semester;
@@ -295,4 +396,8 @@ final class PortalSchedule {
   /// Absence hours used, and the limit. Both null until the portal sends them.
   final int? absenceHours;
   final int? absenceLimit;
+
+  /// What the portal says about the app itself. [AppRelease.none] until one of
+  /// them publishes anything, which is where things stand.
+  final AppRelease release;
 }

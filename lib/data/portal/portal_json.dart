@@ -74,6 +74,29 @@ abstract final class Json {
     _ => false,
   };
 
+  /// The flag, or null when the portal did not send one.
+  ///
+  /// [boolean] reads an absent field as false, which is the right answer
+  /// wherever a missing flag means "no". It is the wrong one wherever the app
+  /// has a second way of working the answer out and has to know whether to
+  /// reach for it: `is_recitation` only arrived in November 2026, and a reply
+  /// without it has to fall back to reading the lesson's label rather than
+  /// quietly answering "not a recitation" for every row in the semester.
+  ///
+  /// Anything that is not recognisably a yes or a no is read as not sent, for
+  /// the same reason: a field the app cannot make sense of is not grounds for
+  /// throwing away a reading it can.
+  static bool? flag(Object? raw) => switch (raw) {
+    final bool value => value,
+    final num value => value != 0,
+    final String value => switch (value.trim().toLowerCase()) {
+      'true' || '1' || 'yes' => true,
+      'false' || '0' || 'no' => false,
+      _ => null,
+    },
+    _ => null,
+  };
+
   /// `2026-09-01`, and the full timestamps a REST API mixes in with them.
   ///
   /// The time of day is always dropped. A lesson's date is a calendar day, and

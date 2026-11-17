@@ -5,6 +5,7 @@ import '../../domain/exam_periods.dart';
 import '../../domain/models.dart';
 import '../../domain/schedule_diff.dart';
 import '../../domain/timetable_data.dart';
+import '../app_release_store.dart';
 import '../cache/timetable_cache.dart';
 import '../missing_endpoints.dart';
 import '../photo_cache.dart';
@@ -37,8 +38,10 @@ class PortalRepository implements UnifyRepository {
     this._photos, {
     DateTime Function()? now,
     MissingEndpoints? missing,
+    AppReleaseStore? releases,
   }) : _now = now ?? DateTime.now,
-       _missing = missing ?? InMemoryMissingEndpoints();
+       _missing = missing ?? InMemoryMissingEndpoints(),
+       _releases = releases ?? InMemoryAppReleaseStore();
 
   final PortalApi _api;
   final PortalCredentials _credentials;
@@ -49,6 +52,13 @@ class PortalRepository implements UnifyRepository {
   /// Which calls the portal has answered 404 to, so they are not asked for
   /// twice on every launch. See [MissingEndpoints].
   final MissingEndpoints _missing;
+
+  /// What the portal last said about the app itself. Written on every
+  /// successful sync and read by the gate in front of the router, so a floor
+  /// published while the student was asleep is in force the next time they
+  /// open the app. In memory by default: a repository built without one
+  /// behaves as a portal that has never published a version.
+  final AppReleaseStore _releases;
 
   /// What this is allowed to ask the portal for, and when.
   late final RequestGate _gate = RequestGate(_now);
@@ -227,7 +237,10 @@ class PortalRepository implements UnifyRepository {
 
     try {
       return Synced(
-        await _authorised(session, (PortalSession live) => _fetch(live)),
+        await _authorised(
+          session,
+          (PortalSession live) => _fetch(live, force: force),
+        ),
       );
     } on PortalUnauthorized {
       // Either there was no password to renew with, or the portal refused it.
@@ -438,11 +451,23 @@ class PortalRepository implements UnifyRepository {
   /// when they are due.
   ///
   /// `GET profile/` is where the real name, the speciality and — the number
-  /// the dean's office actually uses — the absence hours come from. None of
-  /// those changes minute to minute, so it is asked for once every
+  /// the dean's office actually uses — the absence hours come from. The first
+  /// two change once a semester at most, so it is asked for once every
   /// [SyncPolicy.detailsFreshFor] rather than beside every schedule: the
   /// common sync stays exactly one request.
-  Future<StudentSnapshot> _fetch(PortalSession session) async {
+  ///
+  /// **[force] asks for it anyway**, and that is what a pull-to-refresh is.
+  /// The absence figure is the one thing on that reply that moves during a
+  /// day — it moves the moment a teacher fills in a register — and it was the
+  /// one thing a student could not refresh: `force` reached the gate, opened
+  /// it, and then stopped here, so pulling re-read the timetable and showed
+  /// the same absence count for up to two hours. A student who has just been
+  /// marked absent and pulls to check is asking this exact question, and the
+  /// answer was a number from before it happened.
+  Future<StudentSnapshot> _fetch(
+    PortalSession session, {
+    required bool force,
+  }) async {
     final StudentProfile student = session.student;
     final PortalSchedule schedule = await _api.schedule(session.token);
 
@@ -451,6 +476,7 @@ class PortalRepository implements UnifyRepository {
 
     final DateTime? detailsAt = previous?.detailsAt;
     final bool detailsDue =
+        force ||
         detailsAt == null ||
         at.difference(detailsAt).abs() >= SyncPolicy.detailsFreshFor;
     final PortalDetails? details = detailsDue ? await _details(session) : null;
@@ -465,12 +491,18 @@ class PortalRepository implements UnifyRepository {
 
     // What changed since the last sync. The portal only ever describes how
     // things are now, so this is the only place the app can learn that a class
-    // was dropped or moved.
+    // was dropped or moved — and the only place that decides what a change
+    // published today is allowed to rewrite. The days a student has already
+    // lived through, it is not: see `scheduleDiff`.
     final ({List<DatedLesson> lessons, List<ScheduleChange> changes}) diff =
         scheduleDiff(
           previous: previous?.data.dated ?? const <DatedLesson>[],
           fresh: schedule.lessons,
           from: at,
+          // The record runs with the semester. Null while the portal has not
+          // published one, which keeps whatever is on the phone rather than
+          // dropping a student's own history on a reply that says nothing.
+          recordedFrom: schedule.semester?.startDate,
         );
 
     final StudentSnapshot snapshot = StudentSnapshot(
@@ -481,7 +513,20 @@ class PortalRepository implements UnifyRepository {
         semester: schedule.semester,
         dated: diff.lessons,
         periods: examPeriods(diff.lessons),
-        attendance: schedule.attendance,
+        // Re-counted over the timetable the diff produced, not the one the
+        // reply carried. The two are no longer the same list: a day that has
+        // already happened keeps what the app recorded for it, so a subject
+        // whose lessons the portal has stopped sending would otherwise lose
+        // its card off the Courses screen while its absences went on showing
+        // in the list beside it.
+        //
+        // Only the portal's own rows go in. Its summary sees lessons this app
+        // was never given, so nothing counted here may replace one — which is
+        // the same rule `withDerivedSubjects` applies, handed the fuller list.
+        attendance: withDerivedSubjects(<CourseAttendance>[
+          for (final CourseAttendance row in schedule.attendance)
+            if (row.fromPortal) row,
+        ], diff.lessons),
         // The portal's own figure wherever it gives one — `profile/` first,
         // because that is the page the dean's office reads, then the top of
         // the schedule reply. What the last sync was told stands
@@ -516,6 +561,15 @@ class PortalRepository implements UnifyRepository {
     );
 
     await _cache.write(snapshot);
+    // Whatever the portal says about the app, exactly as it said it — an
+    // empty block included, because that is how a floor gets lifted again.
+    // Never allowed to cost a sync: a student's timetable does not depend on
+    // this, and a store that will not write must not throw away the reply.
+    try {
+      await _releases.write(schedule.release);
+    } on Object {
+      // Deliberately quiet.
+    }
     _gate.succeeded(at);
     return snapshot;
   }

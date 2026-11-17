@@ -1376,6 +1376,60 @@ abstract class L {
   /// In en, this message translates to:
   /// **'iOS is blocking notifications for Unify. Turn them on in Settings → Notifications → Unify.'**
   String get settingsTestBlockedIos;
+
+  /// Heading on the screen an out-of-date build cannot get past. Says what has to happen rather than what has gone wrong — nothing here is the student's doing.
+  ///
+  /// In en, this message translates to:
+  /// **'Unify needs updating'**
+  String get updateBlockedTitle;
+
+  /// Why the app has stopped, in the only terms that matter to a student: their timetable, and whether their data survives. Shown when the portal sent no message of its own.
+  ///
+  /// In en, this message translates to:
+  /// **'This version can no longer read your timetable correctly. Updating takes a moment and nothing of yours is lost.'**
+  String get updateBlockedBody;
+
+  /// The two version numbers, so a student who has just updated and still sees this screen can say which build they are on.
+  ///
+  /// In en, this message translates to:
+  /// **'You have {installed}. Unify needs {needed}.'**
+  String updateVersions(String installed, String needed);
+
+  /// The button that opens the store page.
+  ///
+  /// In en, this message translates to:
+  /// **'Update Unify'**
+  String get updateAction;
+
+  /// What to do when the portal sent no link. Names the store this phone actually has — see settingsTestBlockedIos for the same reasoning.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Google Play and update Unify.'**
+  String get updateHintAndroid;
+
+  /// updateHintAndroid, by the route an iPhone has.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the App Store and update Unify.'**
+  String get updateHintIos;
+
+  /// Eyebrow on the dismissible card for an optional update.
+  ///
+  /// In en, this message translates to:
+  /// **'Update available'**
+  String get updateAvailableTitle;
+
+  /// The body of the optional-update card. One line: the store has the release notes and this is not the place for them.
+  ///
+  /// In en, this message translates to:
+  /// **'Unify {version} is out.'**
+  String updateAvailableBody(String version);
+
+  /// Waves the optional-update card away until there is a newer release than this one.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get updateLater;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

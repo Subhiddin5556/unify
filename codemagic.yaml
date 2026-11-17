@@ -4,7 +4,7 @@
 # command, run on a Mac that is not this one. Where the two disagree, build.sh
 # is right and this file is stale.
 #
-# Before the first run, in the Codemagic UI:
+# Before the first run, vgc in the Codemagic UI:
 #
 #   1. Teams → Integrations → App Store Connect → add an API key, and name it
 #      `unify-asc-key` (or change the name under `integrations:` below).

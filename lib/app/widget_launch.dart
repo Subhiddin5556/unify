@@ -4,7 +4,9 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:home_widget/home_widget.dart';
 
+import '../features/shell/student_shell.dart';
 import '../services/widget/widget_bridge.dart';
+import 'providers.dart';
 import 'router.dart';
 
 /// Opens the screen a tapped home screen widget was about.
@@ -83,6 +85,18 @@ class _WidgetLaunchState extends ConsumerState<WidgetLaunch> {
       return;
     }
     ref.read(routerProvider).go(routeForWidgetUri(uri));
+    // And Today, out loud, every single time.
+    //
+    // The route is not enough on its own and cannot be made enough: both
+    // widgets land on `/schedule/today`, so every tap after the first one is a
+    // navigation to the location the app is already at. Nothing changes,
+    // nothing rebuilds, and the shell stays on the tab the student left it on
+    // — so the widget worked once per launch and then quietly stopped.
+    //
+    // Unconditional, including for a URI this app does not recognise: those go
+    // to the home screen, which is itself Today on a shell that has just been
+    // built. A widget tap means "show me what's now", whatever else it says.
+    ref.read(tabRequestProvider.notifier).ask(StudentShell.todayTab);
   }
 
   @override

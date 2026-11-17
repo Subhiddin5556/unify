@@ -5,11 +5,16 @@ import 'package:go_router/go_router.dart';
 import '../data/session.dart';
 import '../features/auth/sign_in_screen.dart';
 import '../features/shell/student_shell.dart';
+import '../features/update/update_blocked_screen.dart';
 import 'providers.dart';
 
 abstract final class Routes {
   static const String home = '/';
   static const String signIn = '/sign-in';
+
+  /// The dead end an out-of-date build is held at. See
+  /// [UpdateBlockedScreen] — only the portal can put anybody here.
+  static const String update = '/update';
 
   /// Today, opened deliberately.
   ///
@@ -28,6 +33,13 @@ class _SessionRefresh extends ChangeNotifier {
       sessionProvider,
       (_, _) => notifyListeners(),
     );
+    // And when a sync brings back a floor under the app. Without this the
+    // redirect below would not run again until something else moved, so a
+    // build that went out of date mid-session would stay in.
+    ref.listen<AsyncValue<AppUpdate>>(
+      appUpdateProvider,
+      (_, _) => notifyListeners(),
+    );
   }
 }
 
@@ -43,6 +55,25 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
     // explainer" a third state the router had to carry; Android's own prompt
     // at the end of signing in does the same job and leaves nothing to track.
     redirect: (BuildContext context, GoRouterState state) {
+      // Before anything else, including the question of who is signed in: a
+      // build the portal has locked out must not reach a timetable, and it
+      // must not reach the sign-in form either — signing in would only sync
+      // and arrive back here.
+      //
+      // `isLoading` is not checked on purpose. The answer is read from a value
+      // already on disk, and while it is still loading there is no verdict, so
+      // the gate stays open: the one thing this must never do is hold a
+      // student out while it makes its mind up.
+      final AppUpdate? update = ref.read(appUpdateProvider).value;
+      final bool blocked = update?.isBlocking ?? false;
+      if (blocked) {
+        return state.matchedLocation == Routes.update ? null : Routes.update;
+      }
+      if (state.matchedLocation == Routes.update) {
+        // Updated, or the floor was lifted. Either way this screen is over.
+        return Routes.home;
+      }
+
       final AsyncValue<Session> session = ref.read(sessionProvider);
       if (session.isLoading) {
         return null;
@@ -95,6 +126,11 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
           initialTab: StudentShell.todayTab,
           onSignedOut: () => context.go(Routes.signIn),
         ),
+      ),
+      GoRoute(
+        path: Routes.update,
+        builder: (BuildContext context, GoRouterState state) =>
+            const UpdateBlockedScreen(),
       ),
       GoRoute(
         path: Routes.signIn,

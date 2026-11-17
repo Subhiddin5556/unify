@@ -1,20 +1,21 @@
-import 'dart:typed_data';
-
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:meta/meta.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../data/app_release_store.dart';
 import '../data/missing_endpoints.dart';
 import '../data/notification_preferences.dart';
 import '../data/portal/portal_repository.dart';
 import '../data/repository.dart';
 import '../data/session.dart';
+import '../domain/app_update.dart';
 import '../domain/models.dart';
 import '../domain/schedule_diff.dart';
 import '../domain/timetable_data.dart';
 import '../services/notifications/notification_service.dart';
 import '../services/notifications/reminder_scheduler.dart';
 import 'bootstrap.dart';
+import 'config.dart';
 
 /// The app's "now". Everything that needs the time reads this rather than
 /// `DateTime.now` directly, so a test can stop the clock in one place and every
@@ -52,8 +53,122 @@ final Provider<UnifyRepository> repositoryProvider = Provider<UnifyRepository>((
     services.photos,
     now: ref.watch(nowProvider),
     missing: ref.watch(missingEndpointsProvider),
+    releases: ref.watch(appReleaseStoreProvider),
   );
 });
+
+/// What the portal last said about the app itself.
+final Provider<AppReleaseStore> appReleaseStoreProvider =
+    Provider<AppReleaseStore>(
+      (Ref ref) => StoredAppReleaseStore(SharedPreferencesAsync()),
+    );
+
+/// Which store this copy came from, so the gate can offer the right link.
+final Provider<AppStore> appStoreProvider = Provider<AppStore>(
+  (Ref ref) => switch (defaultTargetPlatform) {
+    TargetPlatform.android => AppStore.android,
+    TargetPlatform.iOS => AppStore.ios,
+    _ => AppStore.other,
+  },
+);
+
+/// Where this build stands against what the portal has published, and what to
+/// do about it.
+@immutable
+final class AppUpdate {
+  const AppUpdate({
+    this.standing = UpdateStanding.current,
+    this.release = AppRelease.none,
+    this.dismissed,
+  });
+
+  final UpdateStanding standing;
+  final AppRelease release;
+
+  /// The newest version the student has already waved away.
+  final String? dismissed;
+
+  /// Nothing works until they update.
+  bool get isBlocking => standing == UpdateStanding.tooOld;
+
+  /// There is something newer and they have not been told about this one yet.
+  bool get isWorthOffering =>
+      standing == UpdateStanding.newer &&
+      release.latest != null &&
+      release.latest != dismissed;
+}
+
+/// Read after every sync, because the floor arrives with the timetable.
+///
+/// Watches [studentContextProvider] for exactly that reason and for no other:
+/// it is the thing that completes when a sync has landed. A signed-out phone
+/// still resolves this — the stored answer is what blocks an old build that
+/// has not signed in yet.
+final FutureProvider<AppUpdate> appUpdateProvider = FutureProvider<AppUpdate>((
+  Ref ref,
+) async {
+  ref.watch(studentContextProvider);
+  final AppReleaseStore store = ref.watch(appReleaseStoreProvider);
+  final AppRelease release = await store.read();
+  return AppUpdate(
+    standing: standingOf(release: release, version: UnifyConfig.version),
+    release: release,
+    dismissed: await store.dismissed(),
+  );
+});
+
+/// A screen something outside the app has asked to be shown.
+///
+/// A *request* rather than a state, which is what the token is for: tapping a
+/// home screen widget twice is two asks, and the second one has to land even
+/// though it names the same tab as the first.
+@immutable
+final class TabRequest {
+  const TabRequest({required this.tab, required this.token});
+
+  final int tab;
+
+  /// Changes on every ask. Without it two identical requests compare equal,
+  /// nothing notifies, and the second tap does nothing at all.
+  final int token;
+
+  @override
+  bool operator ==(Object other) =>
+      other is TabRequest && other.tab == tab && other.token == token;
+
+  @override
+  int get hashCode => Object.hash(tab, token);
+
+  @override
+  String toString() => 'TabRequest(tab: $tab, token: $token)';
+}
+
+/// Which tab a home screen widget has asked for.
+///
+/// `StudentShell` owns which tab is showing, and it has to: the four screens
+/// live in an `IndexedStack` so that each keeps its own scroll position, which
+/// is not something a route can hold.
+///
+/// So an ask from outside cannot be a navigation, and this is the bug that
+/// taught us: after the first widget tap the router sits at
+/// `/schedule/today` and never leaves. A second tap goes to the location it
+/// is already at — no location change, no new page, the same shell `State` —
+/// and the student is left on whichever tab they had wandered off to. The
+/// route is right and does nothing.
+///
+/// This is the same shape the notification taps already use: something outside
+/// reaches into the shell, rather than steering the router and hoping.
+class TabRequestNotifier extends Notifier<TabRequest?> {
+  @override
+  TabRequest? build() => null;
+
+  int _asks = 0;
+
+  void ask(int tab) => state = TabRequest(tab: tab, token: ++_asks);
+}
+
+final NotifierProvider<TabRequestNotifier, TabRequest?> tabRequestProvider =
+    NotifierProvider<TabRequestNotifier, TabRequest?>(TabRequestNotifier.new);
 
 /// Who is signed in, and the two things a student can do about it.
 class SessionNotifier extends AsyncNotifier<Session> {

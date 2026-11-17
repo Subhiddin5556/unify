@@ -4,6 +4,7 @@ import 'package:unify/design/tokens.dart';
 import 'package:unify/features/auth/sign_in_screen.dart';
 import 'package:unify/features/profile/profile_screen.dart';
 import 'package:unify/features/today/today_screen.dart';
+import 'package:unify/features/update/update_blocked_screen.dart';
 import 'package:unify/features/updates/updates_screen.dart';
 import 'package:unify/features/week/week_screen.dart';
 
@@ -44,6 +45,10 @@ void main() {
         ('week', const WeekScreen(), true),
         ('updates', const UpdatesScreen(), true),
         ('profile', const ProfileScreen(), true),
+        // Reached by nobody today, which is exactly why it is listed: a screen
+        // students only ever see on the worst morning of the semester is the
+        // one that would rot unnoticed.
+        ('update blocked', const UpdateBlockedScreen(), false),
       ];
 
   for (final (String name, Widget screen, bool signedIn) in screens) {

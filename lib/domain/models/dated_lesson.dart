@@ -127,6 +127,36 @@ final class DatedLesson {
     previousStart: previousStart ?? this.previousStart,
   );
 
+  /// The lesson as it goes into the record of a day that is over.
+  ///
+  /// Two things happen to it at once, and both happen only here, which is why
+  /// this is one method and not two:
+  ///
+  /// * the register is replaced by whatever the portal now shows against it.
+  ///   It is the one thing about a day that has already happened that is still
+  ///   allowed to change, because a teacher fills it in that evening, or on
+  ///   Friday for the whole week — so Tuesday's mark arrives days after
+  ///   Tuesday.
+  /// * the diff's annotations come off. "Added" and "204 → 311" are news, and
+  ///   a class a student sat three weeks ago is simply a class they sat.
+  ///
+  /// Not [copyWith], which takes the value it is given or keeps the one it
+  /// has: neither "no mark" nor "no longer new" can be said that way.
+  DatedLesson recordedWith(AttendanceMark? mark) => DatedLesson(
+    date: date,
+    start: start,
+    end: end,
+    subject: subject,
+    courseCode: courseCode,
+    type: type,
+    typeLabel: typeLabel,
+    room: room,
+    teacher: teacher,
+    isShared: isShared,
+    isRecitation: isRecitation,
+    attendance: mark,
+  );
+
   /// Everything a student can see about the lesson itself, ignoring what the
   /// diff has written on it. Used to decide whether a slot really changed.
   bool sameContentAs(DatedLesson other) =>
