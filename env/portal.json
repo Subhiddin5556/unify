@@ -1,6 +1,5 @@
 {
   "PORTAL_BASE_URL": "https://portal.dii.tj/api/mobile/",
   "PORTAL_API_KEY": "dii-mobile-2026",
-  "UNIFY_ABSENCE_LIMIT": "48",
-  "STORIES_BASE_URL": ""
+  "UNIFY_ABSENCE_LIMIT": "48"
 }

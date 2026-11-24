@@ -131,9 +131,9 @@ jobs:
 
       # No step writes `env/portal.json` here, unlike the Android job above:
       # that file is COMMITTED, on purpose, and `.gitignore` says why at
-      # length. Overwriting it would drop STORIES_BASE_URL and build against a
-      # key that is already in the checkout. The Android job's comment about
-      # env/ being gitignored is simply out of date.
+      # length. Overwriting it would build against a key that is already in
+      # the checkout. The Android job's comment about env/ being gitignored
+      # is simply out of date.
 
       - name: Device build, unsigned
         # `--no-codesign` is what makes this possible with no Apple account at
@@ -144,7 +144,7 @@ jobs:
         #
         # Those are exactly the failures that a change written on Linux can
         # introduce without anybody noticing. What this cannot tell you is
-        # whether a story looks right around a Dynamic Island.
+        # the app looks right around a Dynamic Island.
         run: flutter build ios --debug --no-codesign --dart-define-from-file=env/portal.json
 
       - name: Simulator build

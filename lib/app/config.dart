@@ -85,71 +85,21 @@ abstract final class UnifyConfig {
   static String get versionLabel =>
       buildNumber.isEmpty ? version : '$version ($buildNumber)';
 
-  /// Where **Terms of Service** and **Privacy Policy** under the Sign in
-  /// button go.
+  /// The published **Privacy Policy** — the link under the Sign in button,
+  /// and the row in Profile.
   ///
-  /// One page for both until there are two: the same URL is handed to each
-  /// link, which is what the review checklist asks for and is honest — a
-  /// *Terms* link that 404s is worse than one that lands on the policy.
+  /// Play's User Data policy asks for this one in the Play Console *and*
+  /// inside the app, of every app, including one that collects nothing.
   ///
   /// **This is the second host in `lib/`, and it is not free.** The privacy
   /// policy tells students, and Google Play's Data safety form, that
   /// `portal.dii.tj` is the only host Unify connects to;
   /// `test/domain/privacy_claims_test.dart` greps every URL out of `lib/` and
-  /// fails when a second one appears. It is allowed there now, by name and
-  /// with a reason — a document a student taps to read, fetched by the
-  /// system's own browser on that tap, never by Unify and never with anything
-  /// of theirs attached — and `privacySendsBody` says so in as many words.
-  /// Nothing else gets the same exemption without the same paragraph.
-  /// Where the stories server lives, or empty when there isn't one.
-  ///
-  /// **Empty by default, and that is the whole design.** Stories are a
-  /// separate service on separate hardware; the app has to be told where it
-  /// is before it will talk to one at all. A build made without this
-  /// `--dart-define` has no story row, no second host, and behaves exactly as
-  /// the app did before stories existed.
-  ///
-  /// It is a define rather than a constant so that the address of a private
-  /// server never lands in this repository.
-  /// `test/domain/privacy_claims_test.dart` checks that this default stays
-  /// empty, because the day somebody types a hostname here is the day the
-  /// privacy policy quietly stops being true.
-  ///
-  /// Three addresses all mean "the laptop running the server", depending on
-  /// where the app is: `http://localhost:8080` from an iOS simulator,
-  /// `http://10.0.2.2:8080` from an Android emulator, and that laptop's own
-  /// LAN address from a real phone on the same Wi-Fi.
-  static const String storiesBaseUrl = String.fromEnvironment(
-    'STORIES_BASE_URL',
-  );
-
-  /// Student codes that see the story composer whatever the server says.
-  ///
-  /// **This decides what is on screen and nothing else.** Publishing is
-  /// allowed or refused by the stories server, on the code the portal
-  /// vouched for, and it has its own `SUPERADMIN_CODES` — so a code added
-  /// here that the server does not know gets a Publish button and a 403 when
-  /// it is tapped. Keep the two lists the same.
-  ///
-  /// It exists so the composer still appears when the server is slow, has
-  /// just restarted, or has not answered yet, rather than the one person who
-  /// needs to post being unable to find the button. It grants nothing: an
-  /// APK is readable, these codes are not secret, and anybody who added
-  /// their own would get the button and the same 403.
-  static const List<String> superadminCodes = <String>['26070012', '260311026'];
-
-  /// Whether [code] is one of them, compared the way the server compares.
-  static bool isSuperadminCode(String? code) {
-    final String trimmed = (code ?? '').trim().toLowerCase();
-    return trimmed.isNotEmpty && superadminCodes.contains(trimmed);
-  }
-
-  /// Whether this build knows about a stories server at all.
-  static bool get storiesEnabled => storiesBaseUrl.trim().isNotEmpty;
-
-  /// The published privacy policy. Play's User Data policy asks for this one
-  /// in the Play Console *and* inside the app, of every app, including one
-  /// that collects nothing.
+  /// fails when a host appears that is not named there. These two are allowed
+  /// by name and with a reason — documents a student taps to read, fetched by
+  /// the system's own browser on that tap, never by Unify and never with
+  /// anything of theirs attached, which `privacySendsBody` says in as many
+  /// words. Nothing else gets the same exemption without the same paragraph.
   static const String legalUrl =
       'https://invalidregistereduser.github.io/unify-app/';
 

@@ -33,12 +33,6 @@ dependencies:
   hive_ce_flutter: ^2.4.0
   home_widget: ^0.10.0
   http: ^1.6.0
-  # The story composer's one job that the framework cannot do: hand a staff
-  # account a picture off their phone. Students never reach it — the composer
-  # is behind the server's admin check — but the iOS usage strings in
-  # Info.plist apply to the whole app, so both are written for a reader who
-  # may never see the screen.
-  image_picker: ^1.1.2
   intl: ^0.20.3
   meta: ^1.19.0
   path_provider: ^2.1.6

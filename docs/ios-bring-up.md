@@ -2,9 +2,8 @@
 
 Everything iOS in this repository has been **written and never compiled**. There
 is no Mac on the machine it was built on, so `ios/UnifyWidget/` — 1,708 lines of
-Swift — plus the `AppDelegate`'s background-task and notification wiring, the
-stories composer and viewer, and the whole icon set have never met a compiler,
-let alone a phone.
+Swift — plus the `AppDelegate`'s background-task and notification wiring and
+the whole icon set have never met a compiler, let alone a phone.
 
 This is the order to fix that on a Mac that has nothing on it.
 
@@ -25,11 +24,6 @@ widgets, and you will lose an afternoon to it.
 
 Everything up to and including running in the simulator works without paying.
 Running on your own iPhone, archiving, and TestFlight do not.
-
-**The stories domain**, if stories are to ship switched on. It has to be
-`https://` with a real certificate. iOS refuses a self-signed one, and the only
-cleartext exception in `Info.plist` is `NSAllowsLocalNetworking`, which covers a
-laptop on the same Wi-Fi and nothing else.
 
 ---
 
@@ -122,7 +116,7 @@ the minutes.
 ```bash
 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
 brew install --cask flutter
-brew install cocoapods node librsvg
+brew install cocoapods librsvg
 ```
 
 - **CocoaPods is required**, whatever `build.sh` says. `needs_macos()` — which
@@ -132,8 +126,6 @@ brew install cocoapods node librsvg
   later, deliberately, and `codemagic.yaml` runs `pod install` against it. So a
   Mac without CocoaPods is waved past the door and fails inside the build
   instead. Fixing that message is step 3.9.
-- **Node** for the stories server (`package.json` wants ≥ 22.6 — it uses the
-  built-in `node:sqlite`, so there is no native database to compile).
 - **librsvg** only if the icons are ever regenerated here (`tool/make_brand.py`
   and friends shell out to `rsvg-convert`).
 
@@ -195,47 +187,17 @@ xcrun simctl io booted screenshot /tmp/shot.png
 ```
 
 I can read PNGs, so this is a real check and not a guess: sign-in, Today, the
-stories row, the home screen icon, the widget on the home screen. The viewer
+home screen icon, the widget on the home screen. The Today screen
 offsets its chrome by `MediaQuery.paddingOf(context)` rather than guessing, but
 "handled in code" and "clears the Dynamic Island on an iPhone 16" are different
 claims and only the screenshot settles the second.
 
-### 3.6 Drive the composer with a real photo
-
-```bash
-xcrun simctl addmedia booted /path/to/photo.jpg
-xcrun simctl privacy booted grant photos com.application.unify
-```
-
-Then through the composer to publish, screenshotting each step. Also worth
-revoking the permission (`revoke photos`) to see the refusal path, which should
-show a toast rather than crash.
-
-### 3.7 The HEIC question, finally answered
-
-```bash
-sips -s format heic photo.jpg --out photo.heic
-xcrun simctl addmedia booted photo.heic
-```
-
-iPhones store photos as HEIC. `image_picker_ios`'s own test table says it
-converts HEIC to JPEG before Dart sees it, and the stories server never trusts a
-filename — it hands raw bytes to sharp, which has HEIF decode compiled in. Both
-of those are *arguments*. `sips` can make a genuine HEVC-flavoured HEIC, which
-nothing on Linux could, so here the argument becomes a test.
-
-### 3.8 End to end against the real server
-
-Run the stories server (`npm start` in the stories-server repo, or point
-`STORIES_BASE_URL` at the live domain), sign in as `26070012`, publish a story
-with a photo, read it back, take it down.
-
-### 3.9 Fix what this trip exposes
+### 3.6 Fix what this trip exposes
 
 At minimum the stale CocoaPods message in `needs_macos()`, plus whatever 3.2
 and 3.3 turn up.
 
-### 3.10 Device, then archive
+### 3.7 Device, then archive
 
 ```bash
 ./build.sh iphone     # release build straight onto the connected iPhone
@@ -250,22 +212,6 @@ a JIT a modern iPhone will not run. Before archiving, bump `version:` in
 
 ## 4. Landmines, already known
 
-**The privacy manifest is now wrong.** `ios/Runner/PrivacyInfo.xcprivacy`
-declares an empty `NSPrivacyCollectedDataTypes` and states that nothing about a
-student is transmitted off the device. With stories, a staff account uploads a
-photo, text and their own name to your server. Before any upload it needs
-**Photos or Videos**, **User Content** and **Name** declared, with matching
-answers in App Store Connect's App Privacy questionnaire. The file's own comment
-says "If any of it changes, this file changes with it" — this is that moment.
-The same correction is owed to Play's Data safety form.
-
-**Codemagic skips the stories safety check.** `build.sh` refuses a store build
-whose `STORIES_BASE_URL` is not `https://`, because the cleartext exception is
-debug-only and an `http://` address compiled into a release fails silently on
-every phone as "the row never appears". `codemagic.yaml` calls `flutter build
-ipa` directly, so that guard never runs there. Either add the check to
-`codemagic.yaml` or keep `STORIES_BASE_URL` https everywhere.
-
 **Signing has to be set on both targets.** `Runner` **and**
 `UnifyWidgetExtension`. Forgetting the second fails the whole build. The README
 says this about Xcode and `codemagic.yaml` says it about CI, because it is the
@@ -278,25 +224,6 @@ flutter build ios --config-only --release --dart-define-from-file=env/portal.jso
 ```
 
 Otherwise the app ships with no portal key. `./build.sh xcode` does this for you.
-
-**Two Info.plist keys were removed and have to come back with stories.** This
-build ships with `STORIES_BASE_URL` empty, so the composer is unreachable and
-an unused photo permission would only raise a question at review. The day
-stories are switched on, put both back in `ios/Runner/Info.plist` — **without
-the usage description iOS terminates the app the instant the picker opens**,
-it does not fail politely:
-
-```xml
-<key>NSPhotoLibraryUsageDescription</key>
-<string>Choose a photo to put on a story for your students. Only staff accounts can post one, and Unify never looks at your library otherwise.</string>
-<!-- Only needed to reach a stories server on a laptop over the local
-     network. A public https host needs no ATS exception at all. -->
-<key>NSAppTransportSecurity</key>
-<dict>
-    <key>NSAllowsLocalNetworking</key>
-    <true/>
-</dict>
-```
 
 **iOS 18 dark and tinted icons are absent.** `AppIcon.appiconset/Contents.json`
 has no `appearances` entries, so iOS generates a tinted version itself. Not
@@ -321,7 +248,7 @@ compiles the app unsigned and uploads `Podfile.lock`. That needs no Apple
 account at all, and it is the cheapest way to find out whether 3.2 passes:
 push the branch and read the log.
 
-**What a hosted Mac cannot do** is 3.5 through 3.7 — booting a simulator,
-granting the photo permission, driving the composer, looking at the result. If
+**What a hosted Mac cannot do** is 3.5 — booting a simulator and looking at
+what it draws. If
 all you want is an `.ipa`, use Codemagic. If you want to know the thing actually
 works, you want the Mac.

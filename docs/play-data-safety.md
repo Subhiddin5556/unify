@@ -76,30 +76,10 @@ phone-to-phone transfer.
 
 | Permission | Why it is there |
 |---|---|
-| `INTERNET` | Reaching `portal.dii.tj`, and the stories server in a build that was given one |
+| `INTERNET` | Reaching `portal.dii.tj` |
 | `POST_NOTIFICATIONS` | Before-class reminders and the evening summary, both opt-in, both asked for at the end of signing in |
 | `SCHEDULE_EXACT_ALARM`, `USE_EXACT_ALARM` | A reminder for "10 minutes before Physics" has to land on that minute. **Play restricts `USE_EXACT_ALARM` to alarm-clock and calendar apps** — if the rejection names it, the options are a declaration in Console arguing the calendar case, or dropping it and relying on `SCHEDULE_EXACT_ALARM` plus the inexact fallback the code already has |
 | `RECEIVE_BOOT_COMPLETED` | Android drops scheduled alarms on reboot; reminders are re-planned |
 
 Nothing Play restricts beyond `USE_EXACT_ALARM` is declared, and
 `privacy_claims_test.dart` holds a list of the ones that must never appear.
-
-
-## Stories
-
-Only in a build passed `--dart-define=STORIES_BASE_URL=…`. The default build
-has no stories server, sends nothing to one, and nothing below applies to it.
-
-| What leaves the phone | To | When | Why |
-|---|---|---|---|
-| Student ID | the stories server | First story fetch of a session | To be told whether this account may post |
-| Bearer token | the stories server | First story fetch of a session | So the server can ask `portal.dii.tj` whose it is |
-| Photo and text | the stories server | Only when a **staff** account publishes | That is the story |
-
-Nothing about reading is sent: no open, no dwell, no read receipt. There is no
-identifier for the phone, no advertising ID and no analytics.
-
-For the form, this changes nothing a student does: reading stories collects
-nothing new, and **Photos** is already declared as collected and not shared.
-A staff account publishing a photo is that same category, by the same account,
-to a server the university runs. Declare it as collected, not shared, optional.

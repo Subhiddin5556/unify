@@ -26,7 +26,7 @@ records, not a second set of them.
   disagree, the portal is right and the app is wrong.
 - **Not an official channel.** Nothing shown in Unify is an official
   communication from the university unless the university says so elsewhere.
-- **Not a guarantee you will be told anything.** Reminders and stories depend
+- **Not a guarantee you will be told anything.** Reminders depend
   on your phone, your network, your notification settings and the university's
   servers. Any of those can fail, and some of them will.
 
@@ -50,36 +50,7 @@ If you leave **Stay signed in** on, your password is kept in your phone's
 secure storage so the app can renew its session. Signing out erases it, along
 with everything else the app has kept.
 
-## 4. Stories
-
-*This section applies only where the university has turned stories on.*
-
-A story is a short notice — a photo, a line of text — that disappears within a
-day at most.
-
-**If you are a student:** you can read stories and nothing else. You cannot
-post, reply to or react to one.
-
-**If you have been given a staff account that can post**, then additionally:
-
-- You are responsible for what you post, exactly as you would be for anything
-  you put on a noticeboard.
-- Post only what relates to the university and what you have the authority to
-  announce.
-- Do not post anyone's personal data, anything confidential, anything
-  misleading, anything unlawful, or anything you do not have the right to
-  publish — including photographs of people who have not agreed to appear.
-- Your posts carry your name and are recorded against your account.
-- A story can be taken down at any time, by you or by an administrator,
-  without notice and without a reason being given.
-- Posting rights can be withdrawn at any time.
-
-**Reporting something:** if a story should not have been posted, tell the
-university. An administrator can remove it immediately. For thirty days after
-a story ends, a record of what was posted and by whom is kept so that a
-complaint can be answered; see the Privacy Policy.
-
-## 5. What you may not do
+## 4. What you may not do
 
 - Use the app to get at records that are not yours.
 - Attack, overload, probe or reverse-engineer the app or the servers behind it.
@@ -87,7 +58,7 @@ complaint can be answered; see the Privacy Policy.
 - Redistribute data taken from the app, or pass it off as official.
 - Work around any limit or restriction the app or the servers apply.
 
-## 6. Availability
+## 5. Availability
 
 Unify is provided **as it is**, with no promise that it will work, keep
 working, or keep any particular feature.
@@ -99,7 +70,7 @@ specifically if you break these terms.
 
 There is no service level, no uptime promise and no support commitment.
 
-## 7. Where responsibility sits
+## 6. Where responsibility sits
 
 Your records belong to the university. Unify only displays them. To correct
 something in them — a wrong group, a missing mark, an absence you dispute —
@@ -113,21 +84,20 @@ information the app showed.
 
 Nothing here limits any liability that cannot lawfully be limited.
 
-## 8. Privacy
+## 7. Privacy
 
 How your data is handled is set out in the Privacy Policy, which is part of
 these terms. The short version: nothing about you leaves your phone except to
-the university's own servers, and nothing is collected from students who are
-only reading.
+the university's own servers,.
 
-## 9. Changes
+## 8. Changes
 
 These terms can change. The date at the top says when they last did. Material
 changes will be made visible in the app. Continuing to use Unify after a
 change means you accept the new version; if you do not, stop using it and sign
 out.
 
-## 10. Contact
+## 9. Contact
 
 For anything about your records, your login or your account: contact the
 university registrar.
