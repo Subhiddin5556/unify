@@ -1,7 +1,7 @@
 name: unify
 description: "Know what's now. Know what's next. — a university timetable that is always up to date."
 publish_to: 'none'
-version: 1.2.0+33
+version: 1.2.0+35
 
 environment:
   sdk: ^3.13.5
