@@ -542,11 +542,7 @@ private struct UnifyAccessoryView: View {
         default:
             if !entry.state.subject.isEmpty {
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(verbatim: UnifySchedule.join(
-                        entry.state.eyebrow.uppercased(),
-                        entry.state.message.isEmpty ? entry.state.dialValue : entry.state.message
-                    ))
-                    .font(.system(size: 11, weight: .semibold))
+                    eyebrowLine
                     Text(verbatim: entry.state.subject)
                         .font(.system(size: 14, weight: .medium))
                         .lineLimit(1)
@@ -562,6 +558,45 @@ private struct UnifyAccessoryView: View {
                 Text(verbatim: entry.state.message)
                     .font(.system(size: 12))
             }
+        }
+    }
+
+    /// The top line of the rectangular family: `NOW  56:38`.
+    ///
+    /// **The countdown is the system's, not ours.** `Text(timerInterval:)` is
+    /// drawn by the system and redrawn every second with this extension
+    /// asleep, so the lock screen ticks between timeline entries instead of
+    /// standing still for up to a minute. That is the one thing a lock screen
+    /// countdown is for, and the circular family has had it from the start.
+    ///
+    /// It takes the place of the worded message — `57 min left`, `Break · 8
+    /// min` — because those are two renderings of the same number and only one
+    /// of them moves. Nothing material goes with it: the eyebrow still says
+    /// whether this is NOW or NEXT, and the supporting line underneath still
+    /// says `until 11:20 · Room 204`.
+    ///
+    /// `countdownTo` is nil whenever there is nothing to count — a lesson more
+    /// than an hour out, a finished day — and then this is exactly the line it
+    /// always was. The `> entry.date` guard is for the range itself: a
+    /// `ClosedRange` whose upper bound is below its lower bound traps, and a
+    /// widget is the worst place to find that out.
+    @ViewBuilder
+    private var eyebrowLine: some View {
+        if let target = entry.state.countdownTo, target > entry.date {
+            HStack(spacing: 5) {
+                if !entry.state.eyebrow.isEmpty {
+                    Text(verbatim: entry.state.eyebrow.uppercased())
+                        .font(.system(size: 11, weight: .semibold))
+                }
+                Text(timerInterval: entry.date...target, countsDown: true, showsHours: false)
+                    .font(.system(size: 11, weight: .semibold).monospacedDigit())
+            }
+        } else {
+            Text(verbatim: UnifySchedule.join(
+                entry.state.eyebrow.uppercased(),
+                entry.state.message.isEmpty ? entry.state.dialValue : entry.state.message
+            ))
+            .font(.system(size: 11, weight: .semibold))
         }
     }
 }

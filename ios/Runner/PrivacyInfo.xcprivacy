@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+	Unify's privacy manifest.
+
+	Apple requires one of every app that uses a "required reason" API, and
+	rejects an upload that uses one without declaring it. The rejection arrives
+	as an email after the build has been processed, which is far too late to
+	find out — so this is the same promise `PrivacyScreen` and
+	`docs/play-data-safety.md` already make, in the form Apple reads.
+
+	Every claim here is checkable in this repository, which is the only reason
+	it is safe to make them: there is no analytics, advertising or
+	crash-reporting dependency in `pubspec.yaml`, the one host the app itself
+	connects to is `portal.dii.tj`, and nothing about a student leaves the
+	phone. `test/domain/privacy_claims_test.dart` is what keeps that true.
+	**If any of it changes, this file changes with it.**
+-->
+<plist version="1.0">
+<dict>
+	<!-- No tracking, and so no domains to list. Tracking in Apple's sense is
+	     linking what happens here to data from somebody else's app or site;
+	     Unify has no third-party SDK at all, and no identifier to link with. -->
+	<key>NSPrivacyTracking</key>
+	<false/>
+	<key>NSPrivacyTrackingDomains</key>
+	<array/>
+
+	<!-- Nothing is *collected*, in Apple's sense: nothing about a student is
+	     transmitted off the device by this app. What it holds — the name, the
+	     student ID, the timetable, the register, the photo — is the portal's
+	     own reply, cached on the phone so the app works without a signal, and
+	     it is deleted by signing out. Reading data from a server and keeping
+	     it locally is not collection, and declaring it as such would tell the
+	     App Store a less true thing than the truth. -->
+	<key>NSPrivacyCollectedDataTypes</key>
+	<array/>
+
+	<key>NSPrivacyAccessedAPITypes</key>
+	<array>
+		<dict>
+			<!-- `NSUserDefaults`, which is a required-reason API whoever calls
+			     it. Unify reaches it twice over:
+
+			     * `shared_preferences`, for the reminder settings and the
+			       small "have we told them about this yet" flags — the app's
+			       own data, nobody else's, hence 1C8F.1;
+			     * `UserDefaults(suiteName: "group.com.application.unify")`,
+			       which is the only ground the app and its WidgetKit
+			       extension share. `WidgetBridge.publish` writes the week
+			       there and `UnifySchedule.load` reads it back, hence CA92.1.
+
+			     The second one is also `home_widget`'s, which ships no
+			     privacy manifest of its own (0.10.0) — it is not on Apple's
+			     list of SDKs that must, so the app declares the API on its
+			     behalf. The other six plugins with Apple code all carry their
+			     own manifest; `path_provider_foundation` carries none and
+			     needs none, since a directory URL is not a required-reason
+			     API. -->
+			<key>NSPrivacyAccessedAPIType</key>
+			<string>NSPrivacyAccessedAPICategoryUserDefaults</string>
+			<key>NSPrivacyAccessedAPITypeReasons</key>
+			<array>
+				<string>1C8F.1</string>
+				<string>CA92.1</string>
+			</array>
+		</dict>
+	</array>
+</dict>
+</plist>

@@ -139,42 +139,6 @@
   "@privacyOpen": {
     "description": "Row in the About section that opens the privacy policy."
   },
-  "privacyTitle": "Privacy",
-  "@privacyTitle": {
-    "description": "Title of the privacy policy screen."
-  },
-  "privacyLead": "Unify has no account and no server of its own. The university's portal is the only thing it talks to, and everything it learns about you stays on this phone.",
-  "@privacyLead": {
-    "description": "Opening line of the privacy policy."
-  },
-  "privacyKeepsTitle": "What it keeps",
-  "@privacyKeepsTitle": {
-    "description": "Heading: the data the app holds on the device."
-  },
-  "privacyKeepsBody": "Your name, student ID, group and speciality; your timetable, your attendance record and your photo — all as the portal sent them, cached so the app works without a signal. The portal's sign-in token is kept in the phone's own keystore, and your password is kept there too, but only for as long as you leave “Stay signed in” on. Your reminder settings are kept as well.",
-  "@privacyKeepsBody": {
-    "description": "Body: every kind of data the app holds, and where."
-  },
-  "privacySendsTitle": "Where it goes",
-  "@privacySendsTitle": {
-    "description": "Heading: what the app transmits, and to whom."
-  },
-  "privacySendsBody": "Nowhere. The only connection Unify makes is to portal.dii.tj, over HTTPS, with your own login — the same request the portal's website makes. There is no analytics, no advertising and no crash reporting in this app, no third-party service of any kind, and no server belonging to Unify. Nothing about you is shared with anybody.",
-  "@privacySendsBody": {
-    "description": "Body: the app transmits nothing to third parties."
-  },
-  "privacyDeleteTitle": "Deleting it",
-  "@privacyDeleteTitle": {
-    "description": "Heading: retention and deletion."
-  },
-  "privacyDeleteBody": "“Sign out” deletes all of it at once — the token, the password, the cached semester and the photo. None of it is included in Android's cloud backup or in a phone-to-phone transfer, so uninstalling Unify removes it too.",
-  "@privacyDeleteBody": {
-    "description": "Body: how the student deletes everything the app holds."
-  },
-  "privacyContact": "Your records belong to the university, not to Unify. To have something in them corrected — a wrong group, a missing mark — ask the registrar: Unify only shows what portal.dii.tj sends it.",
-  "@privacyContact": {
-    "description": "Footnote: the app is not the system of record, so corrections go to the university."
-  },
   "searchHint": "Subject, teacher or room",
   "@searchHint": {
     "description": "Placeholder in the search field, naming what can be found."
@@ -452,10 +416,6 @@
   "@settingsContact": {
     "description": "Row in the About section that opens the phone's mail app with a message to the developer already addressed."
   },
-  "contactSubject": "Unify feedback",
-  "@contactSubject": {
-    "description": "Subject line of the email the Contact developer row composes. Short, because a subject is read in a list."
-  },
   "contactBody": "Hi,\n\n\n—\nUnify {version} · {platform}",
   "@contactBody": {
     "description": "Body the mail app opens with. A greeting, room to type, and the build it was sent from — so a bug report says which version it is about without anybody having to ask.",
@@ -622,7 +582,7 @@
   },
   "widgetMinutesLeftOne": "1 min left",
   "@widgetMinutesLeftOne": {
-    "description": "Home screen widget countdown, with one minute of the lesson to go. The widgets count the minutes down themselves, from the device clock, so both forms of this plural are handed over and the native side picks one \u2014 which is also why %d is a bare format specifier here rather than an ICU placeholder: gen-l10n must leave this string whole."
+    "description": "Home screen widget countdown, with one minute of the lesson to go. The widgets count the minutes down themselves, from the device clock, so both forms of this plural are handed over and the native side picks one — which is also why %d is a bare format specifier here rather than an ICU placeholder: gen-l10n must leave this string whole."
   },
   "widgetMinutesLeftMany": "%d min left",
   "@widgetMinutesLeftMany": {
@@ -648,11 +608,11 @@
   "@widgetFirstLessonAt": {
     "description": "Home screen widget, when the first lesson is more than an hour away and a count of minutes has stopped being useful. %s is a start time the app has already formatted, like 08:00."
   },
-  "widgetBreakOne": "Break \u00b7 1 min",
+  "widgetBreakOne": "Break · 1 min",
   "@widgetBreakOne": {
     "description": "Home screen widget, between two of today's lessons, with a minute of the break left. See widgetMinutesLeftOne for why this is a pair."
   },
-  "widgetBreakMany": "Break \u00b7 %d min",
+  "widgetBreakMany": "Break · %d min",
   "@widgetBreakMany": {
     "description": "Home screen widget, between two of today's lessons: how much of the break is left. %d is the number of minutes, substituted by the widget itself."
   },
@@ -660,13 +620,13 @@
   "@widgetNextUp": {
     "description": "Home screen widget: the lesson after the one on screen. %s is the subject, substituted by the widget itself, which then joins a start time on with a middle dot."
   },
-  "widgetDoneForToday": "Done for today \ud83c\udf89",
+  "widgetDoneForToday": "Done for today 🎉",
   "@widgetDoneForToday": {
     "description": "Home screen widget: every lesson today has finished."
   },
   "widgetNoLessonsToday": "No lessons today",
   "@widgetNoLessonsToday": {
-    "description": "Home screen widget: today has no lessons at all \u2014 a weekend, or a holiday."
+    "description": "Home screen widget: today has no lessons at all — a weekend, or a holiday."
   },
   "widgetNothingComing": "Nothing coming up",
   "@widgetNothingComing": {
@@ -679,10 +639,6 @@
   "signInTitle": "Sign in",
   "@signInTitle": {
     "description": "Heading on the sign-in screen."
-  },
-  "signInSubtitle": "Use the same username and password as the student portal.",
-  "@signInSubtitle": {
-    "description": "Explains which account to use."
   },
   "signInUsername": "Username",
   "@signInUsername": {
@@ -735,6 +691,32 @@
   "signInHidePassword": "Hide password",
   "@signInHidePassword": {
     "description": "Accessibility label for the reveal button once the password is visible."
+  },
+  "signInConsent": "By continuing, you agree to our {terms} and {privacy}.",
+  "@signInConsent": {
+    "description": "Line under the Sign in button. Tapping Sign in is the agreement — there is no checkbox to tick. The two placeholders are the link labels, and each is drawn in the accent colour and underlined; both go to the same page until there are two of them.",
+    "placeholders": {
+      "terms": {
+        "type": "String",
+        "example": "Terms of Service"
+      },
+      "privacy": {
+        "type": "String",
+        "example": "Privacy Policy"
+      }
+    }
+  },
+  "signInTermsLink": "Terms of Service",
+  "@signInTermsLink": {
+    "description": "The first tappable half of the consent line. Its own string because it has to be found inside the formatted sentence to be made a link, and because a translation moves it."
+  },
+  "signInPrivacyLink": "Privacy Policy",
+  "@signInPrivacyLink": {
+    "description": "The second tappable half of the consent line."
+  },
+  "signInLegalFailed": "Couldn’t open the page. Check your connection and try again.",
+  "@signInLegalFailed": {
+    "description": "Toast when neither the in-app browser nor the phone's own browser would open the terms and privacy page. Says what to do rather than naming a launch mode."
   },
   "signInStaySignedIn": "Stay signed in",
   "@signInStaySignedIn": {
@@ -1157,7 +1139,7 @@
   },
   "updateBlockedTitle": "Unify needs updating",
   "@updateBlockedTitle": {
-    "description": "Heading on the screen an out-of-date build cannot get past. Says what has to happen rather than what has gone wrong \u2014 nothing here is the student's doing."
+    "description": "Heading on the screen an out-of-date build cannot get past. Says what has to happen rather than what has gone wrong — nothing here is the student's doing."
   },
   "updateBlockedBody": "This version can no longer read your timetable correctly. Updating takes a moment and nothing of yours is lost.",
   "@updateBlockedBody": {
@@ -1167,8 +1149,14 @@
   "@updateVersions": {
     "description": "The two version numbers, so a student who has just updated and still sees this screen can say which build they are on.",
     "placeholders": {
-      "installed": { "type": "String", "example": "1.2.0" },
-      "needed": { "type": "String", "example": "1.3.0" }
+      "installed": {
+        "type": "String",
+        "example": "1.2.0"
+      },
+      "needed": {
+        "type": "String",
+        "example": "1.3.0"
+      }
     }
   },
   "updateAction": "Update Unify",
@@ -1177,7 +1165,7 @@
   },
   "updateHintAndroid": "Open Google Play and update Unify.",
   "@updateHintAndroid": {
-    "description": "What to do when the portal sent no link. Names the store this phone actually has \u2014 see settingsTestBlockedIos for the same reasoning."
+    "description": "What to do when the portal sent no link. Names the store this phone actually has — see settingsTestBlockedIos for the same reasoning."
   },
   "updateHintIos": "Open the App Store and update Unify.",
   "@updateHintIos": {
@@ -1191,11 +1179,150 @@
   "@updateAvailableBody": {
     "description": "The body of the optional-update card. One line: the store has the release notes and this is not the place for them.",
     "placeholders": {
-      "version": { "type": "String", "example": "1.4.0" }
+      "version": {
+        "type": "String",
+        "example": "1.4.0"
+      }
     }
   },
   "updateLater": "Later",
   "@updateLater": {
     "description": "Waves the optional-update card away until there is a newer release than this one."
+  },
+  "storiesTitle": "Stories",
+  "@storiesTitle": {
+    "description": "Heading nothing shows today; kept for the screen reader announcing the row above the Today feed."
+  },
+  "storiesAdd": "Add",
+  "@storiesAdd": {
+    "description": "Label under the plus tile that opens the composer. Only staff accounts ever see it."
+  },
+  "storiesNew": "New story",
+  "@storiesNew": {
+    "description": "Title of the composer screen."
+  },
+  "storiesPostingAs": "Posting as {name}",
+  "@storiesPostingAs": {
+    "description": "Under the composer title, so a teacher can see which account the story will carry.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Safarbekov Osim"
+      }
+    }
+  },
+  "storiesAddPhoto": "Add a photo",
+  "@storiesAddPhoto": {
+    "description": "Button on the empty photo area in the composer."
+  },
+  "storiesChangePhoto": "Change photo",
+  "@storiesChangePhoto": {
+    "description": "Button over a photo already chosen in the composer."
+  },
+  "storiesRemovePhoto": "Remove photo",
+  "@storiesRemovePhoto": {
+    "description": "Clears the chosen photo, leaving a text-only story."
+  },
+  "storiesTextHint": "Say something",
+  "@storiesTextHint": {
+    "description": "Placeholder in the composer's text field."
+  },
+  "storiesVisibleFor": "VISIBLE FOR",
+  "@storiesVisibleFor": {
+    "description": "Eyebrow over the duration picker. Shown uppercase."
+  },
+  "storiesHours": "{count}h",
+  "@storiesHours": {
+    "description": "A duration choice: 1h, 3h, 6h, 12h, 24h. Shown on a small pill, so it is the short form rather than the word.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "6"
+      }
+    }
+  },
+  "storiesDisappearsAt": "Disappears at {time}",
+  "@storiesDisappearsAt": {
+    "description": "Under the duration picker in the composer, naming the clock time the story will end at.",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "20:45"
+      }
+    }
+  },
+  "storiesPublish": "Publish",
+  "@storiesPublish": {
+    "description": "The composer's primary button."
+  },
+  "storiesPublished": "Story published",
+  "@storiesPublished": {
+    "description": "Toast after a story goes up."
+  },
+  "storiesNeedSomething": "A story needs a photo, some text, or both.",
+  "@storiesNeedSomething": {
+    "description": "Shown when Publish is tapped with nothing filled in."
+  },
+  "storiesPublishFailed": "The story could not be published.",
+  "@storiesPublishFailed": {
+    "description": "Fallback when the server refuses a publish without saying why."
+  },
+  "storiesRemaining": "Disappears in {time}",
+  "@storiesRemaining": {
+    "description": "At the foot of the full-screen viewer.",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "4h 12m"
+      }
+    }
+  },
+  "storiesRemainingSoon": "Disappears in under a minute",
+  "@storiesRemainingSoon": {
+    "description": "At the foot of the viewer when there is less than a minute left, because \"0m\" reads as a bug."
+  },
+  "storiesClose": "Close stories",
+  "@storiesClose": {
+    "description": "Accessibility label for the X in the viewer."
+  },
+  "storiesPrevious": "Previous story",
+  "@storiesPrevious": {
+    "description": "Accessibility label for the left half of the viewer."
+  },
+  "storiesNext": "Next story",
+  "@storiesNext": {
+    "description": "Accessibility label for the right half of the viewer."
+  },
+  "storiesTakeDown": "Take down",
+  "@storiesTakeDown": {
+    "description": "Removes a story at once. Shown to its author and to a superadmin."
+  },
+  "storiesTakenDown": "Story taken down",
+  "@storiesTakenDown": {
+    "description": "Toast after a story is removed."
+  },
+  "storiesTakeDownFailed": "The story could not be taken down.",
+  "@storiesTakeDownFailed": {
+    "description": "Fallback when the server refuses a takedown."
+  },
+  "storiesPhotoFailed": "That photo could not be opened.",
+  "@storiesPhotoFailed": {
+    "description": "Shown when the phone hands back something unreadable, or the picker fails."
+  },
+  "storiesTextSize": "Text size",
+  "@storiesTextSize": {
+    "description": "Accessibility label for the group of three size buttons."
+  },
+  "storiesTextColour": "Text colour",
+  "@storiesTextColour": {
+    "description": "Accessibility label for the group of colour swatches."
+  },
+  "storiesTextFont": "Text style",
+  "@storiesTextFont": {
+    "description": "Accessibility label for the group of font buttons."
+  },
+  "termsOpen": "Terms of Use",
+  "@termsOpen": {
+    "description": "Profile row that opens the published terms. Sits under the privacy policy row; both open the same page until there are two pages."
   }
 }

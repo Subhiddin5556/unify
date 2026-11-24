@@ -1,6 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
-  <!-- Solid white mark, for the Android 13+ themed (monochrome) icon layer and the
-       status bar, both of which keep the shape and throw the colour away. -->
-  <path d="M332 270 V530 A180 180 0 0 0 692 530 V270"
-        fill="none" stroke="#FFFFFF" stroke-width="112" stroke-linecap="butt" stroke-linejoin="round"/>
+  <!-- Generated from tool/mark.py - for the Android 13+ themed icon layer and
+       the status bar, both of which keep the shape and throw the colour away.
+       The horizon is dropped: at ten pixels across, three shapes is a smudge. -->
+  <path d="M283,576 A229,229 0 0 1 741,576" fill="none" stroke="#FFFFFF" stroke-width="30" stroke-linecap="round"/>
+  <path d="M559.704,382.649 a75,75 0 1 0 150,0 a75,75 0 1 0 -150,0 Z" fill="#FFFFFF"/>
 </svg>

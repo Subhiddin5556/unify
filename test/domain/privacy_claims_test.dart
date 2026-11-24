@@ -64,7 +64,26 @@ void main() {
       }
     });
 
-    test('and the only host in the app is the university portal', () {
+    test('and the only hosts in the app are the portal and the policy page', () {
+      // **Two, and the second one cost a paragraph.**
+      //
+      // `portal.dii.tj` is the only host Unify itself connects to: the policy
+      // says so, the Data safety form says so, and that is still true.
+      //
+      // The other is the page behind **Terms of Service** and **Privacy
+      // Policy** under the Sign in button — `UnifyConfig.legalUrl`. Nothing in
+      // the app fetches it. It is opened, on a tap, by the system's own
+      // browser (`SFSafariViewController` or a Chrome Custom Tab), with
+      // nothing of the student's attached, and it is a document rather than a
+      // service. `privacySendsBody` now says that in as many words, which is
+      // the condition this exemption comes with.
+      //
+      // The rule the test exists for has not moved: **a host added to make a
+      // feature easier still fails here.** The version manifest behind the
+      // update gate is the standing example — it waits on a field in the
+      // portal's own reply rather than on a file hosted anywhere else. Adding
+      // to this set means writing the paragraph above for the new one, and
+      // changing the policy in the same commit.
       final RegExp host = RegExp(r'https?://([A-Za-z0-9.-]+\.[A-Za-z]{2,})');
       final Set<String> hosts = <String>{};
       for (final FileSystemEntity file in Directory(
@@ -82,10 +101,75 @@ void main() {
 
       expect(
         hosts,
-        <String>{'portal.dii.tj'},
+        <String>{'portal.dii.tj', 'invalidregistereduser.github.io'},
         reason:
             'the policy tells the student the only connection Unify makes is '
-            'to portal.dii.tj. Anything else here is a sentence to rewrite.',
+            'to portal.dii.tj, and that the one other address in the app is '
+            'the policy page itself. Anything else here is a sentence to '
+            'rewrite.',
+      );
+    });
+  });
+
+  group("Apple's half of the same promise", () {
+    /// Apple requires a privacy manifest of every app that uses a
+    /// required-reason API, and rejects an upload that uses one without
+    /// declaring it. The rejection arrives as an email days later, from a
+    /// reviewer — which is the same shape of failure the Play permissions
+    /// below are pinned against, and deserves the same treatment.
+    ///
+    /// An app extension is its own bundle, so the widget needs its own.
+    for (final String path in <String>[
+      'ios/Runner/PrivacyInfo.xcprivacy',
+      'ios/UnifyWidget/PrivacyInfo.xcprivacy',
+    ]) {
+      test('$path exists and declares what it uses', () {
+        final File file = File(path);
+        expect(file.existsSync(), isTrue, reason: '$path is missing');
+
+        final String manifest = file.readAsStringSync();
+
+        // No tracking, nothing collected. Both of these are claims the policy
+        // screen already makes to the student.
+        expect(manifest, contains('<key>NSPrivacyTracking</key>'));
+        expect(manifest, contains('<false/>'));
+        expect(manifest, contains('<key>NSPrivacyCollectedDataTypes</key>'));
+
+        // `NSUserDefaults` is the one required-reason API in the app, and it
+        // is reached twice: `shared_preferences` for the reminder settings
+        // (1C8F.1), and the App Group the widget reads the week out of
+        // (CA92.1). The extension only does the second.
+        expect(
+          manifest,
+          contains('NSPrivacyAccessedAPICategoryUserDefaults'),
+          reason:
+              'the app reads NSUserDefaults through shared_preferences and '
+              'through the widget App Group, and Apple asks why',
+        );
+        expect(manifest, contains('CA92.1'));
+      });
+    }
+
+    test('and both are in the build, not just in the folder', () {
+      // A manifest Xcode does not copy is a manifest that is not in the
+      // bundle, and nothing says so until the upload is rejected. Both have
+      // to be in their target's Resources phase.
+      final String project = File('ios/Runner.xcodeproj/project.pbxproj')
+          .readAsStringSync();
+
+      expect(
+        RegExp(
+          r'PrivacyInfo\.xcprivacy in Resources \*/ = \{isa = PBXBuildFile',
+        ).allMatches(project).length,
+        2,
+        reason: 'one PBXBuildFile each for Runner and UnifyWidgetExtension',
+      );
+      expect(
+        RegExp(r'/\* PrivacyInfo\.xcprivacy in Resources \*/,')
+            .allMatches(project)
+            .length,
+        2,
+        reason: 'each has to be listed in its own target\'s Resources phase',
       );
     });
   });

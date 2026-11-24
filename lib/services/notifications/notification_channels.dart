@@ -5,9 +5,9 @@ import '../../l10n/app_localizations.dart';
 
 /// Unify's three notification channels.
 ///
-/// Three of them, and the split matters: a student who finds the evening
-/// summary too much can switch that one off in Android's own settings without
-/// losing the alert that a class has moved.
+/// The split matters: a student who finds the evening summary too much can
+/// switch that one off in Android's own settings without losing the alert that
+/// a class has moved.
 ///
 /// **Both platforms, from one enum.** Android has real channels; iOS has no
 /// such thing, and the nearest equivalents are a thread identifier — which is
@@ -100,6 +100,8 @@ enum UnifyChannel {
     // works in testing.
     presentBanner: true,
     presentList: true,
+    // The summary arrives while the phone is on a desk, and waking somebody
+    // for it is the fastest way to have it switched off.
     presentSound: this != UnifyChannel.summary,
     // No badge. The count means nothing here — a reminder is read and gone,
     // and a red dot that never clears is what makes students switch an app's

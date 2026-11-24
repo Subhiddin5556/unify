@@ -25,6 +25,7 @@ import '../shared/day_timeline.dart';
 import '../shared/offline_note.dart';
 import '../shared/resync.dart';
 import '../shared/update_card.dart';
+import '../stories/stories_row.dart';
 
 /// What's now, what's next, and what the rest of today looks like.
 class TodayScreen extends ConsumerWidget {
@@ -58,6 +59,11 @@ class TodayScreen extends ConsumerWidget {
         trailing: context_.value == null ? null : const SizedBox.shrink(),
         slivers: <Widget>[
           URefreshControl(onRefresh: () => resync(ref)),
+          // Above the feed and outside its side padding, so the row can run
+          // off the right edge the way a scrolling row should. It collapses
+          // to nothing when there is no story and no right to post one, and
+          // then this line costs the screen zero pixels.
+          const SliverToBoxAdapter(child: StoriesRow()),
           switch (context_) {
             AsyncData<StudentContext?>(value: final StudentContext? data) =>
               data == null

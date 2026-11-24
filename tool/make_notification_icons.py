@@ -53,27 +53,36 @@ def draw(size: int) -> Image.Image:
     def y(value: float) -> float:
         return ((value - mark.ORIGIN[1]) * scale + pad) * big
 
-    width = max(1, round(mark.STROKE * scale * big))
-    radius = mark.BOWL_RADIUS * scale * big
-    centre = (x(mark.LEFT + mark.BOWL_RADIUS), y(mark.BOWL_TOP))
     white = (255, 255, 255, 255)
 
-    # The two uprights, flat-topped, as strokeLineCap="butt" draws them.
-    for arm in (mark.LEFT, mark.RIGHT):
-        pen.line([(x(arm), y(mark.TOP)), (x(arm), centre[1])], fill=white, width=width)
-    # The bowl. Pillow draws an arc's width *inwards* from the box it is given,
-    # while a stroke is centred on its path — so the box is the outer edge of
-    # the stroke, not the path. Without the half-width the bowl comes out fat
-    # enough to close over its own counter, which is what it did.
-    outer = radius + width / 2
-    pen.arc(
-        [centre[0] - outer, centre[1] - outer,
-         centre[0] + outer, centre[1] + outer],
-        start=0,
-        end=180,
-        fill=white,
-        width=width,
-    )
+    # The mono mark: the arc, and the dot sitting on it. The horizon is left
+    # out — see mark.elements — because three shapes at ten pixels across is
+    # a smudge.
+    for element in mark.elements(mono=True):
+        if element["kind"] == "arc":
+            cx, cy = element["centre"]
+            width = max(1, round(element["stroke"] * scale * big))
+            radius = element["radius"] * scale * big
+            # Pillow draws an arc's width *inwards* from the box it is given,
+            # while a stroke is centred on its path — so the box has to be the
+            # outer edge of the stroke, not the path.
+            outer = radius + width / 2
+            centre = (x(cx), y(cy))
+            pen.arc(
+                [centre[0] - outer, centre[1] - outer,
+                 centre[0] + outer, centre[1] + outer],
+                start=180,
+                end=360,
+                fill=white,
+                width=width,
+            )
+        else:
+            cx, cy = element["centre"]
+            r = element["radius"] * scale * big
+            pen.ellipse(
+                [x(cx) - r, y(cy) - r, x(cx) + r, y(cy) + r],
+                fill=white,
+            )
 
     return image.resize((size, size), Image.LANCZOS)
 

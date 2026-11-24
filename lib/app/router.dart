@@ -74,11 +74,20 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
         return Routes.home;
       }
 
+      // While `sessionProvider` is still reading the keystore there is no
+      // verdict, and returning null here let the first frame through to
+      // whatever `initialLocation` says — the timetable. A student who was not
+      // signed in saw it for a moment and was then sent to sign-in, so the app
+      // looked like it had let them in and taken it back.
+      //
+      // `signedInAtLaunch` is the same question, answered in `bootstrap()`
+      // before the first frame exists. The provider still decides the moment
+      // it resolves, and it is the only thing consulted after that: signing
+      // out sets its state directly, with no loading in between.
       final AsyncValue<Session> session = ref.read(sessionProvider);
-      if (session.isLoading) {
-        return null;
-      }
-      final bool signedIn = session.value?.isSignedIn ?? false;
+      final bool signedIn = session.isLoading
+          ? ref.read(servicesProvider).signedInAtLaunch
+          : session.value?.isSignedIn ?? false;
       final String at = state.matchedLocation;
       final bool signingIn = at.startsWith(Routes.signIn);
 

@@ -85,6 +85,126 @@ abstract final class UnifyConfig {
   static String get versionLabel =>
       buildNumber.isEmpty ? version : '$version ($buildNumber)';
 
+  /// Where **Terms of Service** and **Privacy Policy** under the Sign in
+  /// button go.
+  ///
+  /// One page for both until there are two: the same URL is handed to each
+  /// link, which is what the review checklist asks for and is honest — a
+  /// *Terms* link that 404s is worse than one that lands on the policy.
+  ///
+  /// **This is the second host in `lib/`, and it is not free.** The privacy
+  /// policy tells students, and Google Play's Data safety form, that
+  /// `portal.dii.tj` is the only host Unify connects to;
+  /// `test/domain/privacy_claims_test.dart` greps every URL out of `lib/` and
+  /// fails when a second one appears. It is allowed there now, by name and
+  /// with a reason — a document a student taps to read, fetched by the
+  /// system's own browser on that tap, never by Unify and never with anything
+  /// of theirs attached — and `privacySendsBody` says so in as many words.
+  /// Nothing else gets the same exemption without the same paragraph.
+  /// Where the stories server lives, or empty when there isn't one.
+  ///
+  /// **Empty by default, and that is the whole design.** Stories are a
+  /// separate service on separate hardware; the app has to be told where it
+  /// is before it will talk to one at all. A build made without this
+  /// `--dart-define` has no story row, no second host, and behaves exactly as
+  /// the app did before stories existed.
+  ///
+  /// It is a define rather than a constant so that the address of a private
+  /// server never lands in this repository.
+  /// `test/domain/privacy_claims_test.dart` checks that this default stays
+  /// empty, because the day somebody types a hostname here is the day the
+  /// privacy policy quietly stops being true.
+  ///
+  /// Three addresses all mean "the laptop running the server", depending on
+  /// where the app is: `http://localhost:8080` from an iOS simulator,
+  /// `http://10.0.2.2:8080` from an Android emulator, and that laptop's own
+  /// LAN address from a real phone on the same Wi-Fi.
+  static const String storiesBaseUrl = String.fromEnvironment(
+    'STORIES_BASE_URL',
+  );
+
+  /// Student codes that see the story composer whatever the server says.
+  ///
+  /// **This decides what is on screen and nothing else.** Publishing is
+  /// allowed or refused by the stories server, on the code the portal
+  /// vouched for, and it has its own `SUPERADMIN_CODES` — so a code added
+  /// here that the server does not know gets a Publish button and a 403 when
+  /// it is tapped. Keep the two lists the same.
+  ///
+  /// It exists so the composer still appears when the server is slow, has
+  /// just restarted, or has not answered yet, rather than the one person who
+  /// needs to post being unable to find the button. It grants nothing: an
+  /// APK is readable, these codes are not secret, and anybody who added
+  /// their own would get the button and the same 403.
+  static const List<String> superadminCodes = <String>['26070012', '260311026'];
+
+  /// Whether [code] is one of them, compared the way the server compares.
+  static bool isSuperadminCode(String? code) {
+    final String trimmed = (code ?? '').trim().toLowerCase();
+    return trimmed.isNotEmpty && superadminCodes.contains(trimmed);
+  }
+
+  /// Whether this build knows about a stories server at all.
+  static bool get storiesEnabled => storiesBaseUrl.trim().isNotEmpty;
+
+  /// The published privacy policy. Play's User Data policy asks for this one
+  /// in the Play Console *and* inside the app, of every app, including one
+  /// that collects nothing.
+  static const String legalUrl =
+      'https://invalidregistereduser.github.io/unify-app/';
+
+  /// The published terms of use.
+  ///
+  /// A second page, as of 24 November 2026. Both links used to land here on
+  /// [legalUrl] because there was only one page, which meant "Terms of use"
+  /// opened a privacy policy — a link that lies is worse than a link that is
+  /// missing.
+  static const String termsUrl =
+      'https://invalidregistereduser.github.io/terms-use/';
+
+  /// Whether a link out of the app opens inside it.
+  ///
+  /// `in_app` is an `SFSafariViewController` on iOS and a Chrome Custom Tab on
+  /// Android — the student stays in Unify, and still sees the address bar the
+  /// policy screen's reasoning depends on. `external` hands the URL to the
+  /// phone's own browser instead, which is what every other link in the app
+  /// has always done.
+  ///
+  /// A string rather than a `bool` because that is what the build passes:
+  /// `--dart-define=LINK_OPEN_MODE=external`. Anything that is not exactly
+  /// `external` reads as `in_app`, so a typo in a build script cannot quietly
+  /// send a student out of the app.
+  static const String linkOpenMode = String.fromEnvironment(
+    'LINK_OPEN_MODE',
+    defaultValue: 'in_app',
+  );
+
+  /// [linkOpenMode], decided.
+  static bool get opensLinksInApp => linkOpenMode != 'external';
+
+  /// Whether **Contact developer** is shown at all.
+  ///
+  /// Built, and off. The row works — `contactDeveloper` opens the phone's own
+  /// mail app with the address, a subject and the build already in it — but it
+  /// is not on screen anywhere while this is false, which is the state the
+  /// first store submission goes out in. `test/widget/contact_hidden_test.dart`
+  /// holds the flag to that, by walking the whole of Profile looking for the
+  /// row: a flag is only off until somebody adds a second call site that does
+  /// not read it.
+  ///
+  /// `CONTACT_DEVELOPER_ENABLED` in the review checklist. Named for Dart here
+  /// rather than for the checklist, because `flutter_lints`'
+  /// `constant_identifier_names` rules the shouting version out.
+  static const bool contactDeveloperEnabled = false;
+
+  /// Where a student's message goes when [contactDeveloperEnabled] is true.
+  ///
+  /// `CONTACT_EMAIL` in the review checklist, which asks for a placeholder.
+  /// This is the address that was already committed and already tested, kept
+  /// because a placeholder here is a `mailto:` to nobody the day the flag is
+  /// turned on. **Change it, or confirm it, before that day.**
+  static const String contactEmail = 'barotovotabek2008@gmail.com';
+
   /// [versionLabel] and when it was built: "1.2.0 (6) · 29 Oct 21:04".
   static String get buildLabel =>
       buildStamp.isEmpty ? versionLabel : '$versionLabel · $buildStamp';

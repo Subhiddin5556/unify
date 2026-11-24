@@ -19,6 +19,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "brand/preview.png"
 
 GLOW_DEFS, GLOW_RECTS = mark.glow_svg()
+# The `#icon` symbol below is 1024 master units square - the glow rect, the
+# clip paths and `icon_at`'s scale all assume it - so the mark has to be
+# drawn in master coordinates. The default pad of 0 puts it in the corner.
+MARK_SVG = mark.mark_svg(scale=1.0, pad=mark.ORIGIN[0])
 
 SIZES = [192, 96, 48, 24]
 MASK_SIZE = 140
@@ -89,9 +93,7 @@ def build() -> str:
 
     <g id="icon">
       {GLOW_RECTS}
-      <path d="{mark.PATH}"
-            fill="none" stroke="{mark.MARK_COLOUR}" stroke-width="{mark.STROKE:g}"
-            stroke-linecap="butt" stroke-linejoin="round"/>
+      {MARK_SVG}
     </g>
 
     <clipPath id="mCircle" clipPathUnits="userSpaceOnUse">

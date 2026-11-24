@@ -107,3 +107,60 @@ jobs:
           path: build/app/outputs/flutter-apk/app-debug.apk
           retention-days: 7
           if-no-files-found: error
+
+  ios:
+    name: Build the iOS app
+    runs-on: macos-latest
+    timeout-minutes: 45
+    needs: check
+    # A macOS minute bills as ten Linux minutes, so this deliberately does not
+    # run on every pull request. It runs on main, and by hand from the Actions
+    # tab whenever something iOS-shaped has changed — which, with no Mac in the
+    # house, is the only way the iOS side gets compiled at all.
+    if: github.event_name != 'pull_request'
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - run: flutter pub get
+
+      # No step writes `env/portal.json` here, unlike the Android job above:
+      # that file is COMMITTED, on purpose, and `.gitignore` says why at
+      # length. Overwriting it would drop STORIES_BASE_URL and build against a
+      # key that is already in the checkout. The Android job's comment about
+      # env/ being gitignored is simply out of date.
+
+      - name: Device build, unsigned
+        # `--no-codesign` is what makes this possible with no Apple account at
+        # all: everything short of signing still happens. CocoaPods resolves
+        # and installs, Xcode compiles every plugin's Objective-C and Swift,
+        # the asset catalogue is validated, Info.plist is merged and the
+        # deployment target is checked against every pod.
+        #
+        # Those are exactly the failures that a change written on Linux can
+        # introduce without anybody noticing. What this cannot tell you is
+        # whether a story looks right around a Dynamic Island.
+        run: flutter build ios --debug --no-codesign --dart-define-from-file=env/portal.json
+
+      - name: Simulator build
+        # A different architecture and a different set of frameworks from the
+        # device build, and the only one of the two that a simulator can run.
+        run: flutter build ios --simulator --debug --dart-define-from-file=env/portal.json
+
+      - name: Resolved pod versions
+        # `ios/Podfile.lock` cannot be generated without a Mac, so CI hands it
+        # back. Commit the artefact to pin the pod versions every later build
+        # uses; without it each build resolves afresh and can pick up a new
+        # patch release of a plugin on its own.
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-podfile-lock
+          path: ios/Podfile.lock
+          retention-days: 14
+          if-no-files-found: warn

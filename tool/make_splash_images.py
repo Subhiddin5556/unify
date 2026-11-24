@@ -45,19 +45,14 @@ def wrapper_svg(canvas: int, mark_px: float) -> str:
     """An SVG that places the mark, at `mark_px` across, centred on `canvas`."""
     scale = mark_px / mark.MARK_BOX
     offset = (canvas - mark_px) / 2.0
-    # Place the mark box's top-left corner at `offset`, then draw in master
-    # units. The white mark on nothing, standing in the same light the sign-in
-    # screen draws around it: launch, sign in and the app itself are then one
-    # continuous thing rather than a black-and-white logo in front of a
-    # coloured app.
+    # `mark_svg` already maps master coordinates through ORIGIN and the scale,
+    # so this hands it the layout and wraps nothing around the result. It used
+    # to translate by -ORIGIN here as well, which subtracted it twice and threw
+    # the mark off the top-left corner of the canvas: the splash screen was a
+    # blank square with a sliver of the amber dot in the corner.
     return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{canvas}" height="{canvas}"
      viewBox="0 0 {canvas} {canvas}">
-  <g transform="translate({offset},{offset}) scale({scale}) \
-translate({-mark.ORIGIN[0]},{-mark.ORIGIN[1]})">
-    <path d="{mark.PATH}"
-          fill="none" stroke="{mark.MARK_COLOUR}" stroke-width="{mark.STROKE:g}"
-          stroke-linecap="butt" stroke-linejoin="round"/>
-  </g>
+  {mark.mark_svg(scale=scale, pad=offset)}
 </svg>
 """
 

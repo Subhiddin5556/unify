@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+	The widget extension's privacy manifest.
+
+	An app extension is its own bundle, so it gets its own — and this one has
+	a required-reason API of its own to declare: `UnifySchedule.load` reads the
+	week out of the App Group's `UserDefaults`, which is the only way a process
+	with a separate container can see what the app published.
+
+	Everything else is empty for the same reasons `ios/Runner/PrivacyInfo.xcprivacy`
+	gives at length. The extension makes no network request of any kind: it
+	draws what it is given and does its own clock arithmetic.
+-->
+<plist version="1.0">
+<dict>
+	<key>NSPrivacyTracking</key>
+	<false/>
+	<key>NSPrivacyTrackingDomains</key>
+	<array/>
+	<key>NSPrivacyCollectedDataTypes</key>
+	<array/>
+	<key>NSPrivacyAccessedAPITypes</key>
+	<array>
+		<dict>
+			<key>NSPrivacyAccessedAPIType</key>
+			<string>NSPrivacyAccessedAPICategoryUserDefaults</string>
+			<key>NSPrivacyAccessedAPITypeReasons</key>
+			<array>
+				<!-- Reading data from an App Group this bundle is a member of.
+				     `group.com.application.unify`, the same string as in
+				     `UnifyWidget.entitlements` and `WidgetBridge.appGroupId`. -->
+				<string>CA92.1</string>
+			</array>
+		</dict>
+	</array>
+</dict>
+</plist>

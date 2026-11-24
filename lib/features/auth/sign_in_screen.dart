@@ -17,6 +17,7 @@ import '../../design/squircle.dart';
 import '../../design/tokens.dart';
 import '../../design/typography.dart';
 import '../../l10n/app_localizations.dart';
+import 'consent_line.dart';
 
 /// The way in.
 ///
@@ -348,17 +349,12 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         Text(l10n.signInTitle, style: UText.title2),
-        // Which account to use is worth saying once, before they start typing.
-        // Once the keyboard is up they are past needing it, and on a 360×640
-        // phone with a tall keyboard it is the difference between the button
-        // being on screen and being scrolled off it.
-        if (!keyboardUp) ...<Widget>[
-          const SizedBox(height: USpace.s8),
-          Text(
-            l10n.signInSubtitle,
-            style: UText.subheadline.copyWith(color: UColor.textSecondary),
-          ),
-        ],
+        // Nothing under the heading any more. It used to name the account to
+        // use — "the same username and password as the student portal" — which
+        // is true, and is the sentence App Review reads as an app asking for
+        // somebody else's credentials. The fields are labelled Username and
+        // Password and the app has no account of its own, so there is nothing
+        // left for a subtitle to clear up.
         SizedBox(height: keyboardUp ? USpace.s16 : USpace.s24),
         // `enabled` is deliberately left alone. Disabling these two for the
         // length of the request is what used to strand the keyboard — see
@@ -417,6 +413,11 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
           // leaves somebody who has missed a field with nothing to go on.
           onPressed: _busy ? null : _submit,
         ),
+        // Under the button, because the button is what agrees to it. See
+        // [SignInConsent]: no checkbox, and the two links are blue and
+        // underlined.
+        const SizedBox(height: USpace.s16),
+        const SignInConsent(),
       ],
     ),
   );

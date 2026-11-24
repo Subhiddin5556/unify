@@ -110,38 +110,6 @@ class LEn extends L {
   String get privacyOpen => 'Privacy policy';
 
   @override
-  String get privacyTitle => 'Privacy';
-
-  @override
-  String get privacyLead =>
-      'Unify has no account and no server of its own. The university\'s portal is the only thing it talks to, and everything it learns about you stays on this phone.';
-
-  @override
-  String get privacyKeepsTitle => 'What it keeps';
-
-  @override
-  String get privacyKeepsBody =>
-      'Your name, student ID, group and speciality; your timetable, your attendance record and your photo — all as the portal sent them, cached so the app works without a signal. The portal\'s sign-in token is kept in the phone\'s own keystore, and your password is kept there too, but only for as long as you leave “Stay signed in” on. Your reminder settings are kept as well.';
-
-  @override
-  String get privacySendsTitle => 'Where it goes';
-
-  @override
-  String get privacySendsBody =>
-      'Nowhere. The only connection Unify makes is to portal.dii.tj, over HTTPS, with your own login — the same request the portal\'s website makes. There is no analytics, no advertising and no crash reporting in this app, no third-party service of any kind, and no server belonging to Unify. Nothing about you is shared with anybody.';
-
-  @override
-  String get privacyDeleteTitle => 'Deleting it';
-
-  @override
-  String get privacyDeleteBody =>
-      '“Sign out” deletes all of it at once — the token, the password, the cached semester and the photo. None of it is included in Android\'s cloud backup or in a phone-to-phone transfer, so uninstalling Unify removes it too.';
-
-  @override
-  String get privacyContact =>
-      'Your records belong to the university, not to Unify. To have something in them corrected — a wrong group, a missing mark — ask the registrar: Unify only shows what portal.dii.tj sends it.';
-
-  @override
   String get searchHint => 'Subject, teacher or room';
 
   @override
@@ -325,9 +293,6 @@ class LEn extends L {
   String get settingsContact => 'Contact developer';
 
   @override
-  String get contactSubject => 'Unify feedback';
-
-  @override
   String contactBody(String version, String platform) {
     return 'Hi,\n\n\n—\nUnify $version · $platform';
   }
@@ -474,10 +439,6 @@ class LEn extends L {
   String get signInTitle => 'Sign in';
 
   @override
-  String get signInSubtitle =>
-      'Use the same username and password as the student portal.';
-
-  @override
   String get signInUsername => 'Username';
 
   @override
@@ -518,6 +479,21 @@ class LEn extends L {
 
   @override
   String get signInHidePassword => 'Hide password';
+
+  @override
+  String signInConsent(String terms, String privacy) {
+    return 'By continuing, you agree to our $terms and $privacy.';
+  }
+
+  @override
+  String get signInTermsLink => 'Terms of Service';
+
+  @override
+  String get signInPrivacyLink => 'Privacy Policy';
+
+  @override
+  String get signInLegalFailed =>
+      'Couldn’t open the page. Check your connection and try again.';
 
   @override
   String get signInStaySignedIn => 'Stay signed in';
@@ -855,4 +831,97 @@ class LEn extends L {
 
   @override
   String get updateLater => 'Later';
+
+  @override
+  String get storiesTitle => 'Stories';
+
+  @override
+  String get storiesAdd => 'Add';
+
+  @override
+  String get storiesNew => 'New story';
+
+  @override
+  String storiesPostingAs(String name) {
+    return 'Posting as $name';
+  }
+
+  @override
+  String get storiesAddPhoto => 'Add a photo';
+
+  @override
+  String get storiesChangePhoto => 'Change photo';
+
+  @override
+  String get storiesRemovePhoto => 'Remove photo';
+
+  @override
+  String get storiesTextHint => 'Say something';
+
+  @override
+  String get storiesVisibleFor => 'VISIBLE FOR';
+
+  @override
+  String storiesHours(int count) {
+    return '${count}h';
+  }
+
+  @override
+  String storiesDisappearsAt(String time) {
+    return 'Disappears at $time';
+  }
+
+  @override
+  String get storiesPublish => 'Publish';
+
+  @override
+  String get storiesPublished => 'Story published';
+
+  @override
+  String get storiesNeedSomething =>
+      'A story needs a photo, some text, or both.';
+
+  @override
+  String get storiesPublishFailed => 'The story could not be published.';
+
+  @override
+  String storiesRemaining(String time) {
+    return 'Disappears in $time';
+  }
+
+  @override
+  String get storiesRemainingSoon => 'Disappears in under a minute';
+
+  @override
+  String get storiesClose => 'Close stories';
+
+  @override
+  String get storiesPrevious => 'Previous story';
+
+  @override
+  String get storiesNext => 'Next story';
+
+  @override
+  String get storiesTakeDown => 'Take down';
+
+  @override
+  String get storiesTakenDown => 'Story taken down';
+
+  @override
+  String get storiesTakeDownFailed => 'The story could not be taken down.';
+
+  @override
+  String get storiesPhotoFailed => 'That photo could not be opened.';
+
+  @override
+  String get storiesTextSize => 'Text size';
+
+  @override
+  String get storiesTextColour => 'Text colour';
+
+  @override
+  String get storiesTextFont => 'Text style';
+
+  @override
+  String get termsOpen => 'Terms of Use';
 }

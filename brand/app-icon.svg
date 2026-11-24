@@ -1,17 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
-  <!-- Unify app icon - "The ambient U".
-       A white U with flat-cut terminals standing in the glow that sits behind the
-       Today header: amber (now) over one shoulder, blue (next) under the other. The
-       two colours are the light the letter stands in rather than the letter itself,
-       which is what keeps the mark clean at 48px. Regenerate everything else from
-       this: tool/make_android_icons.py, make_splash_images.py, make_preview.py. -->
-  <defs>
-    <radialGradient id="glow0" cx="250" cy="250" r="640" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFB547" stop-opacity="0.6"/><stop offset="1" stop-color="#FFB547" stop-opacity="0"/></radialGradient>
-    <radialGradient id="glow1" cx="800" cy="820" r="640" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#5CB8FF" stop-opacity="0.55"/><stop offset="1" stop-color="#5CB8FF" stop-opacity="0"/></radialGradient>
-  </defs>
+  <!-- Generated from tool/mark.py - the day arc on flat black. The sun's path
+       over a horizon, with the amber dot where you are in the day. The dot is
+       the only colour on the icon. -->
   <rect width="1024" height="1024" fill="#000000"/>
-  <rect width="1024" height="1024" fill="url(#glow0)"/>
-  <rect width="1024" height="1024" fill="url(#glow1)"/>
-  <path d="M332 270 V530 A180 180 0 0 0 692 530 V270"
-        fill="none" stroke="#FFFFFF" stroke-width="112" stroke-linecap="butt" stroke-linejoin="round"/>
+  <path d="M240,668 L784,668" fill="none" stroke="#FFFFFF" stroke-width="32" stroke-linecap="round" opacity="0.22"/>
+  <path d="M283,576 A229,229 0 0 1 741,576" fill="none" stroke="#FFFFFF" stroke-width="30" stroke-linecap="round" opacity="0.38"/>
+  <path d="M559.704,382.649 a75,75 0 1 0 150,0 a75,75 0 1 0 -150,0 Z" fill="#FFB547"/>
 </svg>

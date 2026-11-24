@@ -16,6 +16,7 @@ class UnifyServices {
     required this.credentials,
     required this.photos,
     required this.api,
+    this.signedInAtLaunch = false,
   });
 
   final TimetableCache cache;
@@ -30,6 +31,21 @@ class UnifyServices {
   /// fails the way an unreachable portal does, which is what the sign-in
   /// screen already knows how to say.
   final PortalApi api;
+
+  /// Whether the keystore already held a session when the app started.
+  ///
+  /// `sessionProvider` is the authority on this and stays so — but it answers
+  /// asynchronously, and for the frame or two before it does there is no
+  /// verdict at all. The router used to let that frame through, which meant a
+  /// student who was not signed in got the timetable for a moment and then
+  /// the sign-in screen: the app looked like it had let them in and changed
+  /// its mind.
+  ///
+  /// So the same question is asked once here, where the native splash is
+  /// still covering the screen, and the router reads this until the provider
+  /// has a real answer. False if the read failed: sign-in is the screen that
+  /// knows how to recover, and the provider will correct it either way.
+  final bool signedInAtLaunch;
 }
 
 /// Starts everything the app needs, and never throws because the portal is
@@ -51,14 +67,24 @@ Future<UnifyServices> bootstrap() async {
 
   final TimetableCache cache = await HiveTimetableCache.open();
 
+  // Before the first frame, not during it. See [UnifyServices.signedInAtLaunch].
+  final PortalCredentials credentials = KeystorePortalCredentials();
+  bool signedInAtLaunch;
+  try {
+    signedInAtLaunch = await credentials.read() != null;
+  } on Object {
+    signedInAtLaunch = false;
+  }
+
   // Rolls the seven-day reminder window forward for a student who has not
   // opened the app in a while.
   await startBackgroundSync();
 
   return UnifyServices(
     cache: cache,
-    credentials: KeystorePortalCredentials(),
+    credentials: credentials,
     photos: FilePhotoCache(),
     api: PortalApi(PortalClient()),
+    signedInAtLaunch: signedInAtLaunch,
   );
 }

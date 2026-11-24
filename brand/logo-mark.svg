@@ -1,6 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
-  <!-- The mark alone, on nothing: the U in white, for the splash screen and
-       anywhere the glow is supplied by what is behind it. -->
-  <path d="M332 270 V530 A180 180 0 0 0 692 530 V270"
-        fill="none" stroke="#FFFFFF" stroke-width="112" stroke-linecap="butt" stroke-linejoin="round"/>
+  <!-- Generated from tool/mark.py - the mark alone, on nothing, for the splash
+       screen and anywhere the background is supplied by what is behind it. -->
+  <path d="M240,668 L784,668" fill="none" stroke="#FFFFFF" stroke-width="32" stroke-linecap="round" opacity="0.22"/>
+  <path d="M283,576 A229,229 0 0 1 741,576" fill="none" stroke="#FFFFFF" stroke-width="30" stroke-linecap="round" opacity="0.38"/>
+  <path d="M559.704,382.649 a75,75 0 1 0 150,0 a75,75 0 1 0 -150,0 Z" fill="#FFB547"/>
 </svg>

@@ -14,7 +14,20 @@ import '../../l10n/app_localizations.dart';
 /// which already knows the student's address, already has a drafts folder, and
 /// is the one place a reply can arrive. Unify sends nothing itself and keeps no
 /// copy, which is the same promise `PrivacyScreen` makes about everything else.
-const String kDeveloperEmail = 'barotovotabek2008@gmail.com';
+///
+/// It lives in [UnifyConfig] now, beside the flag that decides whether any of
+/// this is reachable at all: the review checklist calls the two of them
+/// `CONTACT_EMAIL` and `CONTACT_DEVELOPER_ENABLED`, and a flag in one file with
+/// the address it gates in another is how one of them gets changed alone.
+const String kDeveloperEmail = UnifyConfig.contactEmail;
+
+/// Whether the row exists on screen. See [UnifyConfig.contactDeveloperEnabled].
+///
+/// **False, so nothing shows it.** Everything below still works; there is
+/// simply nowhere to tap. `NotificationSettings` is the one screen that had
+/// the row, and `test/widget/contact_hidden_test.dart` is what keeps a second
+/// one from appearing without the flag being read.
+const bool kContactDeveloperEnabled = UnifyConfig.contactDeveloperEnabled;
 
 /// The `mailto:` a tap on **Contact developer** opens.
 ///
@@ -35,6 +48,20 @@ Uri contactDeveloperUri({required String subject, required String body}) =>
       '?subject=${Uri.encodeComponent(subject)}'
       '&body=${Uri.encodeComponent(body)}',
     );
+
+/// `Unify 1.2.0` — the app's own name and version, read rather than written.
+///
+/// Both come from the app's configuration: the name from the ARB, which is
+/// where `CFBundleDisplayName` and `android:label` are kept in step with what
+/// a student reads, and the version from [UnifyConfig], which `build.sh` fills
+/// in from `pubspec.yaml`. A hand-written subject is a subject that still says
+/// 1.1.0 three releases later, and the version is the one thing in a bug
+/// report nobody thinks to include.
+///
+/// Not translated and not a sentence: a subject line is read in a list, and
+/// what makes it useful there is the build it came from.
+@visibleForTesting
+String contactSubject(L l10n) => '${l10n.appName} ${UnifyConfig.version}';
 
 /// `iOS`, `Android` — the platform's own name, which is not translated.
 ///
@@ -63,7 +90,7 @@ String _platformName() => switch (defaultTargetPlatform) {
 Future<void> contactDeveloper(BuildContext context) async {
   final L l10n = L.of(context);
   final Uri uri = contactDeveloperUri(
-    subject: l10n.contactSubject,
+    subject: contactSubject(l10n),
     body: l10n.contactBody(UnifyConfig.versionLabel, _platformName()),
   );
 

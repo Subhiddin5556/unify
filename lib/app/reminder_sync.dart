@@ -180,9 +180,13 @@ class _ReminderSyncState extends ConsumerState<ReminderSync>
     // the home screen widgets are re-fed after every
     // sync, with the week ahead rather than with a rendering of this minute.
     // The minute is theirs to keep — see `WidgetBridge`.
-    await const WidgetBridge().publish(
-      widgetSnapshotFor(data: data.data, now: now, l10n: l10n, locale: locale),
+    final WidgetSnapshot snapshot = widgetSnapshotFor(
+      data: data.data,
+      now: now,
+      l10n: l10n,
+      locale: locale,
     );
+    await const WidgetBridge().publish(snapshot);
 
     await _tellAboutChanges(data.changes, l10n);
   }

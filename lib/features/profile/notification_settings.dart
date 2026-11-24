@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/config.dart';
+import '../../app/links.dart';
 import '../../app/providers.dart';
 import '../../data/notification_preferences.dart';
 import '../../design/components/buttons.dart';
@@ -17,7 +18,6 @@ import '../../domain/models.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services/notifications/notification_service.dart';
 import 'contact_developer.dart';
-import 'privacy_screen.dart';
 
 /// What the student has asked to be told, and when — plus the build they are
 /// running.
@@ -120,29 +120,42 @@ class NotificationSettings extends ConsumerWidget {
             // was a bug nobody heard about. It opens the phone's own mail app
             // with the address, a subject and the build already filled in —
             // see `contactDeveloper`.
-            UListRow(
-              label: l10n.settingsContact,
-              icon: UIcons.send,
-              // The chevron means "another screen in this app". This leaves
-              // for the mail app, which is what `openExternal` says on every
-              // other row in Unify that does the same thing.
-              showChevron: false,
-              trailing: const Icon(
-                UIcons.openExternal,
-                size: 16,
-                color: UColor.textTertiary,
+            //
+            // **Built, and not shown.** `kContactDeveloperEnabled` is false,
+            // so this is the one place in the app that knows the row exists
+            // and the row is nowhere on screen. Everything behind it works;
+            // turning the flag on is the whole of putting it back.
+            if (kContactDeveloperEnabled)
+              UListRow(
+                label: l10n.settingsContact,
+                icon: UIcons.send,
+                // The chevron means "another screen in this app". This leaves
+                // for the mail app, which is what `openExternal` says on every
+                // other row in Unify that does the same thing.
+                showChevron: false,
+                trailing: const Icon(
+                  UIcons.openExternal,
+                  size: 16,
+                  color: UColor.textTertiary,
+                ),
+                onTap: () => contactDeveloper(context),
               ),
-              onTap: () => contactDeveloper(context),
-            ),
-            // Google Play's User Data policy asks for a privacy policy in the
-            // Play Console *and* "within the app itself", of every app,
-            // including one that collects nothing. This row is that second
-            // half, and it was missing. See `PrivacyScreen` for why it is the
-            // policy itself rather than a link out to a page.
+            // Google Play's User Data policy asks for a privacy policy in
+            // the Play Console *and* "within the app itself", of every app,
+            // including one that collects nothing. These two rows are that
+            // second half. They open the published documents rather than
+            // carrying a copy: one page to keep current instead of two, and
+            // the student sees an address bar, which is the thing that makes
+            // a policy checkable.
             UListRow(
               label: l10n.privacyOpen,
               icon: UIcons.privacy,
-              onTap: () => openPrivacy(context),
+              onTap: () => _openLegal(context, ref, UnifyConfig.legalUrl),
+            ),
+            UListRow(
+              label: l10n.termsOpen,
+              icon: UIcons.privacy,
+              onTap: () => _openLegal(context, ref, UnifyConfig.termsUrl),
             ),
             UListRow(
               label: 'Unify',
@@ -329,4 +342,16 @@ class _ChoiceList<T> extends StatelessWidget {
       ],
     ),
   );
+}
+
+/// Opens one of the two published documents.
+///
+/// [LinkOpener] decides whether that is an in-app browser or the phone's own,
+/// from `LINK_OPEN_MODE`.
+Future<void> _openLegal(BuildContext context, WidgetRef ref, String url) async {
+  final L l10n = L.of(context);
+  final bool opened = await ref.read(linkOpenerProvider).open(Uri.parse(url));
+  if (!opened && context.mounted) {
+    showUToast(context, l10n.signInLegalFailed, isError: true);
+  }
 }

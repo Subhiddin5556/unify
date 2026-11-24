@@ -14,6 +14,12 @@
 #   ./build.sh test       analyze and run the tests
 #   ./build.sh doctor     only check the requirements, build nothing
 #
+# Stories are off unless this machine says where the server is:
+#
+#   STORIES_BASE_URL=https://stories.example.tj ./build.sh bundle
+#
+# Without it the app has no story row and talks to no host but the portal.
+#
 # The build number in pubspec.yaml moves for `bundle` and `ios` only -- the two
 # things a store takes -- so it counts releases rather than builds. Testing on a
 # phone costs nothing. The version itself -- the 1.2.0 -- is yours to change.
@@ -365,6 +371,28 @@ BUILD_DEFINES=(
   "--dart-define=UNIFY_BUILD=$BUILD_STAMP"
 )
 
+# Stories: where the stories server lives.
+#
+# Normally this comes from `STORIES_BASE_URL` in env/portal.json, so a plain
+# `./build.sh bundle` ships the feature switched on and every build agrees
+# about the address. The environment overrides it for a one-off:
+#
+#   STORIES_BASE_URL=http://10.0.2.2:8080 ./build.sh run
+#
+# Empty in both places means the app has no story row and talks to no host but
+# the portal — which is exactly what every build shipped before stories
+# existed, and what a fresh clone still does.
+STORIES_URL="${STORIES_BASE_URL:-}"
+if [[ -n "$STORIES_URL" ]]; then
+  BUILD_DEFINES+=("--dart-define=STORIES_BASE_URL=$STORIES_URL")
+elif [[ -f 'env/portal.json' ]]; then
+  STORIES_URL="$(
+    python3 -c "import json,sys;print(json.load(open('env/portal.json')).get('STORIES_BASE_URL',''))" \
+      2>/dev/null || true
+  )"
+fi
+readonly STORIES_URL
+
 # Nothing clears `build/`, so an APK an earlier build left there outlives it,
 # and a file from last week looks exactly like one from a minute ago. This
 # marks the moment this run started, and `built` below shows only what is
@@ -404,6 +432,33 @@ ok 'translations'
 # --- what to build ------------------------------------------------------------
 
 readonly ENV_FILE='env/portal.json'
+
+# Says whether this build will carry stories, and stops a store build that
+# would carry a broken one.
+#
+# A release APK has no cleartext permission — `network_security_config` is a
+# debug-only file — so an `http://` address compiled into a store build fails
+# on every phone, silently, as "the row never appears". Better to refuse here
+# than to ship it and wonder.
+stories_report() {
+  if [[ -z "$STORIES_URL" ]]; then
+    warn 'stories: off — no STORIES_BASE_URL'
+    note 'the app ships with no story row and talks to no host but the portal'
+    note 'to turn them on, put the server address in env/portal.json'
+    return
+  fi
+  if [[ "$1" == 'store' && "$STORIES_URL" != https://* ]]; then
+    die "stories: STORIES_BASE_URL is '$STORIES_URL', which is not https.
+
+  A release build has no permission to use plain HTTP — the cleartext
+  exception is debug-only, on purpose — so this address would fail on every
+  phone and the story row would simply never appear.
+
+  Use an https:// address for a store build, or clear STORIES_BASE_URL in
+  env/portal.json to ship without stories."
+  fi
+  ok "stories: on — $STORIES_URL"
+}
 
 needs_portal() {
   if [[ ! -f "$ENV_FILE" ]]; then
@@ -775,6 +830,7 @@ case "$MODE" in
 
   run)
     needs_portal
+    stories_report test
     step 'Running on a connected phone or emulator'
     note 'sign in with a real portal student ID and password'
     flutter run --dart-define-from-file="$ENV_FILE" "${BUILD_DEFINES[@]}"
@@ -783,6 +839,7 @@ case "$MODE" in
   iphone|iphone-debug)
     needs_macos
     needs_portal
+    stories_report test
     if [[ "$MODE" == iphone-debug ]]; then
       readonly IOS_MODE=--debug
       step 'Running a debug build on a connected iPhone'
@@ -888,6 +945,7 @@ case "$MODE" in
   ios)
     needs_macos
     needs_portal
+    stories_report store
     step 'Building an iOS archive'
     note 'unsigned unless Xcode has a signing team for com.application.unify'
     # `flutter build ipa` is release by default; said out loud because the
@@ -902,6 +960,7 @@ case "$MODE" in
   xcode)
     needs_macos
     needs_portal
+    stories_report test
     step 'Opening the project in Xcode'
     # The xcconfig Xcode builds from is written by Flutter, not by Xcode: a
     # workspace opened on a fresh checkout has no FLUTTER_ROOT, no build
@@ -921,6 +980,7 @@ case "$MODE" in
 
   debug)
     needs_portal
+    stories_report test
     step 'Building a debug APK'
     flutter build apk --debug --dart-define-from-file="$ENV_FILE" "${BUILD_DEFINES[@]}"
     built
@@ -928,6 +988,7 @@ case "$MODE" in
 
   portal)
     needs_portal
+    stories_report test
     needs_release_key
     step "Building a release APK against the portal"
     flutter build apk --release --dart-define-from-file="$ENV_FILE" "${BUILD_DEFINES[@]}"
@@ -936,6 +997,7 @@ case "$MODE" in
 
   bundle)
     needs_portal
+    stories_report store
     needs_release_key
     step 'Building an AAB for Google Play'
     # `|| true` on purpose: flutter exits 1 when it cannot run apkanalyzer to
@@ -949,6 +1011,7 @@ case "$MODE" in
 
   split)
     needs_portal
+    stories_report test
     needs_release_key
     step 'Building one release APK per processor'
     note 'app-arm64-v8a-release.apk is the one almost every phone wants'

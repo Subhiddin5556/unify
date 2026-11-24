@@ -249,60 +249,6 @@ abstract class L {
   /// **'Privacy policy'**
   String get privacyOpen;
 
-  /// Title of the privacy policy screen.
-  ///
-  /// In en, this message translates to:
-  /// **'Privacy'**
-  String get privacyTitle;
-
-  /// Opening line of the privacy policy.
-  ///
-  /// In en, this message translates to:
-  /// **'Unify has no account and no server of its own. The university\'s portal is the only thing it talks to, and everything it learns about you stays on this phone.'**
-  String get privacyLead;
-
-  /// Heading: the data the app holds on the device.
-  ///
-  /// In en, this message translates to:
-  /// **'What it keeps'**
-  String get privacyKeepsTitle;
-
-  /// Body: every kind of data the app holds, and where.
-  ///
-  /// In en, this message translates to:
-  /// **'Your name, student ID, group and speciality; your timetable, your attendance record and your photo — all as the portal sent them, cached so the app works without a signal. The portal\'s sign-in token is kept in the phone\'s own keystore, and your password is kept there too, but only for as long as you leave “Stay signed in” on. Your reminder settings are kept as well.'**
-  String get privacyKeepsBody;
-
-  /// Heading: what the app transmits, and to whom.
-  ///
-  /// In en, this message translates to:
-  /// **'Where it goes'**
-  String get privacySendsTitle;
-
-  /// Body: the app transmits nothing to third parties.
-  ///
-  /// In en, this message translates to:
-  /// **'Nowhere. The only connection Unify makes is to portal.dii.tj, over HTTPS, with your own login — the same request the portal\'s website makes. There is no analytics, no advertising and no crash reporting in this app, no third-party service of any kind, and no server belonging to Unify. Nothing about you is shared with anybody.'**
-  String get privacySendsBody;
-
-  /// Heading: retention and deletion.
-  ///
-  /// In en, this message translates to:
-  /// **'Deleting it'**
-  String get privacyDeleteTitle;
-
-  /// Body: how the student deletes everything the app holds.
-  ///
-  /// In en, this message translates to:
-  /// **'“Sign out” deletes all of it at once — the token, the password, the cached semester and the photo. None of it is included in Android\'s cloud backup or in a phone-to-phone transfer, so uninstalling Unify removes it too.'**
-  String get privacyDeleteBody;
-
-  /// Footnote: the app is not the system of record, so corrections go to the university.
-  ///
-  /// In en, this message translates to:
-  /// **'Your records belong to the university, not to Unify. To have something in them corrected — a wrong group, a missing mark — ask the registrar: Unify only shows what portal.dii.tj sends it.'**
-  String get privacyContact;
-
   /// Placeholder in the search field, naming what can be found.
   ///
   /// In en, this message translates to:
@@ -585,12 +531,6 @@ abstract class L {
   /// **'Contact developer'**
   String get settingsContact;
 
-  /// Subject line of the email the Contact developer row composes. Short, because a subject is read in a list.
-  ///
-  /// In en, this message translates to:
-  /// **'Unify feedback'**
-  String get contactSubject;
-
   /// Body the mail app opens with. A greeting, room to type, and the build it was sent from — so a bug report says which version it is about without anybody having to ask.
   ///
   /// In en, this message translates to:
@@ -831,12 +771,6 @@ abstract class L {
   /// **'Sign in'**
   String get signInTitle;
 
-  /// Explains which account to use.
-  ///
-  /// In en, this message translates to:
-  /// **'Use the same username and password as the student portal.'**
-  String get signInSubtitle;
-
   /// Label for the portal username field.
   ///
   /// In en, this message translates to:
@@ -914,6 +848,30 @@ abstract class L {
   /// In en, this message translates to:
   /// **'Hide password'**
   String get signInHidePassword;
+
+  /// Line under the Sign in button. Tapping Sign in is the agreement — there is no checkbox to tick. The two placeholders are the link labels, and each is drawn in the accent colour and underlined; both go to the same page until there are two of them.
+  ///
+  /// In en, this message translates to:
+  /// **'By continuing, you agree to our {terms} and {privacy}.'**
+  String signInConsent(String terms, String privacy);
+
+  /// The first tappable half of the consent line. Its own string because it has to be found inside the formatted sentence to be made a link, and because a translation moves it.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms of Service'**
+  String get signInTermsLink;
+
+  /// The second tappable half of the consent line.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy Policy'**
+  String get signInPrivacyLink;
+
+  /// Toast when neither the in-app browser nor the phone's own browser would open the terms and privacy page. Says what to do rather than naming a launch mode.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t open the page. Check your connection and try again.'**
+  String get signInLegalFailed;
 
   /// Switch on the sign-in screen. On, the app keeps the password so it can get a fresh token when the portal expires the old one.
   ///
@@ -1430,6 +1388,174 @@ abstract class L {
   /// In en, this message translates to:
   /// **'Later'**
   String get updateLater;
+
+  /// Heading nothing shows today; kept for the screen reader announcing the row above the Today feed.
+  ///
+  /// In en, this message translates to:
+  /// **'Stories'**
+  String get storiesTitle;
+
+  /// Label under the plus tile that opens the composer. Only staff accounts ever see it.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get storiesAdd;
+
+  /// Title of the composer screen.
+  ///
+  /// In en, this message translates to:
+  /// **'New story'**
+  String get storiesNew;
+
+  /// Under the composer title, so a teacher can see which account the story will carry.
+  ///
+  /// In en, this message translates to:
+  /// **'Posting as {name}'**
+  String storiesPostingAs(String name);
+
+  /// Button on the empty photo area in the composer.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a photo'**
+  String get storiesAddPhoto;
+
+  /// Button over a photo already chosen in the composer.
+  ///
+  /// In en, this message translates to:
+  /// **'Change photo'**
+  String get storiesChangePhoto;
+
+  /// Clears the chosen photo, leaving a text-only story.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove photo'**
+  String get storiesRemovePhoto;
+
+  /// Placeholder in the composer's text field.
+  ///
+  /// In en, this message translates to:
+  /// **'Say something'**
+  String get storiesTextHint;
+
+  /// Eyebrow over the duration picker. Shown uppercase.
+  ///
+  /// In en, this message translates to:
+  /// **'VISIBLE FOR'**
+  String get storiesVisibleFor;
+
+  /// A duration choice: 1h, 3h, 6h, 12h, 24h. Shown on a small pill, so it is the short form rather than the word.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}h'**
+  String storiesHours(int count);
+
+  /// Under the duration picker in the composer, naming the clock time the story will end at.
+  ///
+  /// In en, this message translates to:
+  /// **'Disappears at {time}'**
+  String storiesDisappearsAt(String time);
+
+  /// The composer's primary button.
+  ///
+  /// In en, this message translates to:
+  /// **'Publish'**
+  String get storiesPublish;
+
+  /// Toast after a story goes up.
+  ///
+  /// In en, this message translates to:
+  /// **'Story published'**
+  String get storiesPublished;
+
+  /// Shown when Publish is tapped with nothing filled in.
+  ///
+  /// In en, this message translates to:
+  /// **'A story needs a photo, some text, or both.'**
+  String get storiesNeedSomething;
+
+  /// Fallback when the server refuses a publish without saying why.
+  ///
+  /// In en, this message translates to:
+  /// **'The story could not be published.'**
+  String get storiesPublishFailed;
+
+  /// At the foot of the full-screen viewer.
+  ///
+  /// In en, this message translates to:
+  /// **'Disappears in {time}'**
+  String storiesRemaining(String time);
+
+  /// At the foot of the viewer when there is less than a minute left, because "0m" reads as a bug.
+  ///
+  /// In en, this message translates to:
+  /// **'Disappears in under a minute'**
+  String get storiesRemainingSoon;
+
+  /// Accessibility label for the X in the viewer.
+  ///
+  /// In en, this message translates to:
+  /// **'Close stories'**
+  String get storiesClose;
+
+  /// Accessibility label for the left half of the viewer.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous story'**
+  String get storiesPrevious;
+
+  /// Accessibility label for the right half of the viewer.
+  ///
+  /// In en, this message translates to:
+  /// **'Next story'**
+  String get storiesNext;
+
+  /// Removes a story at once. Shown to its author and to a superadmin.
+  ///
+  /// In en, this message translates to:
+  /// **'Take down'**
+  String get storiesTakeDown;
+
+  /// Toast after a story is removed.
+  ///
+  /// In en, this message translates to:
+  /// **'Story taken down'**
+  String get storiesTakenDown;
+
+  /// Fallback when the server refuses a takedown.
+  ///
+  /// In en, this message translates to:
+  /// **'The story could not be taken down.'**
+  String get storiesTakeDownFailed;
+
+  /// Shown when the phone hands back something unreadable, or the picker fails.
+  ///
+  /// In en, this message translates to:
+  /// **'That photo could not be opened.'**
+  String get storiesPhotoFailed;
+
+  /// Accessibility label for the group of three size buttons.
+  ///
+  /// In en, this message translates to:
+  /// **'Text size'**
+  String get storiesTextSize;
+
+  /// Accessibility label for the group of colour swatches.
+  ///
+  /// In en, this message translates to:
+  /// **'Text colour'**
+  String get storiesTextColour;
+
+  /// Accessibility label for the group of font buttons.
+  ///
+  /// In en, this message translates to:
+  /// **'Text style'**
+  String get storiesTextFont;
+
+  /// Profile row that opens the published terms. Sits under the privacy policy row; both open the same page until there are two pages.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms of Use'**
+  String get termsOpen;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

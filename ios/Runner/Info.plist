@@ -14,6 +14,18 @@
 	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
+	<!-- NO NSPhotoLibraryUsageDescription, and no NSAppTransportSecurity.
+	
+	     Both existed for stories, which this build does not ship:
+	     STORIES_BASE_URL is empty, so the story row never appears and the
+	     composer that would open the photo picker is unreachable. An app that
+	     declares a permission it never asks for invites a question at review
+	     that has no good answer.
+	
+	     **Put both back the day stories are switched on.** Without the usage
+	     description iOS does not refuse the picker politely - it terminates the
+	     app the moment it is opened. docs/ios-bring-up.md carries the exact
+	     block and the reason; so does the stories server's SETUP.md. -->
 	<key>CFBundleName</key>
 	<string>unify</string>
 	<key>CFBundlePackageType</key>
