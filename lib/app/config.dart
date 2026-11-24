@@ -110,7 +110,7 @@ abstract final class UnifyConfig {
   /// opened a privacy policy — a link that lies is worse than a link that is
   /// missing.
   static const String termsUrl =
-      'https://invalidregistereduser.github.io/terms-use/';
+      'https://invalidregistereduser.github.io/terms-of-use/';
 
   /// Whether a link out of the app opens inside it.
   ///
