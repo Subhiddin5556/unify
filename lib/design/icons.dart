@@ -108,7 +108,7 @@ abstract final class UIcons {
     matchTextDirection: true,
   );
   static const IconData grades = IconData(
-    0xe0e6,
+    0xe150,
     fontFamily: 'Phosphor',
     matchTextDirection: true,
   );
@@ -273,7 +273,7 @@ abstract final class UIconsFill {
     matchTextDirection: true,
   );
   static const IconData grades = IconData(
-    0xe0e6,
+    0xe150,
     fontFamily: 'PhosphorFill',
     matchTextDirection: true,
   );

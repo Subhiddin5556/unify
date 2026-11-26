@@ -77,16 +77,6 @@ TimetableData _withAbsences({
   absenceLimit: limit,
 );
 
-/// Scrolls [finder] into view.
-///
-/// Profile opens on a photo that fills the top of the display, so everything
-/// past the attendance card starts below the fold and is not built until it is
-/// scrolled to — which is also the only way a student reaches it.
-Future<void> _scrollTo(WidgetTester tester, Finder finder) async {
-  await tester.scrollUntilVisible(finder, 300);
-  await tester.pumpAndSettle();
-}
-
 Future<void> _pump(WidgetTester tester, {TimetableData? data}) async {
   await pumpUnifyWithProviders(
     tester,
@@ -296,130 +286,100 @@ void main() {
     );
   });
 
-  testWidgets('grades and GPA say they are not available, in a line', (
+  testWidgets('Profile no longer apologises for grades it now has', (
     WidgetTester tester,
   ) async {
     await _pump(tester);
 
-    // Still said — blank would read as a student with no marks, which is a
-    // different fact — but no longer a card of its own.
-    // It was the biggest thing on Profile that said nothing about the
-    // student, and it stays there until the portal grows an endpoint.
-    expect(
-      find.textContaining('does not publish grades or GPA'),
-      findsOneWidget,
-    );
+    // The line that used to stand here explained that the portal published
+    // no marks. It publishes them now, and they have a tab of their own, so
+    // Profile says nothing at all rather than apologising for a feature that
+    // exists.
+    expect(find.textContaining('does not publish grades'), findsNothing);
     expect(find.text('Grades · GPA'), findsNothing);
     expect(find.text('Not available yet'), findsNothing);
   });
 
-  group('once the portal publishes marks', () {
-    const Grades marks = Grades(
-      gpa: Gpa(current: 3.72, cumulative: 3.65, scale: 4),
-      courses: <CourseGrades>[
-        CourseGrades(
-          courseCode: 'SS 201',
-          courseName: 'Culturology',
-          score: 78,
-          max: 100,
-          letter: 'B+',
-          entries: <GradeEntry>[
-            GradeEntry(title: 'Midterm', score: 36, max: 40, weight: 0.4),
-            GradeEntry(title: 'Final', max: 60, weight: 0.6),
+  group('the GPA, worked out from the study plan', () {
+    // Four credits at 4.0 and two at 3.0: (16 + 6) / 6 = 3.67.
+    const StudyPlan plan = StudyPlan(
+      speciality: 'Computer science (2026)',
+      semesters: <PlanSemester>[
+        PlanSemester(
+          number: 1,
+          courses: <PlannedCourse>[
+            PlannedCourse(
+              code: 'CS 101',
+              name: 'Introduction to computer science',
+              credits: 4,
+              controlType: 'exam',
+              grade: 'A',
+              numericScore: 95,
+              displayScore: 95,
+              gpaPoints: 4,
+              isPassing: true,
+            ),
+            PlannedCourse(
+              code: 'SS 103',
+              name: 'Tajik language by specialty',
+              credits: 2,
+              controlType: 'exam',
+              grade: 'B',
+              numericScore: 83,
+              displayScore: 83,
+              gpaPoints: 3,
+              isPassing: true,
+            ),
+            // In progress, so it has no GPA points and must not drag the
+            // average down to nothing for the whole semester.
+            PlannedCourse(
+              code: 'MATH 101',
+              name: 'Mathematical analysis (Calculus)',
+              credits: 5,
+              controlType: 'exam',
+              grade: 'IP',
+              previewScore: 4,
+              displayScore: 4,
+            ),
           ],
-        ),
-        CourseGrades(
-          courseCode: 'CHEM 201',
-          courseName: 'Organic Chemistry',
-          score: 48,
-          max: 100,
         ),
       ],
     );
 
-    Future<void> pumpWithMarks(WidgetTester tester) async {
+    Future<void> pumpWithPlan(WidgetTester tester) async {
       await pumpUnifyWithProviders(
         tester,
         const ProfileScreen(),
-        repository: FakeRepository(data: _data())..marks = marks,
+        repository: FakeRepository(data: _data())..plan = plan,
       );
       await tester.pump(const Duration(milliseconds: 400));
     }
 
-    testWidgets('both GPA figures show, with the scale beside them', (
+    testWidgets('shows the average, with the scale beside it', (
       WidgetTester tester,
     ) async {
-      await pumpWithMarks(tester);
+      await pumpWithPlan(tester);
 
-      expect(find.text('3.72'), findsOneWidget);
-      expect(find.text('3.65'), findsOneWidget);
-      expect(find.text('Current semester'), findsOneWidget);
-      expect(find.text('Cumulative'), findsOneWidget);
-      // "3.72" out of 4 and out of 5 are different pieces of news.
-      expect(find.text('out of 4'), findsNWidgets(2));
+      expect(find.text('3.67'), findsOneWidget);
+      // "3.67" out of 4 and out of 5 are different pieces of news.
+      expect(find.text('out of 4'), findsOneWidget);
     });
 
-    testWidgets('one row per subject, with its own figure', (
+    testWidgets('the per-course list is not here — it is the Grades tab', (
       WidgetTester tester,
     ) async {
-      await pumpWithMarks(tester);
-      await _scrollTo(tester, find.text('Culturology'));
+      await pumpWithPlan(tester);
 
-      expect(find.text('Culturology'), findsOneWidget);
-      expect(find.text('SS 201'), findsOneWidget);
-      expect(find.text('78 of 100 · B+'), findsOneWidget);
-      expect(find.text('48 of 100'), findsOneWidget);
+      expect(find.text('Introduction to computer science'), findsNothing);
+      expect(find.text('MATH 101'), findsNothing);
     });
 
-    testWidgets('a failing subject is the one coloured red', (
+    testWidgets('no finished course means no GPA card, not a zero', (
       WidgetTester tester,
     ) async {
-      await pumpWithMarks(tester);
-      await _scrollTo(tester, find.text('48 of 100'));
-
-      // Green at 80 and amber in the middle would repaint the app's
-      // vocabulary — amber means *now* — and turn a list of subjects into a
-      // scoreboard. Only the fact worth acting on gets a colour.
-      final Text failing = tester.widget<Text>(find.text('48 of 100'));
-      expect(failing.style?.color, UColor.danger);
-
-      final Text passing = tester.widget<Text>(find.text('78 of 100 · B+'));
-      expect(passing.style?.color, UColor.textPrimary);
-    });
-
-    testWidgets('tapping a subject opens its breakdown, and closes it', (
-      WidgetTester tester,
-    ) async {
-      await pumpWithMarks(tester);
-
-      expect(find.text('Midterm'), findsNothing);
-
-      await _scrollTo(tester, find.text('Culturology'));
-      await tester.tap(find.text('Culturology'));
-      await tester.pumpAndSettle();
-
-      expect(find.text('Midterm'), findsOneWidget);
-      expect(find.text('36 of 40'), findsOneWidget);
-      expect(find.text('40% of the subject'), findsOneWidget);
-      // Work that has been set but not marked is shown, not hidden.
-      expect(find.text('Final'), findsOneWidget);
-      expect(find.text('Not marked yet'), findsOneWidget);
-
-      await tester.tap(find.text('Culturology'));
-      await tester.pumpAndSettle();
-      expect(find.text('Midterm'), findsNothing);
-    });
-
-    testWidgets('a subject with no breakdown does not pretend to expand', (
-      WidgetTester tester,
-    ) async {
-      await pumpWithMarks(tester);
-
-      await _scrollTo(tester, find.text('Organic Chemistry'));
-      await tester.tap(find.text('Organic Chemistry'));
-      await tester.pumpAndSettle();
-      // Nothing to open, and nothing opened.
-      expect(find.text('Midterm'), findsNothing);
+      await _pump(tester);
+      expect(find.text('0'), findsNothing);
+      expect(find.text('out of 4'), findsNothing);
     });
   });
 

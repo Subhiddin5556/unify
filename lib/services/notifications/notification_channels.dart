@@ -20,7 +20,8 @@ import '../../l10n/app_localizations.dart';
 enum UnifyChannel {
   summary('unify_daily_summary'),
   reminders('unify_class_reminders'),
-  changes('unify_changes');
+  changes('unify_changes'),
+  marks('unify_marks');
 
   const UnifyChannel(this.id);
 
@@ -30,12 +31,14 @@ enum UnifyChannel {
     UnifyChannel.summary => l10n.channelSummary,
     UnifyChannel.reminders => l10n.channelReminders,
     UnifyChannel.changes => l10n.channelChanges,
+    UnifyChannel.marks => l10n.gradesChannelName,
   };
 
   String description(L l10n) => switch (this) {
     UnifyChannel.summary => l10n.channelSummaryDescription,
     UnifyChannel.reminders => l10n.channelRemindersDescription,
     UnifyChannel.changes => l10n.channelChangesDescription,
+    UnifyChannel.marks => l10n.gradesChannelBody,
   };
 
   /// A class starting in ten minutes earns a sound and a heads-up. The evening
@@ -45,12 +48,16 @@ enum UnifyChannel {
     UnifyChannel.summary => Importance.defaultImportance,
     UnifyChannel.reminders => Importance.high,
     UnifyChannel.changes => Importance.high,
+    // A mark is news, and it is the reason most students open the portal at
+    // all. It earns the same weight as a class about to start.
+    UnifyChannel.marks => Importance.high,
   };
 
   Priority get priority => switch (this) {
     UnifyChannel.summary => Priority.defaultPriority,
     UnifyChannel.reminders => Priority.high,
     UnifyChannel.changes => Priority.high,
+    UnifyChannel.marks => Priority.high,
   };
 
   /// iOS's version of [importance]: whether the notification may light the
@@ -65,6 +72,7 @@ enum UnifyChannel {
     UnifyChannel.summary => InterruptionLevel.passive,
     UnifyChannel.reminders => InterruptionLevel.active,
     UnifyChannel.changes => InterruptionLevel.active,
+    UnifyChannel.marks => InterruptionLevel.active,
   };
 
   AndroidNotificationDetails details(L l10n) => AndroidNotificationDetails(

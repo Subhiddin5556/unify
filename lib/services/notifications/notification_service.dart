@@ -347,12 +347,18 @@ class NotificationService {
     }
   }
 
-  /// Shows a change or an announcement that arrived by push.
+  /// Shows a change, an announcement, or a mark that has just landed.
+  ///
+  /// [channel] decides which switch in the phone's own settings turns it
+  /// off. Marks are a separate one from timetable changes on purpose: a
+  /// student who does not want to hear about a room moving may very much
+  /// want to hear about a midterm.
   Future<void> showMessage({
     required String title,
     required String body,
     required L l10n,
     DateTime? date,
+    UnifyChannel channel = UnifyChannel.changes,
   }) async {
     if (!_ready) {
       return;
@@ -361,7 +367,7 @@ class NotificationService {
       id: title.hashCode & 0x7FFFFFFF,
       title: title,
       body: body,
-      notificationDetails: UnifyChannel.changes.notificationDetails(l10n),
+      notificationDetails: channel.notificationDetails(l10n),
       payload: date == null ? null : NotificationTarget(date: date).encode(),
     );
   }

@@ -1,183 +1,563 @@
-import 'package:meta/meta.dart';
-
-/// One mark: a midterm, a lab, a final — whatever a subject is assessed by.
-@immutable
-final class GradeEntry {
-  const GradeEntry({
-    required this.title,
+/// One graded component of a course: a midterm, an exam, a quiz inside one.
+///
+/// The portal sends these as a **flat list in post-order** — a parent's
+/// children come immediately before the parent — and [GradeNode.tree] is what
+/// turns that back into a shape. Nothing here keys off [name]: `Exam` appears
+/// both as a top-level component and as a child of Midterm 1 in the same
+/// course, so a map by name would silently lose one of them.
+final class GradeNode {
+  const GradeNode({
+    required this.name,
+    required this.maxScore,
+    required this.percent,
+    required this.depth,
+    this.isMultiple = false,
+    this.isLeaf = true,
+    this.isComputed = false,
+    this.isAdminRoot = false,
+    this.gradedOn,
     this.score,
-    this.max,
-    this.weight,
-    this.letter,
-    this.date,
+    this.scorePct,
+    this.children = const <GradeNode>[],
   });
 
-  /// What it was for — `Midterm`, `Lab 3`, `Final`.
-  final String title;
+  final String name;
 
-  /// Null for work that has been set but not marked, which is a state worth
-  /// showing rather than hiding.
+  /// What this component is marked out of, on its own scale. 100 everywhere
+  /// seen so far, but the portal sends it, so it is not assumed.
+  final double maxScore;
+
+  /// How much of **its parent** this component is worth. The top-level
+  /// components of a course sum to 100.
+  final double percent;
+
+  /// 0 for a top-level component, 1 for its children, and so on.
+  final int depth;
+
+  /// Meaning not confirmed by DII IT — see the open questions in `api.md`.
+  /// Carried through so the day it means something nothing has to be re-read.
+  final bool isMultiple;
+
+  /// True when this is marked directly rather than computed from children.
+  final bool isLeaf;
+
+  /// True when the score is worked out from the children below it.
+  final bool isComputed;
+
+  /// True for an official component — Midterm 1, Midterm 2, Exam.
+  final bool isAdminRoot;
+
+  /// When the mark was given. **Null even for a graded component**: MATH 108
+  /// has 100 on Midterm 1 and no date at all, so this is optional on screen.
+  final DateTime? gradedOn;
+
+  /// The raw mark, on this component's own scale. Null until it is graded.
   final double? score;
 
-  /// What it was out of. Null when the portal reports marks on a scale it does
-  /// not state, in which case nothing is turned into a percentage.
-  final double? max;
+  /// The same mark as a percentage, 0–100. Null until it is graded.
+  final int? scorePct;
 
-  /// Its share of the subject, 0–1, when the portal says.
-  final double? weight;
+  final List<GradeNode> children;
 
-  /// `A`, `B+`, `зачёт` — shown exactly as sent.
-  final String? letter;
+  bool get isGraded => scorePct != null;
 
-  final DateTime? date;
-
-  bool get isMarked => score != null || (letter ?? '').isNotEmpty;
-
-  /// 0–1, or null when there is no scale to divide by.
-  double? get fraction =>
-      (score != null && max != null && max! > 0) ? score! / max! : null;
-
-  int? get percent => fraction == null ? null : (fraction! * 100).round();
-
-  @override
-  bool operator ==(Object other) =>
-      other is GradeEntry &&
-      other.title == title &&
-      other.score == score &&
-      other.max == max &&
-      other.weight == weight &&
-      other.letter == letter &&
-      other.date == date;
-
-  @override
-  int get hashCode => Object.hash(title, score, max, weight, letter, date);
-
-  @override
-  String toString() => 'GradeEntry($title, $score/$max)';
-}
-
-/// One subject's marks for the semester.
-@immutable
-final class CourseGrades {
-  const CourseGrades({
-    required this.courseCode,
-    required this.courseName,
-    this.entries = const <GradeEntry>[],
-    this.score,
-    this.max,
-    this.letter,
-  });
-
-  /// `SS 201`, or null when the portal gave only a name.
-  final String? courseCode;
-  final String courseName;
-
-  /// The pieces of work behind the total, in the order the portal sent them.
-  /// Empty when it publishes only a final figure, which the Grades card then
-  /// shows without anything to expand.
-  final List<GradeEntry> entries;
-
-  /// The subject's own total.
+  /// What this component contributes to its parent's hundred.
   ///
-  /// Not summed from [entries]: weights, dropped marks and resits are the
-  /// registry's business, and a total the app worked out itself would quietly
-  /// disagree with the one the student sees on the website.
-  final double? score;
-  final double? max;
-  final String? letter;
+  /// An ungraded component contributes nothing — not "nothing yet", nothing.
+  /// That is the whole reason a course can read 25 while the student has 83%
+  /// of everything marked so far.
+  double get earned => isGraded ? scorePct! * percent / 100 : 0;
 
-  bool get isMarked => score != null || (letter ?? '').isNotEmpty;
+  /// What is still winnable here. Zero once a mark exists, good or bad.
+  double get open => isGraded ? 0 : percent;
 
-  bool get hasBreakdown => entries.isNotEmpty;
+  /// What was available here and is gone.
+  double get lost => isGraded ? percent - earned : 0;
 
-  double? get fraction =>
-      (score != null && max != null && max! > 0) ? score! / max! : null;
-
-  int? get percent => fraction == null ? null : (fraction! * 100).round();
-
-  String get label =>
-      courseCode == null ? courseName : '$courseCode $courseName';
-
-  @override
-  bool operator ==(Object other) =>
-      other is CourseGrades &&
-      other.courseCode == courseCode &&
-      other.courseName == courseName &&
-      other.score == score &&
-      other.max == max &&
-      other.letter == letter &&
-      _sameEntries(other.entries, entries);
-
-  static bool _sameEntries(List<GradeEntry> a, List<GradeEntry> b) {
-    if (a.length != b.length) {
-      return false;
-    }
-    for (int i = 0; i < a.length; i++) {
-      if (a[i] != b[i]) {
-        return false;
+  /// Rebuilds the tree from the portal's flat post-order list.
+  ///
+  /// Walks once, and whenever a non-leaf arrives takes every node already
+  /// seen that sits exactly one level deeper as its children. Works at any
+  /// depth; the nodes left on the stack at the end are the top level, in the
+  /// order the portal sent them.
+  ///
+  /// No live account has produced a nested course yet, so this is tested
+  /// against the worked example in `api.md` rather than against the portal.
+  static List<GradeNode> tree(List<GradeNode> flat) {
+    final List<GradeNode> stack = <GradeNode>[];
+    for (final GradeNode node in flat) {
+      if (node.isLeaf) {
+        stack.add(node);
+        continue;
       }
+      final List<GradeNode> kids = <GradeNode>[];
+      while (stack.isNotEmpty && stack.last.depth == node.depth + 1) {
+        kids.insert(0, stack.removeLast());
+      }
+      stack.add(node.withChildren(kids));
     }
-    return true;
+    return List<GradeNode>.unmodifiable(stack);
   }
 
-  @override
-  int get hashCode =>
-      Object.hash(courseCode, courseName, score, max, letter, entries.length);
-
-  @override
-  String toString() => 'CourseGrades($label, ${entries.length} marks)';
+  GradeNode withChildren(List<GradeNode> kids) => GradeNode(
+    name: name,
+    maxScore: maxScore,
+    percent: percent,
+    depth: depth,
+    isMultiple: isMultiple,
+    isLeaf: isLeaf,
+    isComputed: isComputed,
+    isAdminRoot: isAdminRoot,
+    gradedOn: gradedOn,
+    score: score,
+    scorePct: scorePct,
+    children: List<GradeNode>.unmodifiable(kids),
+  );
 }
 
-/// The grade point average, as the registry computes it.
-@immutable
+/// What the portal says about a finished course: `B+ (87)`.
+typedef FinalGrade = ({String? letter, double points, bool inProgress});
+
+/// One course in one semester's mark book.
+final class GradeCourse {
+  const GradeCourse({
+    required this.code,
+    required this.title,
+    required this.teacher,
+    required this.section,
+    required this.controlType,
+    required this.credits,
+    required this.components,
+    this.finalRaw,
+  });
+
+  /// `CS 105`, or null when the portal sent a name it could not be split from.
+  final String? code;
+
+  /// `Information technology`.
+  final String title;
+
+  final String teacher;
+
+  /// `For CS1 AI1` — which teaching group this is. Kept, shown nowhere: it
+  /// tells a student nothing they do not already know.
+  final String section;
+
+  /// `exam`, or `pass` for a pass/fail course. Other values are possible and
+  /// are an open question for DII IT.
+  final String controlType;
+
+  final double credits;
+
+  /// Top-level components, in the portal's own order.
+  final List<GradeNode> components;
+
+  /// `IP (25)`, `B+ (87)`, or **null** — Physical Education has no final at
+  /// all, because there is nothing to put a number on.
+  final String? finalRaw;
+
+  /// A course marked pass/fail rather than out of a hundred.
+  bool get isPassFail => controlType.trim().toLowerCase() == 'pass';
+
+  /// Points already earned, worked out from the components.
+  ///
+  /// This agrees with the portal's own [finalRaw] figure on every course
+  /// checked, rounding included. It exists separately because the bar on
+  /// screen needs the unrounded number and the per-component split, which
+  /// `IP (25)` does not carry.
+  double get earned {
+    double total = 0;
+    for (final GradeNode node in components) {
+      total += node.earned;
+    }
+    return total;
+  }
+
+  /// The best this course can still finish on: what is banked, plus every
+  /// component not yet marked.
+  ///
+  /// The portal does not send this and it is the most useful number on the
+  /// screen — "4 of 100" and "can still reach 74" are the same fact and
+  /// completely different news.
+  double get ceiling {
+    double total = earned;
+    for (final GradeNode node in components) {
+      total += node.open;
+    }
+    return total;
+  }
+
+  /// Points that were available and are gone. `100 - ceiling`, in effect.
+  double get lost {
+    double total = 0;
+    for (final GradeNode node in components) {
+      total += node.lost;
+    }
+    return total;
+  }
+
+  bool get hasMark => components.any((GradeNode n) => n.isGraded);
+
+  /// True when marks have been lost, so the course can no longer finish on
+  /// a hundred.
+  ///
+  /// Worth saying out loud on the list, because the running total alone
+  /// cannot distinguish "4 points so far" from "4 points and 26 gone". A
+  /// *letter* — "can no longer reach a B" — would need DII's grade table,
+  /// which no endpoint publishes, so the app names the number it can prove.
+  bool get hasLostGround => !isPassFail && lost > 0.5;
+
+  /// [finalRaw], read. Null when the portal sent nothing or something new.
+  ///
+  /// Parsed defensively on purpose: no account has produced a *finished*
+  /// course yet, so the letter half of this has never been seen with a real
+  /// value. Anything that does not match is left to [finalRaw] so a student
+  /// sees the portal's own words rather than a blank.
+  FinalGrade? get finalGrade {
+    final String raw = (finalRaw ?? '').trim();
+    if (raw.isEmpty) return null;
+    final RegExpMatch? match = _finalPattern.firstMatch(raw);
+    if (match == null) return null;
+    final String head = match.group(1)!;
+    final double? points = double.tryParse(match.group(2)!);
+    if (points == null) return null;
+    return (
+      letter: head == 'IP' ? null : head,
+      points: points,
+      inProgress: head == 'IP',
+    );
+  }
+
+  /// The number to put on screen: the portal's if it sent one, else ours.
+  ///
+  /// The registry is the authority on a student's marks. Ours is only a
+  /// fallback for a reply that arrives without a final, and for the pass/fail
+  /// courses that never have one.
+  double get points => finalGrade?.points ?? earned;
+
+  static final RegExp _finalPattern = RegExp(
+    r'^([A-Z][+-]?|IP)\s*\((\d+(?:\.\d+)?)\)$',
+  );
+}
+
+/// One semester of the mark book.
+final class GradeSemester {
+  const GradeSemester({
+    required this.id,
+    required this.name,
+    required this.isActive,
+    required this.courses,
+  });
+
+  final int id;
+
+  /// `2026-2027 · 1`. Shown exactly as the portal writes it: the format is
+  /// the registry's, and inventing a prettier one would stop it matching the
+  /// web portal a student may be comparing against.
+  final String name;
+
+  /// The semester being taught now. Opened first.
+  final bool isActive;
+
+  final List<GradeCourse> courses;
+
+  /// The same courses, the ones in trouble first.
+  ///
+  /// Sorted by ceiling: a course that can still finish on 100 needs no
+  /// attention, and one that cannot finish above 74 does. Nine courses in
+  /// the portal's own order means the one worth worrying about can sit
+  /// seventh, which is a list that has to be read rather than glanced at.
+  ///
+  /// Pass/fail courses sort last whatever their ceiling — there is no mark
+  /// to lose on them — and ties keep the portal's order, so the list never
+  /// shuffles between refreshes.
+  List<GradeCourse> get byAttention {
+    final List<GradeCourse> sorted = List<GradeCourse>.of(courses);
+    mergeSortByCeiling(sorted);
+    return List<GradeCourse>.unmodifiable(sorted);
+  }
+
+  double get credits {
+    double total = 0;
+    for (final GradeCourse course in courses) {
+      total += course.credits;
+    }
+    return total;
+  }
+}
+
+/// Everything `grades/` returns.
+final class GradeBook {
+  const GradeBook({
+    this.semesters = const <GradeSemester>[],
+    this.available = true,
+    this.syncedAt,
+    this.fromCache = false,
+  });
+
+  /// What the app shows when the portal has no such endpoint, or the reply
+  /// could not be read. Distinct from "no marks yet", which is a semester
+  /// with courses and no scores in them.
+  static const GradeBook unavailable = GradeBook(available: false);
+
+  final List<GradeSemester> semesters;
+
+  /// False when the portal answered 404, or something that was not grades.
+  final bool available;
+
+  /// When these marks came off the portal.
+  final DateTime? syncedAt;
+
+  /// True when the portal could not be reached and this came off the disk.
+  ///
+  /// Shown, not hidden. A student looking at marks on a train is entitled to
+  /// know whether they are looking at this morning's or last Tuesday's —
+  /// and the alternative the app used to offer was an empty screen saying
+  /// "no marks yet", which is worse than stale and also untrue.
+  final bool fromCache;
+
+  bool get isEmpty => semesters.isEmpty;
+
+  /// The semester to open on: the active one, else the first.
+  GradeSemester? get current {
+    if (semesters.isEmpty) return null;
+    for (final GradeSemester semester in semesters) {
+      if (semester.isActive) return semester;
+    }
+    return semesters.first;
+  }
+}
+
+// ───────────────────────────────────────────────────────────────────────────
+// The study plan — `curriculum/`
+// ───────────────────────────────────────────────────────────────────────────
+
+/// One course on the study plan, finished or in progress.
+final class PlannedCourse {
+  const PlannedCourse({
+    required this.code,
+    required this.name,
+    required this.credits,
+    required this.controlType,
+    this.grade,
+    this.numericScore,
+    this.previewScore,
+    this.displayScore,
+    this.gpaPoints,
+    this.isPassing,
+  });
+
+  final String code;
+  final String name;
+  final double credits;
+  final String controlType;
+
+  /// `C+` once finished, `IP` while in progress, and **null** for a pass/fail
+  /// course, which the live data shows rather than the `IP` `api.md` implies.
+  final String? grade;
+
+  /// Set only when the course is finished.
+  final int? numericScore;
+
+  /// The running score while the course is in progress.
+  final int? previewScore;
+
+  /// The portal's own "show this one" field: [numericScore] when finished,
+  /// [previewScore] while not.
+  final int? displayScore;
+
+  /// Null while in progress, which is why it is also the test for whether a
+  /// course counts towards a GPA.
+  final double? gpaPoints;
+
+  final bool? isPassing;
+
+  bool get inProgress => grade == 'IP';
+  bool get isFinished => gpaPoints != null;
+}
+
+/// One semester of the study plan.
+final class PlanSemester {
+  const PlanSemester({required this.number, required this.courses});
+
+  final int number;
+  final List<PlannedCourse> courses;
+}
+
+/// Everything `curriculum/` returns.
+final class StudyPlan {
+  const StudyPlan({
+    this.turn,
+    this.speciality = '',
+    this.semesters = const <PlanSemester>[],
+    this.available = true,
+    this.portalGpa,
+    this.portalGpaScale,
+    this.syncedAt,
+    this.fromCache = false,
+  });
+
+  static const StudyPlan unavailable = StudyPlan(available: false);
+
+  /// Year of study, or intake turn — an open question for DII IT.
+  final int? turn;
+
+  /// `Computer science (2026)`.
+  final String speciality;
+
+  final List<PlanSemester> semesters;
+  final bool available;
+
+  /// When this came off the portal, and whether it came off the disk.
+  /// See [GradeBook.fromCache].
+  final DateTime? syncedAt;
+  final bool fromCache;
+
+  /// A grade point average the portal worked out itself.
+  ///
+  /// No endpoint sends one today — the average below is computed from the
+  /// per-course points because there is nothing else to use. If the registry
+  /// ever publishes its own figure it is read here and shown in preference:
+  /// the registry's arithmetic is the one a student is actually judged on,
+  /// and two numbers that disagree by a hundredth would be worse than one.
+  final double? portalGpa;
+
+  /// The scale that figure is on, when the portal names it.
+  final double? portalGpaScale;
+
+  bool get isEmpty => semesters.isEmpty;
+
+  /// The grade point average, weighted by credits.
+  ///
+  /// **Computed here because no endpoint publishes it.** Only finished
+  /// courses count: a course still in progress has no `gpa_points`, and
+  /// counting it as zero would drag every first-year student's average to
+  /// the floor for the whole semester.
+  ///
+  /// Never verified against real data — no account seen has a finished
+  /// course — so this is written to the rule DII IT gave and not to an
+  /// observed number.
+  Gpa get gpa {
+    double weighted = 0;
+    double credits = 0;
+    double highest = 0;
+    for (final PlanSemester semester in semesters) {
+      for (final PlannedCourse course in semester.courses) {
+        final double? points = course.gpaPoints;
+        if (points == null || course.credits <= 0) continue;
+        weighted += points * course.credits;
+        credits += course.credits;
+        if (points > highest) highest = points;
+      }
+    }
+
+    if (portalGpa != null) {
+      return Gpa(
+        cumulative: portalGpa,
+        scale: portalGpaScale ?? _scaleFor(highest),
+      );
+    }
+    if (credits <= 0) return const Gpa();
+    return Gpa(cumulative: weighted / credits, scale: _scaleFor(highest));
+  }
+
+  /// Which scale the points are on.
+  ///
+  /// Read off the data rather than written in, because no endpoint publishes
+  /// it: anything above 4 can only be a five-point scale. Four otherwise,
+  /// which is what the one worked example in `api.md` implies — C+ scoring
+  /// 2.33 is the four-point value, not the five-point one.
+  ///
+  /// The blind spot is a five-point scale on which this student has never
+  /// scored above 4. A figure labelled "out of 4" would then be wrong, which
+  /// is why the scale is always printed beside the number instead of being
+  /// left for the reader to assume.
+  static double _scaleFor(double highest) => highest > 4 ? 5 : 4;
+}
+
+/// The grade point average, with the scale beside it.
 final class Gpa {
   const Gpa({this.current, this.cumulative, this.scale});
 
   /// This semester.
   final double? current;
 
-  /// Over the whole degree so far.
+  /// The whole degree so far.
   final double? cumulative;
 
-  /// What it is out of — 4.0, or 5.0, or whatever the university uses. Shown
-  /// beside the figure so "3.72" is never ambiguous.
+  /// Out of 4, or out of 5. Always shown beside the figure, because "3.72"
+  /// means two different things on the two scales.
   final double? scale;
 
   bool get isEmpty => current == null && cumulative == null;
-
-  @override
-  bool operator ==(Object other) =>
-      other is Gpa &&
-      other.current == current &&
-      other.cumulative == cumulative &&
-      other.scale == scale;
-
-  @override
-  int get hashCode => Object.hash(current, cumulative, scale);
-
-  @override
-  String toString() => 'Gpa($current / $cumulative out of $scale)';
 }
 
-/// What `GET grades/` came back with.
+/// A stable sort of [courses] by how much room is left in them.
 ///
-/// [available] is false when the portal has no such endpoint — which is where
-/// things stand. An empty list and a missing endpoint look identical to a
-/// student otherwise, and they are not the same thing: one means nothing has
-/// been marked, the other means nothing can be shown.
-@immutable
-final class Grades {
-  const Grades({
-    this.courses = const <CourseGrades>[],
-    this.gpa = const Gpa(),
-    this.available = true,
+/// `List.sort` is not stable, and an unstable sort over equal ceilings makes
+/// a list that reorders itself on every refresh for no reason a student can
+/// see. This decorates with the original index and breaks ties on it.
+void mergeSortByCeiling(List<GradeCourse> courses) {
+  final List<({int index, GradeCourse course})> decorated =
+      <({int index, GradeCourse course})>[
+        for (int i = 0; i < courses.length; i++) (index: i, course: courses[i]),
+      ];
+
+  decorated.sort((
+    ({int index, GradeCourse course}) a,
+    ({int index, GradeCourse course}) b,
+  ) {
+    // Pass/fail has no ceiling to speak of, so it goes to the bottom rather
+    // than pretending to be a course on a hundred points.
+    if (a.course.isPassFail != b.course.isPassFail) {
+      return a.course.isPassFail ? 1 : -1;
+    }
+    final int byCeiling = a.course.ceiling.compareTo(b.course.ceiling);
+    return byCeiling != 0 ? byCeiling : a.index.compareTo(b.index);
   });
 
-  static const Grades unavailable = Grades(available: false);
+  for (int i = 0; i < decorated.length; i++) {
+    courses[i] = decorated[i].course;
+  }
+}
 
-  final List<CourseGrades> courses;
-  final Gpa gpa;
-  final bool available;
+/// The same book, marked as having come out of the cache.
+///
+/// An extension rather than a `copyWith`: these two fields are the only ones
+/// anything ever rewrites, and a full `copyWith` on a model this size is
+/// surface nobody needs.
+extension GradeBookCache on GradeBook {
+  GradeBook asCached(DateTime? at) => GradeBook(
+    semesters: semesters,
+    available: available,
+    syncedAt: at,
+    fromCache: true,
+  );
 
-  bool get isEmpty => courses.isEmpty && gpa.isEmpty;
+  GradeBook asFresh(DateTime at) =>
+      GradeBook(semesters: semesters, available: available, syncedAt: at);
+}
+
+/// See [GradeBookCache].
+extension StudyPlanCache on StudyPlan {
+  StudyPlan asCached(DateTime? at) => StudyPlan(
+    turn: turn,
+    speciality: speciality,
+    semesters: semesters,
+    available: available,
+    portalGpa: portalGpa,
+    portalGpaScale: portalGpaScale,
+    syncedAt: at,
+    fromCache: true,
+  );
+
+  StudyPlan asFresh(DateTime at) => StudyPlan(
+    turn: turn,
+    speciality: speciality,
+    semesters: semesters,
+    available: available,
+    portalGpa: portalGpa,
+    portalGpaScale: portalGpaScale,
+    syncedAt: at,
+  );
 }

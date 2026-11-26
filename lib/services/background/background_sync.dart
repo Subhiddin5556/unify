@@ -4,8 +4,15 @@ import 'package:workmanager/workmanager.dart';
 
 import '../../data/cache/timetable_cache.dart';
 import '../../data/notification_preferences.dart';
+import '../../data/portal/portal_api.dart';
+import '../../data/portal/portal_client.dart';
+import '../../data/portal/portal_credentials.dart';
 import '../../data/repository.dart';
+import '../../domain/models.dart';
+import '../../features/profile/grades_cards.dart' show formatMark;
 import '../../l10n/app_localizations.dart';
+import '../marks/mark_alerts.dart';
+import '../notifications/notification_channels.dart';
 import '../notifications/notification_service.dart';
 import '../notifications/reminder_scheduler.dart';
 import '../widget/widget_bridge.dart';
@@ -36,6 +43,12 @@ void backgroundSyncDispatcher() {
     } on Object {
       // Returning false asks Android to retry, which for this is pointless:
       // the next scheduled run will do the same work.
+    }
+    try {
+      await _checkForNewMarks();
+    } on Object {
+      // Separately caught: a portal that is down must not stop the
+      // reminders being re-planned, which is the job this task exists for.
     }
     return true;
   });
@@ -85,6 +98,86 @@ Future<void> _replanFromCache() async {
   );
 }
 
+/// Fetches the mark book and announces anything newly graded.
+///
+/// The only part of this task that goes to the network. It is here because
+/// a mark is the one thing in this app that is news: a student otherwise
+/// refreshes the portal for three days waiting for a midterm, and finding
+/// out the next time they happen to open Unify is not finding out.
+///
+/// Everything about it is written to fail quietly. No session, no network,
+/// a portal that has stopped publishing marks, a reply in a shape this
+/// cannot read — each one leaves the phone exactly as it was.
+Future<void> _checkForNewMarks() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  final SharedPreferencesAsync store = SharedPreferencesAsync();
+  final NotificationPrefs prefs = await NotificationPrefsStore(store).load();
+  if (!prefs.newMarks) {
+    return;
+  }
+
+  final PortalCredentials credentials = KeystorePortalCredentials();
+  final PortalSession? session = await credentials.read();
+  if (session == null) {
+    return;
+  }
+
+  final GradeBook book = await PortalApi(PortalClient()).grades(session.token);
+  if (!book.available || book.current == null) {
+    return;
+  }
+
+  final MarksToldStore told = MarksToldStore(store);
+
+  // The first fetch records what is already there and says nothing.
+  // Installing the app in week nine would otherwise deliver one
+  // notification per mark on the portal, which is how somebody learns to
+  // switch notifications off.
+  if (await told.isFirstRun) {
+    await told.save(allMarkKeys(book));
+    return;
+  }
+
+  final List<NewMark> fresh = newMarksIn(book, await told.load());
+  if (fresh.isEmpty) {
+    return;
+  }
+
+  final L l10n = await L.delegate.load(const Locale('en'));
+  final NotificationService notifications = NotificationService();
+  await notifications.initialise(l10n);
+
+  if (fresh.length == 1) {
+    final NewMark mark = fresh.single;
+    await notifications.showMessage(
+      title: l10n.gradesMarkArrived(mark.node.name, mark.course.title),
+      // Both numbers, because they are different and this is exactly where
+      // students confuse them: 83 out of 100 is 24.9 points of the course.
+      body: l10n.gradesMarkArrivedBody(
+        formatMark(mark.node.score ?? 0),
+        formatMark(mark.node.maxScore),
+        formatMark(mark.node.earned),
+      ),
+      l10n: l10n,
+      channel: UnifyChannel.marks,
+    );
+  } else {
+    // Five marks released at once is one piece of news, not five.
+    await notifications.showMessage(
+      title: l10n.gradesMarksArrived('${fresh.length}'),
+      body: fresh
+          .map((NewMark m) => m.course.code ?? m.course.title)
+          .toSet()
+          .join(' · '),
+      l10n: l10n,
+      channel: UnifyChannel.marks,
+    );
+  }
+
+  await told.save(allMarkKeys(book));
+}
+
 /// Registers the periodic task. Safe to call on every start.
 ///
 /// **On iOS the identifier has to be registered natively as well**, during
@@ -105,8 +198,12 @@ Future<void> startBackgroundSync() async {
       frequency: kSyncInterval,
       existingWorkPolicy: ExistingPeriodicWorkPolicy.keep,
       constraints: Constraints(
-        // No network needed: the work is re-planning from the cache.
-        networkType: NetworkType.notRequired,
+        // Connected, not unmetered: the mark check is two small JSON
+        // replies every six hours, and a student on mobile data is exactly
+        // the one who wants to know a mark has landed. The re-planning half
+        // of this task needs no network and runs either way — Android only
+        // delays the task, it does not split it.
+        networkType: NetworkType.connected,
       ),
     );
   } on Object {

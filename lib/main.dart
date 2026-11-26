@@ -14,7 +14,10 @@ Future<void> main() async {
   runApp(
     ProviderScope(
       // ignore: always_specify_types — Override is not exported by flutter_riverpod.
-      overrides: [servicesProvider.overrideWithValue(services)],
+      overrides: [
+        servicesProvider.overrideWithValue(services),
+        signedInAtLaunchProvider.overrideWithValue(services.signedInAtLaunch),
+      ],
       // Riverpod 3 retries any provider that throws — ten times, backing off
       // from 200ms to 6.4s — which showed up in a portal log as a burst of
       // identical requests from one tap. That is the wrong instinct for this

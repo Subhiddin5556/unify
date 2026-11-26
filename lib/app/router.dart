@@ -86,7 +86,7 @@ final Provider<GoRouter> routerProvider = Provider<GoRouter>((Ref ref) {
       // out sets its state directly, with no loading in between.
       final AsyncValue<Session> session = ref.read(sessionProvider);
       final bool signedIn = session.isLoading
-          ? ref.read(servicesProvider).signedInAtLaunch
+          ? ref.read(signedInAtLaunchProvider)
           : session.value?.isSignedIn ?? false;
       final String at = state.matchedLocation;
       final bool signingIn = at.startsWith(Routes.signIn);

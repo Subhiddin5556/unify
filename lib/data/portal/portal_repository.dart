@@ -6,6 +6,7 @@ import '../../domain/models.dart';
 import '../../domain/schedule_diff.dart';
 import '../../domain/timetable_data.dart';
 import '../app_release_store.dart';
+import '../cache/marks_cache.dart';
 import '../cache/timetable_cache.dart';
 import '../missing_endpoints.dart';
 import '../photo_cache.dart';
@@ -14,7 +15,9 @@ import '../sync_policy.dart';
 import 'portal_api.dart';
 import 'portal_client.dart';
 import 'portal_credentials.dart';
+import 'portal_curriculum_parse.dart';
 import 'portal_details_parse.dart';
+import 'portal_grades_parse.dart';
 import 'portal_parse.dart';
 import 'request_gate.dart';
 
@@ -39,11 +42,14 @@ class PortalRepository implements UnifyRepository {
     DateTime Function()? now,
     MissingEndpoints? missing,
     AppReleaseStore? releases,
+    MarksCache? marks,
   }) : _now = now ?? DateTime.now,
        _missing = missing ?? InMemoryMissingEndpoints(),
-       _releases = releases ?? InMemoryAppReleaseStore();
+       _releases = releases ?? InMemoryAppReleaseStore(),
+       _marks = marks ?? MarksCache();
 
   final PortalApi _api;
+  final MarksCache _marks;
   final PortalCredentials _credentials;
   final TimetableCache _cache;
   final PhotoCache _photos;
@@ -259,35 +265,77 @@ class PortalRepository implements UnifyRepository {
   }
 
   @override
-  Future<Grades> grades() async {
+  Future<GradeBook> grades() async {
     final PortalSession? session = await _credentials.read();
     if (session == null) {
-      return Grades.unavailable;
+      return GradeBook.unavailable;
     }
     if (!await _missing.worthAsking(PortalApi.gradesPath, _now())) {
       // It answered 404 within the last day. The card says "Not available
       // yet" either way, so asking again changes nothing but the portal's
       // request count.
-      return Grades.unavailable;
+      return GradeBook.unavailable;
     }
+    final String username = session.student.username;
     try {
-      final Grades fresh = await _authorised(
+      final ({GradeBook book, Object? reply}) fresh = await _authorised(
         session,
-        (PortalSession live) => _api.grades(live.token),
+        (PortalSession live) => _api.gradesReply(live.token),
       );
       await _missing.forget(PortalApi.gradesPath);
-      return fresh;
+      await _marks.writeGrades(username, fresh.reply);
+      return fresh.book.asFresh(_now());
     } on PortalMissing {
       // The portal does not publish marks. Remembered, so the next launch
       // does not ask again.
       await _missing.remember(PortalApi.gradesPath, _now());
-      return Grades.unavailable;
+      return GradeBook.unavailable;
     } on PortalFailure {
-      // Offline, or the portal said no. Not cached: there is no endpoint to
-      // cache from yet, and persisting a shape nobody has sent is work to
-      // undo. A pull refreshes it.
-      return const Grades();
+      // Offline, or the portal said no. The marks from last time are better
+      // than an empty screen, and far better than the "no marks yet" this
+      // used to show a student who had plenty.
+      return await _cachedGrades(username) ?? const GradeBook();
     }
+  }
+
+  Future<GradeBook?> _cachedGrades(String username) async {
+    final CachedReply? cached = await _marks.readGrades(username);
+    if (cached == null) return null;
+    final GradeBook book = PortalGradesParse.parse(cached.reply);
+    return book.isEmpty ? null : book.asCached(cached.at);
+  }
+
+  @override
+  Future<StudyPlan> curriculum() async {
+    final PortalSession? session = await _credentials.read();
+    if (session == null) {
+      return StudyPlan.unavailable;
+    }
+    if (!await _missing.worthAsking(PortalApi.curriculumPath, _now())) {
+      return StudyPlan.unavailable;
+    }
+    final String username = session.student.username;
+    try {
+      final ({StudyPlan plan, Object? reply}) fresh = await _authorised(
+        session,
+        (PortalSession live) => _api.curriculumReply(live.token),
+      );
+      await _missing.forget(PortalApi.curriculumPath);
+      await _marks.writePlan(username, fresh.reply);
+      return fresh.plan.asFresh(_now());
+    } on PortalMissing {
+      await _missing.remember(PortalApi.curriculumPath, _now());
+      return StudyPlan.unavailable;
+    } on PortalFailure {
+      return await _cachedPlan(username) ?? const StudyPlan();
+    }
+  }
+
+  Future<StudyPlan?> _cachedPlan(String username) async {
+    final CachedReply? cached = await _marks.readPlan(username);
+    if (cached == null) return null;
+    final StudyPlan plan = PortalCurriculumParse.parse(cached.reply);
+    return plan.isEmpty ? null : plan.asCached(cached.at);
   }
 
   @override

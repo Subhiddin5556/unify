@@ -57,7 +57,9 @@ ICONS = {
     # Profile cards
     "clipboardText": "attendance",
     "graduationCap": "gpa",
-    "bookOpen": "grades",
+    # A bar chart, not a book: Grades is a tab now, and in a tab bar the
+    # bars read at 22px where an open book is a smudge.
+    "chartBar": "grades",
     # Lesson details
     "mapPin": "place",
     "user": "teacher",

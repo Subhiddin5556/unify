@@ -101,7 +101,7 @@ abstract final class UnifyConfig {
   /// anything of theirs attached, which `privacySendsBody` says in as many
   /// words. Nothing else gets the same exemption without the same paragraph.
   static const String legalUrl =
-      'https://invalidregistereduser.github.io/unify-app/';
+      'https://invalidregistereduser.github.io/privacy-policy/';
 
   /// The published terms of use.
   ///

@@ -885,16 +885,16 @@ abstract class L {
   /// **'Sign out'**
   String get settingsSignOut;
 
-  /// Title of the sign-out confirmation sheet. A whole question, because the sheet's job is to ask one — “Sign out?” over a button reading “Sign out” was the same two words twice and read as a label rather than a question.
+  /// Title of the sign-out confirmation sheet. Two words: the sheet already has a Sign out button under it, so the question only has to name what the button does.
   ///
   /// In en, this message translates to:
-  /// **'Are you sure you want to sign out?'**
+  /// **'Sign out?'**
   String get settingsSignOutTitle;
 
-  /// Under the sign-out question. The one consequence that could change the answer: signing out clears the kept password, so “Stay signed in” stops standing in for remembering it.
+  /// Under the sign-out question. Says the one thing a student might not expect — that this is not a quick toggle — without listing the credentials they already know.
   ///
   /// In en, this message translates to:
-  /// **'You\'ll need your student ID and password to sign back in.'**
+  /// **'You will have to sign in again.'**
   String get settingsSignOutBody;
 
   /// Chip on a lesson that was not on the timetable at the last sync.
@@ -1094,12 +1094,6 @@ abstract class L {
   /// In en, this message translates to:
   /// **'Grades'**
   String get gradesCardTitle;
-
-  /// Explains the empty Grades and GPA card.
-  ///
-  /// In en, this message translates to:
-  /// **'The portal does not publish grades or GPA to the app yet. When it does, they appear here.'**
-  String get gradesGpaUnavailable;
 
   /// Label under a GPA figure.
   ///
@@ -1394,6 +1388,234 @@ abstract class L {
   /// In en, this message translates to:
   /// **'Terms of Use'**
   String get termsOpen;
+
+  /// Bottom tab label.
+  ///
+  /// In en, this message translates to:
+  /// **'Grades'**
+  String get tabGrades;
+
+  /// Large title on the Grades screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Grades'**
+  String get gradesTitle;
+
+  /// Under the Grades title: how much this semester is.
+  ///
+  /// In en, this message translates to:
+  /// **'{courses} courses · {credits} credits'**
+  String gradesSummary(String courses, String credits);
+
+  /// Under a course's points. Every course is marked out of a hundred, whatever its credits.
+  ///
+  /// In en, this message translates to:
+  /// **'of 100'**
+  String get gradesOfHundred;
+
+  /// Instead of a score, on a course that is not marked out of a hundred. Physical Education is one.
+  ///
+  /// In en, this message translates to:
+  /// **'Pass / fail'**
+  String get gradesPassFail;
+
+  /// Legend under the list, for the filled part of the bar.
+  ///
+  /// In en, this message translates to:
+  /// **'earned'**
+  String get gradesEarned;
+
+  /// Legend: marks that were available and are gone.
+  ///
+  /// In en, this message translates to:
+  /// **'lost'**
+  String get gradesLost;
+
+  /// Legend: components not marked yet.
+  ///
+  /// In en, this message translates to:
+  /// **'still ahead'**
+  String get gradesAhead;
+
+  /// Beside the big figure on a course, while the course is in progress.
+  ///
+  /// In en, this message translates to:
+  /// **'of 100 so far'**
+  String get gradesSoFar;
+
+  /// The sentence that stops a part-marked course reading as a failure. The best and worst a student can still finish on.
+  ///
+  /// In en, this message translates to:
+  /// **'{open} points are still ahead of you. Full marks on the rest finishes on {max}; nothing finishes on {min}.'**
+  String gradesCeiling(String open, String max, String min);
+
+  /// Under a component's name.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% of the course'**
+  String gradesWeight(String percent);
+
+  /// A component with no mark yet.
+  ///
+  /// In en, this message translates to:
+  /// **'not graded'**
+  String get gradesNotGraded;
+
+  /// Beside an unmarked component: what it is still worth.
+  ///
+  /// In en, this message translates to:
+  /// **'{points} pts to play for'**
+  String gradesToPlayFor(String points);
+
+  /// What a marked component added to the course's hundred. Not the same number as the mark itself, which is the thing students get wrong.
+  ///
+  /// In en, this message translates to:
+  /// **'+{points} pts'**
+  String gradesContributes(String points);
+
+  /// A component's own mark, on its own scale.
+  ///
+  /// In en, this message translates to:
+  /// **'{score} / {max}'**
+  String gradesScoreOf(String score, String max);
+
+  /// Centred empty state when the semester has courses but nothing is graded.
+  ///
+  /// In en, this message translates to:
+  /// **'No marks yet'**
+  String get gradesNothingYet;
+
+  /// Centred empty state when the portal could not be reached, or has no grades endpoint. Deliberately not "pull down to try again": the screen already pulls to refresh, and a student who cannot reach the portal cannot fix that by being told to try harder.
+  ///
+  /// In en, this message translates to:
+  /// **'Marks are not available yet'**
+  String get gradesUnavailableTitle;
+
+  /// Under gradesUnavailableTitle. One line.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again later.'**
+  String get gradesUnavailableBody;
+
+  /// In the line under a course title.
+  ///
+  /// In en, this message translates to:
+  /// **'{credits} credits'**
+  String gradesSummaryCredits(String credits);
+
+  /// Chip: order the courses with the least room left at the top.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs work'**
+  String get gradesSortAttention;
+
+  /// Chip: the portal's own order, which is alphabetical by code.
+  ///
+  /// In en, this message translates to:
+  /// **'A–Z'**
+  String get gradesSortAZ;
+
+  /// On a course that has lost marks. Says the best it can still finish on, which the running total alone does not.
+  ///
+  /// In en, this message translates to:
+  /// **'can still reach {max}'**
+  String gradesCanReach(String max);
+
+  /// On the course screen. The attendance that could stop a student sitting this exam, beside the marks it would cost them.
+  ///
+  /// In en, this message translates to:
+  /// **'{absent} absences in this course'**
+  String gradesAbsences(String absent);
+
+  /// Large title on the study plan screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Study plan'**
+  String get planTitle;
+
+  /// Row at the end of the Grades list that opens the whole degree.
+  ///
+  /// In en, this message translates to:
+  /// **'Study plan'**
+  String get planOpen;
+
+  /// Under the Study plan row.
+  ///
+  /// In en, this message translates to:
+  /// **'Every semester of the degree'**
+  String get planSubtitle;
+
+  /// Section heading on the study plan.
+  ///
+  /// In en, this message translates to:
+  /// **'Semester {number}'**
+  String planSemester(String number);
+
+  /// Shown instead of a figure while every course is still in progress — a zero would be wrong.
+  ///
+  /// In en, this message translates to:
+  /// **'A GPA appears once a course finishes.'**
+  String get planGpaNone;
+
+  /// Short badge for a course still being taught. The portal's own abbreviation.
+  ///
+  /// In en, this message translates to:
+  /// **'IP'**
+  String get planInProgress;
+
+  /// Short badge for a pass/fail course.
+  ///
+  /// In en, this message translates to:
+  /// **'PASS'**
+  String get planPass;
+
+  /// Notification title when a new mark appears.
+  ///
+  /// In en, this message translates to:
+  /// **'{component} is out for {course}'**
+  String gradesMarkArrived(String component, String course);
+
+  /// Notification body. Both numbers, because they are different and students confuse them.
+  ///
+  /// In en, this message translates to:
+  /// **'{score} / {max} — {points} points of the course.'**
+  String gradesMarkArrivedBody(String score, String max, String points);
+
+  /// Notification title when more than one mark arrives at once, so a student is not given five notifications.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} new marks'**
+  String gradesMarksArrived(String count);
+
+  /// Android notification channel name.
+  ///
+  /// In en, this message translates to:
+  /// **'New marks'**
+  String get gradesChannelName;
+
+  /// Android notification channel description.
+  ///
+  /// In en, this message translates to:
+  /// **'When a mark appears on the portal.'**
+  String get gradesChannelBody;
+
+  /// Toggle in Settings.
+  ///
+  /// In en, this message translates to:
+  /// **'New marks'**
+  String get settingsMarkAlerts;
+
+  /// Under the New marks toggle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell me when a mark appears.'**
+  String get settingsMarkAlertsBody;
+
+  /// Under gradesNothingYet.
+  ///
+  /// In en, this message translates to:
+  /// **'They appear here as soon as your teachers publish them.'**
+  String get gradesNothingYetBody;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

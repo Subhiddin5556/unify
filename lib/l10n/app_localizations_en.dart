@@ -502,11 +502,10 @@ class LEn extends L {
   String get settingsSignOut => 'Sign out';
 
   @override
-  String get settingsSignOutTitle => 'Are you sure you want to sign out?';
+  String get settingsSignOutTitle => 'Sign out?';
 
   @override
-  String get settingsSignOutBody =>
-      'You\'ll need your student ID and password to sign back in.';
+  String get settingsSignOutBody => 'You will have to sign in again.';
 
   @override
   String get lessonAdded => 'Added';
@@ -620,10 +619,6 @@ class LEn extends L {
 
   @override
   String get gradesCardTitle => 'Grades';
-
-  @override
-  String get gradesGpaUnavailable =>
-      'The portal does not publish grades or GPA to the app yet. When it does, they appear here.';
 
   @override
   String get gpaCurrent => 'Current semester';
@@ -834,4 +829,145 @@ class LEn extends L {
 
   @override
   String get termsOpen => 'Terms of Use';
+
+  @override
+  String get tabGrades => 'Grades';
+
+  @override
+  String get gradesTitle => 'Grades';
+
+  @override
+  String gradesSummary(String courses, String credits) {
+    return '$courses courses · $credits credits';
+  }
+
+  @override
+  String get gradesOfHundred => 'of 100';
+
+  @override
+  String get gradesPassFail => 'Pass / fail';
+
+  @override
+  String get gradesEarned => 'earned';
+
+  @override
+  String get gradesLost => 'lost';
+
+  @override
+  String get gradesAhead => 'still ahead';
+
+  @override
+  String get gradesSoFar => 'of 100 so far';
+
+  @override
+  String gradesCeiling(String open, String max, String min) {
+    return '$open points are still ahead of you. Full marks on the rest finishes on $max; nothing finishes on $min.';
+  }
+
+  @override
+  String gradesWeight(String percent) {
+    return '$percent% of the course';
+  }
+
+  @override
+  String get gradesNotGraded => 'not graded';
+
+  @override
+  String gradesToPlayFor(String points) {
+    return '$points pts to play for';
+  }
+
+  @override
+  String gradesContributes(String points) {
+    return '+$points pts';
+  }
+
+  @override
+  String gradesScoreOf(String score, String max) {
+    return '$score / $max';
+  }
+
+  @override
+  String get gradesNothingYet => 'No marks yet';
+
+  @override
+  String get gradesUnavailableTitle => 'Marks are not available yet';
+
+  @override
+  String get gradesUnavailableBody => 'Try again later.';
+
+  @override
+  String gradesSummaryCredits(String credits) {
+    return '$credits credits';
+  }
+
+  @override
+  String get gradesSortAttention => 'Needs work';
+
+  @override
+  String get gradesSortAZ => 'A–Z';
+
+  @override
+  String gradesCanReach(String max) {
+    return 'can still reach $max';
+  }
+
+  @override
+  String gradesAbsences(String absent) {
+    return '$absent absences in this course';
+  }
+
+  @override
+  String get planTitle => 'Study plan';
+
+  @override
+  String get planOpen => 'Study plan';
+
+  @override
+  String get planSubtitle => 'Every semester of the degree';
+
+  @override
+  String planSemester(String number) {
+    return 'Semester $number';
+  }
+
+  @override
+  String get planGpaNone => 'A GPA appears once a course finishes.';
+
+  @override
+  String get planInProgress => 'IP';
+
+  @override
+  String get planPass => 'PASS';
+
+  @override
+  String gradesMarkArrived(String component, String course) {
+    return '$component is out for $course';
+  }
+
+  @override
+  String gradesMarkArrivedBody(String score, String max, String points) {
+    return '$score / $max — $points points of the course.';
+  }
+
+  @override
+  String gradesMarksArrived(String count) {
+    return '$count new marks';
+  }
+
+  @override
+  String get gradesChannelName => 'New marks';
+
+  @override
+  String get gradesChannelBody => 'When a mark appears on the portal.';
+
+  @override
+  String get settingsMarkAlerts => 'New marks';
+
+  @override
+  String get settingsMarkAlertsBody => 'Tell me when a mark appears.';
+
+  @override
+  String get gradesNothingYetBody =>
+      'They appear here as soon as your teachers publish them.';
 }

@@ -100,13 +100,12 @@ void main() {
     await tester.tap(find.text('Sign out'));
     await tester.pumpAndSettle();
 
-    // A question, in full, and the consequence under it. "Sign out?" over a
-    // button reading "Sign out" asked nothing anybody had to read.
-    expect(find.text('Are you sure you want to sign out?'), findsOneWidget);
-    expect(
-      find.text("You'll need your student ID and password to sign back in."),
-      findsOneWidget,
-    );
+    // Short, because the sheet already has a Sign out button under it: the
+    // question only has to name what the button does. The long form — "Are
+    // you sure you want to sign out?" over "You'll need your student ID and
+    // password to sign back in." — was two sentences to say one thing.
+    expect(find.text('Sign out?'), findsOneWidget);
+    expect(find.text('You will have to sign in again.'), findsOneWidget);
     // And a way to say no, which is the point of asking.
     expect(find.widgetWithText(UTextButton, 'Cancel'), findsOneWidget);
 

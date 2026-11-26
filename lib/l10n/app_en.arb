@@ -726,13 +726,13 @@
   "@settingsSignOut": {
     "description": "Destructive row in Settings."
   },
-  "settingsSignOutTitle": "Are you sure you want to sign out?",
+  "settingsSignOutTitle": "Sign out?",
   "@settingsSignOutTitle": {
-    "description": "Title of the sign-out confirmation sheet. A whole question, because the sheet's job is to ask one — “Sign out?” over a button reading “Sign out” was the same two words twice and read as a label rather than a question."
+    "description": "Title of the sign-out confirmation sheet. Two words: the sheet already has a Sign out button under it, so the question only has to name what the button does."
   },
-  "settingsSignOutBody": "You'll need your student ID and password to sign back in.",
+  "settingsSignOutBody": "You will have to sign in again.",
   "@settingsSignOutBody": {
-    "description": "Under the sign-out question. The one consequence that could change the answer: signing out clears the kept password, so “Stay signed in” stops standing in for remembering it."
+    "description": "Under the sign-out question. Says the one thing a student might not expect — that this is not a quick toggle — without listing the credentials they already know."
   },
   "lessonAdded": "Added",
   "@lessonAdded": {
@@ -887,10 +887,6 @@
   "gradesCardTitle": "Grades",
   "@gradesCardTitle": {
     "description": "Card heading on Profile."
-  },
-  "gradesGpaUnavailable": "The portal does not publish grades or GPA to the app yet. When it does, they appear here.",
-  "@gradesGpaUnavailable": {
-    "description": "Explains the empty Grades and GPA card."
   },
   "gpaCurrent": "Current semester",
   "@gpaCurrent": {
@@ -1192,5 +1188,263 @@
   "termsOpen": "Terms of Use",
   "@termsOpen": {
     "description": "Profile row that opens the published terms. Sits under the privacy policy row; both open the same page until there are two pages."
+  },
+  "tabGrades": "Grades",
+  "@tabGrades": {
+    "description": "Bottom tab label."
+  },
+  "gradesTitle": "Grades",
+  "@gradesTitle": {
+    "description": "Large title on the Grades screen."
+  },
+  "gradesSummary": "{courses} courses · {credits} credits",
+  "@gradesSummary": {
+    "description": "Under the Grades title: how much this semester is.",
+    "placeholders": {
+      "courses": {
+        "type": "String",
+        "example": "9"
+      },
+      "credits": {
+        "type": "String",
+        "example": "33"
+      }
+    }
+  },
+  "gradesOfHundred": "of 100",
+  "@gradesOfHundred": {
+    "description": "Under a course's points. Every course is marked out of a hundred, whatever its credits."
+  },
+  "gradesPassFail": "Pass / fail",
+  "@gradesPassFail": {
+    "description": "Instead of a score, on a course that is not marked out of a hundred. Physical Education is one."
+  },
+  "gradesEarned": "earned",
+  "@gradesEarned": {
+    "description": "Legend under the list, for the filled part of the bar."
+  },
+  "gradesLost": "lost",
+  "@gradesLost": {
+    "description": "Legend: marks that were available and are gone."
+  },
+  "gradesAhead": "still ahead",
+  "@gradesAhead": {
+    "description": "Legend: components not marked yet."
+  },
+  "gradesSoFar": "of 100 so far",
+  "@gradesSoFar": {
+    "description": "Beside the big figure on a course, while the course is in progress."
+  },
+  "gradesCeiling": "{open} points are still ahead of you. Full marks on the rest finishes on {max}; nothing finishes on {min}.",
+  "@gradesCeiling": {
+    "description": "The sentence that stops a part-marked course reading as a failure. The best and worst a student can still finish on.",
+    "placeholders": {
+      "open": {
+        "type": "String",
+        "example": "70"
+      },
+      "max": {
+        "type": "String",
+        "example": "95"
+      },
+      "min": {
+        "type": "String",
+        "example": "25"
+      }
+    }
+  },
+  "gradesWeight": "{percent}% of the course",
+  "@gradesWeight": {
+    "description": "Under a component's name.",
+    "placeholders": {
+      "percent": {
+        "type": "String",
+        "example": "30"
+      }
+    }
+  },
+  "gradesNotGraded": "not graded",
+  "@gradesNotGraded": {
+    "description": "A component with no mark yet."
+  },
+  "gradesToPlayFor": "{points} pts to play for",
+  "@gradesToPlayFor": {
+    "description": "Beside an unmarked component: what it is still worth.",
+    "placeholders": {
+      "points": {
+        "type": "String",
+        "example": "30"
+      }
+    }
+  },
+  "gradesContributes": "+{points} pts",
+  "@gradesContributes": {
+    "description": "What a marked component added to the course's hundred. Not the same number as the mark itself, which is the thing students get wrong.",
+    "placeholders": {
+      "points": {
+        "type": "String",
+        "example": "24.9"
+      }
+    }
+  },
+  "gradesScoreOf": "{score} / {max}",
+  "@gradesScoreOf": {
+    "description": "A component's own mark, on its own scale.",
+    "placeholders": {
+      "score": {
+        "type": "String",
+        "example": "83"
+      },
+      "max": {
+        "type": "String",
+        "example": "100"
+      }
+    }
+  },
+  "gradesNothingYet": "No marks yet",
+  "@gradesNothingYet": {
+    "description": "Centred empty state when the semester has courses but nothing is graded."
+  },
+  "gradesUnavailableTitle": "Marks are not available yet",
+  "@gradesUnavailableTitle": {
+    "description": "Centred empty state when the portal could not be reached, or has no grades endpoint. Deliberately not \"pull down to try again\": the screen already pulls to refresh, and a student who cannot reach the portal cannot fix that by being told to try harder."
+  },
+  "gradesUnavailableBody": "Try again later.",
+  "@gradesUnavailableBody": {
+    "description": "Under gradesUnavailableTitle. One line."
+  },
+  "gradesSummaryCredits": "{credits} credits",
+  "@gradesSummaryCredits": {
+    "description": "In the line under a course title.",
+    "placeholders": {
+      "credits": {
+        "type": "String",
+        "example": "4"
+      }
+    }
+  },
+  "gradesSortAttention": "Needs work",
+  "@gradesSortAttention": {
+    "description": "Chip: order the courses with the least room left at the top."
+  },
+  "gradesSortAZ": "A–Z",
+  "@gradesSortAZ": {
+    "description": "Chip: the portal's own order, which is alphabetical by code."
+  },
+  "gradesCanReach": "can still reach {max}",
+  "@gradesCanReach": {
+    "description": "On a course that has lost marks. Says the best it can still finish on, which the running total alone does not.",
+    "placeholders": {
+      "max": {
+        "type": "String",
+        "example": "74"
+      }
+    }
+  },
+  "gradesAbsences": "{absent} absences in this course",
+  "@gradesAbsences": {
+    "description": "On the course screen. The attendance that could stop a student sitting this exam, beside the marks it would cost them.",
+    "placeholders": {
+      "absent": {
+        "type": "String",
+        "example": "6"
+      }
+    }
+  },
+  "planTitle": "Study plan",
+  "@planTitle": {
+    "description": "Large title on the study plan screen."
+  },
+  "planOpen": "Study plan",
+  "@planOpen": {
+    "description": "Row at the end of the Grades list that opens the whole degree."
+  },
+  "planSubtitle": "Every semester of the degree",
+  "@planSubtitle": {
+    "description": "Under the Study plan row."
+  },
+  "planSemester": "Semester {number}",
+  "@planSemester": {
+    "description": "Section heading on the study plan.",
+    "placeholders": {
+      "number": {
+        "type": "String",
+        "example": "1"
+      }
+    }
+  },
+  "planGpaNone": "A GPA appears once a course finishes.",
+  "@planGpaNone": {
+    "description": "Shown instead of a figure while every course is still in progress — a zero would be wrong."
+  },
+  "planInProgress": "IP",
+  "@planInProgress": {
+    "description": "Short badge for a course still being taught. The portal's own abbreviation."
+  },
+  "planPass": "PASS",
+  "@planPass": {
+    "description": "Short badge for a pass/fail course."
+  },
+  "gradesMarkArrived": "{component} is out for {course}",
+  "@gradesMarkArrived": {
+    "description": "Notification title when a new mark appears.",
+    "placeholders": {
+      "component": {
+        "type": "String",
+        "example": "Midterm 1"
+      },
+      "course": {
+        "type": "String",
+        "example": "Information technology"
+      }
+    }
+  },
+  "gradesMarkArrivedBody": "{score} / {max} — {points} points of the course.",
+  "@gradesMarkArrivedBody": {
+    "description": "Notification body. Both numbers, because they are different and students confuse them.",
+    "placeholders": {
+      "score": {
+        "type": "String",
+        "example": "83"
+      },
+      "max": {
+        "type": "String",
+        "example": "100"
+      },
+      "points": {
+        "type": "String",
+        "example": "24.9"
+      }
+    }
+  },
+  "gradesMarksArrived": "{count} new marks",
+  "@gradesMarksArrived": {
+    "description": "Notification title when more than one mark arrives at once, so a student is not given five notifications.",
+    "placeholders": {
+      "count": {
+        "type": "String",
+        "example": "3"
+      }
+    }
+  },
+  "gradesChannelName": "New marks",
+  "@gradesChannelName": {
+    "description": "Android notification channel name."
+  },
+  "gradesChannelBody": "When a mark appears on the portal.",
+  "@gradesChannelBody": {
+    "description": "Android notification channel description."
+  },
+  "settingsMarkAlerts": "New marks",
+  "@settingsMarkAlerts": {
+    "description": "Toggle in Settings."
+  },
+  "settingsMarkAlertsBody": "Tell me when a mark appears.",
+  "@settingsMarkAlertsBody": {
+    "description": "Under the New marks toggle."
+  },
+  "gradesNothingYetBody": "They appear here as soon as your teachers publish them.",
+  "@gradesNothingYetBody": {
+    "description": "Under gradesNothingYet."
   }
 }

@@ -343,7 +343,7 @@ void main() {
       })
       p = portal();
 
-      expect(await p.repository.grades(), Grades.unavailable);
+      expect(await p.repository.grades(), GradeBook.unavailable);
       expect(await p.repository.announcements(), Announcements.unavailable);
       expect(p.calls['grades'], 1);
       expect(p.calls['updates'], 1);
@@ -351,7 +351,7 @@ void main() {
       // Three more launches that day.
       for (int i = 0; i < 3; i++) {
         p.pass(const Duration(hours: 2));
-        expect(await p.repository.grades(), Grades.unavailable);
+        expect(await p.repository.grades(), GradeBook.unavailable);
         expect(await p.repository.announcements(), Announcements.unavailable);
       }
       expect(p.calls['grades'], 1);

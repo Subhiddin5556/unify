@@ -6,6 +6,7 @@ import '../../domain/models/announcement.dart';
 import '../../domain/models/grades.dart';
 import '../../domain/models/student.dart';
 import 'portal_client.dart';
+import 'portal_curriculum_parse.dart';
 import 'portal_details_parse.dart';
 import 'portal_grades_parse.dart';
 import 'portal_parse.dart';
@@ -54,6 +55,9 @@ class PortalApi {
   /// showing an empty list of someone's results. See
   /// `portal_grades_parse.dart` for the shape being asked for.
   static const String gradesPath = 'grades/';
+
+  /// The study plan: every semester of the degree, with final grades.
+  static const String curriculumPath = 'curriculum/';
 
   /// `GET` — what the university has published for students to read.
   ///
@@ -176,17 +180,43 @@ class PortalApi {
     return PortalDetailsParse.parse(json, username: username);
   }
 
-  /// The marks and the GPA, or [Grades.unavailable] when the portal has no
-  /// such call.
-  Future<Grades> grades(String token) async {
+  /// This semester's marks, or [GradeBook.unavailable] when the portal has
+  /// no such call.
+  Future<GradeBook> grades(String token) async =>
+      (await gradesReply(token)).book;
+
+  /// The same call, with the reply that produced it.
+  ///
+  /// The repository keeps that raw reply so a phone with no signal can show
+  /// the marks it already had instead of an empty screen. Caching the
+  /// portal's own JSON rather than an encoded model means there is no second
+  /// format to keep in step: what comes back out of the cache is read by the
+  /// same parser, which is the one that is tested.
+  Future<({GradeBook book, Object? reply})> gradesReply(String token) async {
     try {
-      return PortalGradesParse.parse(
-        await _client.get(gradesPath, token: token),
-      );
+      final Object? json = await _client.get(gradesPath, token: token);
+      return (book: PortalGradesParse.parse(json), reply: json);
     } on PortalBadReply {
       // A reply this cannot read. A 404 is not caught here: the repository
       // wants to know the call is absent so it can stop asking for it.
-      return Grades.unavailable;
+      return (book: GradeBook.unavailable, reply: null);
+    }
+  }
+
+  /// The whole study plan, or [StudyPlan.unavailable] when the portal has no
+  /// such call.
+  Future<StudyPlan> curriculum(String token) async =>
+      (await curriculumReply(token)).plan;
+
+  /// The same call, with the reply that produced it. See [gradesReply].
+  Future<({StudyPlan plan, Object? reply})> curriculumReply(
+    String token,
+  ) async {
+    try {
+      final Object? json = await _client.get(curriculumPath, token: token);
+      return (plan: PortalCurriculumParse.parse(json), reply: json);
+    } on PortalBadReply {
+      return (plan: StudyPlan.unavailable, reply: null);
     }
   }
 

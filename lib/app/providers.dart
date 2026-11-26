@@ -31,6 +31,23 @@ final Provider<UnifyServices> servicesProvider = Provider<UnifyServices>(
   ),
 );
 
+/// Whether the keystore already held a session when the app started.
+///
+/// `bootstrap()` answers this before the first frame and `main()` overrides
+/// the provider with it; the router reads it for the frame or two before
+/// [sessionProvider] has a verdict of its own.
+///
+/// **A provider of its own rather than a field on [servicesProvider]**, and
+/// the reason is a bug this caused: `servicesProvider` throws when nothing
+/// has called `bootstrap()`, which is every widget test. Reading it from
+/// inside `redirect` turned that throw into a redirect that threw, which
+/// go_router answered by redirecting again — a stack overflow that failed
+/// forty-one tests. False is the honest default for anything that never
+/// booted, and it cannot throw.
+final Provider<bool> signedInAtLaunchProvider = Provider<bool>(
+  (Ref ref) => false,
+);
+
 /// Which portal calls have answered "no such thing", so the app stops asking
 /// for them on every launch. See [MissingEndpoints].
 final Provider<MissingEndpoints> missingEndpointsProvider =
@@ -297,15 +314,30 @@ StudentContext _contextOf(
   syncedAt: snapshot.syncedAt,
 );
 
-/// The marks and the GPA. Re-read on a pull-to-refresh.
-final FutureProvider<Grades> gradesProvider = FutureProvider<Grades>((
+/// This semester's marks. Re-read on a pull-to-refresh.
+final FutureProvider<GradeBook> gradesProvider = FutureProvider<GradeBook>((
   Ref ref,
 ) async {
   final Session session = await ref.watch(sessionProvider.future);
   if (!session.isSignedIn) {
-    return Grades.unavailable;
+    return GradeBook.unavailable;
   }
   return ref.watch(repositoryProvider).grades();
+});
+
+/// The study plan, and the GPA worked out from it.
+///
+/// A separate call from [gradesProvider] because it is a separate endpoint
+/// and a slower-moving one: the mark book changes within a semester, the
+/// plan changes between them.
+final FutureProvider<StudyPlan> studyPlanProvider = FutureProvider<StudyPlan>((
+  Ref ref,
+) async {
+  final Session session = await ref.watch(sessionProvider.future);
+  if (!session.isSignedIn) {
+    return StudyPlan.unavailable;
+  }
+  return ref.watch(repositoryProvider).curriculum();
 });
 
 /// What the university has published. Re-read on a pull-to-refresh.
@@ -362,6 +394,10 @@ class NotificationPrefsNotifier extends AsyncNotifier<NotificationPrefs> {
     (state.value ?? NotificationPrefs.defaults).copyWith(
       minutesBefore: minutes,
     ),
+  );
+
+  Future<void> setNewMarks({required bool enabled}) async => _save(
+    (state.value ?? NotificationPrefs.defaults).copyWith(newMarks: enabled),
   );
 }
 

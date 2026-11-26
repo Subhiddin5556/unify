@@ -168,7 +168,11 @@ abstract interface class UnifyRepository {
   /// [Grades.unavailable] when the portal has no such call, which is where
   /// things stand — the card says so rather than showing an empty list of
   /// someone's results.
-  Future<Grades> grades();
+  Future<GradeBook> grades();
+
+  /// The study plan: every semester of the degree, and the GPA worked
+  /// out from the courses that have finished.
+  Future<StudyPlan> curriculum();
 
   /// What the university has published for students to read.
   ///

@@ -166,17 +166,19 @@ void main() {
     expect(styles['By continuing, you agree to our ']?.decoration, isNull);
   });
 
-  testWidgets('Terms of Service and Privacy Policy both open the page', (
-    WidgetTester tester,
-  ) async {
+  testWidgets('each link opens its own document', (WidgetTester tester) async {
     await pumpSignIn(tester);
 
     await tapLink(tester, 'Terms of Service');
     await tapLink(tester, 'Privacy Policy');
 
     expect(opened.length, 2);
+    // Two pages now, in the order they were tapped. They pointed at one
+    // page while only one existed, which meant a Terms link that opened a
+    // privacy policy — a link that lies is worse than one that is missing.
+    expect(opened[0].$1, Uri.parse(UnifyConfig.termsUrl));
+    expect(opened[1].$1, Uri.parse(UnifyConfig.legalUrl));
     for (final (Uri uri, LinkOpenMode? mode) in opened) {
-      expect(uri, Uri.parse(UnifyConfig.legalUrl));
       expect(uri.scheme, 'https');
       // No mode passed: the screen does not choose, LINK_OPEN_MODE does.
       expect(mode, isNull);
@@ -230,12 +232,12 @@ void main() {
   });
 
   group('the links themselves', () {
-    test('both point at the one page there is', () {
-      // One document, two labels, until there are two documents. When there
-      // are, `ConsentLink.target` is the only line that changes.
-      expect(ConsentLink.terms.target, Uri.parse(UnifyConfig.legalUrl));
+    test('point at two different documents', () {
+      expect(ConsentLink.terms.target, Uri.parse(UnifyConfig.termsUrl));
       expect(ConsentLink.privacy.target, Uri.parse(UnifyConfig.legalUrl));
+      expect(ConsentLink.terms.target, isNot(ConsentLink.privacy.target));
       expect(ConsentLink.terms.target.scheme, 'https');
+      expect(ConsentLink.privacy.target.scheme, 'https');
     });
 
     test('open inside the app unless the build said otherwise', () {

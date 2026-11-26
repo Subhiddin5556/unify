@@ -9,7 +9,6 @@ import '../../design/components/grouped_list.dart';
 import '../../design/components/refresh.dart';
 import '../../design/components/toast.dart';
 import '../../design/tokens.dart';
-import '../../design/typography.dart';
 import '../../domain/models.dart';
 import '../../l10n/app_localizations.dart';
 import '../shared/offline_note.dart';
@@ -53,7 +52,8 @@ class ProfileScreen extends ConsumerWidget {
     // The session is what there is before the first sync finishes.
     final StudentProfile? student =
         data?.student ?? ref.watch(sessionProvider).value?.student;
-    final Grades grades = ref.watch(gradesProvider).value ?? const Grades();
+    final Gpa gpa =
+        (ref.watch(studyPlanProvider).value ?? const StudyPlan()).gpa;
     final Uint8List? photo = ref.watch(studentPhotoProvider).value;
 
     return ColoredBox(
@@ -92,35 +92,17 @@ class ProfileScreen extends ConsumerWidget {
                   AttendanceCard(data: data.data, l10n: l10n),
                   const SizedBox(height: USpace.s16),
                 ],
-                // Two cards once there is something to put in them, and one
-                // quiet line until then.
-                //
-                // The line used to be a card of its own — an icon, a heading
-                // and two paragraphs, all of it to say that the portal does
-                // not publish marks. It was the largest thing on Profile that
-                // contained no information about the student, and it will stay
-                // on the screen until the portal grows an endpoint, which is
-                // not soon. Said in a footnote it is still said: a student
-                // looking for their marks finds out why they are not here,
-                // and nobody else has to scroll past a box about it.
-                if (!grades.gpa.isEmpty) ...<Widget>[
-                  GpaCard(gpa: grades.gpa, l10n: l10n),
+                // Marks and the GPA are a screen of their own now — the
+                // Grades tab — so Profile shows them only when there is
+                // something to show, and says nothing at all when there is
+                // not. The line that used to stand here explained that the
+                // portal published no marks; the portal publishes them now,
+                // and an apology for a missing feature is worse than silence
+                // once the feature exists.
+                if (!gpa.isEmpty) ...<Widget>[
+                  GpaCard(gpa: gpa, l10n: l10n),
                   const SizedBox(height: USpace.s16),
                 ],
-                if (grades.courses.isNotEmpty)
-                  GradesCard(grades: grades.courses, l10n: l10n)
-                else if (grades.gpa.isEmpty)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: USpace.s4),
-                    child: Text(
-                      grades.available
-                          ? l10n.gradesNoneYet
-                          : l10n.gradesGpaUnavailable,
-                      style: UText.footnote.copyWith(
-                        color: UColor.textTertiary,
-                      ),
-                    ),
-                  ),
                 const SizedBox(height: USpace.s32),
                 const NotificationSettings(),
                 const SizedBox(height: USpace.s32),

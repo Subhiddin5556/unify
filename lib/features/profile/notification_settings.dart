@@ -74,6 +74,18 @@ class NotificationSettings extends ConsumerWidget {
                 value: l10n.settingsMinutesBefore(prefs.minutesBefore),
                 onTap: () => _pickLeadTime(context, notify, prefs),
               ),
+            // The one notification here that is not about the timetable.
+            // It is last because it is the newest, and separate in the
+            // phone's own settings so a student can keep marks and silence
+            // everything else.
+            UListRow(
+              label: l10n.settingsMarkAlerts,
+              icon: UIcons.grades,
+              trailing: UToggle(
+                value: prefs.newMarks,
+                onChanged: (bool on) => notify.setNewMarks(enabled: on),
+              ),
+            ),
             UListRow(
               label: l10n.settingsTestNotification,
               icon: UIcons.send,

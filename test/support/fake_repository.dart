@@ -52,7 +52,9 @@ class FakeRepository implements UnifyRepository {
   Announcements posts = Announcements.unavailable;
 
   /// The marks. Unavailable is today's reality here too.
-  Grades marks = Grades.unavailable;
+  GradeBook marks = GradeBook.unavailable;
+
+  StudyPlan plan = StudyPlan.unavailable;
 
   StudentSnapshot get snapshot => StudentSnapshot(
     student: student,
@@ -128,7 +130,10 @@ class FakeRepository implements UnifyRepository {
   Future<Announcements> announcements() async => posts;
 
   @override
-  Future<Grades> grades() async => marks;
+  Future<GradeBook> grades() async => marks;
+
+  @override
+  Future<StudyPlan> curriculum() async => plan;
 
   @override
   Future<Uint8List?> photo() async => photoBytes;

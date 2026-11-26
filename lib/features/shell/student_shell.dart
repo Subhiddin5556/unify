@@ -10,6 +10,7 @@ import '../../design/tokens.dart';
 import '../../domain/models.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services/notifications/notification_service.dart';
+import '../grades/grades_screen.dart';
 import '../profile/profile_screen.dart';
 import '../shared/lesson_sheet.dart';
 import '../today/today_screen.dart';
@@ -26,6 +27,7 @@ class StudentShell extends ConsumerStatefulWidget {
   /// Today, and the tab both home screen widgets open.
   static const int todayTab = 0;
   static const int weekTab = 1;
+  static const int gradesTab = 2;
 
   /// Which tab to start on, or null for [todayTab].
   ///
@@ -50,7 +52,7 @@ class _StudentShellState extends ConsumerState<StudentShell> {
   /// attaches to the ambient PrimaryScrollController — so handing each tab its
   /// own is enough, and no screen has to know this is happening.
   final List<ScrollController> _scrollers = List<ScrollController>.generate(
-    4,
+    5,
     (_) => ScrollController(),
   );
 
@@ -158,8 +160,12 @@ class _StudentShellState extends ConsumerState<StudentShell> {
                     TodayScreen(onOpenDay: _openDay, onTapLesson: _openLesson),
                   ),
                   (1, WeekScreen(key: _weekKey, onTapLesson: _openLesson)),
-                  (2, const UpdatesScreen()),
-                  (3, ProfileScreen(onSignedOut: widget.onSignedOut)),
+                  // Grades in the middle: it is the tab a student opens to
+                  // find something out, where Today and Week are the two
+                  // they open out of habit.
+                  (2, const GradesScreen()),
+                  (3, const UpdatesScreen()),
+                  (4, ProfileScreen(onSignedOut: widget.onSignedOut)),
                 ])
                   PrimaryScrollController(
                     controller: _scrollers[tab],
@@ -189,6 +195,11 @@ class _StudentShellState extends ConsumerState<StudentShell> {
                   label: l10n.tabWeek,
                   icon: UIcons.week,
                   activeIcon: UIconsFill.week,
+                ),
+                UTabItem(
+                  label: l10n.tabGrades,
+                  icon: UIcons.grades,
+                  activeIcon: UIconsFill.grades,
                 ),
                 UTabItem(
                   label: l10n.tabUpdates,
