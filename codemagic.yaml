@@ -1,15 +1,26 @@
 workflows:
-  ios-test-build:
-    name: iOS Test Build
+  ios-release-build:
+    name: iOS App Store Release
+    integrations:
+      app_store_connect: asc-key
     environment:
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.application.unify
       flutter: stable
       xcode: latest
     scripts:
+      - name: Set up code signing settings on Xcode project
+        script: xcode-project use-profiles
       - name: Get Flutter packages
         script: flutter pub get
       - name: Install CocoaPods dependencies
         script: find . -name "Podfile" -execdir pod install \;
-      - name: Build iOS (unsigned test)
-        script: flutter build ios --release --no-codesign
+      - name: Build signed IPA for App Store
+        script: flutter build ipa --release --export-options-plist=/Users/builder/export_options.plist
     artifacts:
-      - build/ios/iphoneos/*.app
+      - build/ios/ipa/*.ipa
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
