@@ -1,6 +1,6 @@
 workflows:
-  ios-release-build:
-    name: iOS App Store Release
+  ios-workflow:
+    name: iOS Workflow
     integrations:
       app_store_connect: asc-key
     environment:
