@@ -7,6 +7,7 @@ workflows:
       ios_signing:
         distribution_type: app_store
         bundle_identifier: com.application.unify
+        generate_signing_files: true
       flutter: stable
       xcode: latest
     scripts:
