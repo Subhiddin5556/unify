@@ -1,6 +1,5 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/notification_preferences.dart';
 import '../data/sync_policy.dart';
@@ -284,9 +283,3 @@ void wireNotificationTaps(
     WidgetsBinding.instance.addPostFrameCallback((_) => open(launch));
   }
 }
-
-/// Where the keys of already-announced changes are kept.
-final Provider<ChangesToldStore> changesToldStoreProvider =
-    Provider<ChangesToldStore>(
-      (Ref ref) => ChangesToldStore(SharedPreferencesAsync()),
-    );

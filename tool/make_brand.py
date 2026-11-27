@@ -35,22 +35,23 @@ assert mark.ORIGIN[0] == mark.ORIGIN[1], "path_of takes one pad for both axes"
 
 FILES = {
     "app-icon.svg": (
-        "the day arc on flat black. The sun's path\n"
-        "       over a horizon, with the amber dot where you are in the day. The dot is\n"
-        "       the only colour on the icon.",
+        "two bars and one sun, on DII navy. The\n"
+        "       university's own letterforms, with the first dot turned into Unify's\n"
+        "       amber sun. The sun is the only colour on the icon.",
         f'<rect width="1024" height="1024" fill="{mark.BACKGROUND}"/>\n  ',
         False,
     ),
     "logo-mark.svg": (
         "the mark alone, on nothing, for the splash\n"
-        "       screen and anywhere the background is supplied by what is behind it.",
+        "       screen and anywhere the background is supplied by what is behind it —\n"
+        "       which in this app means the black it opens into, not the icon's navy.",
         "",
         False,
     ),
     "logo-mark-mono.svg": (
         "for the Android 13+ themed icon layer and\n"
         "       the status bar, both of which keep the shape and throw the colour away.\n"
-        "       The horizon is dropped: at ten pixels across, three shapes is a smudge.",
+        "       The horizon is dropped: at ten pixels across, four strengths is a smudge.",
         "",
         True,
     ),

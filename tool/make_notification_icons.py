@@ -10,8 +10,8 @@ behaved: the test notification did nothing and said nothing. Shipping real PNGs
 at each density removes the question — Android prefers the density-specific
 bitmap, and the vector stays behind it as a fallback.
 
-The mark is the same as `tool/make_android_icons.py` draws: the U, white on
-transparent, since only the shape survives the mask.
+The mark is the same as `tool/make_android_icons.py` draws: two bars and a
+sun, white on transparent, since only the shape survives the mask.
 """
 
 import pathlib
@@ -36,8 +36,8 @@ DENSITIES = {
 
 
 def draw(size: int) -> Image.Image:
-    # Supersample, then shrink: a 14px-wide stroke drawn directly at 24px is a
-    # brick, and the bowl comes out as a staircase.
+    # Supersample, then shrink: a bar this narrow drawn directly at 24px is a
+    # brick, and the sun comes out as a staircase.
     scale = 8
     big = size * scale
     image = Image.new("RGBA", (big, big), (0, 0, 0, 0))
@@ -55,26 +55,20 @@ def draw(size: int) -> Image.Image:
 
     white = (255, 255, 255, 255)
 
-    # The mono mark: the arc, and the dot sitting on it. The horizon is left
-    # out — see mark.elements — because three shapes at ten pixels across is
-    # a smudge.
+    # The mono mark: the two bars, the square dot and the sun. The horizon is
+    # left out — see mark.elements — because a fourth shape at ten pixels
+    # across is a smudge rather than a detail.
     for element in mark.elements(mono=True):
-        if element["kind"] == "arc":
-            cx, cy = element["centre"]
-            width = max(1, round(element["stroke"] * scale * big))
+        if element["kind"] == "rect":
+            left = x(element["x"])
+            top = y(element["y"])
+            right = x(element["x"] + element["width"])
+            bottom = y(element["y"] + element["height"])
             radius = element["radius"] * scale * big
-            # Pillow draws an arc's width *inwards* from the box it is given,
-            # while a stroke is centred on its path — so the box has to be the
-            # outer edge of the stroke, not the path.
-            outer = radius + width / 2
-            centre = (x(cx), y(cy))
-            pen.arc(
-                [centre[0] - outer, centre[1] - outer,
-                 centre[0] + outer, centre[1] + outer],
-                start=180,
-                end=360,
+            pen.rounded_rectangle(
+                [left, top, right, bottom],
+                radius=radius,
                 fill=white,
-                width=width,
             )
         else:
             cx, cy = element["centre"]

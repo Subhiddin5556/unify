@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:unify/design/icons.dart';
 import 'package:unify/design/tokens.dart';
 import 'package:unify/domain/models.dart';
 import 'package:unify/domain/timetable_data.dart';
@@ -355,14 +356,27 @@ void main() {
       await tester.pump(const Duration(milliseconds: 400));
     }
 
-    testWidgets('shows the average, with the scale beside it', (
+    testWidgets('shows the average, and nothing else around it', (
       WidgetTester tester,
     ) async {
       await pumpWithPlan(tester);
 
       expect(find.text('3.67'), findsOneWidget);
-      // "3.67" out of 4 and out of 5 are different pieces of news.
-      expect(find.text('out of 4'), findsOneWidget);
+      // The scale used to sit under the figure. It is gone by request, and
+      // so is the mortarboard that sat beside the heading — the card is the
+      // word GPA and the number.
+      expect(find.text('out of 4'), findsNothing);
+      expect(find.text('GPA'), findsOneWidget);
+      expect(find.byIcon(UIcons.gpa), findsNothing);
+    });
+
+    testWidgets('the figure is amber, not the usual white', (
+      WidgetTester tester,
+    ) async {
+      await pumpWithPlan(tester);
+
+      final Text figure = tester.widget<Text>(find.text('3.67'));
+      expect(figure.style?.color, UColor.now);
     });
 
     testWidgets('the per-course list is not here — it is the Grades tab', (
@@ -379,7 +393,7 @@ void main() {
     ) async {
       await _pump(tester);
       expect(find.text('0'), findsNothing);
-      expect(find.text('out of 4'), findsNothing);
+      expect(find.text('GPA'), findsNothing);
     });
   });
 

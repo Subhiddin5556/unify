@@ -163,7 +163,7 @@ class _StudentShellState extends ConsumerState<StudentShell> {
                   // Grades in the middle: it is the tab a student opens to
                   // find something out, where Today and Week are the two
                   // they open out of habit.
-                  (2, const GradesScreen()),
+                  (2, GradesScreen(visible: _index == 2)),
                   (3, const UpdatesScreen()),
                   (4, ProfileScreen(onSignedOut: widget.onSignedOut)),
                 ])

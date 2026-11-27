@@ -25,6 +25,7 @@ import subprocess
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import mark  # noqa: E402  - the shared geometry, beside this file
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 ASSETS = ROOT / "ios/Runner/Assets.xcassets"
@@ -38,7 +39,7 @@ def render(svg: pathlib.Path, out: pathlib.Path, px: int, *, opaque: bool) -> No
     if opaque:
         # No alpha channel at all: rsvg always writes RGBA, so the background
         # is filled first and the result flattened below.
-        args[1:1] = ["-b", "#000000"]
+        args[1:1] = ["-b", mark.BACKGROUND]
     subprocess.run(args, check=True)
     if opaque:
         _flatten(out)

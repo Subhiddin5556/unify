@@ -896,16 +896,6 @@
   "@gpaCumulative": {
     "description": "Label under a GPA figure."
   },
-  "gpaOutOf": "out of {scale}",
-  "@gpaOutOf": {
-    "description": "The scale a GPA is measured on.",
-    "placeholders": {
-      "scale": {
-        "type": "String",
-        "example": "4.0"
-      }
-    }
-  },
   "gradesNoneYet": "Nothing marked yet",
   "@gradesNoneYet": {
     "description": "Shown on the Grades card when the portal has marks but none for this student."
@@ -1325,21 +1315,7 @@
   },
   "gradesSortAttention": "Needs work",
   "@gradesSortAttention": {
-    "description": "Chip: order the courses with the least room left at the top."
-  },
-  "gradesSortAZ": "A–Z",
-  "@gradesSortAZ": {
-    "description": "Chip: the portal's own order, which is alphabetical by code."
-  },
-  "gradesCanReach": "can still reach {max}",
-  "@gradesCanReach": {
-    "description": "On a course that has lost marks. Says the best it can still finish on, which the running total alone does not.",
-    "placeholders": {
-      "max": {
-        "type": "String",
-        "example": "74"
-      }
-    }
+    "description": "Chip that filters the list down to the courses scoring under twenty, rather than reordering all of them."
   },
   "gradesAbsences": "{absent} absences in this course",
   "@gradesAbsences": {
@@ -1350,40 +1326,6 @@
         "example": "6"
       }
     }
-  },
-  "planTitle": "Study plan",
-  "@planTitle": {
-    "description": "Large title on the study plan screen."
-  },
-  "planOpen": "Study plan",
-  "@planOpen": {
-    "description": "Row at the end of the Grades list that opens the whole degree."
-  },
-  "planSubtitle": "Every semester of the degree",
-  "@planSubtitle": {
-    "description": "Under the Study plan row."
-  },
-  "planSemester": "Semester {number}",
-  "@planSemester": {
-    "description": "Section heading on the study plan.",
-    "placeholders": {
-      "number": {
-        "type": "String",
-        "example": "1"
-      }
-    }
-  },
-  "planGpaNone": "A GPA appears once a course finishes.",
-  "@planGpaNone": {
-    "description": "Shown instead of a figure while every course is still in progress — a zero would be wrong."
-  },
-  "planInProgress": "IP",
-  "@planInProgress": {
-    "description": "Short badge for a course still being taught. The portal's own abbreviation."
-  },
-  "planPass": "PASS",
-  "@planPass": {
-    "description": "Short badge for a pass/fail course."
   },
   "gradesMarkArrived": "{component} is out for {course}",
   "@gradesMarkArrived": {
@@ -1435,16 +1377,26 @@
   "@gradesChannelBody": {
     "description": "Android notification channel description."
   },
-  "settingsMarkAlerts": "New marks",
-  "@settingsMarkAlerts": {
-    "description": "Toggle in Settings."
-  },
-  "settingsMarkAlertsBody": "Tell me when a mark appears.",
-  "@settingsMarkAlertsBody": {
-    "description": "Under the New marks toggle."
-  },
   "gradesNothingYetBody": "They appear here as soon as your teachers publish them.",
   "@gradesNothingYetBody": {
     "description": "Under gradesNothingYet."
+  },
+  "gradesSemesterChip": "Semester {number}",
+  "@gradesSemesterChip": {
+    "description": "Chip at the top of Grades. Counted from the order the portal lists the semesters in: the grades endpoint sends a name and an id, not a number.",
+    "placeholders": {
+      "number": {
+        "type": "String",
+        "example": "1"
+      }
+    }
+  },
+  "gradesNoneNeedWork": "Nothing under 20",
+  "@gradesNoneNeedWork": {
+    "description": "Shown when the Needs work filter matches no course."
+  },
+  "gradesNoneNeedWorkBody": "Every course is above twenty points.",
+  "@gradesNoneNeedWorkBody": {
+    "description": "Under gradesNoneNeedWork."
   }
 }

@@ -1,9 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
-  <!-- Generated from tool/mark.py - the day arc on flat black. The sun's path
-       over a horizon, with the amber dot where you are in the day. The dot is
-       the only colour on the icon. -->
-  <rect width="1024" height="1024" fill="#000000"/>
-  <path d="M240,668 L784,668" fill="none" stroke="#FFFFFF" stroke-width="32" stroke-linecap="round" opacity="0.22"/>
-  <path d="M283,576 A229,229 0 0 1 741,576" fill="none" stroke="#FFFFFF" stroke-width="30" stroke-linecap="round" opacity="0.38"/>
-  <path d="M559.704,382.649 a75,75 0 1 0 150,0 a75,75 0 1 0 -150,0 Z" fill="#FFB547"/>
+  <!-- Generated from tool/mark.py - two bars and one sun, on DII navy. The
+       university's own letterforms, with the first dot turned into Unify's
+       amber sun. The sun is the only colour on the icon. -->
+  <rect width="1024" height="1024" fill="#07294D"/>
+  <path d="M308.245,752.98 h407.51 a23.51,23.51 0 0 1 23.51,23.51 v0 a23.51,23.51 0 0 1 -23.51,23.51 h-407.51 a23.51,23.51 0 0 1 -23.51,-23.51 v-0 a23.51,23.51 0 0 1 23.51,-23.51 Z" fill="#FFFFFF" opacity="0.35"/>
+  <path d="M367.02,423.837 h70.531 a19.592,19.592 0 0 1 19.592,19.592 v227.265 a19.592,19.592 0 0 1 -19.592,19.592 h-70.531 a19.592,19.592 0 0 1 -19.592,-19.592 v-227.265 a19.592,19.592 0 0 1 19.592,-19.592 Z" fill="#FFFFFF"/>
+  <path d="M586.449,298.449 h70.531 a19.592,19.592 0 0 1 19.592,19.592 v70.531 a19.592,19.592 0 0 1 -19.592,19.592 h-70.531 a19.592,19.592 0 0 1 -19.592,-19.592 v-70.531 a19.592,19.592 0 0 1 19.592,-19.592 Z" fill="#FFFFFF" opacity="0.55"/>
+  <path d="M586.449,423.837 h70.531 a19.592,19.592 0 0 1 19.592,19.592 v227.265 a19.592,19.592 0 0 1 -19.592,19.592 h-70.531 a19.592,19.592 0 0 1 -19.592,-19.592 v-227.265 a19.592,19.592 0 0 1 19.592,-19.592 Z" fill="#FFFFFF" opacity="0.55"/>
+  <path d="M327.837,298.449 a74.449,74.449 0 1 0 148.898,0 a74.449,74.449 0 1 0 -148.898,0 Z" fill="#FFC600"/>
 </svg>

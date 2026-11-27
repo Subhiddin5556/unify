@@ -136,6 +136,9 @@ class FakeRepository implements UnifyRepository {
   Future<StudyPlan> curriculum() async => plan;
 
   @override
+  Future<void> retryMarks() async {}
+
+  @override
   Future<Uint8List?> photo() async => photoBytes;
 
   @override

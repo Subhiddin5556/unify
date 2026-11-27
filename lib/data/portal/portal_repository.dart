@@ -265,6 +265,12 @@ class PortalRepository implements UnifyRepository {
   }
 
   @override
+  Future<void> retryMarks() async {
+    await _missing.forget(PortalApi.gradesPath);
+    await _missing.forget(PortalApi.curriculumPath);
+  }
+
+  @override
   Future<GradeBook> grades() async {
     final PortalSession? session = await _credentials.read();
     if (session == null) {
@@ -426,11 +432,16 @@ class PortalRepository implements UnifyRepository {
     _gate.reset();
     final PortalSession? session = await _credentials.read();
     if (session != null) {
-      await _cache.clear(session.student.username);
-      await _photos.clear(session.student.username);
-      await _missing.forget(
-        '${PortalApi.photoPath}${session.student.username}',
-      );
+      final String username = session.student.username;
+      await _cache.clear(username);
+      await _photos.clear(username);
+      // Their marks, which are the most personal thing this app holds: every
+      // course they are taking, who teaches it, and what they scored. This
+      // was missed when the cache was added, so a student's mark book stayed
+      // in preferences after they signed out — on a shared phone, for the
+      // next person to be handed along with it.
+      await _marks.clear(username);
+      await _missing.forget('${PortalApi.photoPath}$username');
     }
     await _credentials.clear();
   }

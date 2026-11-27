@@ -227,8 +227,9 @@ Otherwise the app ships with no portal key. `./build.sh xcode` does this for you
 
 **iOS 18 dark and tinted icons are absent.** `AppIcon.appiconset/Contents.json`
 has no `appearances` entries, so iOS generates a tinted version itself. Not
-required, and on a black tile with one amber dot it will look acceptable. The
-monochrome layer already exists for Android if you want a hand-made one.
+required: the mark is four flat shapes on navy, which is the easiest thing
+there is for iOS to tint. The monochrome layer already exists for Android —
+`brand/logo-mark-mono.svg` — if you want a hand-made one.
 
 ---
 

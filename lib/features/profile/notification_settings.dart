@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -16,7 +15,6 @@ import '../../design/tokens.dart';
 import '../../design/typography.dart';
 import '../../domain/models.dart';
 import '../../l10n/app_localizations.dart';
-import '../../services/notifications/notification_service.dart';
 import 'contact_developer.dart';
 
 /// What the student has asked to be told, and when — plus the build they are
@@ -74,52 +72,6 @@ class NotificationSettings extends ConsumerWidget {
                 value: l10n.settingsMinutesBefore(prefs.minutesBefore),
                 onTap: () => _pickLeadTime(context, notify, prefs),
               ),
-            // The one notification here that is not about the timetable.
-            // It is last because it is the newest, and separate in the
-            // phone's own settings so a student can keep marks and silence
-            // everything else.
-            UListRow(
-              label: l10n.settingsMarkAlerts,
-              icon: UIcons.grades,
-              trailing: UToggle(
-                value: prefs.newMarks,
-                onChanged: (bool on) => notify.setNewMarks(enabled: on),
-              ),
-            ),
-            UListRow(
-              label: l10n.settingsTestNotification,
-              icon: UIcons.send,
-              showChevron: false,
-              onTap: () async {
-                // The service does the whole sequence and says which
-                // part failed. Every outcome is reported: tapping this
-                // and watching nothing happen is what made a refused
-                // permission indistinguishable from a broken app.
-                final TestNotification result = await ref
-                    .read(notificationServiceProvider)
-                    .sendTest(l10n);
-                if (!context.mounted) {
-                  return;
-                }
-                showUToast(
-                  context,
-                  switch (result) {
-                    TestNotification.sent => l10n.settingsTestSent,
-                    // Each platform's own Settings path. Sending an iPhone to
-                    // "Settings → Apps → Unify → Notifications" is sending it
-                    // somewhere that does not exist, which reads as the app
-                    // not knowing what it is running on.
-                    TestNotification.noPermission =>
-                      defaultTargetPlatform == TargetPlatform.iOS
-                          ? l10n.settingsTestBlockedIos
-                          : l10n.settingsTestBlocked,
-                    TestNotification.notReady => l10n.settingsTestFailed,
-                  },
-                  success: result == TestNotification.sent,
-                  isError: result != TestNotification.sent,
-                );
-              },
-            ),
           ],
         ),
         const SizedBox(height: USpace.s32),

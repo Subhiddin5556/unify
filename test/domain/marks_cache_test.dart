@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:unify/data/cache/marks_cache.dart';
+import 'package:unify/data/missing_endpoints.dart';
 import 'package:unify/data/portal/portal_grades_parse.dart';
 import 'package:unify/domain/models.dart';
 
@@ -48,6 +49,8 @@ const Map<String, Object?> _reply = <String, Object?>{
 };
 
 void main() {
+  _missingEndpointMemory();
+
   late MarksCache cache;
 
   setUp(() {
@@ -155,6 +158,67 @@ void main() {
       );
       final CachedReply? plan = await cache.readPlan('26070012');
       expect((plan!.reply! as Map<String, Object?>)['turn'], 1);
+    });
+  });
+}
+
+/// The bug that shipped: a build that adds an endpoint must not inherit the
+/// previous build's note that the endpoint does not exist.
+void _missingEndpointMemory() {
+  group('the 404 memory does not outlive the build that wrote it', () {
+    late StoredMissingEndpoints missing;
+
+    setUp(() {
+      useInMemoryPreferences();
+      missing = StoredMissingEndpoints(SharedPreferencesAsync());
+    });
+
+    test('a fresh path is always worth asking for', () async {
+      expect(
+        await missing.worthAsking('grades/', DateTime(2026, 11, 27)),
+        isTrue,
+      );
+    });
+
+    test('a 404 from this build is honoured for the day', () async {
+      final DateTime at = DateTime(2026, 11, 27, 9);
+      await missing.remember('grades/', at);
+
+      expect(
+        await missing.worthAsking('grades/', at.add(const Duration(hours: 1))),
+        isFalse,
+      );
+      expect(
+        await missing.worthAsking('grades/', at.add(const Duration(hours: 25))),
+        isTrue,
+      );
+    });
+
+    test('a note with no build behind it is not trusted', () async {
+      // Exactly what every phone has: a timestamp written by a version that
+      // did not record which build it was. `grades/` 404'd for months, the
+      // build that added the Grades screen read that note, and never asked.
+      final SharedPreferencesAsync prefs = SharedPreferencesAsync();
+      await prefs.setString(
+        'unify.portal.missing.grades/',
+        DateTime(2026, 11, 27, 9).toIso8601String(),
+      );
+
+      expect(
+        await missing.worthAsking('grades/', DateTime(2026, 11, 27, 10)),
+        isTrue,
+      );
+    });
+
+    test('forgetting takes the build stamp with it', () async {
+      final DateTime at = DateTime(2026, 11, 27, 9);
+      await missing.remember('grades/', at);
+      await missing.forget('grades/');
+
+      expect(
+        await missing.worthAsking('grades/', at.add(const Duration(hours: 1))),
+        isTrue,
+      );
     });
   });
 }

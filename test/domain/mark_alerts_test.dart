@@ -196,5 +196,42 @@ void main() {
 
       expect(newMarksIn(book, <String>{}), isEmpty);
     });
+
+    test('between semesters it watches the one that just finished', () {
+      // The portal marks none active over the holidays. The Grades screen
+      // opens on the last semester; this used to look at the *first* one, so
+      // a fourth-year student would have been told about marks from 2023 —
+      // and told about them as news, because those keys were never recorded.
+      final GradeBook book = GradeBook(
+        semesters: <GradeSemester>[
+          GradeSemester(
+            id: 11,
+            name: 'first year',
+            isActive: false,
+            courses: <GradeCourse>[
+              _course('OLD 1', 'Old', <GradeNode>[_node('Exam', 100, pct: 77)]),
+            ],
+          ),
+          GradeSemester(
+            id: 17,
+            name: 'last term',
+            isActive: false,
+            courses: <GradeCourse>[
+              _course('CS 105', 'IT', <GradeNode>[
+                _node('Midterm 1', 30, pct: 83),
+              ]),
+            ],
+          ),
+        ],
+      );
+
+      expect(book.current?.name, 'last term');
+      expect(book.semesters[book.activeIndex].name, book.current?.name);
+      expect(
+        newMarksIn(book, <String>{}).single.course.code,
+        'CS 105',
+        reason: 'not the mark from their first year',
+      );
+    });
   });
 }

@@ -236,4 +236,60 @@ void main() {
       );
     });
   });
+
+  group('"none of it survives a sign-out"', () {
+    late String repository;
+
+    setUpAll(() {
+      repository = File(
+        'lib/data/portal/portal_repository.dart',
+      ).readAsStringSync();
+    });
+
+    test('every store the repository holds is emptied', () {
+      // The claim above was in this file's own description for months while
+      // being false: the mark book — their courses, their teachers, their
+      // scores — was cached and never cleared, so it sat in preferences
+      // after a sign-out for whoever was handed the phone next.
+      //
+      // Written against the source rather than against behaviour on purpose.
+      // The behaviour has its own test; this is the one that fails when
+      // somebody adds the *next* cache, which is how the first one got in.
+      final RegExp fields = RegExp(
+        r'^\s+final (\w*(?:Cache|Store))\b\s+(_\w+);',
+        multiLine: true,
+      );
+      final Iterable<RegExpMatch> held = fields.allMatches(repository);
+      expect(
+        held,
+        isNotEmpty,
+        reason: 'the field declarations moved; this test needs rewriting',
+      );
+
+      final int start = repository.indexOf('Future<void> signOut() async {');
+      expect(start, isNot(-1));
+      // To the end of that method and no further, so a `clear` belonging to
+      // the next one cannot pass this by accident.
+      final int end = repository.indexOf('\n  }', start);
+      expect(end, greaterThan(start));
+      final String body = repository.substring(start, end);
+
+      for (final RegExpMatch field in held) {
+        final String name = field.group(2)!;
+        // `_releases` is the portal's word about the app itself — a version
+        // floor, nothing of the student's — and is deliberately kept.
+        if (name == '_releases') {
+          continue;
+        }
+        expect(
+          body.contains('$name.clear('),
+          isTrue,
+          reason:
+              '$name (${field.group(1)}) is not cleared when a student signs '
+              'out. Either clear it there, or say in the privacy policy that '
+              'it is kept.',
+        );
+      }
+    });
+  });
 }

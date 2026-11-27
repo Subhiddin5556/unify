@@ -627,11 +627,6 @@ class LEn extends L {
   String get gpaCumulative => 'Cumulative';
 
   @override
-  String gpaOutOf(String scale) {
-    return 'out of $scale';
-  }
-
-  @override
   String get gradesNoneYet => 'Nothing marked yet';
 
   @override
@@ -905,40 +900,9 @@ class LEn extends L {
   String get gradesSortAttention => 'Needs work';
 
   @override
-  String get gradesSortAZ => 'A–Z';
-
-  @override
-  String gradesCanReach(String max) {
-    return 'can still reach $max';
-  }
-
-  @override
   String gradesAbsences(String absent) {
     return '$absent absences in this course';
   }
-
-  @override
-  String get planTitle => 'Study plan';
-
-  @override
-  String get planOpen => 'Study plan';
-
-  @override
-  String get planSubtitle => 'Every semester of the degree';
-
-  @override
-  String planSemester(String number) {
-    return 'Semester $number';
-  }
-
-  @override
-  String get planGpaNone => 'A GPA appears once a course finishes.';
-
-  @override
-  String get planInProgress => 'IP';
-
-  @override
-  String get planPass => 'PASS';
 
   @override
   String gradesMarkArrived(String component, String course) {
@@ -962,12 +926,17 @@ class LEn extends L {
   String get gradesChannelBody => 'When a mark appears on the portal.';
 
   @override
-  String get settingsMarkAlerts => 'New marks';
-
-  @override
-  String get settingsMarkAlertsBody => 'Tell me when a mark appears.';
-
-  @override
   String get gradesNothingYetBody =>
       'They appear here as soon as your teachers publish them.';
+
+  @override
+  String gradesSemesterChip(String number) {
+    return 'Semester $number';
+  }
+
+  @override
+  String get gradesNoneNeedWork => 'Nothing under 20';
+
+  @override
+  String get gradesNoneNeedWorkBody => 'Every course is above twenty points.';
 }

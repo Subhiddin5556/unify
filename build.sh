@@ -606,6 +606,53 @@ aab_is_stripped() {
   grep -qE 'debugsymbols/.*/libflutter\.so\.(sym|dbg)' <<<"$listing"
 }
 
+# What is actually inside the artefact that was just built.
+#
+# Not a list this script keeps — a list it reads out of the compiled Dart.
+# Every entry is a string only one screen can produce, looked for in
+# `libapp.so`. A feature that was written but did not make the build shows
+# as missing here rather than on somebody's phone.
+#
+# This exists because a Grades screen that had been built, tested and
+# committed was reported as "the app does not show grades at all", and
+# answering that took an afternoon of ruling out the network, the portal,
+# the token and the build before the real cause turned up elsewhere. One
+# line at build time would have ruled the build out in a second.
+features_in() {
+  local artefact="$1" tmp
+  command -v unzip >/dev/null 2>&1 || return 0
+  tmp="$(mktemp -d)" || return 0
+
+  unzip -q -o "$artefact" -d "$tmp" 2>/dev/null || { rm -rf "$tmp"; return 0; }
+
+  local libs
+  libs=$(find "$tmp" -name 'libapp.so' 2>/dev/null | head -1)
+  if [[ -z "$libs" ]]; then
+    # A debug build keeps its Dart in kernel_blob.bin instead.
+    libs=$(find "$tmp" -name 'kernel_blob.bin' 2>/dev/null | head -1)
+  fi
+  [[ -n "$libs" ]] || { rm -rf "$tmp"; return 0; }
+
+  step 'In this build'
+  local name marker
+  while IFS='|' read -r name marker; do
+    [[ -n "$name" ]] || continue
+    if grep -qa -- "$marker" "$libs" 2>/dev/null; then
+      ok "$name"
+    else
+      warn "$name — NOT in this build"
+    fi
+  done <<'FEATURES'
+Timetable|You're done for today
+Grades|Marks are not available yet
+Needs-work filter|Nothing under 20
+New-mark alerts|is out for
+Offline marks|unify.cache.grades.
+FEATURES
+
+  rm -rf "$tmp"
+}
+
 built_bundle() {
   check_kept_resources
 
@@ -627,6 +674,8 @@ built_bundle() {
   build again. Uploading it as it is would roughly double every download." ;;
     2) warn 'could not look inside the bundle to check it was stripped' ;;
   esac
+
+  features_in "$aab"
 
   step 'Done'
   note "version $APP_VERSION ($BUILD_NUMBER), built $BUILD_STAMP"

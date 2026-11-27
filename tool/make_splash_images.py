@@ -49,7 +49,7 @@ def wrapper_svg(canvas: int, mark_px: float) -> str:
     # so this hands it the layout and wraps nothing around the result. It used
     # to translate by -ORIGIN here as well, which subtracted it twice and threw
     # the mark off the top-left corner of the canvas: the splash screen was a
-    # blank square with a sliver of the amber dot in the corner.
+    # blank square with a sliver of the sun in the corner.
     return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{canvas}" height="{canvas}"
      viewBox="0 0 {canvas} {canvas}">
   {mark.mark_svg(scale=scale, pad=offset)}

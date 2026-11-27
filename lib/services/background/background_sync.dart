@@ -12,6 +12,7 @@ import '../../domain/models.dart';
 import '../../features/profile/grades_cards.dart' show formatMark;
 import '../../l10n/app_localizations.dart';
 import '../marks/mark_alerts.dart';
+import '../marks/mark_check.dart';
 import '../notifications/notification_channels.dart';
 import '../notifications/notification_service.dart';
 import '../notifications/reminder_scheduler.dart';
@@ -123,8 +124,12 @@ Future<void> _checkForNewMarks() async {
     return;
   }
 
-  final GradeBook book = await PortalApi(PortalClient()).grades(session.token);
-  if (!book.available || book.current == null) {
+  final GradeBook? book = await fetchGradeBook(
+    PortalApi(PortalClient()),
+    credentials,
+    session,
+  );
+  if (book == null || !book.available || book.current == null) {
     return;
   }
 

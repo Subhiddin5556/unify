@@ -1,5 +1,4 @@
 import 'dart:math' as math;
-import 'dart:ui' as ui;
 
 import 'package:flutter/widgets.dart';
 
@@ -7,24 +6,35 @@ import 'motion.dart';
 import 'tokens.dart';
 import 'typography.dart';
 
-/// The Unify mark — "the day arc".
+/// The Unify mark — "two bars, one sun".
 ///
-/// The sun's path over a horizon, with an amber dot sitting where you are in
-/// the day, on flat black. Amber means *now* here exactly as it does on every
-/// other screen, and it is the only coloured thing on the mark: the arc and
-/// the horizon are white, so the dot is what the eye lands on.
+/// DII's `ii` borrowed whole — two bars with square dots over them, the
+/// letterforms the university's own mark is built from — with one change: the
+/// first dot is Unify's round amber sun, and a horizon runs underneath.
+/// Anyone at DII reads the university's letterforms first; everyone else
+/// reads two columns of a timetable with today marked.
 ///
-/// The geometry is identical to `brand/app-icon.svg` and `tool/mark.py`, so
-/// the drawn mark and the shipped icon can never drift apart. Three shapes,
+/// The amber is DII's `#FFC600`, not the app's `UColor.now`. The two are
+/// close enough to look like a mistake rather than a choice when they are
+/// seen together, so on the mark the university's value wins — and only on
+/// the mark.
+///
+/// On the icon this stands on DII navy. Here it stands on whatever is behind
+/// it, which in this app is black: a navy splash followed by a black app is
+/// a seam, so the tile's colour belongs to the tile.
+///
+/// The geometry is identical to `brand/app-icon.svg` and `tool/mark.py`, down
+/// to being stated in the same hundred-unit numbers the design was drawn in,
+/// so the drawn mark and the shipped icon can never drift apart. Five shapes,
 /// not one path — that is the thing to know before changing any of this.
 class UnifyMark extends StatelessWidget {
   const UnifyMark({super.key, this.size = 96, this.progress = 1});
 
   final double size;
 
-  /// How much of the arc has been drawn, from its left-hand end (0) to its
-  /// right (1). The dot rides the drawing head until it reaches where it
-  /// belongs, and then waits there while the rest of the day is drawn in.
+  /// How much of the mark has arrived, from nothing (0) to all of it (1).
+  /// The horizon lands first, the two columns grow up out of it, and the sun
+  /// rises last — see [UnifyMarkPainter.paint].
   final double progress;
 
   @override
@@ -35,58 +45,114 @@ class UnifyMark extends StatelessWidget {
   );
 }
 
+/// One rounded bar of the mark, in the design's own hundred-unit
+/// coordinates. Public only because the painter's shapes are.
+@immutable
+class UnifyBar {
+  const UnifyBar(this.x, this.y, this.width, this.height, this.radius);
+
+  final double x;
+  final double y;
+  final double width;
+  final double height;
+  final double radius;
+}
+
 class UnifyMarkPainter extends CustomPainter {
   const UnifyMarkPainter({this.progress = 1});
 
   final double progress;
 
-  // The master artwork is 1024×1024. The mark occupies a 576×576 box with
-  // this top-left corner, so fitting *that* box to the widget means
-  // `UnifyMark(size: 96)` really is 96px of mark.
+  // ───────────────────────────────────────────────────────────────────────
+  // The design, in the 100×100 box it was drawn and approved in.
   //
-  // Every number below is the same number in `tool/mark.py`, which draws the
-  // launcher icons from it. Change one there, change it here.
+  // Kept in those numbers rather than converted by hand, exactly as
+  // `tool/mark.py` keeps them: this is the record of what was chosen, and
+  // re-typing five shapes into master coordinates is five chances to put one
+  // of them a pixel out. Change a number here, change it there.
+  // ───────────────────────────────────────────────────────────────────────
+
+  /// The sun: round, amber, and the only coloured thing on the mark. It sits
+  /// higher than the square dot beside it, which is what makes it read as
+  /// rising rather than as the second half of a pair.
+  static const Offset sunCentre = Offset(33, 26);
+  static const double sunRadius = 9.5;
+
+  /// The bars, and the square dot over the second one.
+  static const UnifyBar barLeft = UnifyBar(26, 42, 14, 34, 2.5);
+  static const UnifyBar dotRight = UnifyBar(54, 26, 14, 14, 2.5);
+  static const UnifyBar barRight = UnifyBar(54, 42, 14, 34, 2.5);
+
+  /// The horizon the two of them stand on.
+  static const UnifyBar horizon = UnifyBar(18, 84, 58, 6, 3);
+
+  /// The left-hand column is at full strength and everything to the right of
+  /// it is held back, so the eye lands on the sun and the column under it.
+  static const double barAlpha = 1;
+  static const double quietAlpha = 0.55;
+  static const double horizonAlpha = 0.35;
+
+  /// DII's amber. Deliberately not [UColor.now] — see the class comment.
+  static const Color sunColour = Color(0xFFFFC600);
+
+  // ───────────────────────────────────────────────────────────────────────
+  // Where that sits on the master artwork, which is 1024×1024. The mark is
+  // laid out in a 576×576 box at this corner, so `UnifyMark(size: 96)`
+  // really is 96px of mark. Taller than it is wide, so its height fills the
+  // box and it is centred across it.
+  // ───────────────────────────────────────────────────────────────────────
   static const double _box = 576;
   static const Offset _origin = Offset(224, 224);
 
-  /// The arc: a half circle, bowing up from its two ends.
-  static const Offset arcCentre = Offset(512, 576);
-  static const double arcRadius = 229;
-  static const double arcStroke = 30;
+  // `final` rather than `const`: Dart will not read a field off a const
+  // object inside a constant expression, and stating 18 and 90 again here
+  // instead is how the two copies of this drawing start to disagree.
+  static final double _x0 = horizon.x;
+  static final double _x1 = horizon.x + horizon.width;
+  static final double _y0 = sunCentre.dy - sunRadius;
+  static final double _y1 = horizon.y + horizon.height;
 
-  /// Held back, like the horizon, so the amber dot is the only thing at full
-  /// strength and the eye lands on *now*.
-  static const double arcOpacity = 0.38;
+  static final double _scale = _box / (_y1 - _y0);
+  static final double _padX = (_box - (_x1 - _x0) * _scale) / 2;
 
-  /// The horizon under it.
-  static const double baseY = 668;
-  static const double baseX0 = 240;
-  static const double baseX1 = 784;
-  static const double baseStroke = 32;
-  static const double baseOpacity = 0.22;
+  static double _mx(double value) =>
+      _origin.dx + _padX + (value - _x0) * _scale;
+  static double _my(double value) => _origin.dy + (value - _y0) * _scale;
+  static double _ms(double value) => value * _scale;
 
-  /// How far along the arc the dot sits, and so where in the day it is. Not a
-  /// half: a sun at the top of its arc is a clock at noon and nothing else,
-  /// while two thirds along reads as a day in progress.
-  static const double dotFraction = 0.68;
-  static const double dotRadius = 75;
+  /// A design coordinate on the 1024×1024 master artwork.
+  ///
+  /// Which is the space `brand/app-icon.svg` and every generated icon are
+  /// drawn in, so this is how the claim above — that the painted mark and
+  /// the shipped one are the same drawing — gets checked rather than
+  /// asserted. See `test/domain/logo_geometry_test.dart`.
+  static Offset onMaster(Offset design) =>
+      Offset(_mx(design.dx), _my(design.dy));
 
-  /// A point on the arc, measured from its left-hand end.
-  static Offset pointOnArc(double fraction) {
-    final double angle = math.pi + fraction.clamp(0.0, 1.0) * math.pi;
-    return Offset(
-      arcCentre.dx + arcRadius * math.cos(angle),
-      arcCentre.dy + arcRadius * math.sin(angle),
+  /// A design length on that same artwork.
+  static double sizeOnMaster(double value) => _ms(value);
+
+  /// How far through [progress] a stage that runs from [from] to [to] is.
+  static double _stage(double progress, double from, double to) =>
+      ((progress - from) / (to - from)).clamp(0.0, 1.0);
+
+  void _bar(Canvas canvas, UnifyBar bar, double alpha, double grown) {
+    if (grown <= 0 || alpha <= 0) {
+      return;
+    }
+    // Grown from its own bottom edge, so a column rises out of the horizon
+    // rather than fading in on top of it.
+    final double height = _ms(bar.height) * grown;
+    final double bottom = _my(bar.y + bar.height);
+    final double radius = _ms(bar.radius);
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTWH(_mx(bar.x), bottom - height, _ms(bar.width), height),
+        Radius.circular(math.min(radius, height / 2)),
+      ),
+      Paint()..color = const Color(0xFFFFFFFF).withValues(alpha: alpha),
     );
   }
-
-  /// The arc, in master coordinates, drawn left to right.
-  static Path buildPath() => Path()
-    ..addArc(
-      Rect.fromCircle(center: arcCentre, radius: arcRadius),
-      math.pi,
-      math.pi,
-    );
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -100,42 +166,32 @@ class UnifyMarkPainter extends CustomPainter {
     canvas.scale(scale);
     canvas.translate(-_origin.dx, -_origin.dy);
 
-    // The horizon arrives first and quickly: it is the ground the rest of the
-    // mark stands on, and an arc drawn over nothing has nowhere to be.
-    final double ground = (drawn / 0.25).clamp(0.0, 1.0);
-    canvas.drawLine(
-      const Offset(baseX0, baseY),
-      const Offset(baseX1, baseY),
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = baseStroke
-        ..strokeCap = StrokeCap.round
-        ..color = const Color(0xFFFFFFFF)
-            .withValues(alpha: baseOpacity * ground),
-    );
+    // The ground arrives first: a column grown over nothing has nowhere to
+    // stand, and the horizon is the shortest shape so it is also the
+    // quickest to be done with.
+    _bar(canvas, horizon, horizonAlpha * _stage(drawn, 0, 0.2), 1);
 
-    Path arc = buildPath();
-    if (drawn < 1) {
-      final ui.PathMetric metric = arc.computeMetrics().first;
-      arc = metric.extractPath(0, metric.length * drawn);
+    // Then the two columns, the near one leading, so the mark assembles in
+    // the order a week does rather than all at once.
+    _bar(canvas, barLeft, barAlpha, _stage(drawn, 0.12, 0.58));
+    _bar(canvas, barRight, quietAlpha, _stage(drawn, 0.26, 0.72));
+
+    // The square dot over the second column.
+    _bar(canvas, dotRight, quietAlpha * _stage(drawn, 0.6, 0.82), 1);
+
+    // And the sun last, rising from behind the first column into its place —
+    // so the final thing the animation says is "today", which is the thing
+    // the app is about.
+    final double rising = _stage(drawn, 0.66, 1);
+    if (rising > 0) {
+      final double from = _my(barLeft.y);
+      final double to = _my(sunCentre.dy);
+      canvas.drawCircle(
+        Offset(_mx(sunCentre.dx), from + (to - from) * rising),
+        _ms(sunRadius),
+        Paint()..color = sunColour.withValues(alpha: rising),
+      );
     }
-    canvas.drawPath(
-      arc,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = arcStroke
-        ..strokeCap = StrokeCap.round
-        ..color = const Color(0xFFFFFFFF).withValues(alpha: arcOpacity),
-    );
-
-    // The dot rides the head of the arc as it is drawn and stops where it
-    // belongs, so the last thing the animation says is "and the rest of the
-    // day is still ahead of you" rather than "here is a logo".
-    canvas.drawCircle(
-      pointOnArc(math.min(drawn, dotFraction)),
-      dotRadius,
-      Paint()..color = UColor.now,
-    );
 
     canvas.restore();
   }

@@ -223,6 +223,19 @@ class SessionNotifier extends AsyncNotifier<Session> {
   /// Forgets the student and everything of theirs on this phone.
   Future<void> signOut() async {
     await ref.read(repositoryProvider).signOut();
+    // What has already been announced. The repository cannot reach these —
+    // they belong to the notification side — and leaving them behind is not
+    // merely untidy: they are keyed to no student, so the next person to sign
+    // in on this phone is compared against them. See [MarksToldStore.clear].
+    //
+    // Never allowed to fail a sign-out: the way out must not depend on a
+    // preferences write.
+    try {
+      await ref.read(marksToldStoreProvider).clear();
+      await ref.read(changesToldStoreProvider).clear();
+    } on Object {
+      // Deliberately quiet.
+    }
     state = const AsyncData<Session>(Session.empty);
   }
 
@@ -364,6 +377,22 @@ final FutureProvider<Uint8List?> studentPhotoProvider =
 final Provider<NotificationPrefsStore> notificationPrefsStoreProvider =
     Provider<NotificationPrefsStore>(
       (Ref ref) => NotificationPrefsStore(SharedPreferencesAsync()),
+    );
+
+/// Where the keys of already-announced timetable changes are kept.
+///
+/// Here rather than beside `ReminderSync`, which is the only thing that
+/// writes to it, because signing out has to be able to empty it too.
+final Provider<ChangesToldStore> changesToldStoreProvider =
+    Provider<ChangesToldStore>(
+      (Ref ref) => ChangesToldStore(SharedPreferencesAsync()),
+    );
+
+/// The same, for marks. Written by the Grades screen when it shows a mark
+/// and by the background check when it announces one.
+final Provider<MarksToldStore> marksToldStoreProvider =
+    Provider<MarksToldStore>(
+      (Ref ref) => MarksToldStore(SharedPreferencesAsync()),
     );
 
 /// What the student has asked to be told, and when.

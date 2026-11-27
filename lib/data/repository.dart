@@ -174,6 +174,15 @@ abstract interface class UnifyRepository {
   /// out from the courses that have finished.
   Future<StudyPlan> curriculum();
 
+  /// Forget that the marks endpoints ever answered 404.
+  ///
+  /// A pull-to-refresh is a student saying *try now*, and holding a call
+  /// back against an explicit gesture — because the app decided hours ago
+  /// that the endpoint was absent — is the app arguing with the person
+  /// using it. The next [grades] or [curriculum] goes out whatever the
+  /// memory says.
+  Future<void> retryMarks();
+
   /// What the university has published for students to read.
   ///
   /// [Announcements.unavailable] when the portal has no such call, which is

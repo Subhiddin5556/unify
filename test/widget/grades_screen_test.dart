@@ -1,11 +1,14 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:unify/data/notification_preferences.dart';
 import 'package:unify/design/tokens.dart';
 import 'package:unify/domain/models.dart';
 import 'package:unify/domain/timetable_data.dart';
 import 'package:unify/features/grades/course_screen.dart';
 import 'package:unify/features/grades/grades_screen.dart';
 import 'package:unify/features/grades/weight_bar.dart';
+import 'package:unify/services/marks/mark_alerts.dart';
 
 import '../support/fake_repository.dart';
 import '../support/unify_test_app.dart';
@@ -73,6 +76,22 @@ GradeCourse _pe() => GradeCourse(
   controlType: 'pass',
   credits: 3,
   components: <GradeNode>[_node(name: 'Pass/Fail', percent: 100)],
+);
+
+/// 13 on the first midterm: 3.9 banked, under twenty.
+GradeCourse _math101() => GradeCourse(
+  code: 'MATH 101',
+  title: 'Calculus',
+  teacher: 'Sitamov Malik',
+  section: 'For CS1',
+  controlType: 'exam',
+  credits: 5,
+  finalRaw: 'IP (4)',
+  components: <GradeNode>[
+    _node(name: 'Midterm 1', percent: 30, scorePct: 13, score: 13),
+    _node(name: 'Midterm 2', percent: 30),
+    _node(name: 'Exam', percent: 40),
+  ],
 );
 
 GradeBook _book([List<GradeCourse>? courses]) => GradeBook(
@@ -166,66 +185,206 @@ void main() {
     });
   });
 
-  group('the ceiling line', () {
-    testWidgets('appears on a course that has lost marks', (
+  group('a mark read here is a mark they have been told about', () {
+    setUp(useInMemoryPreferences);
+
+    testWidgets('showing the screen records what is on it', (
       WidgetTester tester,
     ) async {
-      await _pump(tester, book: _book(<GradeCourse>[_cs105()]));
+      // Without this the background check comes round six hours later,
+      // finds the midterm it has no record of, and announces a mark the
+      // student read on this screen the same morning.
+      final MarksToldStore told = MarksToldStore(SharedPreferencesAsync());
+      expect(await told.isFirstRun, isTrue);
 
-      // 24.9 banked and 5.1 gone, so 94.9 is the best it can still finish on.
-      expect(find.textContaining('can still reach'), findsOneWidget);
-      expect(find.textContaining('94.9'), findsOneWidget);
+      await _pump(tester);
+      await tester.pumpAndSettle();
+
+      final Set<String> kept = await told.load();
+      expect(kept, isNotEmpty);
+      expect(kept, containsAll(allMarkKeys(_book())));
+      expect(
+        await told.isFirstRun,
+        isFalse,
+        reason: 'the record exists now, so the next check is a comparison',
+      );
     });
 
-    testWidgets('stays away from a course that has lost nothing', (
+    testWidgets('a tab the student never opened records nothing', (
       WidgetTester tester,
     ) async {
-      await _pump(tester, book: _book(<GradeCourse>[_cs107()]));
+      // The shell keeps all five tabs alive, so this screen is built on
+      // every launch whether or not anyone looks at it. A launch spent on
+      // Today must not count as having read the marks.
+      final MarksToldStore told = MarksToldStore(SharedPreferencesAsync());
 
-      // Full marks so far: it can still reach 100, which saying nothing
-      // already implies.
-      expect(find.textContaining('can still reach'), findsNothing);
+      await pumpUnifyWithProviders(
+        tester,
+        const GradesScreen(visible: false),
+        repository: FakeRepository(data: _data())..marks = _book(),
+      );
+      await tester.pumpAndSettle();
+
+      expect(await told.load(), isEmpty);
+      expect(await told.isFirstRun, isTrue);
+    });
+
+    testWidgets('a semester with nothing marked records nothing', (
+      WidgetTester tester,
+    ) async {
+      final MarksToldStore told = MarksToldStore(SharedPreferencesAsync());
+
+      await _pump(tester, book: _book(<GradeCourse>[_pe()]));
+      await tester.pumpAndSettle();
+
+      // Priming on an empty book would make the first real mark of the
+      // semester look like it had already been announced.
+      expect(await told.load(), isEmpty);
+      expect(await told.isFirstRun, isTrue);
     });
   });
 
-  group('the order', () {
-    testWidgets('opens in the portal\'s order, not sorted', (
+  group('the semester chips', () {
+    testWidgets('the active semester is the one that opens', (
       WidgetTester tester,
     ) async {
       await _pump(tester);
-
-      final double first = tester.getTopLeft(find.text('CS 107')).dy;
-      final double second = tester.getTopLeft(find.text('CS 105')).dy;
-      expect(first, lessThan(second));
+      expect(find.text('Semester 1'), findsOneWidget);
     });
 
-    testWidgets('Needs work puts the lowest ceiling at the top', (
+    testWidgets('a finished semester stays reachable when a new one starts', (
       WidgetTester tester,
     ) async {
-      await _pump(tester);
-      await tester.tap(find.text('Needs work'));
-      await tester.pumpAndSettle();
-
-      // CS 105 can reach 94.9, CS 107 still 100, and the pass/fail course
-      // has no ceiling to speak of so it goes last.
-      final double lost = tester.getTopLeft(find.text('CS 105')).dy;
-      final double clean = tester.getTopLeft(find.text('CS 107')).dy;
-      final double pass = tester.getTopLeft(find.text('EA 101')).dy;
-      expect(lost, lessThan(clean));
-      expect(clean, lessThan(pass));
-    });
-
-    testWidgets('and A–Z puts it back', (WidgetTester tester) async {
-      await _pump(tester);
-      await tester.tap(find.text('Needs work'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('A–Z'));
-      await tester.pumpAndSettle();
-
-      expect(
-        tester.getTopLeft(find.text('CS 107')).dy,
-        lessThan(tester.getTopLeft(find.text('CS 105')).dy),
+      await _pump(
+        tester,
+        book: GradeBook(
+          semesters: <GradeSemester>[
+            GradeSemester(
+              id: 16,
+              name: '2025-2026 · 2',
+              isActive: false,
+              courses: <GradeCourse>[_cs107()],
+            ),
+            GradeSemester(
+              id: 17,
+              name: '2026-2027 · 1',
+              isActive: true,
+              courses: <GradeCourse>[_cs105()],
+            ),
+          ],
+        ),
       );
+
+      // Both chips, and the live one opens.
+      expect(find.text('Semester 1'), findsOneWidget);
+      expect(find.text('Semester 2'), findsOneWidget);
+      expect(find.text('Information technology'), findsOneWidget);
+
+      // The old one is still there to go back to.
+      await tester.tap(find.text('Semester 1'));
+      await tester.pumpAndSettle();
+      expect(find.text('Fundamentals of Algorithms'), findsOneWidget);
+    });
+
+    testWidgets('a fourth-year student opens on a chip they can see', (
+      WidgetTester tester,
+    ) async {
+      // Eight semesters is a whole degree, and the eighth chip is far off the
+      // right-hand edge of a phone. The row has to arrive scrolled to it:
+      // otherwise the screen opens on "Semester 1 2 3", none of them lit,
+      // over a list of courses from a semester that is nowhere in sight.
+      await _pump(
+        tester,
+        book: GradeBook(
+          semesters: <GradeSemester>[
+            for (int i = 1; i <= 8; i++)
+              GradeSemester(
+                id: i,
+                name: 'S$i',
+                isActive: i == 8,
+                courses: <GradeCourse>[_cs105()],
+              ),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final double width =
+          tester.view.physicalSize.width / tester.view.devicePixelRatio;
+      final Rect chip = tester.getRect(find.text('Semester 8'));
+      expect(chip.left, greaterThanOrEqualTo(0));
+      expect(chip.right, lessThanOrEqualTo(width));
+
+      // And the first one has been pushed off to the left, which is the
+      // proof that the row scrolled rather than simply fitting.
+      expect(tester.getRect(find.text('Semester 1')).left, lessThan(0));
+    });
+  });
+
+  group('Needs work', () {
+    testWidgets('filters to the courses under twenty', (
+      WidgetTester tester,
+    ) async {
+      // CS 107 has 30, CS 105 has 25, and a third course has 4.
+      await _pump(
+        tester,
+        book: _book(<GradeCourse>[_cs107(), _cs105(), _math101()]),
+      );
+      await tester.tap(find.text('Needs work'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Calculus'), findsOneWidget);
+      expect(find.text('Fundamentals of Algorithms'), findsNothing);
+      expect(find.text('Information technology'), findsNothing);
+    });
+
+    testWidgets('tapping it again puts everything back', (
+      WidgetTester tester,
+    ) async {
+      await _pump(
+        tester,
+        book: _book(<GradeCourse>[_cs107(), _cs105(), _math101()]),
+      );
+      await tester.tap(find.text('Needs work'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Needs work'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Fundamentals of Algorithms'), findsOneWidget);
+    });
+
+    testWidgets('says so when every course is fine', (
+      WidgetTester tester,
+    ) async {
+      await _pump(tester, book: _book(<GradeCourse>[_cs107(), _cs105()]));
+      await tester.tap(find.text('Needs work'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Nothing under 20'), findsOneWidget);
+    });
+
+    testWidgets('a pass/fail course is never "needs work"', (
+      WidgetTester tester,
+    ) async {
+      // It scores nothing out of a hundred because it is not marked out of
+      // a hundred, which is not the same as doing badly.
+      await _pump(tester, book: _book(<GradeCourse>[_cs107(), _pe()]));
+      await tester.tap(find.text('Needs work'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Physical Education'), findsNothing);
+      expect(find.text('Nothing under 20'), findsOneWidget);
+    });
+  });
+
+  group('what the row no longer carries', () {
+    testWidgets('no ceiling line, and no study plan at the end', (
+      WidgetTester tester,
+    ) async {
+      await _pump(tester);
+
+      expect(find.textContaining('can still reach'), findsNothing);
+      expect(find.text('Study plan'), findsNothing);
     });
   });
 

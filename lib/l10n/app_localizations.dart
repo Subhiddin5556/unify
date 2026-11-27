@@ -1107,12 +1107,6 @@ abstract class L {
   /// **'Cumulative'**
   String get gpaCumulative;
 
-  /// The scale a GPA is measured on.
-  ///
-  /// In en, this message translates to:
-  /// **'out of {scale}'**
-  String gpaOutOf(String scale);
-
   /// Shown on the Grades card when the portal has marks but none for this student.
   ///
   /// In en, this message translates to:
@@ -1503,71 +1497,17 @@ abstract class L {
   /// **'{credits} credits'**
   String gradesSummaryCredits(String credits);
 
-  /// Chip: order the courses with the least room left at the top.
+  /// Chip that filters the list down to the courses scoring under twenty, rather than reordering all of them.
   ///
   /// In en, this message translates to:
   /// **'Needs work'**
   String get gradesSortAttention;
-
-  /// Chip: the portal's own order, which is alphabetical by code.
-  ///
-  /// In en, this message translates to:
-  /// **'A–Z'**
-  String get gradesSortAZ;
-
-  /// On a course that has lost marks. Says the best it can still finish on, which the running total alone does not.
-  ///
-  /// In en, this message translates to:
-  /// **'can still reach {max}'**
-  String gradesCanReach(String max);
 
   /// On the course screen. The attendance that could stop a student sitting this exam, beside the marks it would cost them.
   ///
   /// In en, this message translates to:
   /// **'{absent} absences in this course'**
   String gradesAbsences(String absent);
-
-  /// Large title on the study plan screen.
-  ///
-  /// In en, this message translates to:
-  /// **'Study plan'**
-  String get planTitle;
-
-  /// Row at the end of the Grades list that opens the whole degree.
-  ///
-  /// In en, this message translates to:
-  /// **'Study plan'**
-  String get planOpen;
-
-  /// Under the Study plan row.
-  ///
-  /// In en, this message translates to:
-  /// **'Every semester of the degree'**
-  String get planSubtitle;
-
-  /// Section heading on the study plan.
-  ///
-  /// In en, this message translates to:
-  /// **'Semester {number}'**
-  String planSemester(String number);
-
-  /// Shown instead of a figure while every course is still in progress — a zero would be wrong.
-  ///
-  /// In en, this message translates to:
-  /// **'A GPA appears once a course finishes.'**
-  String get planGpaNone;
-
-  /// Short badge for a course still being taught. The portal's own abbreviation.
-  ///
-  /// In en, this message translates to:
-  /// **'IP'**
-  String get planInProgress;
-
-  /// Short badge for a pass/fail course.
-  ///
-  /// In en, this message translates to:
-  /// **'PASS'**
-  String get planPass;
 
   /// Notification title when a new mark appears.
   ///
@@ -1599,23 +1539,29 @@ abstract class L {
   /// **'When a mark appears on the portal.'**
   String get gradesChannelBody;
 
-  /// Toggle in Settings.
-  ///
-  /// In en, this message translates to:
-  /// **'New marks'**
-  String get settingsMarkAlerts;
-
-  /// Under the New marks toggle.
-  ///
-  /// In en, this message translates to:
-  /// **'Tell me when a mark appears.'**
-  String get settingsMarkAlertsBody;
-
   /// Under gradesNothingYet.
   ///
   /// In en, this message translates to:
   /// **'They appear here as soon as your teachers publish them.'**
   String get gradesNothingYetBody;
+
+  /// Chip at the top of Grades. Counted from the order the portal lists the semesters in: the grades endpoint sends a name and an id, not a number.
+  ///
+  /// In en, this message translates to:
+  /// **'Semester {number}'**
+  String gradesSemesterChip(String number);
+
+  /// Shown when the Needs work filter matches no course.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing under 20'**
+  String get gradesNoneNeedWork;
+
+  /// Under gradesNoneNeedWork.
+  ///
+  /// In en, this message translates to:
+  /// **'Every course is above twenty points.'**
+  String get gradesNoneNeedWorkBody;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

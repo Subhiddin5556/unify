@@ -261,22 +261,6 @@ final class GradeSemester {
 
   final List<GradeCourse> courses;
 
-  /// The same courses, the ones in trouble first.
-  ///
-  /// Sorted by ceiling: a course that can still finish on 100 needs no
-  /// attention, and one that cannot finish above 74 does. Nine courses in
-  /// the portal's own order means the one worth worrying about can sit
-  /// seventh, which is a list that has to be read rather than glanced at.
-  ///
-  /// Pass/fail courses sort last whatever their ceiling — there is no mark
-  /// to lose on them — and ties keep the portal's order, so the list never
-  /// shuffles between refreshes.
-  List<GradeCourse> get byAttention {
-    final List<GradeCourse> sorted = List<GradeCourse>.of(courses);
-    mergeSortByCeiling(sorted);
-    return List<GradeCourse>.unmodifiable(sorted);
-  }
-
   double get credits {
     double total = 0;
     for (final GradeCourse course in courses) {
@@ -318,13 +302,29 @@ final class GradeBook {
 
   bool get isEmpty => semesters.isEmpty;
 
-  /// The semester to open on: the active one, else the first.
-  GradeSemester? get current {
-    if (semesters.isEmpty) return null;
-    for (final GradeSemester semester in semesters) {
-      if (semester.isActive) return semester;
+  /// Which semester to open on, as an index into [semesters].
+  ///
+  /// The active one, else the last — a student opening the app between
+  /// semesters wants the one that just finished, not their first year.
+  /// `-1` when there are none, which the screen reads as nothing to show.
+  int get activeIndex {
+    for (int i = 0; i < semesters.length; i++) {
+      if (semesters[i].isActive) return i;
     }
-    return semesters.first;
+    return semesters.isEmpty ? -1 : semesters.length - 1;
+  }
+
+  /// The semester to open on, as a semester rather than an index.
+  ///
+  /// Always [activeIndex]'s. It used to fall back to the *first* semester
+  /// where [activeIndex] falls back to the last, which meant that between
+  /// semesters — when the portal marks none of them active — the screen
+  /// showed the semester that just finished while everything reading this
+  /// looked at the student's first year. The mark-alert check reads this, so
+  /// a fourth-year student would have been told about marks from 2023.
+  GradeSemester? get current {
+    final int i = activeIndex;
+    return i < 0 ? null : semesters[i];
   }
 }
 
@@ -485,40 +485,15 @@ final class Gpa {
   /// The whole degree so far.
   final double? cumulative;
 
-  /// Out of 4, or out of 5. Always shown beside the figure, because "3.72"
-  /// means two different things on the two scales.
+  /// Out of 4, or out of 5, worked out from the points themselves.
+  ///
+  /// Not on screen: the GPA card shows the figure alone, by request. It is
+  /// kept because it is part of what the reply means — a 3.72 out of 5 is
+  /// not a 3.72 out of 4 — and because the day the portal publishes a scale
+  /// of its own, this is where it lands.
   final double? scale;
 
   bool get isEmpty => current == null && cumulative == null;
-}
-
-/// A stable sort of [courses] by how much room is left in them.
-///
-/// `List.sort` is not stable, and an unstable sort over equal ceilings makes
-/// a list that reorders itself on every refresh for no reason a student can
-/// see. This decorates with the original index and breaks ties on it.
-void mergeSortByCeiling(List<GradeCourse> courses) {
-  final List<({int index, GradeCourse course})> decorated =
-      <({int index, GradeCourse course})>[
-        for (int i = 0; i < courses.length; i++) (index: i, course: courses[i]),
-      ];
-
-  decorated.sort((
-    ({int index, GradeCourse course}) a,
-    ({int index, GradeCourse course}) b,
-  ) {
-    // Pass/fail has no ceiling to speak of, so it goes to the bottom rather
-    // than pretending to be a course on a hundred points.
-    if (a.course.isPassFail != b.course.isPassFail) {
-      return a.course.isPassFail ? 1 : -1;
-    }
-    final int byCeiling = a.course.ceiling.compareTo(b.course.ceiling);
-    return byCeiling != 0 ? byCeiling : a.index.compareTo(b.index);
-  });
-
-  for (int i = 0; i < decorated.length; i++) {
-    courses[i] = decorated[i].course;
-  }
 }
 
 /// The same book, marked as having come out of the cache.

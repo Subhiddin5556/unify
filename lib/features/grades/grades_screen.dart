@@ -1,20 +1,22 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/providers.dart';
+import '../../data/notification_preferences.dart';
 import '../../design/components/large_title_scaffold.dart';
 import '../../design/components/pressable.dart';
 import '../../design/components/refresh.dart';
-import '../../design/icons.dart';
 import '../../design/illustrations/illustrations.dart';
 import '../../design/tokens.dart';
 import '../../design/typography.dart';
 import '../../domain/models.dart';
 import '../../l10n/app_localizations.dart';
+import '../../services/marks/mark_alerts.dart';
 import '../profile/grades_cards.dart' show formatMark;
 import '../shared/offline_note.dart';
 import 'course_screen.dart';
-import 'study_plan_screen.dart';
 import 'weight_bar.dart';
 
 /// Every course this semester, and what each one is worth so far.
@@ -24,30 +26,119 @@ import 'weight_bar.dart';
 /// lecturer, the credits and the component breakdown are a tap away, and a
 /// list that carries them all is a list nobody reads.
 class GradesScreen extends ConsumerStatefulWidget {
-  const GradesScreen({super.key});
+  const GradesScreen({super.key, this.visible = true});
+
+  /// Whether the student is actually looking at this tab.
+  ///
+  /// The shell keeps all five tabs alive in an `IndexedStack`, so being built
+  /// is not being seen: without this, marks fetched during a launch spent
+  /// entirely on Today would be written down as read. It decides one thing —
+  /// whether a mark on this screen counts as having been announced.
+  final bool visible;
 
   @override
   ConsumerState<GradesScreen> createState() => _GradesScreenState();
 }
 
+/// A course scoring under this is one to do something about.
+///
+/// Twenty of a hundred, with two thirds of the course still unmarked, is a
+/// first midterm that went badly — and the only number on this screen worth
+/// singling out. Everything above it is an ordinary semester.
+const double kNeedsWorkBelow = 20;
+
 class _GradesScreenState extends ConsumerState<GradesScreen> {
-  /// Whether the courses with least room left come first.
+  /// Which semester's chip is selected, by index into the portal's list.
+  /// Null until the first build picks the active one.
+  int? _semester;
+
+  /// Whether the list is filtered down to the courses under
+  /// [kNeedsWorkBelow]. A filter, not a sort: the question it answers is
+  /// "what do I need to do something about", and the answer is shorter than
+  /// the list.
+  bool _needsWork = false;
+
+  /// The chip for the semester being shown, so it can be scrolled into view.
+  final GlobalKey _activeChip = GlobalKey();
+
+  /// Whether that has been done. Once per visit: after the first look the
+  /// row is the student's to scroll, and yanking it back would be rude.
+  bool _broughtIntoView = false;
+
+  /// The book whose marks have been written down as seen.
   ///
-  /// Off by default: the portal's order is alphabetical and predictable, and
-  /// a list that opens in a different order every week is one a student has
-  /// to re-read. The chip is there for the week they want to know what to
-  /// worry about rather than what they got.
-  bool _byAttention = false;
+  /// The book rather than a flag, so a mark that lands while the screen is
+  /// open — a pull-to-refresh — is recorded too. `build` runs on every chip
+  /// tap; this changes only when the provider yields something new.
+  GradeBook? _recorded;
+
+  /// Adds everything marked in [book] to the announced record.
+  ///
+  /// Merged rather than replaced, because this screen only ever sees one
+  /// semester and the record is allowed to remember more than one.
+  Future<void> _recordSeen(GradeBook book) async {
+    try {
+      final Set<String> keys = allMarkKeys(book);
+      if (keys.isEmpty) {
+        return;
+      }
+      final MarksToldStore told = ref.read(marksToldStoreProvider);
+      await told.save(<String>{...await told.load(), ...keys});
+    } on Object {
+      // Everything here: a phone with no preferences behind it costs one
+      // duplicate notification, and must not cost the screen.
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final L l10n = L.of(context);
     final AsyncValue<GradeBook> async = ref.watch(gradesProvider);
     final GradeBook book = async.value ?? const GradeBook();
-    final GradeSemester? semester = book.current;
-    final List<GradeCourse> courses = semester == null
-        ? const <GradeCourse>[]
-        : (_byAttention ? semester.byAttention : semester.courses);
+
+    // Semester 1 is the first the portal lists, and the chips stay as more
+    // arrive: a finished semester does not disappear because a new one
+    // started, which is the whole reason this is a picker and not a title.
+    final List<GradeSemester> semesters = book.semesters;
+    final int index = _semester ?? book.activeIndex;
+    final GradeSemester? semester = index >= 0 && index < semesters.length
+        ? semesters[index]
+        : null;
+
+    // A fourth-year student has eight chips and opens on the eighth. The row
+    // starts at its left edge, so without this the screen opens showing
+    // "Semester 1" through "Semester 3" — none of them lit — above a list of
+    // courses from a semester whose chip is off the right-hand side.
+    if (!_broughtIntoView && semester != null) {
+      _broughtIntoView = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final BuildContext? chip = _activeChip.currentContext;
+        if (chip != null && chip.mounted) {
+          Scrollable.ensureVisible(chip, alignment: 0.5);
+        }
+      });
+    }
+
+    // A mark read here is a mark the student has been told about. Without
+    // this the background check finds it six hours later, decides it is news
+    // and announces a midterm they looked at this morning. Only while this
+    // tab is the one on screen — see [GradesScreen.visible].
+    if (widget.visible &&
+        !identical(_recorded, book) &&
+        book.available &&
+        semester != null) {
+      _recorded = book;
+      unawaited(_recordSeen(book));
+    }
+
+    final List<GradeCourse> all = semester?.courses ?? const <GradeCourse>[];
+    final List<GradeCourse> courses = _needsWork
+        ? all
+              .where(
+                (GradeCourse c) => !c.isPassFail && c.points < kNeedsWorkBelow,
+              )
+              .toList(growable: false)
+        : all;
 
     return ColoredBox(
       color: UColor.bg,
@@ -56,6 +147,9 @@ class _GradesScreenState extends ConsumerState<GradesScreen> {
         slivers: <Widget>[
           URefreshControl(
             onRefresh: () async {
+              // Forget first: a pull is "try now", and the 404 memory must
+              // not out-argue it.
+              await ref.read(repositoryProvider).retryMarks();
               ref.invalidate(gradesProvider);
               await ref.read(gradesProvider.future);
             },
@@ -95,20 +189,40 @@ class _GradesScreenState extends ConsumerState<GradesScreen> {
                       ),
                     ),
                     const SizedBox(height: USpace.s12),
-                    Row(
-                      children: <Widget>[
-                        _SortChip(
-                          label: l10n.gradesSortAZ,
-                          on: !_byAttention,
-                          onTap: () => setState(() => _byAttention = false),
+                    // One chip per semester, then the filter. A scrolling
+                    // Row rather than a ListView: by the fourth year there
+                    // are eight chips and a bare Row would overflow, but a
+                    // ListView only builds the ones on screen — and the chip
+                    // that has to be scrolled to is by definition one of the
+                    // ones that is not.
+                    SizedBox(
+                      height: 32,
+                      child: SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: Row(
+                          children: <Widget>[
+                            for (
+                              int i = 0;
+                              i < semesters.length;
+                              i++
+                            ) ...<Widget>[
+                              _Chip(
+                                key: i == index ? _activeChip : null,
+                                label: l10n.gradesSemesterChip('${i + 1}'),
+                                on: i == index,
+                                onTap: () => setState(() => _semester = i),
+                              ),
+                              const SizedBox(width: USpace.s8),
+                            ],
+                            _Chip(
+                              label: l10n.gradesSortAttention,
+                              on: _needsWork,
+                              onTap: () =>
+                                  setState(() => _needsWork = !_needsWork),
+                            ),
+                          ],
                         ),
-                        const SizedBox(width: USpace.s8),
-                        _SortChip(
-                          label: l10n.gradesSortAttention,
-                          on: _byAttention,
-                          onTap: () => setState(() => _byAttention = true),
-                        ),
-                      ],
+                      ),
                     ),
                   ],
                 ),
@@ -133,12 +247,16 @@ class _GradesScreenState extends ConsumerState<GradesScreen> {
               ),
               sliver: SliverList.list(
                 children: <Widget>[
-                  for (final GradeCourse course in courses) ...<Widget>[
-                    _CourseRow(course: course, l10n: l10n),
-                    const SizedBox(height: USpace.s8),
-                  ],
-                  const SizedBox(height: USpace.s8),
-                  const _StudyPlanLink(),
+                  if (courses.isEmpty && _needsWork)
+                    _Nothing(
+                      title: l10n.gradesNoneNeedWork,
+                      body: l10n.gradesNoneNeedWorkBody,
+                    )
+                  else
+                    for (final GradeCourse course in courses) ...<Widget>[
+                      _CourseRow(course: course, l10n: l10n),
+                      const SizedBox(height: USpace.s8),
+                    ],
                 ],
               ),
             ),
@@ -148,8 +266,13 @@ class _GradesScreenState extends ConsumerState<GradesScreen> {
   }
 }
 
-class _SortChip extends StatelessWidget {
-  const _SortChip({required this.label, required this.on, required this.onTap});
+class _Chip extends StatelessWidget {
+  const _Chip({
+    required this.label,
+    required this.on,
+    required this.onTap,
+    super.key,
+  });
 
   final String label;
   final bool on;
@@ -224,16 +347,6 @@ class _CourseRow extends StatelessWidget {
             ),
             const SizedBox(height: USpace.s12),
             WeightBar(components: course.components),
-            // Only on a course that has already lost marks. On every other
-            // row it would be noise: a course at 30 of 30 can still reach
-            // 100, which an absent line already says.
-            if (course.hasLostGround) ...<Widget>[
-              const SizedBox(height: USpace.s8),
-              Text(
-                l10n.gradesCanReach(formatMark(course.ceiling)),
-                style: UText.caption1.copyWith(color: UColor.textTertiary),
-              ),
-            ],
           ],
         ),
       ),
@@ -270,8 +383,11 @@ class _Points extends StatelessWidget {
       );
     }
 
+    // Centred, not right-aligned: "of 100" is narrower than the figure, and
+    // hanging it off the right edge leaves the pair looking knocked over.
+    // `center` is the Column default and the analyser says so, hence no
+    // argument — the comment is the thing that has to survive.
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.end,
       children: <Widget>[
         Text(
           formatMark(course.points),
@@ -283,48 +399,6 @@ class _Points extends StatelessWidget {
           style: UText.caption2.copyWith(color: UColor.textTertiary),
         ),
       ],
-    );
-  }
-}
-
-class _StudyPlanLink extends StatelessWidget {
-  const _StudyPlanLink();
-
-  @override
-  Widget build(BuildContext context) {
-    final L l10n = L.of(context);
-
-    return UPressable(
-      onTap: () => Navigator.of(context).push<void>(StudyPlanRoute()),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: UColor.surface,
-          borderRadius: BorderRadius.circular(URadius.card),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(15, 14, 13, 14),
-          child: Row(
-            children: <Widget>[
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Text(l10n.planOpen, style: UText.headline),
-                    const SizedBox(height: 2),
-                    Text(
-                      l10n.planSubtitle,
-                      style: UText.caption1.copyWith(
-                        color: UColor.textTertiary,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const Icon(UIcons.chevron, size: 18, color: UColor.textTertiary),
-            ],
-          ),
-        ),
-      ),
     );
   }
 }
@@ -359,6 +433,30 @@ class _Empty extends StatelessWidget {
         Text(
           available ? l10n.gradesNothingYetBody : l10n.gradesUnavailableBody,
           style: UText.subheadline.copyWith(color: UColor.textSecondary),
+          textAlign: TextAlign.center,
+        ),
+      ],
+    ),
+  );
+}
+
+/// Nothing matched the filter. Not an error, so not the full empty state.
+class _Nothing extends StatelessWidget {
+  const _Nothing({required this.title, required this.body});
+
+  final String title;
+  final String body;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: USpace.s32),
+    child: Column(
+      children: <Widget>[
+        Text(title, style: UText.headline, textAlign: TextAlign.center),
+        const SizedBox(height: USpace.s4),
+        Text(
+          body,
+          style: UText.footnote.copyWith(color: UColor.textTertiary),
           textAlign: TextAlign.center,
         ),
       ],

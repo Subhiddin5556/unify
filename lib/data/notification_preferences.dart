@@ -143,6 +143,15 @@ class ChangesToldStore {
       // See load().
     }
   }
+
+  /// Forgotten on sign-out. See [MarksToldStore.clear].
+  Future<void> clear() async {
+    try {
+      await _prefs.remove(_key);
+    } on Object {
+      // A record that will not clear is not a reason to fail a sign-out.
+    }
+  }
 }
 
 /// Which marks this phone has already announced.
@@ -180,6 +189,22 @@ class MarksToldStore {
       await _prefs.setStringList(_key, kept);
     } on Object {
       // See load().
+    }
+  }
+
+  /// Forgotten on sign-out.
+  ///
+  /// These keys are one student's. Without this the next student to sign in
+  /// on the same phone inherits them: [isFirstRun] is already false, so
+  /// nothing primes the record quietly, and the first background check
+  /// compares their mark book against somebody else's keys and announces
+  /// every mark in it at once — which is precisely the burst [isFirstRun]
+  /// exists to prevent.
+  Future<void> clear() async {
+    try {
+      await _prefs.remove(_key);
+    } on Object {
+      // See above.
     }
   }
 

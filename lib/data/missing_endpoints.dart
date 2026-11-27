@@ -1,5 +1,6 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../app/config.dart';
 import 'sync_policy.dart';
 
 /// Remembers which portal calls answered "there is no such thing here".
@@ -17,6 +18,14 @@ import 'sync_policy.dart';
 ///
 /// A path is forgotten the moment it answers with anything else, so a call
 /// that comes back from a deploy is not held out for a day.
+///
+/// **And the memory does not survive an app update.** This cost a release:
+/// `grades/` 404'd for months, every phone wrote that down, and the build
+/// that finally added the Grades screen inherited the note and never sent a
+/// single request. Internet fine, portal fine, endpoint live, and the app
+/// quietly refusing to ask because an older version of itself had concluded
+/// there was nothing there. A new build is exactly the moment "this does not
+/// exist" stops being trustworthy, so each one re-probes everything once.
 abstract interface class MissingEndpoints {
   /// Whether [path] is worth asking for at [now].
   Future<bool> worthAsking(String path, DateTime now);
@@ -35,11 +44,21 @@ class StoredMissingEndpoints implements MissingEndpoints {
 
   static String _keyFor(String path) => 'unify.portal.missing.$path';
 
+  /// The build that wrote the note, stored beside it.
+  static String _buildKeyFor(String path) => 'unify.portal.missing.$path.build';
+
   @override
   Future<bool> worthAsking(String path, DateTime now) async {
     try {
       final String? at = await _prefs.getString(_keyFor(path));
       if (at == null) {
+        return true;
+      }
+      // Written by a different build, or by one too old to say which. The
+      // app has changed since; what it knows about this path has not been
+      // true since the moment it was installed.
+      final String? build = await _prefs.getString(_buildKeyFor(path));
+      if (build != UnifyConfig.buildNumber) {
         return true;
       }
       final DateTime? since = DateTime.tryParse(at);
@@ -59,6 +78,7 @@ class StoredMissingEndpoints implements MissingEndpoints {
   Future<void> remember(String path, DateTime at) async {
     try {
       await _prefs.setString(_keyFor(path), at.toIso8601String());
+      await _prefs.setString(_buildKeyFor(path), UnifyConfig.buildNumber);
     } on Object {
       // See above. The call is simply made again next time.
     }
@@ -68,6 +88,7 @@ class StoredMissingEndpoints implements MissingEndpoints {
   Future<void> forget(String path) async {
     try {
       await _prefs.remove(_keyFor(path));
+      await _prefs.remove(_buildKeyFor(path));
     } on Object {
       // Nothing depends on this succeeding.
     }

@@ -7,13 +7,21 @@ numbers, which is three chances to update two of them. They live here now, and
 `lib/design/logo.dart` carries the same geometry in Dart so the sign-in screen
 can animate it.
 
-The mark is **the day arc**: the sun's path over a horizon, with an amber dot
-sitting where you are in the day. Amber still means *now*, exactly as it does
-on every screen in the app, and it is the one thing on the mark that is
-coloured — the arc and the horizon are white, held back so the dot is what
-the eye lands on.
+The mark is **two bars and one sun**, on DII navy.
 
-Three shapes rather than one path, which is the thing to know before changing
+It is DII's `ii` borrowed whole — two bars with square dots over them, the
+letterforms the university's own mark is built from — with one change: *the
+first dot becomes Unify's round amber sun*, and a horizon runs underneath.
+Anyone at DII reads the university's letterforms before they read anything
+else; everyone else reads two columns of a timetable with today marked. Both
+readings are correct, which is the whole idea.
+
+The amber is **DII's** `#FFC600`, not the app's `#FFB547`. The two are close
+enough to look like a mistake rather than a choice when they are seen
+together, so on the mark the university's value wins. The app's own amber is
+untouched: it means *now* on every screen and that is a separate decision.
+
+Five shapes rather than one path, which is the thing to know before changing
 any of this: [elements] is the whole drawing, and every generator walks it
 rather than hand-coding a letterform the way they used to.
 """
@@ -22,105 +30,142 @@ import math
 # The master artwork is 1024x1024.
 CANVAS = 1024.0
 
-# The arc: a half circle, bowing up from its two ends.
-ARC_CENTRE = (512.0, 576.0)
-ARC_RADIUS = 229.0
-ARC_STROKE = 30.0
-
-# The horizon under it.
-BASE_Y = 668.0
-BASE_X0, BASE_X1 = 240.0, 784.0
-BASE_STROKE = 32.0
-
-# How far along the arc the dot sits, and so where in the day it is. Not a
-# half: a sun at the top of its arc is a clock at noon and nothing else, while
-# two thirds along reads as a day in progress, which is the thing the app is
-# about.
-DOT_FRACTION = 0.68
-DOT_RADIUS = 75.0
-
-
-def _on_arc(fraction: float) -> tuple[float, float]:
-    """A point on the arc, measured from the left-hand end."""
-    angle = math.pi + fraction * math.pi
-    return (
-        ARC_CENTRE[0] + ARC_RADIUS * math.cos(angle),
-        ARC_CENTRE[1] + ARC_RADIUS * math.sin(angle),
-    )
-
-
-DOT_CENTRE = _on_arc(DOT_FRACTION)
+# ─────────────────────────────────────────────────────────────────────────────
+# The design, in the 100x100 box it was drawn and approved in.
+#
+# Kept in those numbers rather than converted by hand: this is the record of
+# what was chosen, and re-typing five shapes into master coordinates is five
+# chances to put one of them a pixel out. Everything below is this, scaled.
+# ─────────────────────────────────────────────────────────────────────────────
+DESIGN = 100.0
 
 MARK_COLOUR = "#FFFFFF"
-DOT_COLOUR = "#FFB547"
+SUN_COLOUR = "#FFC600"
 
-# Both the arc and the horizon are held back so the amber dot is the only
-# thing at full strength: the eye lands on *now*, and the day's path is what
-# it lands on top of. These two numbers are the design as drawn — read off
-# the approved artwork rather than guessed at.
+# The sun: round, amber, and the only coloured thing on the mark. It sits
+# higher than the square dot beside it, which is what makes it read as rising
+# rather than as the second half of a pair.
+_SUN = (33.0, 26.0, 9.5)
+
+# The bars, and the square dot over the second one. The left bar is at full
+# strength and everything to the right of it is held back, so the eye lands on
+# the sun and the column under it — on *today*, with the rest of the week
+# standing quietly beside it.
+_BAR_LEFT = (26.0, 42.0, 14.0, 34.0, 2.5)
+_DOT_RIGHT = (54.0, 26.0, 14.0, 14.0, 2.5)
+_BAR_RIGHT = (54.0, 42.0, 14.0, 34.0, 2.5)
+
+# The horizon the two of them stand on.
+_HORIZON = (18.0, 84.0, 58.0, 6.0, 3.0)
+
+BAR_ALPHA = 1.0
+QUIET_ALPHA = 0.55
+HORIZON_ALPHA = 0.35
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Where that sits on the master canvas.
 #
-# They were briefly 1.0 and 0.55, because an arc this quiet does fade at the
-# smallest launcher size. That was reverted: an icon is judged at the size
-# people actually see it, and the one place that really is ten pixels across
-# — the status bar — ignores both numbers and draws flat white. See
-# `elements(mono=True)`.
-ARC_ALPHA = 0.38
-BASE_ALPHA = 0.22
-
-# Stroked and capped round, the mark occupies this square at this corner.
+# `MARK_BOX` at `ORIGIN` is the square the mark is laid out in, and every
+# generator fits *that* box rather than the canvas — so `UnifyMark(size: 96)`
+# really is 96px of mark. The drawing is taller than it is wide, so its height
+# fills the box and it is centred across it.
+# ─────────────────────────────────────────────────────────────────────────────
 MARK_BOX = 576.0
 ORIGIN = (224.0, 224.0)
 CENTRE = (ORIGIN[0] + MARK_BOX / 2, ORIGIN[1] + MARK_BOX / 2)
 
-# The farthest point of the mark from that centre: the outer edge of the
-# horizon's right-hand cap, which is what a circular mask bites first.
-MAX_RADIUS = math.hypot(BASE_X1 - CENTRE[0], BASE_Y - CENTRE[1]) + BASE_STROKE / 2
+_X0 = _HORIZON[0]
+_X1 = _HORIZON[0] + _HORIZON[2]
+_Y0 = _SUN[1] - _SUN[2]
+_Y1 = _HORIZON[1] + _HORIZON[3]
+
+SCALE = MARK_BOX / (_Y1 - _Y0)
+_OFFSET = (
+    ORIGIN[0] + (MARK_BOX - (_X1 - _X0) * SCALE) / 2.0,
+    ORIGIN[1],
+)
+
+
+def _x(value: float) -> float:
+    return _OFFSET[0] + (value - _X0) * SCALE
+
+
+def _y(value: float) -> float:
+    return _OFFSET[1] + (value - _Y0) * SCALE
+
+
+def _s(value: float) -> float:
+    return value * SCALE
+
+
+SUN_CENTRE = (_x(_SUN[0]), _y(_SUN[1]))
+SUN_RADIUS = _s(_SUN[2])
+
+
+def _rect(spec: tuple[float, float, float, float, float], alpha: float) -> dict:
+    x, y, w, h, r = spec
+    return {
+        "kind": "rect",
+        "x": _x(x),
+        "y": _y(y),
+        "width": _s(w),
+        "height": _s(h),
+        "radius": _s(r),
+        "colour": MARK_COLOUR,
+        "alpha": alpha,
+    }
 
 
 def elements(mono: bool = False) -> list[dict]:
     """The mark, back to front.
 
-    `mono` drops the horizon and flattens the colour, for the status bar: at
-    ten pixels across, three shapes in three strengths is a smudge, and an arc
-    with a dot on it is still recognisably this mark.
+    `mono` drops the horizon and flattens the colour, for the status bar and
+    the Android 13+ themed layer: both of them keep the shape and throw the
+    colour away, and at ten pixels across a third strength of white is a
+    smudge rather than a detail.
     """
-    arc = {
-        "kind": "arc",
-        "centre": ARC_CENTRE,
-        "radius": ARC_RADIUS,
-        "stroke": ARC_STROKE,
-        "colour": MARK_COLOUR,
-        "alpha": 1.0 if mono else ARC_ALPHA,
-    }
-    dot = {
+    sun = {
         "kind": "dot",
-        "centre": DOT_CENTRE,
-        "radius": DOT_RADIUS,
-        "colour": MARK_COLOUR if mono else DOT_COLOUR,
+        "centre": SUN_CENTRE,
+        "radius": SUN_RADIUS,
+        "colour": MARK_COLOUR if mono else SUN_COLOUR,
         "alpha": 1.0,
     }
-    if mono:
-        return [arc, dot]
-    return [
-        {
-            "kind": "line",
-            "from": (BASE_X0, BASE_Y),
-            "to": (BASE_X1, BASE_Y),
-            "stroke": BASE_STROKE,
-            "colour": MARK_COLOUR,
-            "alpha": BASE_ALPHA,
-        },
-        arc,
-        dot,
+    bars = [
+        _rect(_BAR_LEFT, 1.0 if mono else BAR_ALPHA),
+        _rect(_DOT_RIGHT, 1.0 if mono else QUIET_ALPHA),
+        _rect(_BAR_RIGHT, 1.0 if mono else QUIET_ALPHA),
     ]
+    if mono:
+        return [*bars, sun]
+    return [_rect(_HORIZON, HORIZON_ALPHA), *bars, sun]
+
+
+def _extent(element: dict) -> float:
+    """How far the element reaches from [CENTRE]."""
+    if element["kind"] == "dot":
+        cx, cy = element["centre"]
+        return math.hypot(cx - CENTRE[0], cy - CENTRE[1]) + element["radius"]
+    far = 0.0
+    for x in (element["x"], element["x"] + element["width"]):
+        for y in (element["y"], element["y"] + element["height"]):
+            far = max(far, math.hypot(x - CENTRE[0], y - CENTRE[1]))
+    return far
+
+
+# The farthest point of the mark from its centre, which is what a circular
+# mask bites first. Measured over the drawing rather than stated, because the
+# answer moved every time a shape did and a stale constant here is an icon
+# with a corner shaved off on one launcher.
+MAX_RADIUS = max(_extent(element) for element in elements())
 
 
 def path_of(element: dict, scale: float = 1.0, pad: float = 0.0) -> str:
     """One element as SVG/VectorDrawable path data, already transformed.
 
-    Both formats speak paths and neither speaks circles, so the dot is drawn
-    as two half-arcs rather than as a shape either of them would have to be
-    told about separately.
+    Both formats speak paths and neither speaks circles or rounded
+    rectangles, so the sun is drawn as two half-arcs and every bar as a
+    closed outline with four corner arcs.
     """
 
     def tx(value: float) -> float:
@@ -132,17 +177,22 @@ def path_of(element: dict, scale: float = 1.0, pad: float = 0.0) -> str:
     def n(value: float) -> str:
         return f"{value:.3f}".rstrip("0").rstrip(".")
 
-    if element["kind"] == "line":
-        x0, y0 = element["from"]
-        x1, y1 = element["to"]
-        return f"M{n(tx(x0))},{n(ty(y0))} L{n(tx(x1))},{n(ty(y1))}"
-
-    if element["kind"] == "arc":
-        cx, cy = element["centre"]
-        r = element["radius"] * scale
+    if element["kind"] == "rect":
+        x0 = tx(element["x"])
+        y0 = ty(element["y"])
+        w = element["width"] * scale
+        h = element["height"] * scale
+        r = min(element["radius"] * scale, w / 2, h / 2)
         return (
-            f"M{n(tx(cx - element['radius']))},{n(ty(cy))} "
-            f"A{n(r)},{n(r)} 0 0 1 {n(tx(cx + element['radius']))},{n(ty(cy))}"
+            f"M{n(x0 + r)},{n(y0)} "
+            f"h{n(w - 2 * r)} "
+            f"a{n(r)},{n(r)} 0 0 1 {n(r)},{n(r)} "
+            f"v{n(h - 2 * r)} "
+            f"a{n(r)},{n(r)} 0 0 1 {n(-r)},{n(r)} "
+            f"h{n(-(w - 2 * r))} "
+            f"a{n(r)},{n(r)} 0 0 1 {n(-r)},{n(-r)} "
+            f"v{n(-(h - 2 * r))} "
+            f"a{n(r)},{n(r)} 0 0 1 {n(r)},{n(-r)} Z"
         )
 
     cx, cy = element["centre"]
@@ -157,8 +207,14 @@ def path_of(element: dict, scale: float = 1.0, pad: float = 0.0) -> str:
 
 
 def stroke_of(element: dict, scale: float = 1.0) -> float | None:
-    """The stroke width at a scale, or None for the dot, which is filled."""
-    return None if element["kind"] == "dot" else element["stroke"] * scale
+    """The stroke width at a scale, or None for a filled shape.
+
+    Nothing on this mark is stroked — the bars are filled outlines, which is
+    what keeps their corners square to the grid at every size. Kept because
+    every generator asks, and a mark with a stroked element in it is one
+    change away.
+    """
+    return None
 
 
 def mark_svg(scale: float = 1.0, pad: float = 0.0, mono: bool = False) -> str:
@@ -180,12 +236,12 @@ def mark_svg(scale: float = 1.0, pad: float = 0.0, mono: bool = False) -> str:
     return "\n  ".join(out)
 
 
-# Nothing behind it. The mark stands on flat black: the amber and blue glow
-# that used to sit back there was the app's ambient light borrowed for an
-# icon, and on a launcher it read as a smudge rather than as light. The only
-# colour on the mark now is the dot, which is the only part that means
-# anything.
-BACKGROUND = "#000000"
+# What the icon tile is. DII navy, which is the whole reason this mark reads as
+# the university's: the letterforms are theirs and so is the ground they stand
+# on. Only the icon uses it — the splash and the sign-in screen draw the mark
+# on the app's own black, because that is the colour the app opens into and a
+# navy flash followed by a black screen is a seam.
+BACKGROUND = "#07294D"
 
 
 def glow_svg() -> tuple[str, str]:
@@ -197,18 +253,8 @@ def glow_svg() -> tuple[str, str]:
     return "", f'<rect width="1024" height="1024" fill="{BACKGROUND}"/>'
 
 
-def on_visible(value: float, canvas: float = 108.0, visible: float = 72.0) -> float:
-    """A master coordinate, placed on an adaptive icon's canvas.
-
-    An adaptive icon is a 108dp layer of which only the middle 72dp is ever
-    shown, so the glow is laid out against *that* window: a gradient centred
-    for the full 108 would have its heart outside anything anyone sees.
-    """
-    return (canvas - visible) / 2 + value / CANVAS * visible
-
-
 def hex_alpha(colour: str, alpha: float) -> str:
-    """`#FFB547` at 0.6 -> `#99FFB547`, which is how Android writes it."""
+    """`#FFC600` at 0.6 -> `#99FFC600`, which is how Android writes it."""
     return f"#{round(alpha * 255):02X}{colour.lstrip('#')}"
 
 
@@ -228,8 +274,8 @@ def layout_box(fraction: float = 0.84, canvas: float = 108.0) -> tuple[float, fl
     """Scale and padding that make the mark fill `fraction` of the canvas.
 
     For the status bar, where nothing masks the icon and the whole thing is
-    about 10px across on the glass: the safe-circle layout would draw a
-    hairline in the middle of an empty square.
+    about 10px across on the glass: the safe-circle layout would draw the
+    mark in the middle of an empty square.
     """
     scale = canvas * fraction / MARK_BOX
     return scale, (canvas - MARK_BOX * scale) / 2.0
