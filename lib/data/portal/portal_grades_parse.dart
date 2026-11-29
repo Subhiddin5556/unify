@@ -52,15 +52,29 @@ abstract final class PortalGradesParse {
     return GradeBook(semesters: List<GradeSemester>.unmodifiable(semesters));
   }
 
-  static GradeSemester _semester(Map<String, Object?> row) => GradeSemester(
-    id: Json.integer(row['semester_id']),
-    name: Json.string(row['semester_name']) ?? '',
-    isActive: Json.boolean(row['is_active']),
-    courses: List<GradeCourse>.unmodifiable(<GradeCourse>[
-      for (final Object? course in Json.list(row['courses']))
-        if (course is Map<String, Object?>) _course(course),
-    ]),
-  );
+  /// `2026-2027 · 1` -> year 2026, half 1.
+  ///
+  /// Lenient about the separator, which is a middle dot on this portal and
+  /// could be anything on the next: four digits at the front, a 1 or a 2 at
+  /// the end, and whatever the registry likes in between.
+  static final RegExp _nameParts = RegExp(r'^\s*(\d{4}).*?([12])\s*$');
+
+  static GradeSemester _semester(Map<String, Object?> row) {
+    final String name = Json.string(row['semester_name']) ?? '';
+    final RegExpMatch? parts = _nameParts.firstMatch(name);
+
+    return GradeSemester(
+      id: Json.integer(row['semester_id']),
+      name: name,
+      academicYear: parts == null ? null : int.tryParse(parts.group(1)!),
+      half: parts == null ? null : int.tryParse(parts.group(2)!),
+      isActive: Json.boolean(row['is_active']),
+      courses: List<GradeCourse>.unmodifiable(<GradeCourse>[
+        for (final Object? course in Json.list(row['courses']))
+          if (course is Map<String, Object?>) _course(course),
+      ]),
+    );
+  }
 
   static GradeCourse _course(Map<String, Object?> row) {
     final String raw = Json.string(row['course_name']) ?? '';

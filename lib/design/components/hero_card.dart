@@ -67,19 +67,24 @@ class UHeroCard extends StatelessWidget {
   );
 }
 
-/// "10:30–11:50 · Room 204", and the kind of lesson only when it is not a
-/// lecture.
+/// "10:30–11:50 · ROOM 404 · CS 2", and the kind of lesson only when it is
+/// not a lecture.
 ///
-/// Two facts, so it stays on one line next to the countdown ring. "Lecture"
-/// used to be the third and wrapped a single word onto a second row; the
-/// teacher's name would do the same, and it is one tap away on the lesson
-/// itself. This is the card you glance at between buildings — it answers when
-/// and where, and stops.
+/// Set small, in `footnote` rather than `subheadline`. This line is read in a
+/// corridor at arm's length, where what carries is the shape of the thing —
+/// a capitalised ROOM and a number — rather than the point size. The subject
+/// above it keeps all the weight on the card, which is the whole point of the
+/// screen; this is the line that answers "which door", and it answers it in
+/// four characters.
+///
+/// "Lecture" used to be a third part and wrapped a single word onto a second
+/// row; the teacher's name would do the same, and it is one tap away on the
+/// lesson itself.
 String _details(L l10n, ResolvedLesson lesson) {
   final List<String> parts = <String>[
     l10n.timeRange(lesson.start.format(), lesson.end.format()),
     if (lesson.room != null && lesson.room!.isNotEmpty)
-      formatRoom(l10n, lesson.room!),
+      formatRoomWithName(l10n, lesson.room!),
     if (lesson.type != LessonType.lecture) l10n.lessonType(lesson.type),
   ];
   return parts.join(' · ');
@@ -112,7 +117,7 @@ class _NowBody extends StatelessWidget {
               const SizedBox(height: USpace.s4),
               Text(
                 _details(l10n, lesson),
-                style: UText.subheadline
+                style: UText.footnote
                     .copyWith(color: UColor.textSecondary)
                     .tabular,
                 maxLines: 2,
@@ -173,7 +178,7 @@ class _NextBody extends StatelessWidget {
         const SizedBox(height: USpace.s4),
         Text(
           _details(l10n, lesson),
-          style: UText.subheadline
+          style: UText.footnote
               .copyWith(color: UColor.textSecondary)
               .tabular,
           maxLines: 2,

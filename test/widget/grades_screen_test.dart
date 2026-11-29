@@ -321,6 +321,45 @@ void main() {
     });
   });
 
+  group('the chips are one question with one answer', () {
+    /// Whether the chip with this label is lit.
+    bool lit(WidgetTester tester, String label) =>
+        tester.widget<Text>(find.text(label)).style?.color == UColor.now;
+
+    testWidgets('turning the filter on turns the semester off', (
+      WidgetTester tester,
+    ) async {
+      // Reported from the phone: tapping "Needs work" looked like it did
+      // nothing, because "Semester 1" stayed lit right beside it and the row
+      // reads as one set of choices.
+      await _pump(tester, book: _book(<GradeCourse>[_cs105(), _math101()]));
+      expect(lit(tester, 'Semester 1'), isTrue);
+      expect(lit(tester, 'Needs work'), isFalse);
+
+      await tester.tap(find.text('Needs work'));
+      await tester.pumpAndSettle();
+
+      expect(lit(tester, 'Needs work'), isTrue);
+      expect(lit(tester, 'Semester 1'), isFalse);
+    });
+
+    testWidgets('and tapping the semester brings it back', (
+      WidgetTester tester,
+    ) async {
+      await _pump(tester, book: _book(<GradeCourse>[_cs105(), _math101()]));
+
+      await tester.tap(find.text('Needs work'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Semester 1'));
+      await tester.pumpAndSettle();
+
+      expect(lit(tester, 'Semester 1'), isTrue);
+      expect(lit(tester, 'Needs work'), isFalse);
+      // And the whole semester is back, not just the course under twenty.
+      expect(find.text('Information technology'), findsOneWidget);
+    });
+  });
+
   group('Needs work', () {
     testWidgets('filters to the courses under twenty', (
       WidgetTester tester,

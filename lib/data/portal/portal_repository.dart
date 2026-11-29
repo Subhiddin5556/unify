@@ -433,17 +433,37 @@ class PortalRepository implements UnifyRepository {
     final PortalSession? session = await _credentials.read();
     if (session != null) {
       final String username = session.student.username;
-      await _cache.clear(username);
-      await _photos.clear(username);
+      // Each one on its own, because the way out must not depend on any of
+      // them. `HiveTimetableCache.clear` is a box delete, and a box that has
+      // been closed under the app throws — which used to take this whole
+      // method down, so the credentials below were never cleared and the
+      // student simply could not sign out. One store that will not empty
+      // must not keep the other three full, or keep them signed in.
+      await _quietly(() => _cache.clear(username));
+      await _quietly(() => _photos.clear(username));
       // Their marks, which are the most personal thing this app holds: every
       // course they are taking, who teaches it, and what they scored. This
       // was missed when the cache was added, so a student's mark book stayed
       // in preferences after they signed out — on a shared phone, for the
       // next person to be handed along with it.
-      await _marks.clear(username);
-      await _missing.forget('${PortalApi.photoPath}$username');
+      await _quietly(() => _marks.clear(username));
+      await _quietly(
+        () => _missing.forget('${PortalApi.photoPath}$username'),
+      );
     }
-    await _credentials.clear();
+    await _quietly(_credentials.clear);
+  }
+
+  /// Runs [step] and swallows whatever it throws.
+  ///
+  /// Only for signing out, where every step is a deletion and the worst a
+  /// failure can leave behind is data the next sign-in overwrites.
+  static Future<void> _quietly(Future<void> Function() step) async {
+    try {
+      await step();
+    } on Object {
+      // Deliberately silent. See signOut.
+    }
   }
 
   /// Runs a call that needs a bearer token, replacing a dead one once.

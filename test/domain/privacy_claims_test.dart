@@ -237,13 +237,49 @@ void main() {
     });
   });
 
+  group('nothing personal is written into the source', () {
+    test('no email address anywhere the app ships from', () {
+      // A personal address sat in `lib/app/config.dart` for months, for a
+      // feature that is switched off — so it was never in anybody's app and
+      // was in a public repository the whole time. Addresses belong in the
+      // build (`CONTACT_EMAIL`), not in the tree.
+      final RegExp email = RegExp(
+        r'[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}',
+      );
+      final List<String> offenders = <String>[];
+
+      for (final FileSystemEntity entity in Directory(
+        'lib',
+      ).listSync(recursive: true)) {
+        if (entity is! File || !entity.path.endsWith('.dart')) {
+          continue;
+        }
+        for (final RegExpMatch found in email.allMatches(
+          entity.readAsStringSync(),
+        )) {
+          final String address = found.group(0)!;
+          // `@2x.png`-style asset names and the like are not addresses.
+          if (address.contains('example') || address.startsWith('@')) {
+            continue;
+          }
+          offenders.add('${entity.path}: $address');
+        }
+      }
+
+      expect(
+        offenders,
+        isEmpty,
+        reason: 'an address in the source is an address in a public repository',
+      );
+    });
+  });
+
   group('"none of it survives a sign-out"', () {
     late String repository;
 
     setUpAll(() {
-      repository = File(
-        'lib/data/portal/portal_repository.dart',
-      ).readAsStringSync();
+      repository = File('lib/data/portal/portal_repository.dart')
+          .readAsStringSync();
     });
 
     test('every store the repository holds is emptied', () {

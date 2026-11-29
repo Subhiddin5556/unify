@@ -34,8 +34,16 @@
 ///   every single launch.
 ///
 /// Nothing here is a timer: the app never wakes up to poll. These are floors
-/// under things the student themselves set off. The background task does not
-/// touch the network at all.
+/// under things the student themselves set off, with one exception, and it is
+/// written down rather than left to be discovered.
+///
+/// **The background task fetches `grades/`.** Every six hours, so that a mark
+/// landing on a Saturday reaches a student who has not opened the app since
+/// Friday — which is the entire point of telling them at all. It is two small
+/// replies, it is the only scheduled request the app makes, and it is not
+/// budgeted here: a floor under it would be a floor under the one thing this
+/// app has that is genuinely news. Nothing else in the background touches the
+/// network; the reminders are re-planned from the cache.
 abstract final class SyncPolicy {
   /// How long a synced semester counts as current when the app is opened.
   ///

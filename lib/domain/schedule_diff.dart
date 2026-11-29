@@ -325,28 +325,41 @@ List<ScheduleChange> changesWorthKeeping({
   required DateTime at,
 }) {
   final DateTime today = Dates.only(at);
-  final List<ScheduleChange> kept = <ScheduleChange>[
+
+  // Keyed, and in insertion order, so a change that has happened again lands
+  // on top of the one it supersedes instead of beside it.
+  //
+  // It used to be a list and a set of keys, which kept the *older* of two
+  // changes to the same slot: a room moved 204 → 311 on Monday and 311 → 410
+  // on Wednesday left Wednesday's arrow on the lesson and Monday's in the
+  // list, so the two said different things about the same class.
+  final Map<String, ScheduleChange> kept = <String, ScheduleChange>{
     for (final ScheduleChange change in previous)
       if (!change.lesson.date.isBefore(today) && _isStillNews(change, today))
-        change,
-  ];
-
-  final Set<String> seen = <String>{
-    for (final ScheduleChange change in kept)
-      '${change.kind.name}|${change.lesson.slotKey}',
+        '${change.kind.name}|${change.lesson.slotKey}': change,
   };
   for (final ScheduleChange change in fresh) {
-    if (seen.add('${change.kind.name}|${change.lesson.slotKey}')) {
-      kept.add(change);
+    final String key = '${change.kind.name}|${change.lesson.slotKey}';
+    final ScheduleChange? already = kept[key];
+    // The same change, found again by a later sync — which happens on every
+    // sync until the day it is about is over. It keeps the day it was first
+    // seen: stamping it again each time would make it news for ever, and
+    // ageing out is the only thing that ever takes it off the list.
+    if (already != null && already.lesson == change.lesson) {
+      continue;
     }
+    kept[key] = change;
   }
 
-  kept.sort((ScheduleChange a, ScheduleChange b) {
+  final List<ScheduleChange> ordered = kept.values.toList();
+  ordered.sort((ScheduleChange a, ScheduleChange b) {
     final int byDate = a.date.compareTo(b.date);
     return byDate != 0 ? byDate : a.lesson.start.compareTo(b.lesson.start);
   });
   return List<ScheduleChange>.unmodifiable(
-    kept.length > kMaxChangesKept ? kept.sublist(0, kMaxChangesKept) : kept,
+    ordered.length > kMaxChangesKept
+        ? ordered.sublist(0, kMaxChangesKept)
+        : ordered,
   );
 }
 

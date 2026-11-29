@@ -79,11 +79,20 @@ class WeekScreenState extends ConsumerState<WeekScreen> {
       Dates.between(_weekAnchor, Dates.startOfWeek(date)) ~/ 7;
   DateTime _mondayFor(int page) => Dates.addDays(_weekAnchor, page * 7);
 
-  /// Jumps to [date] — used by the Tomorrow card on Today.
+  /// Jumps to [date] — used by the Tomorrow card on Today, and by a tap on a
+  /// notification or a home screen widget.
+  ///
+  /// Both controllers are checked. `jumpToPage` on a controller no `PageView`
+  /// has attached to throws, and this can be called before the Week tab has
+  /// ever been laid out — a notification tapped from the lock screen opens
+  /// the app straight onto a date. The strip was guarded and the day pager
+  /// was not, which is the kind of asymmetry that is only ever an oversight.
   void showDate(DateTime date) {
     final DateTime target = Dates.only(date);
     setState(() => _selected = target);
-    _controller.jumpToPage(_pageFor(target));
+    if (_controller.hasClients) {
+      _controller.jumpToPage(_pageFor(target));
+    }
     if (_weekController.hasClients) {
       _weekController.jumpToPage(_weekPageFor(target));
     }

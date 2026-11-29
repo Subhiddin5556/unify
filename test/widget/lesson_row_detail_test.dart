@@ -15,6 +15,10 @@ import '../support/unify_test_app.dart';
 /// lesson type between the room and the teacher, so on a real phone the line
 /// read "Room 204 · Lecture · Dr. Elena V…" — the type survived and the name,
 /// which is the part you actually want, did not.
+///
+/// The room then arrived as the portal writes it — `412 MATHS 2` — which is
+/// the lab's name and its number run together and reads as neither. A row
+/// says `ROOM 412`; the hero card, which has the space, adds the name.
 ResolvedLesson _lesson({
   String subject = 'Linear Algebra',
   String? room = '204',
@@ -44,7 +48,7 @@ void main() {
   ) async {
     await _pump(tester, _lesson());
 
-    expect(find.text('Room 204 · Dr. Elena Vasquez'), findsOneWidget);
+    expect(find.text('ROOM 204 · Dr. Elena Vasquez'), findsOneWidget);
   });
 
   testWidgets('a lecture earns no chip, because nearly every row is one', (
@@ -61,7 +65,9 @@ void main() {
   ) async {
     await _pump(tester, _lesson(type: LessonType.lab, room: 'Lab 3'));
 
-    expect(find.text('Lab 3 · Dr. Elena Vasquez'), findsOneWidget);
+    // No number on the front of it, so no word in front of that: "Room Lab
+    // 3" is how nobody speaks.
+    expect(find.text('LAB 3 · Dr. Elena Vasquez'), findsOneWidget);
     expect(find.widgetWithText(UChip, 'Lab'), findsOneWidget);
   });
 
@@ -75,7 +81,7 @@ void main() {
       _lesson(room: '412 MATHS 2', teacher: 'Hasanov Muhammadfiruz'),
     );
 
-    final Finder detail = find.text('412 MATHS 2 · Hasanov Muhammadfiruz');
+    final Finder detail = find.text('ROOM 412 · Hasanov Muhammadfiruz');
     expect(detail, findsOneWidget);
 
     // Rendered, not merely present: a RenderParagraph that had to ellipsise
@@ -95,7 +101,28 @@ void main() {
   ) async {
     await _pump(tester, _lesson(teacher: null));
 
-    expect(find.text('Room 204'), findsOneWidget);
+    expect(find.text('ROOM 204'), findsOneWidget);
+  });
+
+  group('how a room is written', () {
+    // The ten rooms a live timetable actually uses, read off the portal.
+    test('the number comes off the front, the name stays behind it', () {
+      const Map<String, (String, String?)> rooms = <String, (String, String?)>{
+        '402 PHYS': ('402', 'PHYS'),
+        '403 CS 1': ('403', 'CS 1'),
+        '413 CS LAB 1': ('413', 'CS LAB 1'),
+        '204': ('204', null),
+        '12B LAB': ('12B', 'LAB'),
+        'SPORTS HALL': ('', 'SPORTS HALL'),
+        'Lab 3': ('', 'Lab 3'),
+      };
+
+      rooms.forEach((String raw, (String, String?) want) {
+        final ({String number, String? name}) got = splitRoom(raw);
+        expect(got.number, want.$1, reason: raw);
+        expect(got.name, want.$2, reason: raw);
+      });
+    });
   });
 
   group('the register, in the corner', () {

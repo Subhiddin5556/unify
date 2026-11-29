@@ -270,6 +270,84 @@ void main() {
     });
   });
 
+  group('which semester of the degree this is', () {
+    GradeBook bookOf(List<String> names, {int active = -1}) {
+      final int live = active < 0 ? names.length - 1 : active;
+      final String rows = <String>[
+        for (int i = 0; i < names.length; i++)
+          '{"semester_id":${10 + i},"semester_name":"${names[i]}",'
+              '"is_active":${i == live},"courses":[]}',
+      ].join(',');
+      return _parse('{"semesters":[$rows]}');
+    }
+
+    test('the name carries the year and the half', () {
+      final GradeSemester semester = bookOf(<String>['2026-2027 · 1'])
+          .semesters
+          .single;
+      expect(semester.academicYear, 2026);
+      expect(semester.half, 1);
+    });
+
+    test('a first year in their first semester is Semester 1', () {
+      expect(bookOf(<String>['2026-2027 · 1']).numbering(1), <int>[1]);
+    });
+
+    test('a second year in their third is Semester 3, not Semester 1', () {
+      // The bug, exactly as it was reported: the portal returns the one
+      // semester it holds marks for, it is the first row in the list, and
+      // the app called it Semester 1 to a student in their third.
+      final GradeBook book = bookOf(<String>['2027-2028 · 1']);
+      expect(book.semesters, hasLength(1));
+      expect(book.numbering(2), <int>[3]);
+    });
+
+    test('a whole degree numbers itself in order', () {
+      final GradeBook book = bookOf(<String>[
+        '2026-2027 · 1',
+        '2026-2027 · 2',
+        '2027-2028 · 1',
+        '2027-2028 · 2',
+      ]);
+      expect(book.numbering(2), <int>[1, 2, 3, 4]);
+    });
+
+    test('and it is anchored on the active one, not the last', () {
+      // A student who has re-enrolled: the registry still lists a semester
+      // after the one they are in.
+      final GradeBook book = bookOf(<String>[
+        '2026-2027 · 1',
+        '2026-2027 · 2',
+        '2027-2028 · 1',
+      ], active: 1);
+      expect(book.numbering(1), <int>[1, 2, 3]);
+    });
+
+    group('and when it cannot be worked out, it counts from one', () {
+      test('no course year on the profile', () {
+        expect(bookOf(<String>['2027-2028 · 1']).numbering(null), <int>[1]);
+      });
+
+      test('a name the portal writes some other way', () {
+        final GradeBook book = bookOf(<String>['Autumn term']);
+        expect(book.semesters.single.academicYear, isNull);
+        expect(book.numbering(2), <int>[1]);
+      });
+
+      test('a semester from before the year they started', () {
+        // The active one says first year, and the list holds a semester
+        // older than that — a transfer, or a row the registry left behind.
+        // It would number to zero, and a degree has no semester zero, so
+        // the whole row falls back rather than showing one wrong label.
+        final GradeBook book = bookOf(<String>[
+          '2025-2026 · 2',
+          '2026-2027 · 1',
+        ]);
+        expect(book.numbering(1), <int>[1, 2]);
+      });
+    });
+  });
+
   group('replies that are not grades', () {
     test('an empty object is an empty book, not an unavailable one', () {
       // The portal answering with nothing is different from the portal not

@@ -149,11 +149,30 @@ abstract final class UnifyConfig {
 
   /// Where a student's message goes when [contactDeveloperEnabled] is true.
   ///
-  /// `CONTACT_EMAIL` in the review checklist, which asks for a placeholder.
-  /// This is the address that was already committed and already tested, kept
-  /// because a placeholder here is a `mailto:` to nobody the day the flag is
-  /// turned on. **Change it, or confirm it, before that day.**
-  static const String contactEmail = 'barotovotabek2008@gmail.com';
+  /// **Empty, and supplied at build time.** It used to be a personal address
+  /// written here, which put it in a public repository for a feature that is
+  /// switched off — and which nobody had to add, because the day the flag is
+  /// turned on is the day the address is decided.
+  ///
+  /// Pass it like the portal key, in `env/portal.json`:
+  ///
+  /// ```jsonc
+  /// { "CONTACT_EMAIL": "<an address the university owns>" }
+  /// ```
+  ///
+  /// With none, [contactReachable] is false and the row cannot appear
+  /// whatever the flag says: a `mailto:` to nobody is worse than no row.
+  static const String contactEmail = String.fromEnvironment('CONTACT_EMAIL');
+
+  /// Whether **Contact developer** can be shown: switched on, with somewhere
+  /// for the message to go.
+  ///
+  /// Both, rather than the flag alone. A flag that can be true while the
+  /// address is empty is a row that opens an empty draft, and the two were
+  /// separate constants in separate files precisely so one of them could be
+  /// changed without the other.
+  static bool get contactReachable =>
+      contactDeveloperEnabled && contactEmail.trim().isNotEmpty;
 
   /// [versionLabel] and when it was built: "1.2.0 (6) · 29 Oct 21:04".
   static String get buildLabel =>

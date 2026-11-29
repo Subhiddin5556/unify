@@ -459,6 +459,35 @@ void main() {
       expect(kept, hasLength(1));
       expect(kept.single.publishedOn, monday);
     });
+
+    test('but a slot that moved again carries the newer arrow', () {
+      // A room changed 204 -> 311 on Monday and 311 -> 410 on Wednesday. The
+      // lesson on the timetable shows the second; the list used to go on
+      // showing the first, because it was keyed only by kind and slot and
+      // the older one got there first. Two places saying different things
+      // about the same class.
+      final ScheduleChange monday = ScheduleChange(
+        kind: ScheduleChangeKind.moved,
+        lesson: lesson(room: '311').copyWith(previousRoom: '204'),
+        publishedOn: DateTime(2026, 10, 5),
+      );
+      final ScheduleChange wednesday = ScheduleChange(
+        kind: ScheduleChangeKind.moved,
+        lesson: lesson(room: '410').copyWith(previousRoom: '311'),
+        publishedOn: DateTime(2026, 10, 7),
+      );
+
+      final List<ScheduleChange> kept = changesWorthKeeping(
+        previous: <ScheduleChange>[monday],
+        fresh: <ScheduleChange>[wednesday],
+        at: DateTime(2026, 10, 7),
+      );
+
+      expect(kept, hasLength(1));
+      expect(kept.single.lesson.room, '410');
+      expect(kept.single.lesson.previousRoom, '311');
+      expect(kept.single.publishedOn, DateTime(2026, 10, 7));
+    });
   });
 
   test('changes come back in the order the days happen', () {

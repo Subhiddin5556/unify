@@ -29,12 +29,28 @@ void main() {
   test('the flag is off, and the row and the address agree about it', () {
     expect(kContactDeveloperEnabled, isFalse);
     expect(UnifyConfig.contactDeveloperEnabled, isFalse);
-    // The address is the committed one rather than a placeholder, so turning
-    // the flag on does not open a `mailto:` to nobody.
     expect(kDeveloperEmail, UnifyConfig.contactEmail);
-    expect(kDeveloperEmail, contains('@'));
-    expect(kDeveloperEmail, isNot(contains('<')));
+
+    // And there is no address in the repository to be shown even if it were
+    // on. It used to be a personal one, written into `config.dart` so that
+    // turning the flag on would not open a `mailto:` to nobody — which put
+    // it in a public repository for a feature nobody could reach. It comes
+    // from `CONTACT_EMAIL` at build time now, and the two have to agree:
+    // with no address, the row cannot appear whatever the flag says.
+    expect(kDeveloperEmail, isEmpty);
+    expect(UnifyConfig.contactReachable, isFalse);
   });
+
+  test(
+    'and a build that supplies one still cannot show it while it is off',
+    () {
+      // The flag is the other half. Both are needed, which is the whole point
+      // of `contactReachable`: a row that is reachable by one of the two is a
+      // row that ships the day somebody changes that one.
+      expect(UnifyConfig.contactDeveloperEnabled, isFalse);
+      expect(UnifyConfig.contactReachable, isFalse);
+    },
+  );
 
   testWidgets('Profile does not show it anywhere, at any scroll position', (
     WidgetTester tester,

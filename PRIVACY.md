@@ -40,5 +40,5 @@ inside the app change with it, in the same release.
 
 Your records belong to the university, not to Unify. To have something in them corrected — a wrong group, a missing mark — ask the registrar: Unify only shows what portal.dii.tj sends it.
 
-For anything about the app itself, or about this policy, write to
-**barotovotabek2008@gmail.com**.
+For anything about the app itself, or about this policy, contact Dushanbe
+International Institute, which publishes Unify for its students.

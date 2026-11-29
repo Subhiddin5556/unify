@@ -148,18 +148,6 @@ ADAPTIVE = """<?xml version="1.0" encoding="utf-8"?>
 """
 
 
-# The notification's large icon: the app icon itself, in colour, drawn at the
-# side of an expanded notification the way a messaging app shows a sender.
-#
-# Android's small icon — `ic_notification` — is a mask: shape only, no colour,
-# two white bars and a sun on the status bar. That is correct and it is also all a student
-# sees of the app in a crowded shade. The large icon is the one place a
-# notification can carry the icon as it really looks, so it does: the mark in
-# on its own navy tile.
-#
-# 64dp, which is what Android draws a large icon at.
-LARGE_ICON_DP = 64
-
 # Legacy launcher bitmaps, for Android 7 and 8 devices with no adaptive icons.
 LEGACY_DPI = {
     "mdpi": 48,
@@ -184,18 +172,6 @@ def main() -> None:
     write(RES / "drawable/ic_notification.xml", NOTIFICATION)
     write(RES / "mipmap-anydpi-v26/ic_launcher.xml", ADAPTIVE)
 
-
-    print("notification large icon:")
-    for name, px in LEGACY_DPI.items():
-        out = RES / f"drawable-{name}/ic_notification_large.png"
-        out.parent.mkdir(parents=True, exist_ok=True)
-        size = round(LARGE_ICON_DP * px / LEGACY_DPI["mdpi"])
-        subprocess.run(
-            ["rsvg-convert", "-w", str(size), "-h", str(size),
-             str(ROOT / "brand/app-icon.svg"), "-o", str(out)],
-            check=True,
-        )
-        print(f"  {out.relative_to(ROOT)} ({size}px)")
 
     print("legacy bitmaps:")
     for name, px in LEGACY_DPI.items():

@@ -9,12 +9,28 @@ import 'package:unify/features/profile/contact_developer.dart';
 /// a message titled `Unify+feedback` and nobody ever finds out why.
 void main() {
   group('the mailto a tap composes', () {
-    test('is addressed to the developer and nobody else', () {
+    test('is addressed to whatever the build supplied, and nobody else', () {
       final Uri uri = contactDeveloperUri(subject: 'Unify feedback', body: '');
 
       expect(uri.scheme, 'mailto');
       expect(uri.path, kDeveloperEmail);
-      expect(kDeveloperEmail, 'barotovotabek2008@gmail.com');
+    });
+
+    test('and the repository holds no address of its own', () {
+      // It used to hold a personal one, written into `config.dart` for a
+      // feature that is switched off — so it was in a public repository and
+      // in nobody's app. `CONTACT_EMAIL` is a `--dart-define` now, and a
+      // build that does not pass one has no address at all.
+      expect(
+        kDeveloperEmail,
+        isEmpty,
+        reason: 'no address belongs in the source; pass CONTACT_EMAIL',
+      );
+      expect(
+        kContactDeveloperEnabled,
+        isFalse,
+        reason: 'and with none, the row cannot appear whatever the flag says',
+      );
     });
 
     test('spells a space %20, not +', () {

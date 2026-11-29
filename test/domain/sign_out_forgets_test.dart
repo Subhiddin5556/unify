@@ -11,6 +11,7 @@ import 'package:unify/data/portal/portal_client.dart';
 import 'package:unify/data/portal/portal_credentials.dart';
 import 'package:unify/data/portal/portal_grades_parse.dart';
 import 'package:unify/data/portal/portal_repository.dart';
+import 'package:unify/data/repository.dart';
 import 'package:unify/domain/models.dart';
 import 'package:unify/services/marks/mark_alerts.dart';
 import 'package:unify/services/marks/mark_check.dart';
@@ -168,6 +169,53 @@ void main() {
     });
   });
 
+  group('and nothing can stop them getting out', () {
+    test('a cache that will not clear does not block the sign-out', () async {
+      // `HiveTimetableCache.clear` is a box delete, and a box closed under
+      // the app throws. It used to take the whole method down with it, so
+      // the credentials below were never cleared: the student pressed Sign
+      // out, nothing happened, and they were still signed in.
+      final InMemoryPortalCredentials store = InMemoryPortalCredentials();
+      final PortalRepository repository = PortalRepository(
+        PortalApi(
+          PortalClient(
+            httpClient: MockClient(
+              (http.Request request) async => http.Response(
+                '{"token":"t"}',
+                200,
+                headers: const <String, String>{
+                  'content-type': 'application/json',
+                },
+              ),
+            ),
+            baseUrl: 'https://portal.dii.tj/api/mobile/',
+            apiKey: 'test-key',
+          ),
+        ),
+        store,
+        _BrokenCache(),
+        InMemoryPhotoCache(),
+        marks: MarksCache(SharedPreferencesAsync()),
+      );
+
+      await store.write(
+        const PortalSession(
+          student: StudentProfile(username: '26070012'),
+          token: 'a-token',
+          password: '26070012',
+        ),
+      );
+
+      await repository.signOut();
+
+      expect(
+        await store.read(),
+        isNull,
+        reason: 'the session is gone, whatever the cache did',
+      );
+    });
+  });
+
   group('what has already been announced is forgotten too', () {
     test('a cleared record makes the next student a first run', () async {
       final SharedPreferencesAsync prefs = SharedPreferencesAsync();
@@ -255,4 +303,21 @@ void main() {
       expect(await fetchGradeBook(p.api, p.store, dead), isNull);
     });
   });
+}
+
+/// A cache whose every operation fails, the way a closed Hive box does.
+class _BrokenCache implements TimetableCache {
+  @override
+  Future<void> clear(String username) async => throw StateError('box closed');
+
+  @override
+  Future<StudentSnapshot?> read(String username) async =>
+      throw StateError('box closed');
+
+  @override
+  Future<StudentSnapshot?> readLatest() async => throw StateError('box closed');
+
+  @override
+  Future<void> write(StudentSnapshot snapshot) async =>
+      throw StateError('box closed');
 }

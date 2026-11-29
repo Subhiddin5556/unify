@@ -247,6 +247,8 @@ final class GradeSemester {
     required this.name,
     required this.isActive,
     required this.courses,
+    this.academicYear,
+    this.half,
   });
 
   final int id;
@@ -255,6 +257,15 @@ final class GradeSemester {
   /// the registry's, and inventing a prettier one would stop it matching the
   /// web portal a student may be comparing against.
   final String name;
+
+  /// The year [name] opens with — 2026 for `2026-2027 · 1`.
+  ///
+  /// Null when the portal writes the name some other way, which is the whole
+  /// reason [GradeBook.numbering] has a fallback.
+  final int? academicYear;
+
+  /// Which half of that year the name ends with: 1 or 2.
+  final int? half;
 
   /// The semester being taught now. Opened first.
   final bool isActive;
@@ -312,6 +323,66 @@ final class GradeBook {
       if (semesters[i].isActive) return i;
     }
     return semesters.isEmpty ? -1 : semesters.length - 1;
+  }
+
+  /// Which semester of the degree each entry is: `[1, 2, 3]`.
+  ///
+  /// **The portal does not say.** `grades/` returns a list, and the list is
+  /// whatever the registry happens to hold for this student — often only the
+  /// one they are in. Numbering it by position was therefore wrong for every
+  /// student past their first year: a second-year in their third semester
+  /// opened the app and read "Semester 1", because their third semester was
+  /// the first row in the list.
+  ///
+  /// So it is worked out instead, from two things the portal does say: the
+  /// academic year in each semester's own name, and [courseYear] from
+  /// `profile/`. The year a student started is the active semester's academic
+  /// year less the years they have done, and from there every semester in the
+  /// list numbers itself:
+  ///
+  /// ```text
+  /// third semester   "2027-2028 · 1", course_year 2
+  ///   started 2027 - (2 - 1) = 2026
+  ///   number  (2027 - 2026) × 2 + 1 = 3
+  /// ```
+  ///
+  /// Falls back to counting from one — the old behaviour, right for a first
+  /// year and no worse than before for anyone else — when the portal has not
+  /// given enough to do better: no course year, a name in an unfamiliar
+  /// shape, or an answer that comes out nonsensical.
+  List<int> numbering(int? courseYear) {
+    final List<int> positional = <int>[
+      for (int i = 0; i < semesters.length; i++) i + 1,
+    ];
+
+    final int active = activeIndex;
+    if (active < 0 || courseYear == null || courseYear < 1) {
+      return positional;
+    }
+    final int? year = semesters[active].academicYear;
+    final int? half = semesters[active].half;
+    if (year == null || half == null) {
+      return positional;
+    }
+
+    final int started = year - (courseYear - 1);
+    final List<int> numbers = <int>[];
+    for (final GradeSemester semester in semesters) {
+      final int? y = semester.academicYear;
+      final int? h = semester.half;
+      if (y == null || h == null) {
+        return positional;
+      }
+      final int number = (y - started) * 2 + h;
+      // A degree has no semester zero. Anything that lands there means one of
+      // the two inputs is lying, and a wrong number confidently displayed is
+      // worse than a dull one.
+      if (number < 1) {
+        return positional;
+      }
+      numbers.add(number);
+    }
+    return List<int>.unmodifiable(numbers);
   }
 
   /// The semester to open on, as a semester rather than an index.

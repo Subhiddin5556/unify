@@ -85,11 +85,13 @@ enum UnifyChannel {
     // so a coloured one would come out a white square.
     icon: 'ic_notification',
     color: UColor.now,
-    // And the icon as it really looks, at the side of the notification, which
-    // is the one place Android will draw it in colour. Without it a reminder
-    // is a line of text with a tinted shape in the corner; with it, it is
-    // recognisably from Unify at a glance in a crowded shade.
-    largeIcon: const DrawableResourceAndroidBitmap('ic_notification_large'),
+    // And no large icon. There used to be one — the icon as it really looks,
+    // at the side of the notification — which meant every reminder arrived
+    // carrying the mark twice: once as the small silhouette Android puts
+    // beside the app name, and again as a tile on the right. Two of the same
+    // logo on one notification is not branding, it is a mistake the reader
+    // has to look past. The small one stays, because that is the one Android
+    // guarantees a place for.
   );
 
   /// The same notification, as iOS wants it described.

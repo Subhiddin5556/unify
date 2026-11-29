@@ -38,10 +38,24 @@ class HiveTimetableCache implements TimetableCache {
   static const String boxName = 'unify_timetable_cache';
 
   /// Opens the box. Called once, during start-up.
+  ///
+  /// A box that will not open is a damaged box — a crash during a write, a
+  /// phone that ran out of storage mid-sync — and it throws from here, which
+  /// is the first `await` in `bootstrap`. That meant the app did not start
+  /// at all: no screen, no message, and nothing a student could do about it
+  /// but delete and reinstall, losing their sign-in with it.
+  ///
+  /// So a box that will not open is thrown away and made again. Everything
+  /// in it is a copy of what the portal will send on the next sync, which is
+  /// the one thing that makes this safe to do.
   static Future<HiveTimetableCache> open() async {
     await Hive.initFlutter();
-    final Box<String> box = await Hive.openBox<String>(boxName);
-    return HiveTimetableCache(box);
+    try {
+      return HiveTimetableCache(await Hive.openBox<String>(boxName));
+    } on Object {
+      await Hive.deleteBoxFromDisk(boxName);
+      return HiveTimetableCache(await Hive.openBox<String>(boxName));
+    }
   }
 
   @override
@@ -96,8 +110,12 @@ class HiveTimetableCache implements TimetableCache {
   Future<void> clear(String username) => _box.delete(username);
 }
 
-/// Keeps the cache in memory. Tests only — a real device has a Hive box, and
-/// "offline" means nothing without one.
+/// Keeps the cache in memory.
+///
+/// Tests, mostly — a real device has a Hive box, and "offline" means nothing
+/// without one. It is also what `bootstrap` falls back to when the box
+/// cannot be opened even after being deleted: a phone with no working
+/// storage still shows a timetable, it simply fetches it on every launch.
 class InMemoryTimetableCache implements TimetableCache {
   final Map<String, StudentSnapshot> _entries = <String, StudentSnapshot>{};
 

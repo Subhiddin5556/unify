@@ -48,32 +48,116 @@ class ULargeTitleScaffold extends StatelessWidget {
   Widget build(BuildContext context) {
     final double topInset = MediaQuery.paddingOf(context).top;
 
-    return Stack(
-      children: <Widget>[
-        if (background != null)
-          Positioned(top: 0, left: 0, right: 0, child: background!),
-        CustomScrollView(
-          slivers: <Widget>[
-            SliverPersistentHeader(
-              pinned: true,
-              delegate: _LargeTitleDelegate(
-                title: title,
-                eyebrow: eyebrow,
-                trailing: trailing,
-                leading: leading,
-                topInset: topInset,
-                reduceMotion: reduceMotion(context),
-              ),
+    // Measured before the header is laid out, because how tall the header is
+    // depends on whether the title needs a second line — and nothing inside
+    // a `SliverPersistentHeaderDelegate` can answer that: it is handed its
+    // extent, it does not choose one.
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints constraints) {
+        final _TitleFit fit = _fitTitle(context, constraints.maxWidth);
+
+        return Stack(
+          children: <Widget>[
+            if (background != null)
+              Positioned(top: 0, left: 0, right: 0, child: background!),
+            CustomScrollView(
+              slivers: <Widget>[
+                SliverPersistentHeader(
+                  pinned: true,
+                  delegate: _LargeTitleDelegate(
+                    title: title,
+                    eyebrow: eyebrow,
+                    trailing: trailing,
+                    leading: leading,
+                    topInset: topInset,
+                    fit: fit,
+                    reduceMotion: reduceMotion(context),
+                  ),
+                ),
+                ...slivers,
+              ],
             ),
-            ...slivers,
           ],
-        ),
-      ],
+        );
+      },
     );
   }
 
-  static double maxHeaderExtent(double topInset, bool hasEyebrow) =>
-      topInset + barHeight + _largeTitleBlock + (hasEyebrow ? 20 : 0);
+  /// How many lines the title takes and at what size, measured **once**.
+  ///
+  /// Here rather than where the title is drawn, and that is the whole point:
+  /// the title is drawn by a `SliverPersistentHeaderDelegate`, whose `build`
+  /// runs on every frame of every scroll. Laying out a `TextPainter` in
+  /// there measured the same unchanged string sixty times a second for as
+  /// long as a finger was moving. This runs when the constraints change,
+  /// which on a phone means once.
+  ///
+  /// Nearly every screen here is called "Today" or "Grades" and takes one
+  /// line at full size. A course screen is called "Mathematical analysis
+  /// (Calculus)", which needs two, and occasionally "Fundamentals of
+  /// Biotechnology and Genetic Engineering", which needs two and a smaller
+  /// size as well.
+  ///
+  /// [_oneLineFloor] is where the first judgement sits — shrink the type
+  /// down to it, and past it take a second line instead — and [_floor] is
+  /// where the second one does.
+  _TitleFit _fitTitle(BuildContext context, double maxWidth) {
+    final double width = maxWidth - USpace.screenX * 2;
+    if (width <= 0) {
+      return const _TitleFit(lines: 1, scale: 1);
+    }
+
+    final TextScaler scaler = MediaQuery.textScalerOf(context);
+    final TextDirection direction = Directionality.of(context);
+
+    TextPainter paint(int maxLines) => TextPainter(
+      text: TextSpan(text: title, style: UText.largeTitle),
+      maxLines: maxLines,
+      textDirection: direction,
+      textScaler: scaler,
+    )..layout(maxWidth: maxLines > 1 ? width : double.infinity);
+
+    final TextPainter one = paint(1);
+    final double needed = one.width;
+    one.dispose();
+
+    if (needed <= width) {
+      return const _TitleFit(lines: 1, scale: 1);
+    }
+    // Within a fifth of fitting: the ratio it overflows by is the ratio to
+    // shrink it by, because type scales linearly in width.
+    if (needed <= width / _oneLineFloor) {
+      return _TitleFit(lines: 1, scale: width / needed);
+    }
+
+    final TextPainter two = paint(2);
+    final bool overflows = two.didExceedMaxLines;
+    two.dispose();
+    return _TitleFit(lines: 2, scale: overflows ? _floor : 1);
+  }
+
+  /// How far the type may be shrunk before a second line is the better
+  /// answer. 34pt down to 27pt.
+  static const double _oneLineFloor = 0.8;
+
+  /// And as small as it may get on two lines: 34pt down to 21pt, which is
+  /// still unmistakably the heading of the page. Past that it ellipsises,
+  /// because something has to.
+  static const double _floor = 0.62;
+
+  static double maxHeaderExtent(
+    double topInset,
+    bool hasEyebrow, [
+    int titleLines = 1,
+  ]) =>
+      topInset +
+      barHeight +
+      _largeTitleBlock +
+      (titleLines > 1 ? _secondLine : 0) +
+      (hasEyebrow ? 20 : 0);
+
+  /// What a second line of title costs the header.
+  static const double _secondLine = 34;
 }
 
 class _LargeTitleDelegate extends SliverPersistentHeaderDelegate {
@@ -83,6 +167,7 @@ class _LargeTitleDelegate extends SliverPersistentHeaderDelegate {
     required this.trailing,
     required this.leading,
     required this.topInset,
+    required this.fit,
     required this.reduceMotion,
   });
 
@@ -91,6 +176,11 @@ class _LargeTitleDelegate extends SliverPersistentHeaderDelegate {
   final Widget? trailing;
   final Widget? leading;
   final double topInset;
+
+  /// How many lines the title takes and at what size, measured once by the
+  /// scaffold rather than on every frame of every scroll.
+  final _TitleFit fit;
+
   final bool reduceMotion;
 
   @override
@@ -98,7 +188,7 @@ class _LargeTitleDelegate extends SliverPersistentHeaderDelegate {
 
   @override
   double get maxExtent =>
-      ULargeTitleScaffold.maxHeaderExtent(topInset, eyebrow != null);
+      ULargeTitleScaffold.maxHeaderExtent(topInset, eyebrow != null, fit.lines);
 
   @override
   Widget build(
@@ -166,8 +256,12 @@ class _LargeTitleDelegate extends SliverPersistentHeaderDelegate {
             ],
             Text(
               title,
-              style: UText.largeTitle,
-              maxLines: 1,
+              style: fit.scale >= 1
+                  ? UText.largeTitle
+                  : UText.largeTitle.copyWith(
+                      fontSize: UText.largeTitle.fontSize! * fit.scale,
+                    ),
+              maxLines: fit.lines,
               overflow: TextOverflow.ellipsis,
             ),
             const SizedBox(height: USpace.s8),
@@ -228,9 +322,36 @@ class _LargeTitleDelegate extends SliverPersistentHeaderDelegate {
   @override
   bool shouldRebuild(_LargeTitleDelegate old) =>
       old.title != title ||
+      old.fit != fit ||
       old.topInset != topInset ||
       old.eyebrow != eyebrow ||
       old.trailing != trailing ||
       old.leading != leading ||
       old.reduceMotion != reduceMotion;
+}
+
+/// What the scaffold measured: how many lines the title takes, and how far
+/// the type had to give way to fit them.
+///
+/// A large title is one line by the pattern it comes from, and one line at
+/// 34pt holds about twenty characters on a phone. Most screens here are
+/// called "Today" or "Grades" and never notice. A course screen is called
+/// "Mathematical analysis (Calculus)", and it arrived as "Mathematical
+/// analys…" — the title of the screen a student had just opened, with the
+/// part that told them which course they were looking at missing.
+@immutable
+class _TitleFit {
+  const _TitleFit({required this.lines, required this.scale});
+
+  final int lines;
+
+  /// A share of [UText.largeTitle]'s size: 1 for anything that fits as it is.
+  final double scale;
+
+  @override
+  bool operator ==(Object other) =>
+      other is _TitleFit && other.lines == lines && other.scale == scale;
+
+  @override
+  int get hashCode => Object.hash(lines, scale);
 }

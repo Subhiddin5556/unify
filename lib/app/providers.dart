@@ -222,21 +222,23 @@ class SessionNotifier extends AsyncNotifier<Session> {
 
   /// Forgets the student and everything of theirs on this phone.
   Future<void> signOut() async {
-    await ref.read(repositoryProvider).signOut();
-    // What has already been announced. The repository cannot reach these —
-    // they belong to the notification side — and leaving them behind is not
-    // merely untidy: they are keyed to no student, so the next person to sign
-    // in on this phone is compared against them. See [MarksToldStore.clear].
-    //
-    // Never allowed to fail a sign-out: the way out must not depend on a
-    // preferences write.
     try {
+      await ref.read(repositoryProvider).signOut();
+      // What has already been announced. The repository cannot reach these —
+      // they belong to the notification side — and leaving them behind is
+      // not merely untidy: they are keyed to no student, so the next person
+      // to sign in on this phone is compared against them. See
+      // [MarksToldStore.clear].
       await ref.read(marksToldStoreProvider).clear();
       await ref.read(changesToldStoreProvider).clear();
     } on Object {
-      // Deliberately quiet.
+      // Deliberately quiet, and deliberately not rethrown. Everything above
+      // is a deletion; none of it is a reason to leave somebody signed in.
+    } finally {
+      // The line that actually signs them out, and it runs whatever happened
+      // above. A student who wants to be out of this app gets out of it.
+      state = const AsyncData<Session>(Session.empty);
     }
-    state = const AsyncData<Session>(Session.empty);
   }
 
   /// The portal has stopped accepting this device. Same end state as signing

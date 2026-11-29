@@ -9,11 +9,12 @@ import '../../l10n/app_localizations.dart';
 
 /// Where a student's message goes.
 ///
-/// One address, written once. There is no form, no server and no ticket
-/// queue — a `mailto:` hands the whole thing to the phone's own mail app,
-/// which already knows the student's address, already has a drafts folder, and
-/// is the one place a reply can arrive. Unify sends nothing itself and keeps no
-/// copy, which is the same promise `PrivacyScreen` makes about everything else.
+/// One address, supplied at build time and empty by default. There is no
+/// form, no server and no ticket queue — a `mailto:` hands the whole thing
+/// to the phone's own mail app, which already knows the student's address,
+/// already has a drafts folder, and is the one place a reply can arrive.
+/// Unify sends nothing itself and keeps no copy, which is the same promise
+/// `PrivacyScreen` makes about everything else.
 ///
 /// It lives in [UnifyConfig] now, beside the flag that decides whether any of
 /// this is reachable at all: the review checklist calls the two of them
@@ -21,13 +22,14 @@ import '../../l10n/app_localizations.dart';
 /// the address it gates in another is how one of them gets changed alone.
 const String kDeveloperEmail = UnifyConfig.contactEmail;
 
-/// Whether the row exists on screen. See [UnifyConfig.contactDeveloperEnabled].
+/// Whether the row exists on screen. See [UnifyConfig.contactReachable].
 ///
 /// **False, so nothing shows it.** Everything below still works; there is
-/// simply nowhere to tap. `NotificationSettings` is the one screen that had
-/// the row, and `test/widget/contact_hidden_test.dart` is what keeps a second
-/// one from appearing without the flag being read.
-const bool kContactDeveloperEnabled = UnifyConfig.contactDeveloperEnabled;
+/// simply nowhere to tap, and with no `CONTACT_EMAIL` in the build there is
+/// nowhere for it to write to either. `NotificationSettings` is the one
+/// screen that had the row, and `test/widget/contact_hidden_test.dart` is
+/// what keeps a second one from appearing without the flag being read.
+bool get kContactDeveloperEnabled => UnifyConfig.contactReachable;
 
 /// The `mailto:` a tap on **Contact developer** opens.
 ///

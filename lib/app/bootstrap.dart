@@ -48,8 +48,11 @@ class UnifyServices {
   final bool signedInAtLaunch;
 }
 
-/// Starts everything the app needs, and never throws because the portal is
-/// missing or unreachable.
+/// Starts everything the app needs, and never throws.
+///
+/// Not because the portal is missing or unreachable, and not because the
+/// keystore or the cache will not open either: every one of those has a
+/// degraded answer, and a launch that fails has none.
 Future<UnifyServices> bootstrap() async {
   WidgetsFlutterBinding.ensureInitialized();
 
@@ -65,7 +68,17 @@ Future<UnifyServices> bootstrap() async {
     'portalApiKey is empty — launch with ./build.sh run, not plain flutter run',
   );
 
-  final TimetableCache cache = await HiveTimetableCache.open();
+  // Never allowed to stop the app starting. `HiveTimetableCache.open` already
+  // throws away a box it cannot open and makes a new one; this is for the
+  // phone where even that fails — no storage, or none this app may write to.
+  // An in-memory cache means the timetable is fetched on every launch and
+  // nothing is readable offline, which is a worse app and is still an app.
+  TimetableCache cache;
+  try {
+    cache = await HiveTimetableCache.open();
+  } on Object {
+    cache = InMemoryTimetableCache();
+  }
 
   // Before the first frame, not during it. See [UnifyServices.signedInAtLaunch].
   final PortalCredentials credentials = KeystorePortalCredentials();

@@ -263,14 +263,56 @@ class UBreakRow extends StatelessWidget {
   );
 }
 
-/// How a room is written out.
+/// How a room is written out: `ROOM 404 · CS 2`.
 ///
-/// A bare number wants the word in front of it — "Room 204" — but a room that
-/// already names itself does not: "Room Lab 3" and "Room Gym" are how nobody
-/// speaks. So the prefix is added only for a single token containing a digit.
-String formatRoom(L l10n, String room) {
+/// The portal sends the number and the room's name in one string — `403 CS 1`,
+/// `410 MATHS 1`, `413 CS LAB 1`, `SPORTS HALL` — and the whole of it used to
+/// go on screen as it arrived. On the hero card that is a long, shapeless
+/// thing to read at a glance between buildings, and the number, which is what
+/// a student is actually looking for, had nothing marking it out.
+///
+/// So it is split. The number takes the word in front of it, the name follows
+/// as its own short label, and a room with no number in it — `SPORTS HALL` —
+/// is simply itself: "Room Sports Hall" is how nobody speaks.
+///
+/// Returns the two halves rather than a sentence so a caller can lay them out
+/// as it likes; [formatRoom] is the one-line version.
+({String number, String? name}) splitRoom(String room) {
   final String trimmed = room.trim();
-  final bool isBareNumber =
-      !trimmed.contains(' ') && trimmed.contains(RegExp('[0-9]'));
-  return isBareNumber ? l10n.roomNumber(trimmed) : trimmed;
+  final RegExpMatch? match = RegExp(r'^(\d+[A-Za-z]?)\s*(.*)$')
+      .firstMatch(trimmed);
+  if (match == null) {
+    // `SPORTS HALL`, `Lab 3`. No number to pull off the front, so there is
+    // nothing to put the word "Room" in front of either: "Room Lab 3" is how
+    // nobody speaks.
+    return (number: '', name: trimmed.isEmpty ? null : trimmed);
+  }
+  final String name = match.group(2)!.trim();
+  return (number: match.group(1)!, name: name.isEmpty ? null : name);
+}
+
+/// `ROOM 404`, or `SPORTS HALL` when the portal named no number.
+///
+/// The number alone, for the timeline rows, where this shares a line with the
+/// teacher's name and every character it spends is one the name loses.
+String formatRoom(L l10n, String room) {
+  final ({String number, String? name}) parts = splitRoom(room);
+  if (parts.number.isEmpty) {
+    return (parts.name ?? '').toUpperCase();
+  }
+  return l10n.roomNumber(parts.number).toUpperCase();
+}
+
+/// `ROOM 404 · CS 2` — the number, and what the room is called.
+///
+/// For the hero card, which has one lesson on it and the space to say which
+/// of the two computer labs it is. A student who knows the building navigates
+/// by `CS 2` faster than by `404`.
+String formatRoomWithName(L l10n, String room) {
+  final ({String number, String? name}) parts = splitRoom(room);
+  final String numbered = formatRoom(l10n, room);
+  if (parts.number.isEmpty || parts.name == null) {
+    return numbered;
+  }
+  return '$numbered · ${parts.name!.toUpperCase()}';
 }

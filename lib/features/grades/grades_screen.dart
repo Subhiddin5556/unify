@@ -72,6 +72,19 @@ class _GradesScreenState extends ConsumerState<GradesScreen> {
   /// tap; this changes only when the provider yields something new.
   GradeBook? _recorded;
 
+  /// Which year of their degree the student is in, as `profile/` states it.
+  ///
+  /// A string there — "1", or on another portal "1st" — so the digits are
+  /// what is read. Null when the profile has not arrived or does not say,
+  /// which `GradeBook.numbering` treats as "count from one".
+  int? _courseYear() {
+    final StudentProfile? student =
+        ref.watch(studentContextProvider).value?.student ??
+        ref.watch(sessionProvider).value?.student;
+    final String digits = RegExp(r'\d+').stringMatch(student?.year ?? '') ?? '';
+    return digits.isEmpty ? null : int.tryParse(digits);
+  }
+
   /// Adds everything marked in [book] to the announced record.
   ///
   /// Merged rather than replaced, because this screen only ever sees one
@@ -96,10 +109,15 @@ class _GradesScreenState extends ConsumerState<GradesScreen> {
     final AsyncValue<GradeBook> async = ref.watch(gradesProvider);
     final GradeBook book = async.value ?? const GradeBook();
 
-    // Semester 1 is the first the portal lists, and the chips stay as more
-    // arrive: a finished semester does not disappear because a new one
-    // started, which is the whole reason this is a picker and not a title.
+    // The chips stay as more semesters arrive: a finished one does not
+    // disappear because a new one started, which is the whole reason this is
+    // a picker and not a title.
+    //
+    // What each one is *called* comes from the portal rather than from its
+    // position in the list — see `GradeBook.numbering`. The student's year is
+    // half of that answer, and it is on the profile the app already has.
     final List<GradeSemester> semesters = book.semesters;
+    final List<int> numbers = book.numbering(_courseYear());
     final int index = _semester ?? book.activeIndex;
     final GradeSemester? semester = index >= 0 && index < semesters.length
         ? semesters[index]
@@ -208,9 +226,18 @@ class _GradesScreenState extends ConsumerState<GradesScreen> {
                             ) ...<Widget>[
                               _Chip(
                                 key: i == index ? _activeChip : null,
-                                label: l10n.gradesSemesterChip('${i + 1}'),
-                                on: i == index,
-                                onTap: () => setState(() => _semester = i),
+                                label: l10n.gradesSemesterChip('${numbers[i]}'),
+                                // Not while the filter is on. The chips and
+                                // the filter sit in one row and read as one
+                                // set, so two of them lit at once looks like
+                                // two answers to one question — and tapping
+                                // the filter appeared to do nothing, because
+                                // the semester stayed lit beside it.
+                                on: i == index && !_needsWork,
+                                onTap: () => setState(() {
+                                  _semester = i;
+                                  _needsWork = false;
+                                }),
                               ),
                               const SizedBox(width: USpace.s8),
                             ],
