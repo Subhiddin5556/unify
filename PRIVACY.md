@@ -4,7 +4,7 @@
 Innovation (DII). It is published by the developer named at the foot of
 this page and is not operated by the university.
 
-_Last updated: 2026-11-18 · applies to Unify 1.2.0 and later._
+_Last updated: 2026-12-29 · applies to Unify 1.2.0 and later._
 
 > This page is the same text the app shows under **Profile → Privacy**.
 > It is generated from the app's own strings, so the two cannot disagree.
