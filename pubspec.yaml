@@ -14,31 +14,31 @@ dependencies:
   cupertino_icons: ^2.0.0
   flutter:
     sdk: flutter
-  flutter_local_notifications: ^22.0.0
+  flutter_local_notifications: ^23.2.0
   flutter_localizations:
     sdk: flutter
-  flutter_riverpod: ^3.4.3
+  flutter_riverpod: ^3.5.0
   # The portal's token and password live in the Android keystore, never in
   # shared preferences: a password is a password even when the phone is the
   # only thing that ever sees it.
   flutter_secure_storage: ^11.2.0
   flutter_timezone: ^5.1.0
-  go_router: ^18.0.2
+  go_router: ^18.2.1
   # hive_ce itself is not a direct dependency: hive_ce_flutter re-exports Hive
   # and Box, and `Hive.initFlutter` only exists on the Flutter side.
   hive_ce_flutter: ^2.4.0
-  home_widget: ^0.10.0
-  http: ^1.6.0
+  home_widget: ^0.11.0
+  http: ^1.7.0
   intl: ^0.20.3
   meta: ^1.19.0
-  path_provider: ^2.1.6
+  path_provider: ^2.1.7
   shared_preferences: ^2.5.5
   timezone: ^0.11.0
   # Opens a link in an announcement in the phone's own browser. The app has no
   # web view and wants none: a post from the dean's office goes to the browser,
   # where the address bar is visible.
   url_launcher: ^6.3.2
-  workmanager: ^0.10.10
+  workmanager: ^0.10.11
 dev_dependencies:
   flutter_lints: ^6.0.0
   flutter_test:
