@@ -81,31 +81,6 @@ puts it in Window → Organizer, where Distribute App is — or drag the `.ipa` 
 does *not* appear in Organizer on its own: `flutter build ipa` writes it into
 `build/`, not into Xcode's own archive folder.
 
-### Without a Mac
-
-`codemagic.yaml` is the same `./build.sh ios` run on somebody else's Mac, and
-is what to use when there isn't one here. It needs one thing set up by hand:
-an App Store Connect API key added in the Codemagic UI under the name
-`unify-asc-key`. Nothing else — `env/portal.json` is committed, so the
-checkout already has the portal key.
-
-It signs **both** bundle ids, `com.application.unify` and
-`com.application.unify.UnifyWidget`, for the same reason the Xcode instructions
-above ask for a team on both targets. The App Group still has to exist on the
-Apple Developer account and be enabled on both App IDs; Codemagic cannot create
-one, and the failure arrives as a provisioning error that says nothing about
-widgets.
-
-`ios/Podfile` is committed rather than generated mid-build, so the pods resolve
-from a file that has been read.
-
-The widgets need an **App Group** (`group.com.application.unify`), which a free
-Apple team cannot create — without a paid Developer Program account the build
-fails to *provision*, with an error about entitlements that says nothing about
-widgets. And if you archive from Xcode rather than through `build.sh`, run
-`flutter build ios --config-only --dart-define-from-file=env/portal.json` first,
-or the app ships with no portal key.
-
 ## Version numbers
 
 `version: 1.2.0+28` in `pubspec.yaml` is the whole of it. Before the `+` is the
